@@ -94,9 +94,8 @@ Geom Browser 中先选父组件，再点击
 <ol type="1">
 <li>选择机翼，添加 Pod。</li>
 <li>Translate 设为
-<em><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>η</mi><annotation encoding="application/x-tex">\eta</annotation></semantics></math>
-MN</em>，Rotate 设为
-<em>Comp</em>，使短舱位于指定展向比例处，并保持机翼轴方向。</li>
+<em><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>η</mi><annotation encoding="application/x-tex">\eta</annotation></semantics></math>MN</em>，Rotate
+设为 <em>Comp</em>，使短舱位于指定展向比例处，并保持机翼轴方向。</li>
 <li>用
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>η</mi><annotation encoding="application/x-tex">\eta</annotation></semantics></math>
 指定展向站位，<em>M</em> 设为 1 表示前缘（此处 <em>N</em> 无影响）。再用
@@ -139,7 +138,7 @@ Pod，Rot Origin 设为 0.5、其余不变，绝对 <em>XLoc</em> 为 5，相对
 <em>Decrease</em> 移动到目标间距。<em>Check Clearance</em>
 显示当前最小距离。</p>
 <p><img src="images/XFormTab_gui_snapto.png" title="图 1. Snap To"
-alt="图 1. Snap To" /></p>
+style="max-width: none" width="300" alt="图 1. Snap To" /></p>
 <p><em>图 1. 默认设置下的 Snap To 对话框。</em></p>
 <p><a id="abs-and-rel"></a></p>
 <h2 id="绝对与相对坐标">绝对与相对坐标</h2>
@@ -158,10 +157,11 @@ href="#attach-to-parent">附着到父组件</a>）。<em>Coord System</em>
 选择原点，<em>Rotate</em> 选择轴方向（图 2）。默认两者均为
 <em>None</em>，子组件在模型轴中放置，父组件移动时它保持不动。</p>
 <p><img src="images/XFormTab_gui_attach.png"
-title="图 2. Attach To Parent" alt="图 2. Attach To Parent" /></p>
+title="图 2. Attach To Parent" style="max-width: none" width="392"
+alt="图 2. Attach To Parent" /></p>
 <p><em>图 2. 父组件为默认 Wing 的 Pod：Translate 为
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>η</mi><annotation encoding="application/x-tex">\eta</annotation></semantics></math>
-MN、Rotate 为
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>η</mi><annotation encoding="application/x-tex">\eta</annotation></semantics></math>MN、Rotate
+为
 Comp，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>η</mi><annotation encoding="application/x-tex">\eta</annotation></semantics></math>
 为 0.4、M 为 1、N 为
 0。未选坐标行灰显，并显示同一点在相应坐标中的位置。</em></p>
@@ -201,8 +201,7 @@ Comp，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semant
 </tr>
 <tr>
 <td
-style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>η</mi><annotation encoding="application/x-tex">\eta</annotation></semantics></math>
-MN</td>
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>η</mi><annotation encoding="application/x-tex">\eta</annotation></semantics></math>MN</td>
 <td style="text-align: left;">按展长比例指定的机翼内点</td>
 <td style="text-align: left;">同 RST</td>
 </tr>
@@ -284,8 +283,7 @@ alt="图 6. 机身上的 U 与 L" /></p>
 = 0 到 1 的等分点落在各截面；下方 L = 0 到 1
 的点沿长度均匀分布。</em></p>
 <p>父组件为 Wing 或其 Clone 时可选
-<em><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>η</mi><annotation encoding="application/x-tex">\eta</annotation></semantics></math>
-MN</em>。<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>η</mi><annotation encoding="application/x-tex">\eta</annotation></semantics></math>
+<em><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>η</mi><annotation encoding="application/x-tex">\eta</annotation></semantics></math>MN</em>。<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>η</mi><annotation encoding="application/x-tex">\eta</annotation></semantics></math>
 表示从根到梢的展长比例，只计翼段、不含封口；M 和 N 与 LMN 相同，见<a
 href="Wing.html#spanwise-coordinate-eta">展向坐标
 Eta</a>。对机翼，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>η</mi><annotation encoding="application/x-tex">\eta</annotation></semantics></math>
@@ -293,10 +291,8 @@ Eta</a>。对机翼，<math display="inline" xmlns="http://www.w3.org/1998/Math/
 放置的部件跟随截面，按
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>η</mi><annotation encoding="application/x-tex">\eta</annotation></semantics></math>
 放置的部件保持展长比例。按半翼展比例布置短舱、吊架或外挂物时，使用
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>η</mi><annotation encoding="application/x-tex">\eta</annotation></semantics></math>
-MN。</p>
-<p>RST、LMN、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>η</mi><annotation encoding="application/x-tex">\eta</annotation></semantics></math>
-MN
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>η</mi><annotation encoding="application/x-tex">\eta</annotation></semantics></math>MN。</p>
+<p>RST、LMN、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>η</mi><annotation encoding="application/x-tex">\eta</annotation></semantics></math>MN
 的轴为：<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math>
 沿
 R（沿父组件），<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Z</mi><annotation encoding="application/x-tex">Z</annotation></semantics></math>
@@ -325,8 +321,7 @@ alt="图 7. 翻转与对称" /></p>
 轴。</em></p>
 <p>翻转改变形状，不改变组件轴。通过 <em>Comp</em>
 附着的子组件跟随未反射的父组件轴；通过
-UW、RST、LMN、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>η</mi><annotation encoding="application/x-tex">\eta</annotation></semantics></math>
-MN
+UW、RST、LMN、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>η</mi><annotation encoding="application/x-tex">\eta</annotation></semantics></math>MN
 附着的子组件跟随反射后表面。两个平面一起翻转等价于半周旋转，而不是反射。</p>
 <p><a id="symmetry"></a></p>
 <h2 id="对称">对称</h2>
@@ -345,7 +340,7 @@ XZ，只有移离中心面的双垂尾才保留。</p>
 <p>对称平面和轴的坐标系由 <em>About</em> 及其旁边两个按钮选择（图
 8）。列表包含全局原点（0）、组件自身（1）、父组件（2）、祖父组件（3），依此类推。</p>
 <p><img src="images/XFormTab_gui_sym.png" title="图 8. Symmetry 分组"
-alt="图 8. Symmetry 分组" /></p>
+style="max-width: none" width="392" alt="图 8. Symmetry 分组" /></p>
 <p><em>图 8. 同一 Pod 的 Symmetry：About 选择父组件 2 WingGeom，使用
 Attach 与 Planar XZ。</em></p>
 <ul>
@@ -356,8 +351,7 @@ Attach 与 Planar XZ。</em></p>
 <p>默认选择组件自身及
 <em>Attach</em>，即在它的附着坐标系中镜像。机翼通过 Comp
 附着到机身时，这就是机身中心面，与机身位置无关（图
-9）。若附着是表面点（UW、RST、LMN、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>η</mi><annotation encoding="application/x-tex">\eta</annotation></semantics></math>
-MN），坐标系位于该点，默认镜像面穿过该点，而不是机身中心。此时应在列表中选机身并用
+9）。若附着是表面点（UW、RST、LMN、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>η</mi><annotation encoding="application/x-tex">\eta</annotation></semantics></math>MN），坐标系位于该点，默认镜像面穿过该点，而不是机身中心。此时应在列表中选机身并用
 <em>Object</em>。若要关于模型自身平面镜像，选择 0（全局原点）。</p>
 <p><img src="images/XFormTab_sym_frame.png" title="图 9. 对称坐标系"
 alt="图 9. 对称坐标系" /></p>

@@ -3,7 +3,7 @@ help-renderer: pandoc
 title: '翼型（Airfoils）'
 ---
 
-翼型是由弦长、厚度及形状族定义的截面曲线，包括 NACA 系列、简单超声速翼型、解析翼型族和文件坐标翼型。机翼和螺旋桨由翼型构成，Fuselage、Stack、旋转体也可在与[截面曲线](XSecCurves.md)体部形状相同的 *Choose Type* 列表中选择翼型。Wing、Propeller、旋转体的 Modify 选项卡可封闭、裁切、封盖、偏转翼型边缘，并平移、旋转和缩放整个截面。
+翼型是由弦长、厚度及形状族定义的截面曲线，包括 NACA 系列、简单超声速翼型、解析翼型族和文件坐标翼型。机翼和螺旋桨由翼型构成，Fuselage、Stack、旋转体也可在与[截面曲线](XSecCurves.md)体部形状相同的类型列表中选择翼型。Wing、Propeller、旋转体的 Modify 选项卡可封闭、裁切、封盖、偏转翼型边缘，并平移、旋转和缩放整个截面。
 
 | 主题 | 选项卡 |
 |:-----|:-------|
@@ -11,6 +11,7 @@ title: '翼型（Airfoils）'
 | [共有控件](#controls-every-airfoil-has) | XSec, Airfoil |
 | [设计升力系数](#design-lift-coefficient) | XSec, Airfoil |
 | [翼型族](#the-airfoil-families) | XSec, Airfoil |
+| [圆钝前缘](#rounded-leading-edge) | XSec, Airfoil |
 | [Modify 选项卡](#the-modify-tab) | Modify |
 | [平移、旋转与缩放](#shift-rotate-and-scale) | Modify |
 | [封闭](#closure) | Modify |
@@ -55,7 +56,7 @@ $$
 
 其中 $z_c(x)$ 为中弧线。四位中弧线的 $C_{l_i}$ 与最大弯度 $m$ 成正比，系数取决于弯度位置 $p$：$p = 0.4$ 时，$C_{l_i} = 12.8\,m$。螺旋桨 CLi 曲线据此设置这些翼型族的弯度。
 
-其他翼型族没有设计升力系数。双凸翼型无弯度；楔形、Karman-Trefftz、CST 和文件翼型保留由自身参数或坐标点给出的弯度。
+其他翼型族没有设计升力系数。双凸、楔形、Karman-Trefftz、CST 和文件翼型保留由自身参数或坐标点给出的弯度。
 
 <a id="the-airfoil-families"></a>
 ## 翼型族
@@ -98,7 +99,14 @@ SIX_SERIES。按 NACA 6 系列生成方法计算。*Series* 选择厚度分布 6
 <a id="biconvex"></a>
 ### 双凸翼型
 
-BICONVEX。上下两条抛物线弧在尖前后缘相接：$z = \pm 2\,(t/c)\,x(1 - x)$。形状仅由 *T/C* 决定，常用于超声速翼型。
+BICONVEX。两个凸面在尖前后缘相接。各面从前缘上升到最高点，在最高点处水平，再下降到后缘。默认各面由两段抛物线组成；上下最高点均位于半弦处时，截面为 $z = \pm 2\,(t/c)\,x(1 - x)$。*Circular Arcs* 改用圆心位于最高点下方的两段圆弧，如经典圆弧翼型。该翼型常用于超声速设计。
+
+| 控件 | 含义 |
+|:-----|:-----|
+| Up Frac | 弦线上方厚度占总厚度的比例；0.5 为对称，1 为平下表面。 |
+| Thick X, Thick X Low | 上、下表面最高点的位置，以弦长比例表示。 |
+| LE Rad/C, Keep | 圆钝前缘，参见[圆钝前缘](#rounded-leading-edge)。 |
+| Circular Arcs | 用圆弧而非抛物线构建各表面。 |
 
 <a id="wedge"></a>
 ### 楔形翼型
@@ -111,6 +119,7 @@ WEDGE。由直线组成，前后缘尖锐，各表面在最大厚度处形成一
 | Flat Up, Flat Low | 其后平段长度，以弦长比例表示。 |
 | Symm Thickness | 下表面也采用上表面的 Thick X 和 Flat。 |
 | Camber | 将各角抬高指定弦长比例，同时保持前后缘位于弦线上。 |
+| LE Rad/C, Keep | 圆钝前缘，参见[圆钝前缘](#rounded-leading-edge)。 |
 | U Fwd Up, U Fwd Low | 各表面第一个角在曲线参数中的位置。 |
 | dU Flat Up, dU Flat Low | 平段占据的曲线参数范围。 |
 
@@ -119,6 +128,32 @@ U 参数不改变形状，而是决定放样时相邻截面哪些部位互相连
 ![图 4. 楔形翼型](images/Airfoils_wedge.png "图 4. 楔形翼型")
 
 *图 4. T/C 0.12、Thick X 0.3、Flat Up 0.3、Thick X Low 0.4、Flat Low 0.2、Camber 0.02 的楔形；圆点表示角点。*
+
+<a id="rounded-leading-edge"></a>
+### 圆钝前缘
+
+双凸或楔形翼型默认具有尖前缘，设置 *LE Rad/C* 后可用圆弧钝化。该值是圆半径与弦长之比，圆最前端成为前缘：截面仍沿弦向从 0 延伸到 1，前缘位于弦线原点，圆与两侧表面相切。圆钝处理属于翼型本身，在所有 Modify 操作之前进行。
+
+钝化会削去尖头前部材料，尖头越尖，削去越多。半径为 $r$、表面半角为 $\delta$ 时，表面与圆的切点约在原尖点后方 $r/\delta$。对于厚度比 5% 的菱形翼型，半径比 0.005 对应约十分之一弦长。为保持弦长，其余截面必须调整，*Keep* 决定调整方式（图 5—6）：
+
+- *Crest* 保持各表面的最高点、最大厚度位置及其后方全部形状。前部曲面重新拟合到与圆相切：楔形侧面绕最高点转动；双凸前部曲线变平，但在最高点仍水平。厚度、最高点位置、平段、弯度和后部曲面均维持设定值，前部斜率略小。这是默认方式。
+- *Angle* 保持各前部曲面的形状，即楔形侧面角度或双凸前部曲线，并将其向前平移到与圆相切。最高点也约前移 $r/\delta$，后部曲面从新最高点连接到后缘，斜率因而减小。厚度和前部曲面保持设定状态，最高点则移到 *Thick X* 前方。
+
+厚度比 5%、半径比 0.005 的菱形翼型使用 Crest 时，最高点保持在 0.5，前部半角由 2.86 度减到 2.31 度；使用 Angle 时保持 2.86 度，最高点前移至 0.405，后部半角降至 2.41 度。翼型越厚或半径越小，变化越小。
+
+![图 5. 圆钝前缘](images/Airfoils_leradius.png "图 5. 圆钝前缘")
+
+*图 5. 厚度比 5% 的楔形与双凸翼型，前缘半径比 0.005，分别保持最高点及角度，按真实比例绘制；虚线为尖前缘。*
+
+![图 6. 圆钝头部](images/Airfoils_lenose.png "图 6. 圆钝头部")
+
+*图 6. 图 5 头部放大：前部表面与圆相切，圆最前端为前缘。保持最高点时，表面绕最高点转动；保持角度时，尖前缘原表面形状不变，只向前平移。*
+
+当翼型由厚度及最大厚度位置定义时，应使用 Crest，例如结构高度要求或 DATCOM 的截面定义；当前部斜率更重要时，应使用 Angle，例如需要控制超声速翼型前部激波强度。
+
+圆心位于弦线上，各表面必须从圆上升到自身最高点。因此 *LE Rad/C* 的最大值约为上下最高点中较低者到弦线的距离，并会随其他控件变化而受限。某一侧高度为零（如 Up Frac 为 0 或 1）时不能钝化，*LE Rad/C* 保持 0。楔形角点的 U 参数保持不变；圆弧按自身长度比例，占用各首个角点与前缘之间的一部分曲线参数范围。
+
+Modify 的前缘[裁切](#trim)及圆[端盖](#caps)也可使前缘变钝，但会使截面短于弦长，且端盖不是指定半径的圆弧。应使用 *LE Rad/C* 来圆钝这些翼型。在螺旋桨相邻截面之间，该参数像其他控件一样混合。
 
 <a id="airfoil-file"></a>
 ### 翼型文件
@@ -131,6 +166,8 @@ AF_FILE。*Read File* 支持三种坐标格式：
 
 OpenVSP 将翼型拆为中弧线与厚度分布。*Base T/C* 是文件原始厚度比，*T/C* 围绕中弧线缩放厚度，因此改变它会保持弯度。
 
+坐标点由光滑样条连接。同一点连续列出两次，会在该处形成尖角：两侧分别拟合样条，经过同一点时可以具有不同斜率。这样可以让表面中途出现尖缘，而其余部分保持光滑。例如主翼型带有供增升装置收纳的凹槽时，可在下表面将凹槽的每个尖缘点连续列出两次，使表面在该处转折，而不是圆滑过渡。前缘点连续列出两次则形成尖前缘。
+
 ### CST
 
 CST_AIRFOIL。类函数-形状函数变换翼型（Kulfan），每个表面表示为：
@@ -141,19 +178,19 @@ $$
 
 上下表面各有 *Degree* $n$ 和系数 $A_i$，列在 *Upper Surface*、*Lower Surface* 下。首系数决定前缘半径 $r = A_0^2/2$，末系数决定后缘角。*Enforce Continuous LE Radius* 使下表面首系数为上表面首系数的负值，从而共用同一前缘半径。*Promote* 升阶但不改变形状，提供更多可调系数；*Demote* 降阶并近似原形。后缘为尖锐形，可在 Modify 加厚。*T/C* 是输出值。
 
-CST 平滑且参数少，适合优化（图 5）；其他翼型族可用 *Fit CST* 转换。
+CST 平滑且参数少，适合优化（图 7）；其他翼型族可用 *Fit CST* 转换。
 
-![图 5. CST 控件](images/Airfoils_gui_cst.png "图 5. CST 控件")
+![图 7. CST 控件](images/Airfoils_gui_cst.png "图 7. CST 控件")
 
-*图 5. Wing 的 Airfoil 选项卡中，用上下各五阶 CST 表示 NACA 2412。系数列表可滚动；Al_0 因连续前缘半径选项而由 Au_0 决定，显示灰色；T/C 只显示而不能设置。*
+*图 7. Wing 的 Airfoil 选项卡中，用上下各五阶 CST 表示 NACA 2412。系数列表可滚动；Al_0 因连续前缘半径选项而由 Au_0 决定，显示灰色；T/C 只显示而不能设置。*
 
 ### Karman-Trefftz
 
-KARMAN_TREFFTZ。来自势流理论的圆保角映射（图 6）。*Epsilon* 移动圆心使翼型加厚，*Kappa* 向上移圆心使其有弯度，*Tau* 为后缘角（度），0 产生尖点。弦长缩放到 *Chord*，*T/C* 为输出。其压力分布有精确解，适合作为测试算例；API 的 `GetVKTAirfoilCpDist` 返回该分布。
+KARMAN_TREFFTZ。来自势流理论的圆保角映射（图 8）。*Epsilon* 移动圆心使翼型加厚，*Kappa* 向上移圆心使其有弯度，*Tau* 为后缘角（度），0 产生尖点。弦长缩放到 *Chord*，*T/C* 为输出。其压力分布有精确解，适合作为测试算例；API 的 `GetVKTAirfoilCpDist` 返回该分布。
 
-![图 6. Karman-Trefftz](images/Airfoils_vkt.png "图 6. Karman-Trefftz")
+![图 8. Karman-Trefftz](images/Airfoils_vkt.png "图 8. Karman-Trefftz")
 
-*图 6. 分别改变 Epsilon、Kappa、Tau；默认值为 0.1、0.1、10。*
+*图 8. 分别改变 Epsilon、Kappa、Tau；默认值为 0.1、0.1、10。*
 
 <a id="the-modify-tab"></a>
 ## Modify 选项卡
@@ -176,73 +213,73 @@ Wing、Propeller 和旋转体的 Modify 调整当前翼型。操作按固定顺�
 <a id="shift-rotate-and-scale"></a>
 ## 平移、旋转与缩放
 
-*Theta* 绕前缘转动截面，正值使后缘向上，在机翼上即朝 $+Z$。*Scale* 以前缘为中心缩放。之后 *Delta X/C* 和 *Delta Y/C* 以弦长为单位，沿弦向和横向移动截面（图 7）。
+*Theta* 绕前缘转动截面，正值使后缘向上，在机翼上即朝 $+Z$。*Scale* 以前缘为中心缩放。之后 *Delta X/C* 和 *Delta Y/C* 以弦长为单位，沿弦向和横向移动截面（图 9）。
 
-![图 7. 平移、旋转和缩放](images/Airfoils_srs.png "图 7. 平移、旋转和缩放")
+![图 9. 平移、旋转和缩放](images/Airfoils_srs.png "图 9. 平移、旋转和缩放")
 
-*图 7. NACA 2412 的 Theta 旋转、Delta X/C 和 Delta Y/C 平移及缩放；虚线为原形，圆点为原前缘。*
+*图 9. NACA 2412 的 Theta 旋转、Delta X/C 和 Delta Y/C 平移及缩放；虚线为原形，圆点为原前缘。*
 
-*Shift LE* 改变曲线参数中的前缘位置，不改变形状：曲线参数中点在正值时移到上表面，负值时移到下表面（图 8）。翼型上、下表面在参数上相接的前缘线随之移动。它适用于几何前缘与参数前缘不一致的翼型，例如下垂或旋转后的翼型。
+*Shift LE* 改变曲线参数中的前缘位置，不改变形状：曲线参数中点在正值时移到上表面，负值时移到下表面（图 10）。翼型上、下表面在参数上相接的前缘线随之移动。它适用于几何前缘与参数前缘不一致的翼型，例如下垂或旋转后的翼型。
 
-![图 8. Shift LE](images/Airfoils_shiftle.png "图 8. Shift LE")
+![图 10. Shift LE](images/Airfoils_shiftle.png "图 10. Shift LE")
 
-*图 8. 三种 Shift LE 下 NACA 2412 曲线参数中点的位置。*
+*图 10. 三种 Shift LE 下 NACA 2412 曲线参数中点的位置。*
 
 <a id="closure"></a>
 ## 封闭
 
 封闭操作剪切一个或两个表面，使边缘成为厚度 *T* 的平端面：可以打开尖缘，或用 T 0 闭合钝缘。
 
-后缘处（图 9），*SKEW LOWER* 剪切下表面，*SKEW UPPER* 剪切上表面，*SKEW BOTH* 各剪切一半；变化从前缘的零沿弦线性增加。*EXTRAPOLATE* 则沿两表面后缘方向延长，直到间距为 T；它增加翼型长度，不改变原后缘之前的部分，仅在两表面会聚时起作用，可将钝后缘闭合为一点。
+后缘处（图 11），*SKEW LOWER* 剪切下表面，*SKEW UPPER* 剪切上表面，*SKEW BOTH* 各剪切一半；变化从前缘的零沿弦线性增加。*EXTRAPOLATE* 则沿两表面后缘方向延长，直到间距为 T；它增加翼型长度，不改变原后缘之前的部分，仅在两表面会聚时起作用，可将钝后缘闭合为一点。
 
-![图 9. 后缘封闭](images/Airfoils_teclose.png "图 9. 后缘封闭")
+![图 11. 后缘封闭](images/Airfoils_teclose.png "图 11. 后缘封闭")
 
-*图 9. NACA 2412 后段的后缘封闭，虚线为原形。EXTRAPOLATE 使用已在厚度 0.03 处截断的同一翼型，并闭合到 T 0。*
+*图 11. NACA 2412 后段的后缘封闭，虚线为原形。EXTRAPOLATE 使用已在厚度 0.03 处截断的同一翼型，并闭合到 T 0。*
 
-前缘处（图 10），剪切从后缘的零开始增加，将前缘打开为高度 T 的平端面。
+前缘处（图 12），剪切从后缘的零开始增加，将前缘打开为高度 T 的平端面。
 
-![图 10. 前缘封闭](images/Airfoils_leclose.png "图 10. 前缘封闭")
+![图 12. 前缘封闭](images/Airfoils_leclose.png "图 12. 前缘封闭")
 
-*图 10. NACA 2412 前段的前缘封闭，虚线为原形。*
+*图 12. NACA 2412 前段的前缘封闭，虚线为原形。*
 
 <a id="trim"></a>
 ## 裁切
 
-裁切截去边缘并留下平端面（图 11）。*X* 按距边缘的指定距离裁切，*THICK* 在翼型厚度为 T 的位置裁切。Chord 参数不变，因此裁切后的翼型实际长度小于其弦长参数。
+裁切截去边缘并留下平端面（图 13）。*X* 按距边缘的指定距离裁切，*THICK* 在翼型厚度为 T 的位置裁切。Chord 参数不变，因此裁切后的翼型实际长度小于其弦长参数。
 
-![图 11. 裁切](images/Airfoils_trim.png "图 11. 裁切")
+![图 13. 裁切](images/Airfoils_trim.png "图 13. 裁切")
 
-*图 11. NACA 2412 的前后缘裁切，虚线为原形。*
+*图 13. NACA 2412 的前后缘裁切，虚线为原形。*
 
 <a id="plain-flap"></a>
 ## 简单襟翼
 
-*PLAIN* 将翼型后部作为简单襟翼偏转（图 12）。铰链距后缘 *X*（襟翼弦长，Abs 或 Rel），高度位于该处翼型厚度的 *Y/T*，0 为下表面，1 为上表面。*Deflection* 单位为度，正值使后缘向下。襟翼偏向的一侧形成尖角，另一侧形成绕铰链的圆弧，使曲面保持封闭。
+*PLAIN* 将翼型后部作为简单襟翼偏转（图 14）。铰链距后缘 *X*（襟翼弦长，Abs 或 Rel），高度位于该处翼型厚度的 *Y/T*，0 为下表面，1 为上表面。*Deflection* 单位为度，正值使后缘向下。襟翼偏向的一侧形成尖角，另一侧形成绕铰链的圆弧，使曲面保持封闭。
 
 此功能适用于 Wing、Propeller 和旋转体。
 
-![图 12. 简单襟翼](images/Airfoils_flap.png "图 12. 简单襟翼")
+![图 14. 简单襟翼](images/Airfoils_flap.png "图 14. 简单襟翼")
 
-*图 12. NACA 2412 上 X/C 0.25、Y/T 0.5 的简单襟翼，向两侧各偏转 20 度；虚线为未偏转形状。*
+*图 14. NACA 2412 上 X/C 0.25、Y/T 0.5 的简单襟翼，向两侧各偏转 20 度；虚线为未偏转形状。*
 
 <a id="caps"></a>
 ## 端盖
 
-端盖改变钝缘平端面的形状，无论钝缘来自翼型本身、封闭还是裁切（图 13）。*FLAT* 保持平面；*ROUND* 用与两表面相切的圆弧替代；*EDGE* 用相交于一点的两条直线替代；*SHARP* 用相交于一点的两条曲线替代。
+端盖改变钝缘平端面的形状，无论钝缘来自翼型本身、封闭还是裁切（图 15）。*FLAT* 保持平面；*ROUND* 用与两表面相切的圆弧替代；*EDGE* 用相交于一点的两条直线替代；*SHARP* 用相交于一点的两条曲线替代。
 
-![图 13. 端盖](images/Airfoils_caps.png "图 13. 端盖")
+![图 15. 端盖](images/Airfoils_caps.png "图 15. 端盖")
 
-*图 13. 在厚度 0.04 处裁切的 NACA 2412 后缘端盖；虚线为原平端面。*
+*图 15. 在厚度 0.04 处裁切的 NACA 2412 后缘端盖；虚线为原平端面。*
 
-三个参数控制端盖（图 14）：
+三个参数控制端盖（图 16）：
 
 - *Length* 沿弦向拉伸。取 1 时 ROUND 为圆弧，EDGE/SHARP 的尖点位于端面之外半个端面高度处。
 - *Offset* 按端面高度比例横向移动尖端。后缘处正值朝上表面，前缘处正值朝下表面。
 - *Strength* 仅用于 SHARP，控制两条曲线的饱满程度；0 为直线，与 EDGE 相同，1 最饱满。
 
-![图 14. 端盖参数](images/Airfoils_capparms.png "图 14. 端盖参数")
+![图 16. 端盖参数](images/Airfoils_capparms.png "图 16. 端盖参数")
 
-*图 14. 同一后缘上，ROUND 的三种 Length 和三种 Offset，以及 Length 2 时 SHARP 的三种 Strength。*
+*图 16. 同一后缘上，ROUND 的三种 Length 和三种 Offset，以及 Length 2 时 SHARP 的三种 Strength。*
 
 <a id="scripting"></a>
 ## 脚本
@@ -269,3 +306,5 @@ Modify 参数通过 `GetXSecParm` 按名称查找：`Theta`、`Scale`、`DeltaX`
 | Flap X | `TE_Flap_X` | `TE_Flap_X_Chord` | Flap |
 
 襟翼的 Y/T、Deflection 对应 `TE_Flap_Y_Frc`、`TE_Flap_Deflection`（Flap 组）；端盖的 Length、Offset、Strength 对应 `TE_Cap_Length`、`TE_Cap_Offset`、`TE_Cap_Strength`（Cap 组）。除襟翼外，前缘使用相同名称，将 `TE_` 换为 `LE_`。
+
+双凸或楔形翼型的圆钝前缘参数为 `LERadius`（半径与弦长之比）和 `LERadiusType`，后者可选 `LE_RADIUS_KEEP_CREST` 或 `LE_RADIUS_KEEP_ANGLE`。

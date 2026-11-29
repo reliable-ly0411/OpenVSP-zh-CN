@@ -27,6 +27,17 @@ double Sdisk = GrossWeight / DiskLoading;
 Diameter = 2.0 * sqrt( Sdisk / 3.1415926 );
 ```
 
+<a id="building-a-link-in-the-window"></a>
+## 在窗口中建立链接
+
+点击 Add 创建链接；双击名称，或选中后按 Enter、F2，可重命名。
+
+参数有两种加入输入或输出变量的方法：在 Parm Picker 中选择参数，再点击 Add Input Var 或 Add Output Var；或者从任意窗口将参数滑块旁的名称按钮拖到 Input Parms 或 Output Parms 区域。变量使用 Var Name 中的名称；开启 Auto 时，根据旁边选中的容器、组、别名和参数名自动组合。名称已被占用时会给出建议名称。一个链接内，每个参数只能使用一次，作为一个输入或一个输出；其他链接仍可使用同一参数。
+
+双击输入或输出变量可复制其名称到剪贴板，随后粘贴到代码中。
+
+其他支持拖入参数的位置及鼠标、键盘的快捷操作见[鼠标与键盘](MouseKeyboard.md)。
+
 ## 带分号的数学表达式
 
 OpenVSP 会自动把输入和输出变量定义为 `double`，可用常见数学符号构造算术表达式。

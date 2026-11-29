@@ -10,6 +10,7 @@ from collections import Counter
 from html.parser import HTMLParser
 import json
 from pathlib import Path
+import re
 import tempfile
 import unittest
 from urllib.parse import unquote, urlsplit
@@ -186,6 +187,7 @@ class BundledHelpTests(unittest.TestCase):
             "Conformal": ("a-tank-in-a-fuselage", "a-tank-in-a-wing"),
             "Hinge": ("a-folding-wing-tip", "a-sliding-canopy"),
             "NGonMesh": ("title-block-header",),
+            "Human": ("pose", "presets", "joint-angles", "representation", "how-the-body-follows"),
         }
         for page, ids in legacy_ids.items():
             parser = HelpPage((HELP / "html" / (page + ".html")).read_text(encoding="utf-8"))
@@ -193,10 +195,61 @@ class BundledHelpTests(unittest.TestCase):
                 with self.subTest(page=page, anchor=anchor):
                     self.assertEqual(parser.ids[anchor], 1)
 
+    def test_3571_new_help_pages_are_indexed_without_claiming_translation(self):
+        additions = {"CFDMesh", "MdcBod", "MdcFin", "MdcInlet", "MdcProtub",
+                     "MouseKeyboard", "POGS", "ResultsViewer", "VSPAEROResults", "WaveDrag"}
+        localized = set(json.loads((HELP / "localized_pages.json").read_text(encoding="utf-8")))
+        index = (HELP / "index.md").read_text(encoding="utf-8")
+        for name in additions:
+            with self.subTest(page=name):
+                self.assertIn(f"({name}.md)", index)
+                self.assertNotIn(name + ".md", localized)
+                self.assertTrue((HELP / (name + ".md")).is_file())
+                self.assertTrue((HELP / "html" / (name + ".html")).is_file())
+
+    def test_3571_technical_additions_survive_localization(self):
+        required = {
+            "Human": ("HUMAN_REP_MESH", "HUMAN_REP_SURF", "SetHumanPresetPose",
+                      "HUMAN_POSE_FAST", "HUMAN_POSE_ARAP", "FASTIter", "ARAPMaxIter", "ARAPTol",
+                      "TorsoTwist", "TorsoBend", "HeadTilt", "WristDevRt", "HipIERt"),
+            "Airfoils": ("LERadius", "LERadiusType", "LE_RADIUS_KEEP_CREST", "LE_RADIUS_KEEP_ANGLE"),
+            "FuselageStack": ("HAlign", "CapUMinRelFlag", "CapUMinRadiusDim", "CapUMinPowerExp",
+                              "CapUMinHaackC", "CapUMinTruncFlag", "CapUMinShearFlag", "CapUMinScaledFlag",
+                              "NoseOriginXFlag", "NoseOriginYFlag", "NoseOriginZFlag"),
+            "Conformal": ("CapBeforeTrimFlag", "MDC_FIN"),
+            "XSecSkinning": ("CopyXSecCurve", "PasteXSecCurve", "CopyAirfoil", "PasteAirfoil"),
+            "GeometryAnalysis": ("SetGeometryAnalysisFileName", "GetGeometryAnalysisFileName",
+                                 "CompGeomTxtFileFlag", "CompGeomCsvFileFlag", "SliceTxtFileFlag",
+                                 "ProjAreaCsvFileFlag", "MassPropTxtFileFlag"),
+            "SubTab": ("SubSurface_2", "SS_Rectangle_1", "SS_XSecCurve_1", "SS_Close_1"),
+        }
+        for name, tokens in required.items():
+            for extension in (".md", ".html"):
+                path = HELP / (name + extension) if extension == ".md" else HELP / "html" / (name + extension)
+                text = path.read_text(encoding="utf-8")
+                for token in tokens:
+                    with self.subTest(page=path.name, token=token):
+                        self.assertIn(token, text)
+        human = (HELP / "Human.md").read_text(encoding="utf-8")
+        poses = set(re.findall(r"`(HUMAN_PRESET_[A-Z_]+)`", human)) - {"HUMAN_PRESET_POSE"}
+        self.assertEqual(len(poses), 17)
+        self.assertIn("旧版本保存的文件保留原关节角", human)
+        self.assertIn("23. Jacobson", human)
+        self.assertNotIn("Pinocchio", human)
+
+    def test_bundled_image_references_exist(self):
+        for path in sorted((HELP / "html").glob("*.html")):
+            for image in re.findall(r'<img[^>]+src="([^"\n]+)"', path.read_text(encoding="utf-8")):
+                url = urlsplit(image)
+                if url.scheme or url.netloc:
+                    continue
+                with self.subTest(page=path.name, image=image):
+                    self.assertTrue((HELP / unquote(url.path)).is_file(), image)
+
     def test_all_headings_and_fragment_targets(self):
         errors, counts = check_help_anchors(HELP / "html")
         self.assertEqual(errors, [], "\n".join(errors))
-        self.assertGreaterEqual(len(counts), 35, "All localized and upstream help pages must be checked")
+        self.assertGreaterEqual(len(counts), 45, "All localized and upstream help pages must be checked")
         # Keep the original regression cases visible; do not accidentally pass
         # by deleting the contents tables or the two inline geometry links.
         self.assertGreaterEqual(counts["GeometryAnalysis.html"]["fragments"], 22)

@@ -1,0 +1,2211 @@
+{
+  "upstream": "db456f703b28991c9fe269a393a297ef12c030aa",
+  "previous_localized_release": "1bdee8d612f790f82fe41f8326fad1f79b3856ef",
+  "scope": "源码词表检查的新增待审项，含公式、技术标识和控件文字，不是 359 条确认漏译。文件框标题和表头与普通项可重叠；此清单不属于翻译词表或免检名单。",
+  "gui_literals": [
+    {
+      "literal": " holds no Results plot",
+      "source": [
+        "src/gui_and_draw/ResultsViewer.cpp"
+      ]
+    },
+    {
+      "literal": "$C_D$",
+      "source": [
+        "src/gui_and_draw/ParasiteDragScreen.cpp"
+      ]
+    },
+    {
+      "literal": "$C_\\mathrm{P}/R$",
+      "source": [
+        "src/gui_and_draw/PropScreen.cpp"
+      ]
+    },
+    {
+      "literal": "$C_\\mathrm{T}/R$",
+      "source": [
+        "src/gui_and_draw/PropScreen.cpp"
+      ]
+    },
+    {
+      "literal": "$C_f$ (1e-3)",
+      "source": [
+        "src/gui_and_draw/ParasiteDragScreen.cpp"
+      ]
+    },
+    {
+      "literal": "$C_{D_0,\\mathrm{w}}$",
+      "source": [
+        "src/gui_and_draw/WaveDragScreen.cpp"
+      ]
+    },
+    {
+      "literal": "$L_\\mathrm{ref}$ (ft)",
+      "source": [
+        "src/gui_and_draw/ParasiteDragScreen.cpp"
+      ]
+    },
+    {
+      "literal": "$N_X$",
+      "source": [
+        "src/gui_and_draw/ManageMeasureScreen.cpp"
+      ]
+    },
+    {
+      "literal": "$N_Y$",
+      "source": [
+        "src/gui_and_draw/ManageMeasureScreen.cpp"
+      ]
+    },
+    {
+      "literal": "$N_Z$",
+      "source": [
+        "src/gui_and_draw/ManageMeasureScreen.cpp"
+      ]
+    },
+    {
+      "literal": "$R_\\mathrm{inner}$",
+      "source": [
+        "src/gui_and_draw/StructScreen.cpp"
+      ]
+    },
+    {
+      "literal": "$R_\\mathrm{outer}$",
+      "source": [
+        "src/gui_and_draw/StructScreen.cpp"
+      ]
+    },
+    {
+      "literal": "$S_\\mathrm{wet}$ (ft2)",
+      "source": [
+        "src/gui_and_draw/ParasiteDragScreen.cpp"
+      ]
+    },
+    {
+      "literal": "$\\alpha$",
+      "source": [
+        "src/gui_and_draw/StructScreen.cpp"
+      ]
+    },
+    {
+      "literal": "$\\eta$",
+      "source": [
+        "src/gui_and_draw/GearScreen.cpp",
+        "src/gui_and_draw/RoutingScreen.cpp",
+        "src/gui_and_draw/ScreenBase.cpp"
+      ]
+    },
+    {
+      "literal": "$\\eta$MN",
+      "source": [
+        "src/gui_and_draw/GearScreen.cpp",
+        "src/gui_and_draw/RoutingScreen.cpp",
+        "src/gui_and_draw/ScreenBase.cpp"
+      ]
+    },
+    {
+      "literal": "$\\nu$",
+      "source": [
+        "src/gui_and_draw/StructScreen.cpp"
+      ]
+    },
+    {
+      "literal": "$\\psi$ Ref",
+      "source": [
+        "src/gui_and_draw/PropScreen.cpp"
+      ]
+    },
+    {
+      "literal": "$\\rho$",
+      "source": [
+        "src/gui_and_draw/StructScreen.cpp"
+      ]
+    },
+    {
+      "literal": "$\\sigma$",
+      "source": [
+        "src/gui_and_draw/PropScreen.cpp"
+      ]
+    },
+    {
+      "literal": "$\\sigma_\\mathrm{P}$",
+      "source": [
+        "src/gui_and_draw/PropScreen.cpp"
+      ]
+    },
+    {
+      "literal": "$\\sigma_\\mathrm{T}$",
+      "source": [
+        "src/gui_and_draw/PropScreen.cpp"
+      ]
+    },
+    {
+      "literal": "$\\theta$",
+      "source": [
+        "src/gui_and_draw/StructScreen.cpp"
+      ]
+    },
+    {
+      "literal": "$\\theta_X^+$",
+      "source": [
+        "src/gui_and_draw/GeometryAnalysisScreen.cpp"
+      ]
+    },
+    {
+      "literal": "$\\theta_X^-$",
+      "source": [
+        "src/gui_and_draw/GeometryAnalysisScreen.cpp"
+      ]
+    },
+    {
+      "literal": "$\\theta_Y^+$",
+      "source": [
+        "src/gui_and_draw/GeometryAnalysisScreen.cpp"
+      ]
+    },
+    {
+      "literal": "$\\theta_Y^-$",
+      "source": [
+        "src/gui_and_draw/GeometryAnalysisScreen.cpp"
+      ]
+    },
+    {
+      "literal": "$\\theta_Z^+$",
+      "source": [
+        "src/gui_and_draw/GeometryAnalysisScreen.cpp"
+      ]
+    },
+    {
+      "literal": "$\\theta_Z^-$",
+      "source": [
+        "src/gui_and_draw/GeometryAnalysisScreen.cpp"
+      ]
+    },
+    {
+      "literal": "$r_0$",
+      "source": [
+        "src/gui_and_draw/PropScreen.cpp"
+      ]
+    },
+    {
+      "literal": "$r_\\mathrm{flap}/R$",
+      "source": [
+        "src/gui_and_draw/AuxiliaryGeomScreen.cpp"
+      ]
+    },
+    {
+      "literal": "%s %s.  No preferences were changed.",
+      "source": [
+        "src/gui_and_draw/PreferencesScreen.cpp"
+      ]
+    },
+    {
+      "literal": "0.2 deg/point",
+      "source": [
+        "src/gui_and_draw/PreferencesScreen.cpp"
+      ]
+    },
+    {
+      "literal": "0.3 deg/point",
+      "source": [
+        "src/gui_and_draw/PreferencesScreen.cpp"
+      ]
+    },
+    {
+      "literal": "0.4 deg/point",
+      "source": [
+        "src/gui_and_draw/PreferencesScreen.cpp"
+      ]
+    },
+    {
+      "literal": "0.6 deg/point",
+      "source": [
+        "src/gui_and_draw/PreferencesScreen.cpp"
+      ]
+    },
+    {
+      "literal": "1 Series",
+      "source": [
+        "src/gui_and_draw/MdcFinScreen.cpp"
+      ]
+    },
+    {
+      "literal": "100% of view",
+      "source": [
+        "src/gui_and_draw/PreferencesScreen.cpp"
+      ]
+    },
+    {
+      "literal": "2DSIDE",
+      "source": [
+        "src/gui_and_draw/MdcInletScreen.cpp"
+      ]
+    },
+    {
+      "literal": "2DTOP",
+      "source": [
+        "src/gui_and_draw/MdcInletScreen.cpp"
+      ]
+    },
+    {
+      "literal": "3D Device",
+      "source": [
+        "src/gui_and_draw/PreferencesScreen.cpp"
+      ]
+    },
+    {
+      "literal": "3D View",
+      "source": [
+        "src/gui_and_draw/PreferencesScreen.cpp"
+      ]
+    },
+    {
+      "literal": "4 Digit",
+      "source": [
+        "src/gui_and_draw/MdcFinScreen.cpp"
+      ]
+    },
+    {
+      "literal": "5 Digit",
+      "source": [
+        "src/gui_and_draw/MdcFinScreen.cpp"
+      ]
+    },
+    {
+      "literal": "6 Series",
+      "source": [
+        "src/gui_and_draw/MdcFinScreen.cpp"
+      ]
+    },
+    {
+      "literal": "60% of view",
+      "source": [
+        "src/gui_and_draw/PreferencesScreen.cpp"
+      ]
+    },
+    {
+      "literal": "75% of view",
+      "source": [
+        "src/gui_and_draw/PreferencesScreen.cpp"
+      ]
+    },
+    {
+      "literal": "90% of view",
+      "source": [
+        "src/gui_and_draw/PreferencesScreen.cpp"
+      ]
+    },
+    {
+      "literal": "ARAP",
+      "source": [
+        "src/gui_and_draw/HumanGeomScreen.cpp"
+      ]
+    },
+    {
+      "literal": "ARAP It.",
+      "source": [
+        "src/gui_and_draw/HumanGeomScreen.cpp"
+      ]
+    },
+    {
+      "literal": "ARAP Tol",
+      "source": [
+        "src/gui_and_draw/HumanGeomScreen.cpp"
+      ]
+    },
+    {
+      "literal": "ARC",
+      "source": [
+        "src/gui_and_draw/MdcFinScreen.cpp"
+      ]
+    },
+    {
+      "literal": "AXI",
+      "source": [
+        "src/gui_and_draw/MdcInletScreen.cpp"
+      ]
+    },
+    {
+      "literal": "AXIBOD",
+      "source": [
+        "src/gui_and_draw/MdcBodScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Across Results",
+      "source": [
+        "src/gui_and_draw/ResultsViewer.cpp"
+      ]
+    },
+    {
+      "literal": "Action",
+      "source": [
+        "src/gui_and_draw/PreferencesScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Aft Body",
+      "source": [
+        "src/gui_and_draw/MdcBodScreen.cpp"
+      ]
+    },
+    {
+      "literal": "After 2 points",
+      "source": [
+        "src/gui_and_draw/PreferencesScreen.cpp"
+      ]
+    },
+    {
+      "literal": "After 4 points",
+      "source": [
+        "src/gui_and_draw/PreferencesScreen.cpp"
+      ]
+    },
+    {
+      "literal": "After 8 points",
+      "source": [
+        "src/gui_and_draw/PreferencesScreen.cpp"
+      ]
+    },
+    {
+      "literal": "All Bindings",
+      "source": [
+        "src/gui_and_draw/PreferencesScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Alt + Left",
+      "source": [
+        "src/gui_and_draw/PreferencesScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Anywhere",
+      "source": [
+        "src/gui_and_draw/PreferencesScreen.cpp"
+      ]
+    },
+    {
+      "literal": "As bound",
+      "source": [
+        "src/gui_and_draw/PreferencesScreen.cpp"
+      ]
+    },
+    {
+      "literal": "At once (no clicks while moving)",
+      "source": [
+        "src/gui_and_draw/PreferencesScreen.cpp"
+      ]
+    },
+    {
+      "literal": "At pointer",
+      "source": [
+        "src/gui_and_draw/PreferencesScreen.cpp"
+      ]
+    },
+    {
+      "literal": "At press point",
+      "source": [
+        "src/gui_and_draw/PreferencesScreen.cpp"
+      ]
+    },
+    {
+      "literal": "At view center",
+      "source": [
+        "src/gui_and_draw/PreferencesScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Automatic $r_\\mathrm{flap}/R$",
+      "source": [
+        "src/gui_and_draw/AuxiliaryGeomScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Axes",
+      "source": [
+        "src/gui_and_draw/ResultsViewer.cpp"
+      ]
+    },
+    {
+      "literal": "BLOCK",
+      "source": [
+        "src/gui_and_draw/MdcProtubScreen.cpp"
+      ]
+    },
+    {
+      "literal": "BNOSE",
+      "source": [
+        "src/gui_and_draw/MdcBodScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Ball",
+      "source": [
+        "src/gui_and_draw/PreferencesScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Base",
+      "source": [
+        "src/gui_and_draw/MdcBodScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Best",
+      "source": [
+        "src/gui_and_draw/ResultsPlotCanvas.cpp"
+      ]
+    },
+    {
+      "literal": "Bindings: the first that fits a press acts",
+      "source": [
+        "src/gui_and_draw/PreferencesScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Bury Root",
+      "source": [
+        "src/gui_and_draw/MdcFinScreen.cpp",
+        "src/gui_and_draw/MdcInletScreen.cpp",
+        "src/gui_and_draw/MdcProtubScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Button",
+      "source": [
+        "src/gui_and_draw/PreferencesScreen.cpp"
+      ]
+    },
+    {
+      "literal": "By distance",
+      "source": [
+        "src/gui_and_draw/PreferencesScreen.cpp"
+      ]
+    },
+    {
+      "literal": "By scroll amount",
+      "source": [
+        "src/gui_and_draw/PreferencesScreen.cpp"
+      ]
+    },
+    {
+      "literal": "CFOC",
+      "source": [
+        "src/gui_and_draw/MdcFinScreen.cpp"
+      ]
+    },
+    {
+      "literal": "CHORD",
+      "source": [
+        "src/gui_and_draw/MdcFinScreen.cpp"
+      ]
+    },
+    {
+      "literal": "CONE",
+      "source": [
+        "src/gui_and_draw/MdcBodScreen.cpp"
+      ]
+    },
+    {
+      "literal": "COVER",
+      "source": [
+        "src/gui_and_draw/MdcInletScreen.cpp"
+      ]
+    },
+    {
+      "literal": "CRAWLING",
+      "source": [
+        "src/gui_and_draw/HumanGeomScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Captive Windows",
+      "source": [
+        "src/gui_and_draw/PreferencesScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Centerbody",
+      "source": [
+        "src/gui_and_draw/MdcBodScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Check All",
+      "source": [
+        "src/gui_and_draw/ResultsChooserScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Check None",
+      "source": [
+        "src/gui_and_draw/ResultsChooserScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Choose...",
+      "source": [
+        "src/gui_and_draw/ResultsViewer.cpp"
+      ]
+    },
+    {
+      "literal": "Chosen",
+      "source": [
+        "src/gui_and_draw/ResultsViewer.cpp"
+      ]
+    },
+    {
+      "literal": "Circular Arcs",
+      "source": [
+        "src/gui_and_draw/AuxiliaryGeomScreen.cpp",
+        "src/gui_and_draw/BORScreen.cpp",
+        "src/gui_and_draw/FeaPartEditScreen.cpp",
+        "src/gui_and_draw/ScreenBase.cpp"
+      ]
+    },
+    {
+      "literal": "Classic, per event",
+      "source": [
+        "src/gui_and_draw/PreferencesScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Click",
+      "source": [
+        "src/gui_and_draw/PreferencesScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Close",
+      "source": [
+        "src/gui_and_draw/PreferencesScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Columns",
+      "source": [
+        "src/gui_and_draw/ResultsViewer.cpp"
+      ]
+    },
+    {
+      "literal": "Convert to Wing",
+      "source": [
+        "src/gui_and_draw/MdcFinScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Copy Curve",
+      "source": [
+        "src/gui_and_draw/ScreenBase.cpp"
+      ]
+    },
+    {
+      "literal": "Could not open ",
+      "source": [
+        "src/gui_and_draw/MainVSPScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Crest",
+      "source": [
+        "src/gui_and_draw/ScreenBase.cpp"
+      ]
+    },
+    {
+      "literal": "DAFT",
+      "source": [
+        "src/gui_and_draw/MdcBodScreen.cpp"
+      ]
+    },
+    {
+      "literal": "DCENTR",
+      "source": [
+        "src/gui_and_draw/MdcBodScreen.cpp"
+      ]
+    },
+    {
+      "literal": "DEXIT",
+      "source": [
+        "src/gui_and_draw/MdcBodScreen.cpp"
+      ]
+    },
+    {
+      "literal": "DNOSE",
+      "source": [
+        "src/gui_and_draw/MdcBodScreen.cpp"
+      ]
+    },
+    {
+      "literal": "DRIVER",
+      "source": [
+        "src/gui_and_draw/HumanGeomScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Defaults",
+      "source": [
+        "src/gui_and_draw/PreferencesScreen.cpp"
+      ]
+    },
+    {
+      "literal": "DeleteSelected",
+      "source": [
+        "src/gui_and_draw/UserParmScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Diverter",
+      "source": [
+        "src/gui_and_draw/MdcInletScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Docked",
+      "source": [
+        "src/gui_and_draw/PreferencesScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Down zooms in",
+      "source": [
+        "src/gui_and_draw/PreferencesScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Down zooms out",
+      "source": [
+        "src/gui_and_draw/PreferencesScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Drag Direction",
+      "source": [
+        "src/gui_and_draw/PreferencesScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Drag Starts",
+      "source": [
+        "src/gui_and_draw/PreferencesScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Drag Step",
+      "source": [
+        "src/gui_and_draw/PreferencesScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Drag Zooms",
+      "source": [
+        "src/gui_and_draw/PreferencesScreen.cpp"
+      ]
+    },
+    {
+      "literal": "EAFT",
+      "source": [
+        "src/gui_and_draw/MdcBodScreen.cpp"
+      ]
+    },
+    {
+      "literal": "ECENTR",
+      "source": [
+        "src/gui_and_draw/MdcBodScreen.cpp"
+      ]
+    },
+    {
+      "literal": "ELLBOD",
+      "source": [
+        "src/gui_and_draw/MdcBodScreen.cpp"
+      ]
+    },
+    {
+      "literal": "ENOSE",
+      "source": [
+        "src/gui_and_draw/MdcBodScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Edit/Copy (Ctrl)",
+      "source": [
+        "src/gui_and_draw/MainVSPScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Edit/Cut (Ctrl)",
+      "source": [
+        "src/gui_and_draw/MainVSPScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Edit/Paste (Ctrl)",
+      "source": [
+        "src/gui_and_draw/MainVSPScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Either",
+      "source": [
+        "src/gui_and_draw/PreferencesScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Elevation ($\\gamma_\\mathrm{c}$)",
+      "source": [
+        "src/gui_and_draw/AuxiliaryGeomScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Elevation ($\\gamma_\\mathrm{s}$)",
+      "source": [
+        "src/gui_and_draw/AuxiliaryGeomScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Export Plotted Data",
+      "source": [
+        "src/gui_and_draw/ResultsViewer.cpp"
+      ]
+    },
+    {
+      "literal": "Extrapolate",
+      "source": [
+        "src/gui_and_draw/MdcFinScreen.cpp"
+      ]
+    },
+    {
+      "literal": "FAIRING",
+      "source": [
+        "src/gui_and_draw/MdcProtubScreen.cpp"
+      ]
+    },
+    {
+      "literal": "FAST",
+      "source": [
+        "src/gui_and_draw/HumanGeomScreen.cpp"
+      ]
+    },
+    {
+      "literal": "FAST It.",
+      "source": [
+        "src/gui_and_draw/HumanGeomScreen.cpp"
+      ]
+    },
+    {
+      "literal": "FORWARD REACH",
+      "source": [
+        "src/gui_and_draw/HumanGeomScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Fast",
+      "source": [
+        "src/gui_and_draw/PreferencesScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Fin Set",
+      "source": [
+        "src/gui_and_draw/MdcFinScreen.cpp"
+      ]
+    },
+    {
+      "literal": "First",
+      "source": [
+        "src/gui_and_draw/ResultsViewer.cpp"
+      ]
+    },
+    {
+      "literal": "Fixed per notch",
+      "source": [
+        "src/gui_and_draw/PreferencesScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Floating",
+      "source": [
+        "src/gui_and_draw/PreferencesScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Forward zooms in",
+      "source": [
+        "src/gui_and_draw/PreferencesScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Forward zooms out",
+      "source": [
+        "src/gui_and_draw/PreferencesScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Free Windows",
+      "source": [
+        "src/gui_and_draw/PreferencesScreen.cpp"
+      ]
+    },
+    {
+      "literal": "G0",
+      "source": [
+        "src/gui_and_draw/CurveEditScreen.cpp",
+        "src/gui_and_draw/GuiDevice.cpp"
+      ]
+    },
+    {
+      "literal": "GAM",
+      "source": [
+        "src/gui_and_draw/MdcFinScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Generic Rocket",
+      "source": [
+        "src/gui_and_draw/MdcBodScreen.cpp",
+        "src/gui_and_draw/MdcInletScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Generic Rocket Fins",
+      "source": [
+        "src/gui_and_draw/MdcFinScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Generic Rocket Strakes",
+      "source": [
+        "src/gui_and_draw/MdcFinScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Go on with the other button",
+      "source": [
+        "src/gui_and_draw/PreferencesScreen.cpp"
+      ]
+    },
+    {
+      "literal": "H Align",
+      "source": [
+        "src/gui_and_draw/StackScreen.cpp"
+      ]
+    },
+    {
+      "literal": "H(",
+      "source": [
+        "src/gui_and_draw/MdcInletScreen.cpp"
+      ]
+    },
+    {
+      "literal": "HAACK",
+      "source": [
+        "src/gui_and_draw/MdcBodScreen.cpp"
+      ]
+    },
+    {
+      "literal": "HCYL",
+      "source": [
+        "src/gui_and_draw/MdcProtubScreen.cpp"
+      ]
+    },
+    {
+      "literal": "HDIV",
+      "source": [
+        "src/gui_and_draw/MdcInletScreen.cpp"
+      ]
+    },
+    {
+      "literal": "HEX",
+      "source": [
+        "src/gui_and_draw/MdcFinScreen.cpp"
+      ]
+    },
+    {
+      "literal": "HEX and ARC",
+      "source": [
+        "src/gui_and_draw/MdcFinScreen.cpp"
+      ]
+    },
+    {
+      "literal": "HPROT",
+      "source": [
+        "src/gui_and_draw/MdcProtubScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Held Key",
+      "source": [
+        "src/gui_and_draw/PreferencesScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Hip IE",
+      "source": [
+        "src/gui_and_draw/HumanGeomScreen.cpp"
+      ]
+    },
+    {
+      "literal": "INTYPE",
+      "source": [
+        "src/gui_and_draw/MdcInletScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Inclination ($\\phi_\\mathrm{s}$)",
+      "source": [
+        "src/gui_and_draw/AuxiliaryGeomScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Incremental ($\\lambda_\\mathrm{s}$)",
+      "source": [
+        "src/gui_and_draw/AuxiliaryGeomScreen.cpp"
+      ]
+    },
+    {
+      "literal": "KARMAN",
+      "source": [
+        "src/gui_and_draw/MdcBodScreen.cpp"
+      ]
+    },
+    {
+      "literal": "KNEELING",
+      "source": [
+        "src/gui_and_draw/HumanGeomScreen.cpp"
+      ]
+    },
+    {
+      "literal": "KNEELING ONE KNEE",
+      "source": [
+        "src/gui_and_draw/HumanGeomScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Keep",
+      "source": [
+        "src/gui_and_draw/ScreenBase.cpp"
+      ]
+    },
+    {
+      "literal": "Keep Angle",
+      "source": [
+        "src/gui_and_draw/MdcFinScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Keep Crest",
+      "source": [
+        "src/gui_and_draw/MdcFinScreen.cpp"
+      ]
+    },
+    {
+      "literal": "LAFT",
+      "source": [
+        "src/gui_and_draw/MdcBodScreen.cpp"
+      ]
+    },
+    {
+      "literal": "LCENTR",
+      "source": [
+        "src/gui_and_draw/MdcBodScreen.cpp"
+      ]
+    },
+    {
+      "literal": "LDIV",
+      "source": [
+        "src/gui_and_draw/MdcInletScreen.cpp"
+      ]
+    },
+    {
+      "literal": "LE By",
+      "source": [
+        "src/gui_and_draw/MdcFinScreen.cpp"
+      ]
+    },
+    {
+      "literal": "LE Rad/C",
+      "source": [
+        "src/gui_and_draw/ScreenBase.cpp"
+      ]
+    },
+    {
+      "literal": "LER",
+      "source": [
+        "src/gui_and_draw/MdcFinScreen.cpp"
+      ]
+    },
+    {
+      "literal": "LER Type",
+      "source": [
+        "src/gui_and_draw/MdcFinScreen.cpp"
+      ]
+    },
+    {
+      "literal": "LFLATU",
+      "source": [
+        "src/gui_and_draw/MdcFinScreen.cpp"
+      ]
+    },
+    {
+      "literal": "LMAXU",
+      "source": [
+        "src/gui_and_draw/MdcFinScreen.cpp"
+      ]
+    },
+    {
+      "literal": "LNOSE",
+      "source": [
+        "src/gui_and_draw/MdcBodScreen.cpp"
+      ]
+    },
+    {
+      "literal": "LPROT",
+      "source": [
+        "src/gui_and_draw/MdcProtubScreen.cpp"
+      ]
+    },
+    {
+      "literal": "LUG",
+      "source": [
+        "src/gui_and_draw/MdcProtubScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Large",
+      "source": [
+        "src/gui_and_draw/PreferencesScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Large Lug",
+      "source": [
+        "src/gui_and_draw/MdcProtubScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Last",
+      "source": [
+        "src/gui_and_draw/ResultsViewer.cpp"
+      ]
+    },
+    {
+      "literal": "Legend:",
+      "source": [
+        "src/gui_and_draw/WaveDragScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Limbs",
+      "source": [
+        "src/gui_and_draw/HumanGeomScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Load Preferences",
+      "source": [
+        "src/gui_and_draw/PreferencesScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Load Results Plot",
+      "source": [
+        "src/gui_and_draw/ResultsViewer.cpp"
+      ]
+    },
+    {
+      "literal": "Load...",
+      "source": [
+        "src/gui_and_draw/PreferencesScreen.cpp",
+        "src/gui_and_draw/ResultsViewer.cpp"
+      ]
+    },
+    {
+      "literal": "Log X",
+      "source": [
+        "src/gui_and_draw/ResultsViewer.cpp"
+      ]
+    },
+    {
+      "literal": "Log Y",
+      "source": [
+        "src/gui_and_draw/ResultsViewer.cpp"
+      ]
+    },
+    {
+      "literal": "Lower Left",
+      "source": [
+        "src/gui_and_draw/ResultsPlotCanvas.cpp"
+      ]
+    },
+    {
+      "literal": "Lower Right",
+      "source": [
+        "src/gui_and_draw/ResultsPlotCanvas.cpp"
+      ]
+    },
+    {
+      "literal": "Main Window",
+      "source": [
+        "src/gui_and_draw/PreferencesScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Matrix",
+      "source": [
+        "src/gui_and_draw/ResultsViewer.cpp"
+      ]
+    },
+    {
+      "literal": "Medium Lug",
+      "source": [
+        "src/gui_and_draw/MdcProtubScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Member ",
+      "source": [
+        "src/gui_and_draw/MdcProtubScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Middle button",
+      "source": [
+        "src/gui_and_draw/PreferencesScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Modified 4 Digit",
+      "source": [
+        "src/gui_and_draw/MdcFinScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Modified 5 Digit",
+      "source": [
+        "src/gui_and_draw/MdcFinScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Mouse Buttons",
+      "source": [
+        "src/gui_and_draw/PreferencesScreen.cpp"
+      ]
+    },
+    {
+      "literal": "NACA",
+      "source": [
+        "src/gui_and_draw/MdcFinScreen.cpp"
+      ]
+    },
+    {
+      "literal": "NACADES",
+      "source": [
+        "src/gui_and_draw/MdcFinScreen.cpp"
+      ]
+    },
+    {
+      "literal": "NACAFLAT",
+      "source": [
+        "src/gui_and_draw/MdcFinScreen.cpp"
+      ]
+    },
+    {
+      "literal": "NACAMEAN",
+      "source": [
+        "src/gui_and_draw/MdcFinScreen.cpp"
+      ]
+    },
+    {
+      "literal": "NACAMOD",
+      "source": [
+        "src/gui_and_draw/MdcFinScreen.cpp"
+      ]
+    },
+    {
+      "literal": "NACASEA",
+      "source": [
+        "src/gui_and_draw/MdcFinScreen.cpp"
+      ]
+    },
+    {
+      "literal": "NACASER",
+      "source": [
+        "src/gui_and_draw/MdcFinScreen.cpp"
+      ]
+    },
+    {
+      "literal": "NACAXMAX",
+      "source": [
+        "src/gui_and_draw/MdcFinScreen.cpp"
+      ]
+    },
+    {
+      "literal": "NAMELIST",
+      "source": [
+        "src/gui_and_draw/MdcBodScreen.cpp"
+      ]
+    },
+    {
+      "literal": "NBP ISS",
+      "source": [
+        "src/gui_and_draw/HumanGeomScreen.cpp"
+      ]
+    },
+    {
+      "literal": "NBP SKYLAB",
+      "source": [
+        "src/gui_and_draw/HumanGeomScreen.cpp"
+      ]
+    },
+    {
+      "literal": "NIN",
+      "source": [
+        "src/gui_and_draw/MdcInletScreen.cpp"
+      ]
+    },
+    {
+      "literal": "NLOC",
+      "source": [
+        "src/gui_and_draw/MdcProtubScreen.cpp"
+      ]
+    },
+    {
+      "literal": "NPANEL",
+      "source": [
+        "src/gui_and_draw/MdcFinScreen.cpp"
+      ]
+    },
+    {
+      "literal": "NSPAN",
+      "source": [
+        "src/gui_and_draw/MdcFinScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Newest",
+      "source": [
+        "src/gui_and_draw/ResultsViewer.cpp"
+      ]
+    },
+    {
+      "literal": "Newest Only",
+      "source": [
+        "src/gui_and_draw/VSPAEROPlotScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Nickname",
+      "source": [
+        "src/gui_and_draw/ResultsViewer.cpp"
+      ]
+    },
+    {
+      "literal": "Nose at Origin:",
+      "source": [
+        "src/gui_and_draw/FuselageScreen.cpp",
+        "src/gui_and_draw/StackScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Nose's size (DCENTR = DNOSE)",
+      "source": [
+        "src/gui_and_draw/MdcBodScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Not offered",
+      "source": [
+        "src/gui_and_draw/PreferencesScreen.cpp"
+      ]
+    },
+    {
+      "literal": "OGIVE",
+      "source": [
+        "src/gui_and_draw/MdcBodScreen.cpp"
+      ]
+    },
+    {
+      "literal": "OPROT",
+      "source": [
+        "src/gui_and_draw/MdcProtubScreen.cpp"
+      ]
+    },
+    {
+      "literal": "OVERHEAD REACH",
+      "source": [
+        "src/gui_and_draw/HumanGeomScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Offered first",
+      "source": [
+        "src/gui_and_draw/PreferencesScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Ogive",
+      "source": [
+        "src/gui_and_draw/ScreenBase.cpp"
+      ]
+    },
+    {
+      "literal": "Ogive Surf",
+      "source": [
+        "src/gui_and_draw/ScreenBase.cpp"
+      ]
+    },
+    {
+      "literal": "On background",
+      "source": [
+        "src/gui_and_draw/PreferencesScreen.cpp"
+      ]
+    },
+    {
+      "literal": "On geometry",
+      "source": [
+        "src/gui_and_draw/PreferencesScreen.cpp"
+      ]
+    },
+    {
+      "literal": "OpenVSP Classic",
+      "source": [
+        "src/gui_and_draw/PreferencesScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Other Buttons",
+      "source": [
+        "src/gui_and_draw/PreferencesScreen.cpp"
+      ]
+    },
+    {
+      "literal": "PASSENGER",
+      "source": [
+        "src/gui_and_draw/HumanGeomScreen.cpp"
+      ]
+    },
+    {
+      "literal": "PHI",
+      "source": [
+        "src/gui_and_draw/MdcInletScreen.cpp"
+      ]
+    },
+    {
+      "literal": "PHI given",
+      "source": [
+        "src/gui_and_draw/MdcInletScreen.cpp"
+      ]
+    },
+    {
+      "literal": "PHIF",
+      "source": [
+        "src/gui_and_draw/MdcFinScreen.cpp"
+      ]
+    },
+    {
+      "literal": "PHIF given",
+      "source": [
+        "src/gui_and_draw/MdcFinScreen.cpp"
+      ]
+    },
+    {
+      "literal": "PHIPRO",
+      "source": [
+        "src/gui_and_draw/MdcProtubScreen.cpp"
+      ]
+    },
+    {
+      "literal": "PHIPRO given",
+      "source": [
+        "src/gui_and_draw/MdcProtubScreen.cpp"
+      ]
+    },
+    {
+      "literal": "PILOT",
+      "source": [
+        "src/gui_and_draw/HumanGeomScreen.cpp"
+      ]
+    },
+    {
+      "literal": "POWER",
+      "source": [
+        "src/gui_and_draw/MdcBodScreen.cpp"
+      ]
+    },
+    {
+      "literal": "PTYPE",
+      "source": [
+        "src/gui_and_draw/MdcProtubScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Panels",
+      "source": [
+        "src/gui_and_draw/MdcFinScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Parm is already a variable of this link",
+      "source": [
+        "src/gui_and_draw/AdvLinkScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Paste Curve",
+      "source": [
+        "src/gui_and_draw/ScreenBase.cpp"
+      ]
+    },
+    {
+      "literal": "Plan ($\\theta_\\mathrm{s}$)",
+      "source": [
+        "src/gui_and_draw/AuxiliaryGeomScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Planform",
+      "source": [
+        "src/gui_and_draw/MdcFinScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Plot Points",
+      "source": [
+        "src/gui_and_draw/VSPAEROPlotScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Point under cursor",
+      "source": [
+        "src/gui_and_draw/PreferencesScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Power Law",
+      "source": [
+        "src/gui_and_draw/ScreenBase.cpp"
+      ]
+    },
+    {
+      "literal": "Preferences not written to %s",
+      "source": [
+        "src/gui_and_draw/PreferencesScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Protuberance",
+      "source": [
+        "src/gui_and_draw/MdcProtubScreen.cpp"
+      ]
+    },
+    {
+      "literal": "RAMP",
+      "source": [
+        "src/gui_and_draw/MdcInletScreen.cpp"
+      ]
+    },
+    {
+      "literal": "RBODY",
+      "source": [
+        "src/gui_and_draw/MdcFinScreen.cpp",
+        "src/gui_and_draw/MdcInletScreen.cpp",
+        "src/gui_and_draw/MdcProtubScreen.cpp"
+      ]
+    },
+    {
+      "literal": "RECUMBENT",
+      "source": [
+        "src/gui_and_draw/HumanGeomScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Read Airfoil...",
+      "source": [
+        "src/gui_and_draw/MdcFinScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Release One of Two",
+      "source": [
+        "src/gui_and_draw/PreferencesScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Result Order",
+      "source": [
+        "src/gui_and_draw/ResultsViewer.cpp"
+      ]
+    },
+    {
+      "literal": "Revert",
+      "source": [
+        "src/gui_and_draw/PreferencesScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Rotate About",
+      "source": [
+        "src/gui_and_draw/PreferencesScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Rotation center",
+      "source": [
+        "src/gui_and_draw/PreferencesScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Rotatrix",
+      "source": [
+        "src/gui_and_draw/PreferencesScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Rounded Arcball",
+      "source": [
+        "src/gui_and_draw/PreferencesScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Rows",
+      "source": [
+        "src/gui_and_draw/ResultsViewer.cpp"
+      ]
+    },
+    {
+      "literal": "Runs",
+      "source": [
+        "src/gui_and_draw/ResultsViewer.cpp",
+        "src/gui_and_draw/VSPAEROPlotScreen.cpp",
+        "src/gui_and_draw/WaveDragScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Runs to Plot",
+      "source": [
+        "src/gui_and_draw/WaveDragScreen.cpp"
+      ]
+    },
+    {
+      "literal": "SEATED ERECT",
+      "source": [
+        "src/gui_and_draw/HumanGeomScreen.cpp"
+      ]
+    },
+    {
+      "literal": "SECTYP",
+      "source": [
+        "src/gui_and_draw/MdcFinScreen.cpp"
+      ]
+    },
+    {
+      "literal": "SHOE",
+      "source": [
+        "src/gui_and_draw/MdcProtubScreen.cpp"
+      ]
+    },
+    {
+      "literal": "SLPNOS",
+      "source": [
+        "src/gui_and_draw/MdcBodScreen.cpp"
+      ]
+    },
+    {
+      "literal": "SLPTAL",
+      "source": [
+        "src/gui_and_draw/MdcBodScreen.cpp"
+      ]
+    },
+    {
+      "literal": "SPAN",
+      "source": [
+        "src/gui_and_draw/HumanGeomScreen.cpp"
+      ]
+    },
+    {
+      "literal": "SQUATTING",
+      "source": [
+        "src/gui_and_draw/HumanGeomScreen.cpp"
+      ]
+    },
+    {
+      "literal": "SSPAN",
+      "source": [
+        "src/gui_and_draw/MdcFinScreen.cpp"
+      ]
+    },
+    {
+      "literal": "STA",
+      "source": [
+        "src/gui_and_draw/MdcFinScreen.cpp"
+      ]
+    },
+    {
+      "literal": "SURFACE",
+      "source": [
+        "src/gui_and_draw/HumanGeomScreen.cpp"
+      ]
+    },
+    {
+      "literal": "SWEEP",
+      "source": [
+        "src/gui_and_draw/MdcFinScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Save Image",
+      "source": [
+        "src/gui_and_draw/ResultsViewer.cpp"
+      ]
+    },
+    {
+      "literal": "Save Plot Image",
+      "source": [
+        "src/gui_and_draw/ResultsViewer.cpp"
+      ]
+    },
+    {
+      "literal": "Save Preferences",
+      "source": [
+        "src/gui_and_draw/PreferencesScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Save Results Plot",
+      "source": [
+        "src/gui_and_draw/ResultsViewer.cpp"
+      ]
+    },
+    {
+      "literal": "Scaled Rows",
+      "source": [
+        "src/gui_and_draw/ScreenBase.cpp"
+      ]
+    },
+    {
+      "literal": "Scheme",
+      "source": [
+        "src/gui_and_draw/PreferencesScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Screens",
+      "source": [
+        "src/gui_and_draw/PreferencesScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Sears-Haack",
+      "source": [
+        "src/gui_and_draw/ScreenBase.cpp"
+      ]
+    },
+    {
+      "literal": "Segment from Previous Station",
+      "source": [
+        "src/gui_and_draw/MdcFinScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Selected Binding",
+      "source": [
+        "src/gui_and_draw/PreferencesScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Shear",
+      "source": [
+        "src/gui_and_draw/ScreenBase.cpp"
+      ]
+    },
+    {
+      "literal": "Show Sources && Wake Preview",
+      "source": [
+        "src/gui_and_draw/CfdMeshScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Show while rotating",
+      "source": [
+        "src/gui_and_draw/PreferencesScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Side Bend",
+      "source": [
+        "src/gui_and_draw/HumanGeomScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Slow",
+      "source": [
+        "src/gui_and_draw/PreferencesScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Small",
+      "source": [
+        "src/gui_and_draw/PreferencesScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Small Lug",
+      "source": [
+        "src/gui_and_draw/MdcProtubScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Some",
+      "source": [
+        "src/gui_and_draw/PreferencesScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Span Stations",
+      "source": [
+        "src/gui_and_draw/MdcFinScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Speed",
+      "source": [
+        "src/gui_and_draw/PreferencesScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Start Color",
+      "source": [
+        "src/gui_and_draw/MeshScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Start With",
+      "source": [
+        "src/gui_and_draw/PreferencesScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Station",
+      "source": [
+        "src/gui_and_draw/MdcFinScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Station ",
+      "source": [
+        "src/gui_and_draw/MdcInletScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Status",
+      "source": [
+        "src/gui_and_draw/PreferencesScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Stop",
+      "source": [
+        "src/gui_and_draw/PreferencesScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Straight",
+      "source": [
+        "src/gui_and_draw/MdcFinScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Style",
+      "source": [
+        "src/gui_and_draw/ResultsViewer.cpp"
+      ]
+    },
+    {
+      "literal": "Supersonic Arc",
+      "source": [
+        "src/gui_and_draw/MdcFinScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Supersonic Diamond",
+      "source": [
+        "src/gui_and_draw/MdcFinScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Supersonic Hex",
+      "source": [
+        "src/gui_and_draw/MdcFinScreen.cpp"
+      ]
+    },
+    {
+      "literal": "TAFT",
+      "source": [
+        "src/gui_and_draw/MdcBodScreen.cpp"
+      ]
+    },
+    {
+      "literal": "TNOSE",
+      "source": [
+        "src/gui_and_draw/MdcBodScreen.cpp"
+      ]
+    },
+    {
+      "literal": "TRUNC",
+      "source": [
+        "src/gui_and_draw/MdcBodScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Tagged Multi Solid STL (Non-Standard)",
+      "source": [
+        "src/gui_and_draw/CfdMeshScreen.cpp"
+      ]
+    },
+    {
+      "literal": "The MDC_BOD could not be converted.",
+      "source": [
+        "src/gui_and_draw/MdcBodScreen.cpp"
+      ]
+    },
+    {
+      "literal": "The MDC_FIN could not be converted.",
+      "source": [
+        "src/gui_and_draw/MdcFinScreen.cpp"
+      ]
+    },
+    {
+      "literal": "The plot was not written to ",
+      "source": [
+        "src/gui_and_draw/ResultsViewer.cpp"
+      ]
+    },
+    {
+      "literal": "Tilt",
+      "source": [
+        "src/gui_and_draw/HumanGeomScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Tool Picks",
+      "source": [
+        "src/gui_and_draw/PreferencesScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Toolbar",
+      "source": [
+        "src/gui_and_draw/PreferencesScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Torso",
+      "source": [
+        "src/gui_and_draw/HumanGeomScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Trackball",
+      "source": [
+        "src/gui_and_draw/PreferencesScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Trim the Capped Surface",
+      "source": [
+        "src/gui_and_draw/ConformalScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Truncate",
+      "source": [
+        "src/gui_and_draw/ScreenBase.cpp"
+      ]
+    },
+    {
+      "literal": "Try a Press",
+      "source": [
+        "src/gui_and_draw/PreferencesScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Tumbler",
+      "source": [
+        "src/gui_and_draw/PreferencesScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Turntable",
+      "source": [
+        "src/gui_and_draw/PreferencesScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Turntable and Tumbler",
+      "source": [
+        "src/gui_and_draw/PreferencesScreen.cpp"
+      ]
+    },
+    {
+      "literal": "USER",
+      "source": [
+        "src/gui_and_draw/MdcFinScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Up Frac",
+      "source": [
+        "src/gui_and_draw/AuxiliaryGeomScreen.cpp",
+        "src/gui_and_draw/BORScreen.cpp",
+        "src/gui_and_draw/FeaPartEditScreen.cpp",
+        "src/gui_and_draw/ScreenBase.cpp"
+      ]
+    },
+    {
+      "literal": "Upper Left",
+      "source": [
+        "src/gui_and_draw/ResultsPlotCanvas.cpp"
+      ]
+    },
+    {
+      "literal": "Upper Right",
+      "source": [
+        "src/gui_and_draw/ResultsPlotCanvas.cpp"
+      ]
+    },
+    {
+      "literal": "Use This Press for the Selected Binding",
+      "source": [
+        "src/gui_and_draw/PreferencesScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Use when present",
+      "source": [
+        "src/gui_and_draw/PreferencesScreen.cpp"
+      ]
+    },
+    {
+      "literal": "VCYL",
+      "source": [
+        "src/gui_and_draw/MdcProtubScreen.cpp"
+      ]
+    },
+    {
+      "literal": "VSPAERO Runs to Plot",
+      "source": [
+        "src/gui_and_draw/VSPAEROPlotScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Von Karman",
+      "source": [
+        "src/gui_and_draw/ScreenBase.cpp"
+      ]
+    },
+    {
+      "literal": "W(",
+      "source": [
+        "src/gui_and_draw/MdcInletScreen.cpp"
+      ]
+    },
+    {
+      "literal": "WAFT",
+      "source": [
+        "src/gui_and_draw/MdcBodScreen.cpp"
+      ]
+    },
+    {
+      "literal": "WALKING",
+      "source": [
+        "src/gui_and_draw/HumanGeomScreen.cpp"
+      ]
+    },
+    {
+      "literal": "WCENTR",
+      "source": [
+        "src/gui_and_draw/MdcBodScreen.cpp"
+      ]
+    },
+    {
+      "literal": "WNOSE",
+      "source": [
+        "src/gui_and_draw/MdcBodScreen.cpp"
+      ]
+    },
+    {
+      "literal": "WPROT",
+      "source": [
+        "src/gui_and_draw/MdcProtubScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Wheel Direction",
+      "source": [
+        "src/gui_and_draw/PreferencesScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Wheel Step",
+      "source": [
+        "src/gui_and_draw/PreferencesScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Wheel Zooms",
+      "source": [
+        "src/gui_and_draw/PreferencesScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Where",
+      "source": [
+        "src/gui_and_draw/PreferencesScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Width ($\\Delta y_\\mathrm{c}/D$)",
+      "source": [
+        "src/gui_and_draw/AuxiliaryGeomScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Width ($b_\\mathrm{g}/D$)",
+      "source": [
+        "src/gui_and_draw/AuxiliaryGeomScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Windows",
+      "source": [
+        "src/gui_and_draw/PreferencesScreen.cpp"
+      ]
+    },
+    {
+      "literal": "With",
+      "source": [
+        "src/gui_and_draw/PreferencesScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Wrist Deviation",
+      "source": [
+        "src/gui_and_draw/HumanGeomScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Wrist FE",
+      "source": [
+        "src/gui_and_draw/HumanGeomScreen.cpp"
+      ]
+    },
+    {
+      "literal": "X(",
+      "source": [
+        "src/gui_and_draw/MdcInletScreen.cpp"
+      ]
+    },
+    {
+      "literal": "XDIV",
+      "source": [
+        "src/gui_and_draw/MdcInletScreen.cpp"
+      ]
+    },
+    {
+      "literal": "XINLT",
+      "source": [
+        "src/gui_and_draw/MdcInletScreen.cpp"
+      ]
+    },
+    {
+      "literal": "XLE",
+      "source": [
+        "src/gui_and_draw/MdcFinScreen.cpp"
+      ]
+    },
+    {
+      "literal": "XO",
+      "source": [
+        "src/gui_and_draw/MdcBodScreen.cpp"
+      ]
+    },
+    {
+      "literal": "XPROT",
+      "source": [
+        "src/gui_and_draw/MdcProtubScreen.cpp"
+      ]
+    },
+    {
+      "literal": "ZAFT",
+      "source": [
+        "src/gui_and_draw/MdcBodScreen.cpp"
+      ]
+    },
+    {
+      "literal": "ZCENTR",
+      "source": [
+        "src/gui_and_draw/MdcBodScreen.cpp"
+      ]
+    },
+    {
+      "literal": "ZNOSE",
+      "source": [
+        "src/gui_and_draw/MdcBodScreen.cpp"
+      ]
+    },
+    {
+      "literal": "ZTIP",
+      "source": [
+        "src/gui_and_draw/MdcBodScreen.cpp"
+      ]
+    },
+    {
+      "literal": "ZUPPER",
+      "source": [
+        "src/gui_and_draw/MdcFinScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Zoom",
+      "source": [
+        "src/gui_and_draw/PreferencesScreen.cpp"
+      ]
+    },
+    {
+      "literal": "Zoom Speed",
+      "source": [
+        "src/gui_and_draw/PreferencesScreen.cpp"
+      ]
+    }
+  ],
+  "file_chooser_titles": [
+    "Export Plotted Data",
+    "Load Preferences",
+    "Load Results Plot",
+    "Save Plot Image",
+    "Save Preferences",
+    "Save Results Plot"
+  ],
+  "browser_headings": [
+    {
+      "field": "ACTION",
+      "heading": "@b@.ACTION:@b@.PRESS:@b@.NOTE"
+    },
+    {
+      "field": "PRESS",
+      "heading": "@b@.ACTION:@b@.PRESS:@b@.NOTE"
+    },
+    {
+      "field": "NOTE",
+      "heading": "@b@.ACTION:@b@.PRESS:@b@.NOTE"
+    },
+    {
+      "field": "Run\t@b@.Name\t@b@.Kind\t@b@.Made",
+      "heading": "@b@.Run\t@b@.Name\t@b@.Kind\t@b@.Made"
+    },
+    {
+      "field": "Run\t@b@.Name\t@b@.Mach\t@b@.Set\t@b@.Made",
+      "heading": "@b@.Run\t@b@.Name\t@b@.Mach\t@b@.Set\t@b@.Made"
+    }
+  ]
+}

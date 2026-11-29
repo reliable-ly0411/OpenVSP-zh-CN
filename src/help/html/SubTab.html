@@ -89,7 +89,7 @@ alt="图 1. U-W 中的子曲面" /></p>
 只加到指定曲面（图 2）。此选择在创建时生效，Sub
 选项卡之后不能修改。某曲面上的子曲面也会出现在该曲面的全部对称副本上。</p>
 <p><img src="images/SubTab_gui_list.png" title="图 2. 子曲面列表"
-alt="图 2. 子曲面列表" /></p>
+style="max-width: none" width="502" alt="图 2. 子曲面列表" /></p>
 <p><em>图 2. 默认 Propeller 的 Sub 顶部，包含以 Surface ALL 添加的
 Line，以及以 Surface Surf_1 添加的 Rectangle。SURF
 列显示各子曲面所属曲面。</em></p>
@@ -191,7 +191,7 @@ alt="图 3. Ellipse 多边形" /></p>
 Rectangle：Rectangle 虽可做出类似外观，其边界却沿 U/W
 而非按边缘深度定义，且 VSPAERO 只偏转 Control_Surf。</p>
 <p><img src="images/SubTab_gui_control.png" title="图 4. 控制面面板"
-alt="图 4. 控制面面板" /></p>
+style="max-width: none" width="502" alt="图 4. 控制面面板" /></p>
 <p><em>图 4. 默认机翼的默认控制面：Start U 0.4 至 End U
 0.6，恒定深度为弦长的 0.25，位于 Both
 表面。当前选项未使用的控件为灰色。</em></p>
@@ -362,5 +362,18 @@ SS_XsecCurve</td>
 </tr>
 </tbody>
 </table>
+<p>以上参数组通过子曲面自身的 ID 访问，该 ID 可由
+<code>AddSubSurf</code> 或 <code>GetSubSurfIDVec</code> 获得。通过 Geom
+的 ID 访问时，组名从 1
+编号，使每个子曲面都有独立的参数名称。所有类型共有的
+SubSurface、ParasiteDragProps 和 FeaSubSurface 组，按子曲面在 Geom
+全部子曲面中的位置编号，例如 <code>SubSurface_2</code>
+属于第二个子曲面。类型专属组按该类型内部的数量编号，例如
+<code>SS_Rectangle_1</code> 属于第一个 Rectangle。</p>
+<p>Intersect 的 SS_XsecCurve 组与 XSec_Curve
+子曲面一起计数；两者的曲线参数组均使用该编号并加上 <code>SS_</code>
+前缀，如 <code>SS_XSecCurve_1</code>、<code>SS_Close_1</code>
+等。移动、添加或删除子曲面会重新编号。通过子曲面自身 ID
+访问时，曲线参数仍使用 XSecCurve、Close 等曲线原组名。</p>
 </body>
 </html>

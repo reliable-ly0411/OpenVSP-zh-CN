@@ -307,10 +307,10 @@ VSPAEROScreen::VSPAEROScreen( ScreenMgr* mgr ) : TabScreen( mgr, VSPAERO_SCREEN_
 
     m_FlowCondLayout.SetButtonWidth( button_width );
 
-    m_FlowCondLayout.AddInputEvenSpacedVector( m_AlphaStartInput, m_AlphaEndInput, m_AlphaNptsInput, "Alpha", "%7.3f" );
-    m_FlowCondLayout.AddInputEvenSpacedVector( m_BetaStartInput, m_BetaEndInput, m_BetaNptsInput, "Beta", "%7.3f" );
-    m_FlowCondLayout.AddInputEvenSpacedVector( m_MachStartInput, m_MachEndInput, m_MachNptsInput, "Mach", "%7.3f" );
-    m_FlowCondLayout.AddInputEvenSpacedVector( m_ReCrefStartInput, m_ReCrefEndInput, m_ReCrefNptsInput, "ReCref", "%g" );
+    m_FlowCondLayout.AddInputEvenSpacedVector( m_AlphaStartInput, m_AlphaEndInput, m_AlphaNptsInput, "Alpha", "%7.3f", 10.0 );
+    m_FlowCondLayout.AddInputEvenSpacedVector( m_BetaStartInput, m_BetaEndInput, m_BetaNptsInput, "Beta", "%7.3f", 10.0 );
+    m_FlowCondLayout.AddInputEvenSpacedVector( m_MachStartInput, m_MachEndInput, m_MachNptsInput, "Mach", "%7.3f", 1.0 );
+    m_FlowCondLayout.AddInputEvenSpacedVector( m_ReCrefStartInput, m_ReCrefEndInput, m_ReCrefNptsInput, "ReCref", "%g", 1.0e7 );
 
     m_RightColumnLayout.AddYGap();
     // Reference Quantities
@@ -646,6 +646,7 @@ VSPAEROScreen::VSPAEROScreen( ScreenMgr* mgr ) : TabScreen( mgr, VSPAERO_SCREEN_
 
     m_CpSliceBrowser = m_CpSlicerLayout.AddColResizeBrowser( cp_col_widths, 3, CpBrowserHeight );
     m_CpSliceBrowser->Init( this, m_CpSlicerLayout.GetGroup() );
+    m_CpSliceBrowser->type( FL_MULTI_BROWSER );
 
     m_CpSlicerLayout.SetSameLineFlag( true );
     m_CpSlicerLayout.SetFitWidthFlag( false );
@@ -733,6 +734,7 @@ VSPAEROScreen::VSPAEROScreen( ScreenMgr* mgr ) : TabScreen( mgr, VSPAERO_SCREEN_
     m_CSGroupBrowser->labelfont( 13 );
     m_CSGroupBrowser->textsize( 12 );
     m_CSGroupBrowser->Init( this, m_CSGroupingLayout.GetGroup() );
+    m_CSGroupBrowser->type( FL_MULTI_BROWSER );
 
     m_CSGroupingLayout.AddX( main_browser_w );
     m_CSGroupingLayout.AddX( main_browser_spacing ); // Space Between Main Browser and Available Items Browser
@@ -1162,7 +1164,7 @@ void VSPAEROScreen::Show()
 
 void VSPAEROScreen::Hide()
 {
-    m_FLTK_Window->hide();
+    VspScreen::Hide();
     m_ScreenMgr->SetUpdateFlag( true );
 }
 
@@ -1338,9 +1340,6 @@ void VSPAEROScreen::LaunchVSPAERO()
         { /* Do nothing. Should not be reachable, button should be deactivated.*/ }
         else
         {
-            // Clear out previous results
-            VSPAEROMgr.ClearAllPreviousResults();
-
             VSPAEROMgr.ComputeGeometry();
 
             // Clear the solver console
@@ -1532,9 +1531,6 @@ void VSPAEROScreen::GuiDeviceCallBack( GuiDevice* device )
             data.m_StringVec = vector < string >{ "CLEAR_TERMINAL" };
             MessageMgr::getInstance().Send( "ScreenMgr", nullptr, data );
 
-            // Clear out previous results
-            VSPAEROMgr.ClearCpSliceResults();
-
             VSPAEROMgr.ComputeCpSlices();
 
             VSPAEROMgr.ComputeQuadTreeSlices();
@@ -1550,25 +1546,29 @@ void VSPAEROScreen::GuiDeviceCallBack( GuiDevice* device )
         }
         else if ( device == &m_DeleteCpSliceButton )
         {
-            VSPAEROMgr.DelCpSlice( VSPAEROMgr.GetCurrentCpSliceIndex() );
+            if ( !m_CpSliceSelVec.empty() )
+            {
+                // delete in descending index order so remaining selected indices stay valid
+                for ( int i = ( int )m_CpSliceSelVec.size() - 1; i >= 0; i-- )
+                {
+                    VSPAEROMgr.DelCpSlice( m_CpSliceSelVec[i] );
+                }
 
-            if ( VSPAEROMgr.GetCurrentCpSliceIndex() > VSPAEROMgr.GetCpSliceVec().size() - 1 )
-            {
-                VSPAEROMgr.SetCurrentCpSliceIndex( VSPAEROMgr.GetCpSliceVec().size() - 1 );
-            }
-            else if ( VSPAEROMgr.ValidCpSliceInd( VSPAEROMgr.GetCurrentCpSliceIndex() - 1 ) )
-            {
-                VSPAEROMgr.SetCurrentCpSliceIndex( VSPAEROMgr.GetCurrentCpSliceIndex() );
-            }
-            else
-            {
-                VSPAEROMgr.SetCurrentCpSliceIndex( -1 );
+                // select the slice that shifts into the first deleted slot, or the new last slice
+                int index = min( m_CpSliceSelVec[0], ( int )VSPAEROMgr.GetCpSliceVec().size() - 1 );
+                VSPAEROMgr.SetCurrentCpSliceIndex( index );
+                m_CpSliceSelVec.clear();
+                if ( index > -1 )
+                {
+                    m_CpSliceSelVec.push_back( index );
+                }
             }
         }
         else if ( device == &m_DeleteAllCpSliceButton )
         {
             VSPAEROMgr.ClearCpSliceVec();
             VSPAEROMgr.SetCurrentCpSliceIndex( -1 );
+            m_CpSliceSelVec.clear();
         }
         else if ( device == &m_CpSliceNameInput )
         {
@@ -1588,7 +1588,25 @@ void VSPAEROScreen::GuiDeviceCallBack( GuiDevice* device )
         }
         else if ( device == &m_RemoveCSGroupButton )
         {
-            VSPAEROMgr.RemoveControlSurfaceGroup();
+            if ( !m_CSGroupSelVec.empty() )
+            {
+                // delete in descending index order so remaining selected indices stay valid
+                for ( int i = ( int )m_CSGroupSelVec.size() - 1; i >= 0; i-- )
+                {
+                    // RemoveControlSurfaceGroup acts on the current group and its active surface vec
+                    VSPAEROMgr.SetCurrentCSGroupIndex( m_CSGroupSelVec[i] );
+                    VSPAEROMgr.RemoveControlSurfaceGroup();
+                }
+
+                // select the group that shifts into the first deleted slot, or the new last group
+                int index = min( m_CSGroupSelVec[0], ( int )VSPAEROMgr.GetControlSurfaceGroupVec().size() - 1 );
+                VSPAEROMgr.SetCurrentCSGroupIndex( index );
+                m_CSGroupSelVec.clear();
+                if ( index > -1 )
+                {
+                    m_CSGroupSelVec.push_back( index );
+                }
+            }
         }
         else if ( device == &m_AddSelectedCSButton )
         {
@@ -2104,6 +2122,7 @@ void VSPAEROScreen::UpdateControlSurfaceBrowsers()
     char str[256];
     int curr_cs_index = VSPAEROMgr.GetCurrentCSGroupIndex();
     vector < ControlSurfaceGroup* > cs_group_vec = VSPAEROMgr.GetControlSurfaceGroupVec();
+    int v_pos = m_CSGroupBrowser->vposition();
     m_CSGroupBrowser->clear();
     for (size_t i = 0; i < cs_group_vec.size(); ++i)
     {
@@ -2114,6 +2133,31 @@ void VSPAEROScreen::UpdateControlSurfaceBrowsers()
             m_CSGroupBrowser->add( str );
         }
     }
+    //==== Sync selection with current group, which may be changed outside this browser ====//
+    if ( curr_cs_index >= 0 && curr_cs_index < ( int )cs_group_vec.size() )
+    {
+        if ( m_CSGroupSelVec.size() != 1 || m_CSGroupSelVec[0] != curr_cs_index )
+        {
+            m_CSGroupSelVec.clear();
+            m_CSGroupSelVec.push_back( curr_cs_index );
+        }
+    }
+    else if ( m_CSGroupSelVec.size() == 1 )
+    {
+        m_CSGroupSelVec.clear();
+    }
+
+    //==== Repopulate browser with existing selection ====//
+    for ( int i = 0; i < ( int )m_CSGroupSelVec.size(); i++ )
+    {
+        if ( m_CSGroupSelVec[i] >= 0 && m_CSGroupSelVec[i] < ( int )cs_group_vec.size() )
+        {
+            // offset by +1 to convert to browser indexing
+            m_CSGroupBrowser->select( m_CSGroupSelVec[i] + 1 );
+        }
+    }
+    // keep the prior view, then scroll only as far as needed to show the current group
+    m_CSGroupBrowser->vposition( v_pos );
     SelectControlSurfaceBrowser(curr_cs_index + 1);
 
     m_GroupedCSBrowser->clear();
@@ -2372,14 +2416,17 @@ void VSPAEROScreen::ControlSurfaceGroupBrowserCallback()
     }
 
     // Perform standard CSGroupBrowserCallback
-    int last = m_CSGroupBrowser->value();
-    if ( last >= 1 )
+    m_CSGroupBrowser->GetSelected( m_CSGroupSelVec );
+    int new_index = -1;
+    if ( m_CSGroupSelVec.size() == 1 )
     {
-        if ( VSPAEROMgr.GetCurrentCSGroupIndex() != last - 1 )
-        {
-            VSPAEROMgr.SetCurrentCSGroupIndex( last - 1 );
-            VSPAEROMgr.m_SelectedGroupedCS.clear();
-        }
+        new_index = m_CSGroupSelVec[0];
+    }
+
+    if ( VSPAEROMgr.GetCurrentCSGroupIndex() != new_index )
+    {
+        VSPAEROMgr.SetCurrentCSGroupIndex( new_index );
+        VSPAEROMgr.m_SelectedGroupedCS.clear();
     }
     VSPAEROMgr.HighlightSelected( VSPAEROMgr.CONTROL_SURFACE );
 
@@ -2398,7 +2445,7 @@ void VSPAEROScreen::SelectControlSurfaceBrowser( int cur_index )
         m_CSGroupBrowser->select( cur_index );
 
         //==== Position Browser ====//
-        m_CSGroupBrowser->topline( cur_index );
+        m_CSGroupBrowser->ScrollToLine( cur_index );
     }
 }
 
@@ -2465,7 +2512,7 @@ void VSPAEROScreen::SelectGroupedListBrowser( int cur_index )
 
 void VSPAEROScreen::LoadDrawObjs( vector< DrawObj* > & draw_obj_vec )
 {
-    if( m_FLTK_Window->visible() )
+    if( IsShown() )
     {
         VSPAEROMgr.LoadDrawObjs( draw_obj_vec );
     }
@@ -2598,31 +2645,74 @@ void VSPAEROScreen::UpdateCpSliceBrowser()
         }
     }
 
-    SelectCpSliceBrowser( VSPAEROMgr.GetCurrentCpSliceIndex() + 2 );
+    //==== Sync selection with current slice, which may be changed outside this browser ====//
+    int index = VSPAEROMgr.GetCurrentCpSliceIndex();
+    if ( VSPAEROMgr.ValidCpSliceInd( index ) )
+    {
+        if ( m_CpSliceSelVec.size() != 1 || m_CpSliceSelVec[0] != index )
+        {
+            m_CpSliceSelVec.clear();
+            m_CpSliceSelVec.push_back( index );
+        }
+    }
+    else if ( m_CpSliceSelVec.size() == 1 )
+    {
+        m_CpSliceSelVec.clear();
+    }
+
+    //==== Repopulate browser with existing selection ====//
+    for ( int i = 0; i < ( int )m_CpSliceSelVec.size(); i++ )
+    {
+        if ( VSPAEROMgr.ValidCpSliceInd( m_CpSliceSelVec[i] ) )
+        {
+            // offset by +2 to convert to browser indexing past header row
+            m_CpSliceBrowser->select( m_CpSliceSelVec[i] + 2 );
+        }
+    }
 
     m_CpSliceBrowser->hposition( h_pos );
     m_CpSliceBrowser->vposition( v_pos );
+
+    SelectCpSliceBrowser( index + 2 );
 }
 
 void VSPAEROScreen::SelectCpSliceBrowser( int cur_index )
 {
-    if ( cur_index > 0 )
+    if ( cur_index > 1 )
     {
         //==== Select If Match ====//
         m_CpSliceBrowser->select( cur_index );
 
         //==== Position Browser ====//
-        m_CpSliceBrowser->topline( cur_index );
+        m_CpSliceBrowser->ScrollToLine( cur_index );
     }
 }
 
 void VSPAEROScreen::CpSliceBrowserCallback()
 {
-    //==== Find Last Selected CpSlice ====//
-    int last = m_CpSliceBrowser->value();
-    if ( last >= 2 )
+    //==== Find Selected CpSlice(s) ====//
+    m_CpSliceBrowser->GetSelected( m_CpSliceSelVec );
+    for ( int i = ( int )m_CpSliceSelVec.size() - 1; i >= 0; i-- )
     {
-        VSPAEROMgr.SetCurrentCpSliceIndex( last - 2 );
+        if ( m_CpSliceSelVec[i] > 0 )
+        {
+            // offset by -1 to skip header row
+            m_CpSliceSelVec[i]--;
+        }
+        else
+        {
+            // erase index if <= 0 as this is at or below header row
+            m_CpSliceSelVec.erase( m_CpSliceSelVec.begin() + i );
+        }
+    }
+
+    if ( m_CpSliceSelVec.size() == 1 )
+    {
+        VSPAEROMgr.SetCurrentCpSliceIndex( m_CpSliceSelVec[0] );
+    }
+    else
+    {
+        VSPAEROMgr.SetCurrentCpSliceIndex( -1 );
     }
 }
 
@@ -2728,7 +2818,8 @@ void VSPAEROScreen::UpdateUnsteadyGroupBrowser()
 }
 void VSPAEROScreen::SelectUnsteadyGroupBrowser( int cur_index )
 {
-    if ( cur_index > 0 )
+    // line 1 is the header
+    if ( cur_index > 1 )
     {
         //==== Select If Match ====//
         m_UnsteadyGroupBrowser->select( cur_index );

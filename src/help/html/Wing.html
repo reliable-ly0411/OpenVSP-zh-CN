@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc 3.14" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>Wing</title>
   <style>
@@ -10,6 +10,12 @@
     ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
     */
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -91,7 +97,27 @@
     code span.va { color: #19177c; } /* Variable */
     code span.vs { color: #4070a0; } /* VerbatimString */
     code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
-  </style>
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }  </style>
   <link rel="stylesheet" href="github-pandoc.css" />
 </head>
 <body>
@@ -417,7 +443,8 @@ quantities that define it. The sweeps are measured from the
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Y</mi><annotation encoding="application/x-tex">Y</annotation></semantics></math>
 direction.</em></p>
 <p><img src="images/Wing_sect_planform.png"
-title="Figure 4. Section drivers" alt="Figure 4. Section drivers" /></p>
+title="Figure 4. Section drivers" style="max-width: none" width="502"
+alt="Figure 4. Section drivers" /></p>
 <p><em>Figure 4. The Section Planform group of the Sect tab with the
 default drivers, Span, Root C and Tip C. A greyed button, marked with a
 cross, would make a set that does not fix the section.</em></p>
@@ -535,7 +562,7 @@ button was left on stays turned, so turn such buttons off before turning
 on Twist All Foils In XZ Plane.</li>
 </ul>
 <p><img src="images/Wing_plan_loft.png"
-title="Figure 8. Wing Loft Control"
+title="Figure 8. Wing Loft Control" style="max-width: none" width="452"
 alt="Figure 8. Wing Loft Control" /></p>
 <p><em>Figure 8. The Wing Loft Control group of the Plan tab at its
 defaults: All But Root and Correct Foil Thickness on, Wing Root off, and
@@ -934,7 +961,7 @@ Figure 13, set the inboard leading edge to ANGLES with a sweep between
 those of the two sections and the outboard side to IN_ANGLES (Figure
 14).</p>
 <p><img src="images/Wing_blending_le.png"
-title="Figure 14. Blending a crank"
+title="Figure 14. Blending a crank" style="max-width: none" width="502"
 alt="Figure 14. Blending a crank" /></p>
 <p><em>Figure 14. The Blend Airfoil and Leading Edge groups of the
 Blending tab for the blended crank, at airfoil 1: the inboard side
@@ -996,9 +1023,11 @@ section 1's Root C, and every other airfoil the Tip C of the section
 ending at it. An airfoil type scales with its chord, keeping its
 thickness ratio. Another shape, such as an ellipse, takes the chord as
 its width and keeps the height it is given.</li>
-<li><em>Copy</em> and <em>Paste</em> on the Airfoil tab copy only the
-airfoil's shape; the Sect tab's Copy and Paste copy the whole
-section.</li>
+<li><em>Copy Curve</em> and <em>Paste Curve</em> on the Airfoil tab copy
+only the airfoil's shape, as they do on a Fuselage or Stack; the Sect
+tab's Copy and Paste copy the whole section. An airfoil pasted onto
+another component, or a section of one pasted onto a wing, brings only
+the shape.</li>
 <li>Without blending, the surface between two airfoils is ruled:
 corresponding points of the two airfoils are joined by straight lines. A
 thickness or camber changes linearly across the section, so to hold an

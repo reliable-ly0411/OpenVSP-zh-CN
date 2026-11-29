@@ -22,18 +22,26 @@ StackGeom::StackGeom( Vehicle* vehicle_ptr ) : GeomEngine( vehicle_ptr )
     m_XSecSurf.SetParentContainer( GetID() );
 
     m_XSecSurf.SetBasicOrientation( X_DIR, Y_DIR, XS_SHIFT_MID, false );
+    m_XSecSurf.SetCutMinNumXSecs( 1 );
 
     m_OrderPolicy.Init( "OrderPolicy", "Design", this, STACK_FREE, STACK_FREE, NUM_STACK_POLICY - 1 );
     m_OrderPolicy.SetDescript( "XSec ordering policy for stack" );
 
+    m_NoseOriginXFlag.Init( "NoseOriginXFlag", "Design", this, false, false, true );
+    m_NoseOriginXFlag.SetDescript( "Flag to place the stack's nose tip at the origin in X" );
+    m_NoseOriginYFlag.Init( "NoseOriginYFlag", "Design", this, false, false, true );
+    m_NoseOriginYFlag.SetDescript( "Flag to place the stack's nose tip at the origin in Y" );
+    m_NoseOriginZFlag.Init( "NoseOriginZFlag", "Design", this, false, false, true );
+    m_NoseOriginZFlag.SetDescript( "Flag to place the stack's nose tip at the origin in Z" );
+
     //==== rename capping controls for stack specific terminology ====//
     m_CapUMinOption.SetDescript("Type of End Cap on Stack Nose");
     m_CapUMinOption.Parm::Set(NO_END_CAP);
-    m_CapUMinOption.SetUpperLimit( SHARP_END_CAP );
+    m_CapUMinOption.SetAllowedVals( BodyCapTypes() );
     m_CapUMinTess.SetDescript("Number of tessellated curves on Stack Nose and Tail");
     m_CapUMaxOption.SetDescript("Type of End Cap on Stack Tail");
     m_CapUMaxOption.Parm::Set(NO_END_CAP);
-    m_CapUMaxOption.SetUpperLimit( SHARP_END_CAP );
+    m_CapUMaxOption.SetAllowedVals( BodyCapTypes() );
 
     //==== Init Parms ====//
     m_TessU = 16;
@@ -775,6 +783,16 @@ void StackGeom::UpdatePreTess()
     m_AftClusterVec.clear();
 
     unsigned int nxsec = m_XSecSurf.NumXSec();
+
+    // One section is a surface of no length, tessellated with no points between its ends.
+    if ( nxsec == 1 )
+    {
+        m_TessUVec.assign( 1, 2 );
+        m_FwdClusterVec.assign( 1, 1.0 );
+        m_AftClusterVec.assign( 1, 1.0 );
+        return;
+    }
+
     m_TessUVec.resize( nxsec - 1 );
     m_FwdClusterVec.resize( nxsec - 1 );
     m_AftClusterVec.resize( nxsec - 1 );
@@ -884,6 +902,10 @@ void StackGeom::UpdateSurf()
     }
     m_MainSurfVec[0].SetMagicVParm( false );
 
+    vec3d axis, up;
+    m_XSecSurf.GetBasicFrame( axis, up );
+    m_MainSurfVec[0].SetCapFrame( axis, up );
+
     for ( int i = 0 ; i < nxsec ; i++ )
     {
         StackXSec* xs = ( StackXSec* ) m_XSecSurf.FindXSec( i );
@@ -897,6 +919,18 @@ void StackGeom::UpdateSurf()
     {
         m_MainSurfVec[0].FlipNormal();
     }
+}
+
+void StackGeom::UpdateEndCaps()
+{
+    if ( m_CappingDone )
+    {
+        return;
+    }
+
+    GeomEngine::UpdateEndCaps();
+
+    ShiftNoseToOrigin( m_NoseOriginXFlag(), m_NoseOriginYFlag(), m_NoseOriginZFlag() );
 }
 
 void StackGeom::GetUWTess( const VspSurf &surf, bool capUMinSuccess, bool capUMaxSuccess, bool degen, vector< double > &utess, vector< double > &vtess, const int & n_ref ) const
@@ -1030,134 +1064,33 @@ xmlNodePtr StackGeom::DecodeXml( xmlNodePtr & node )
     return fuselage_node;
 }
 
-//==== Override Geom Cut/Copy/Paste/Insert ====//
-void StackGeom::CutXSec( int index )
+//==== A Free Stack Can Grow Past Its Last Section ====//
+int StackGeom::LastInsertAfterXSec()
 {
-    m_XSecSurf.CutXSec( index );
-
-    // Each section is placed from the one before it, so every section after the cut is placed again.
-    for ( int i = index; i < m_XSecSurf.NumXSec(); i++ )
+    if ( m_OrderPolicy() == STACK_FREE )
     {
-        XSec* xs = m_XSecSurf.FindXSec( i );
-        if ( xs )
+        return m_XSecSurf.NumXSec() - 1;
+    }
+    return m_XSecSurf.NumXSec() - 2;
+}
+
+//==== A New Section Starts As The One Before It, One Step On ====//
+void StackGeom::InitInsertedXSec( int index )
+{
+    StackXSec* prev_xs = ( StackXSec* ) GetXSec( index - 1 );
+    StackXSec* xs = ( StackXSec* ) GetXSec( index );
+
+    if ( xs && prev_xs )
+    {
+        xs->CopyFrom( prev_xs );
+
+        if ( std::abs( xs->m_XDelta() ) < 0.0000001 )
         {
-            xs->SetLateUpdateFlag( true );
+            xs->m_XDelta = 1.0;
         }
     }
-    // Set up flag so Update() knows to regenerate surface.
-    // Insert / split cases don't need this because Parms are added,
-    // which implicitly triggers this flag.
-    // However, cut deletes Parms - requiring an explicit flag.
-    m_SurfDirty = true;
-    Update();
-}
-void StackGeom::CopyXSec( int index )
-{
-    m_XSecSurf.CopyXSec( index );
-}
-void StackGeom::PasteXSec( int index )
-{
-    m_XSecSurf.PasteXSec( index );
-    m_SurfDirty = true;
-    Update();
-}
-void StackGeom::InsertXSec( int index, int type )
-{
-    m_ActiveXSec = index;
-    InsertXSec( type );
 }
 
-
-//==== Cut Active XSec ====//
-void StackGeom::CutActiveXSec()
-{
-    CutXSec( m_ActiveXSec() );
-    //m_XSecSurf.CutXSec( m_ActiveXSec );
-    //SetActiveXSecIndex( GetActiveXSecIndex() );
-    //m_XSecSurf.FindXSec( m_ActiveXSec )->SetLateUpdateFlag( true );
-    //Update();
-}
-
-//==== Copy Active XSec ====//
-void StackGeom::CopyActiveXSec()
-{
-    CopyXSec( m_ActiveXSec() );
-//    m_XSecSurf.CopyXSec( m_ActiveXSec );
-}
-
-//==== Paste Cut/Copied XSec To Active XSec ====//
-void StackGeom::PasteActiveXSec()
-{
-    PasteXSec( m_ActiveXSec() );
-    //m_XSecSurf.PasteXSec( m_ActiveXSec );
-    //m_XSecSurf.FindXSec( m_ActiveXSec )->SetLateUpdateFlag( true );
-    //Update();
-}
-
-//==== Insert XSec ====//
-void StackGeom::InsertXSec( )
-{
-    int xsec_lim = NumXSec() - 1; // STACK_LOOP
-    if ( m_OrderPolicy() == STACK_FREE )
-    {
-        xsec_lim = NumXSec();
-    }
-
-    if ( m_ActiveXSec() >= xsec_lim || m_ActiveXSec() < 0 )
-    {
-        return;
-    }
-
-    XSec* xs = GetXSec( m_ActiveXSec() );
-    if ( xs )
-    {
-        InsertXSec( xs->GetXSecCurve()->GetType() );
-    }
-}
-
-//==== Insert XSec ====//
-void StackGeom::InsertXSec( int type )
-{
-    int xsec_lim = NumXSec() - 1; // STACK_LOOP
-    if ( m_OrderPolicy() == STACK_FREE )
-    {
-        xsec_lim = NumXSec();
-    }
-
-    if ( m_ActiveXSec() >= xsec_lim || m_ActiveXSec() < 0 )
-    {
-        return;
-    }
-
-    StackXSec* xs = ( StackXSec* ) GetXSec( m_ActiveXSec() );
-
-    m_XSecSurf.InsertXSec( type, m_ActiveXSec() );
-    // The new section may be past the old last one.
-    m_ActiveXSec.SetUpperLimit( m_XSecSurf.NumXSec() - 1 );
-    m_ActiveXSec = m_ActiveXSec() + 1;
-
-    StackXSec* inserted_xs = ( StackXSec* ) GetXSec( m_ActiveXSec() );
-
-    if ( inserted_xs )
-    {
-        inserted_xs->CopyFrom( xs );
-
-        if ( std::abs(inserted_xs->m_XDelta()) < 0.0000001 )
-            inserted_xs->m_XDelta = 1.0;
-
-        inserted_xs->SetLateUpdateFlag( true );
-    }
-    Update();
-}
-
-
-//==== Look Though All Parms and Load Linkable Ones ===//
-void StackGeom::AddLinkableParms( vector< string > & linkable_parm_vec, const string & link_container_id )
-{
-    Geom::AddLinkableParms( linkable_parm_vec );
-
-    m_XSecSurf.AddLinkableParms( linkable_parm_vec, m_ID  );
-}
 
 //==== Scale ====//
 void StackGeom::ApplyScale( double currentScale )
@@ -1326,6 +1259,7 @@ void StackGeom::EnforceOrder( StackXSec* xs, int indx, int policy )
             {
                 xs->m_Spin = firstxs->m_Spin();
                 xs->m_VAlign = firstxs->m_VAlign();
+                xs->m_HAlign = firstxs->m_HAlign();
             }
         }
     }

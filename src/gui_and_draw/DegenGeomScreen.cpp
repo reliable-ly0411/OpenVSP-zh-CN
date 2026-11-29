@@ -122,7 +122,7 @@ void DegenGeomScreen::Show()
 
 void DegenGeomScreen::Hide()
 {
-    m_FLTK_Window->hide();
+    VspScreen::Hide();
     m_ScreenMgr->SetUpdateFlag( true );
 }
 

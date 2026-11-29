@@ -147,6 +147,11 @@ public:
     virtual void UpdateSourcesAndWakes();
     virtual void UpdateDomain();
 
+    // Bring the model's CFD Mesh settings up to date with the model: the far field box's
+    // sizes and location in both forms, and the relative edge lengths.  The copy of the
+    // settings is taken from them first, so what is drawn follows the settings as they are.
+    void UpdateModelSettings();
+
     // Everything the sources and wakes are built from: the sets and mode, and each Geom's
     // updates and sources
     string SourcesAndWakesState();
@@ -381,10 +386,13 @@ private:
     DrawObj m_BBoxLineStripSymSplit;
     DrawObj m_BBoxLineSymSplit;
     vector< DrawObj > m_TagDO;
+
+    // Tris then quads of each reason, for each kind of surface -- components, wakes, far field
+    // and symmetry plane -- so each kind is shown by its own switch.
     vector< DrawObj > m_ReasonDO;
 
-    // One per quality band, tris then quads, laid out exactly as m_ReasonDO is, and which of
-    // the two quality measures they were last filled for.
+    // Tris then quads for each kind of surface, as m_ReasonDO, and which of the two quality
+    // measures they were last filled for.
     vector< DrawObj > m_QualityDO;
     int m_QualityDOMetric = -1;
 

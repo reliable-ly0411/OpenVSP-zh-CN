@@ -24,12 +24,13 @@
 #include "NGonMeshGeom.h"
 #include "RoutingGeom.h"
 #include "WingGeom.h"
+#include "MdcBodGeom.h"
 
 #include <set>
 
 
 //==== Clone Geom ====//
-class CloneGeom : public Geom, public JointRole, public GearContactRole, public AuxiliaryRole, public RotorRole, public TMeshRole, public HumanVertRole, public PointCloudRole, public WirePtRole, public PGMeshRole, public RouteRole, public WingRole
+class CloneGeom : public Geom, public JointRole, public GearContactRole, public AuxiliaryRole, public RotorRole, public TMeshRole, public HumanVertRole, public PointCloudRole, public WirePtRole, public PGMeshRole, public RouteRole, public WingRole, public MdcBodRole
 {
 public:
     CloneGeom( Vehicle* vehicle_ptr );
@@ -50,6 +51,7 @@ public:
     virtual void UpdateSplitTesselate( const VspSurf &surf, bool capUMinSuccess, bool capUMaxSuccess,
                                        vector< vector< vector< vec3d > > > &pnts,
                                        vector< vector< vector< vec3d > > > &norms ) const override;
+    virtual bool TessCapPatches() const override;
 
     // The copied surfaces are already capped; take the original's results.
     virtual void UpdateEndCaps() override;
@@ -203,8 +205,12 @@ public:
     // Vertices come from the original; this Geom's symmetry and placement expand them.
     virtual const vector < vec3d > & GetMainVerts() const override;
     virtual HumanVertRole* GetOriginalHumanVert() const;
+    virtual bool IsHumanMeshRep() const override;
     virtual vec3d GetDesignEyePtInSelf() const override;
     virtual Matrix4d GetVisionBasis() const override;
+
+    // The original as a Human shown by its mesh, if it is one.
+    virtual HumanVertRole* GetOriginalHumanMesh() const;
 
     // The original's vertices, expanded by this Geom's symmetry and placement.
     virtual void BuildCloneVerts( vector < vector < vec3d > > &verts, vector < bool > &flipnormal ) const;
@@ -247,6 +253,10 @@ public:
     virtual double GetWingTotalSpan() const override;
     virtual double GetWingMAC() const override;
     virtual double GetWingTotalChord() const override;
+
+    //==== Standing in for an MDC_BOD ====//
+    virtual bool Radius( double x, double phi, double & r ) const override;
+    virtual double MaxRadius() const override;
 
     //==== Standing in for a rotor ====//
     virtual double GetRotorDiameter() const override;
@@ -358,6 +368,9 @@ public:
 
 protected:
     virtual void UpdateSurf() override;
+
+    // The children that stand on a Clone of an MDC_BOD follow it as they follow the body.
+    virtual void UpdateChildren( bool fullupdate ) override;
     virtual void UpdateMainTessVec() override;
     virtual void UpdateTessVec() override;
     virtual void UpdateMainDegenGeomPreview() override;

@@ -353,6 +353,7 @@ void NameValData::CopyFrom( NameValData* nvd )
     xmlNodePtr root = xmlNewNode( nullptr, ( const xmlChar * )"Vsp_Attributes" );
 
     nvd->EncodeXml( root );
+    IDMgr.PreRegisterIDs( root );
     xmlNodePtr attr_node = XmlUtil::GetNode( root, "Attribute", 0 );
     DecodeXml( attr_node );
 
@@ -1420,6 +1421,11 @@ void AttributeCollection::DecodeXml( xmlNodePtr & node )
 Results::Results( const string & name, const string & id, const string & doc ) : NameValCollection( name, id, doc )
 {
     SetDateTime();          // Set Time Stamp
+
+    // Results made in the same second still sort in the order they were made.
+    static int creation_count = 0;
+    creation_count++;
+    m_CreationCount = creation_count;
 }
 
 // Results has wrapper for NVC Add to gatekeep against unsupported datatypes
@@ -2140,6 +2146,46 @@ void Results::WriteBEMFile( const string & file_name )
 
         fclose( fid );
     }
+}
+
+//======================================================================================//
+//======================================================================================//
+//======================================================================================//
+
+
+string GetResultsCaseName( Results* res )
+{
+    if ( !res )
+    {
+        return string();
+    }
+
+    NameValData* case_name = res->FindPtr( "Case_Name", 0 );
+    if ( case_name && case_name->GetType() == vsp::STRING_DATA )
+    {
+        return case_name->GetString( 0 );
+    }
+    return string();
+}
+
+string GetResultsDisplayName( Results* res )
+{
+    if ( !res )
+    {
+        return string();
+    }
+
+    string name = GetResultsCaseName( res );
+    if ( name.empty() )
+    {
+        name = res->GetName();
+    }
+
+    if ( !res->GetNickname().empty() )
+    {
+        name = res->GetNickname() + " - " + name;
+    }
+    return name;
 }
 
 //======================================================================================//

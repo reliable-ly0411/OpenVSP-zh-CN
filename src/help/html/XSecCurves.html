@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc 3.14" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>Cross Section Curves</title>
   <style>
@@ -10,6 +10,12 @@
     ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
     */
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -26,7 +32,27 @@
       margin: 0 0.8em 0.2em -1.6em;
       vertical-align: middle;
     }
-  </style>
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }  </style>
   <link rel="stylesheet" href="github-pandoc.css" />
 </head>
 <body>
@@ -38,10 +64,10 @@
 from: a Fuselage or Stack is lofted through a series of them, a Wing or
 Propeller through a series of airfoils, and a Body of Revolution sweeps
 one around an axis. The XSec tab chooses each section's shape with
-<em>Choose Type</em> and sets that shape's parameters. This page covers
-the body shapes; the airfoils, which every one of these components can
-use too, are on <a href="Airfoils.html">Airfoils</a>, and the controls
-for adding, removing and lofting sections are on <a
+<em>Type</em> and sets that shape's parameters. This page covers the
+body shapes; the airfoils, which every one of these components can use
+too, are on <a href="Airfoils.html">Airfoils</a>, and the controls for
+adding, removing and lofting sections are on <a
 href="XSecSkinning.html">Cross Sections and Skinning</a>.</p>
 <table>
 <thead>
@@ -140,23 +166,22 @@ pieces and is much closer. That is far below anything an analysis can
 see, but a CAD system receives a fitted curve, not a circle or cylinder
 it can recognize as one.</p>
 <h2 id="choosing-a-shape">Choosing a Shape</h2>
-<p><em>Choose Type</em> replaces the active section's curve with a new
-one of the chosen type. The new curve takes the old one's width and
-height, so the section stays about the same size: a Circle takes the
-mean of the two as its diameter, and an airfoil takes the width as its
-chord and the height as its thickness. Everything the two types share by
-name comes across too, such as the Modify tab's settings, and the
-section keeps its position and skinning. Parameters the old type had and
-the new one does not are lost, so changing back does not restore
-them.</p>
+<p><em>Type</em> replaces the active section's curve with a new one of
+the chosen type. The new curve takes the old one's width and height, so
+the section stays about the same size: a Circle takes the mean of the
+two as its diameter, and an airfoil takes the width as its chord and the
+height as its thickness. Everything the two types share by name comes
+across too, such as the Modify tab's settings, and the section keeps its
+position and skinning. Parameters the old type had and the new one does
+not are lost, so changing back does not restore them.</p>
 <p><em>Show</em> opens a window that draws the active section on its
-own. <em>Convert CEDIT</em> turns the active section, of whatever type,
-into an <a href="#edit-curve">Edit Curve</a> of the same shape, so a
-standard shape can be the starting point for a custom one. Most shapes
-become a cubic Bezier fitted to the curve; a Rounded Rectangle and the
-AC 25.773 shape become straight lines, with the rectangle's corner radii
-kept as point radii. The new Edit Curve has <em>R-L Symmetry</em>
-off.</p>
+own, beside the window whose button opened it. <em>Convert CEDIT</em>
+turns the active section, of whatever type, into an <a
+href="#edit-curve">Edit Curve</a> of the same shape, so a standard shape
+can be the starting point for a custom one. Most shapes become a cubic
+Bezier fitted to the curve; a Rounded Rectangle and the AC 25.773 shape
+become straight lines, with the rectangle's corner radii kept as point
+radii. The new Edit Curve has <em>R-L Symmetry</em> off.</p>
 <h2 id="width-height-area-and-hw-ratio">Width, Height, Area and H/W
 Ratio</h2>
 <p>Most body shapes are sized by any two of <em>Width</em>,
@@ -348,7 +373,11 @@ twice as far down the list as the bottom. The points are normalized by
 their extent, which becomes the section's Width and Height; changing
 those then stretches the shape. The curve passes through every point, as
 a smooth spline whose parameter follows the arc length between the
-bottom, side and top.</p>
+bottom, side and top. A point listed twice in a row makes a corner
+there: the spline is fit separately on either side, so the section
+passes through the point with a different slope on each side. Listing
+the first point twice puts the corner at the start, where the curve
+closes.</p>
 <h2 id="edit-curve">Edit Curve</h2>
 <p>An Edit Curve is a section drawn by hand, point by point, in the
 <em>Edit Curve</em> window that <em>Edit Curve</em> opens. It is for
@@ -377,6 +406,43 @@ tangent points that reproduce it, and keeps the corner radii. Converting
 a Bezier to Linear or Spline keeps only its points on the curve, and
 Linear and Spline pass through the same points in different ways, so
 those conversions change the shape between the points.</p>
+<p>A Spline or Linear point repeated with the same
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>U</mi><annotation encoding="application/x-tex">U</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Y</mi><annotation encoding="application/x-tex">Y</annotation></semantics></math>
+makes a corner: the Spline is fit separately on either side of it, so
+the curve passes through the point with a different slope on each side.
+<em>G0</em> on a point makes one: when the next point has the same
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Y</mi><annotation encoding="application/x-tex">Y</annotation></semantics></math>,
+whatever its
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>U</mi><annotation encoding="application/x-tex">U</annotation></semantics></math>,
+it is tied to the point; when the point before does, the point is tied
+to that one instead; otherwise a copy of the point is put after it and
+tied to it. A tied point's row is grayed out, and the two keep one
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>U</mi><annotation encoding="application/x-tex">U</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Y</mi><annotation encoding="application/x-tex">Y</annotation></semantics></math>:
+dragging either in the view, changing the first one's
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>U</mi><annotation encoding="application/x-tex">U</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math>
+or
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Y</mi><annotation encoding="application/x-tex">Y</annotation></semantics></math>,
+or setting the tied one's through the API, moves both. Switching G0 off
+leaves the two points where they are, still a corner, but each then
+moves alone. Two points moved together by hand make a corner too,
+untied; two points at the same
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>U</mi><annotation encoding="application/x-tex">U</annotation></semantics></math>
+but in different places are joined by a straight step. <em>Delete
+Selected</em> on the tied point takes the corner out. On a closed curve,
+G0 on the first point makes a corner where the curve closes; the last
+point is the first, so it has no G0. With left/right symmetry, G0 on a
+right-side point gives both sides the corner. The API sets G0 like any
+other Parm, or makes an untied corner with a point repeated in the data
+given to <code>SetEditXSecPnts</code>.</p>
 <h3 id="points-and-size">Points and Size</h3>
 <p>The points are given as fractions of the section's Width and Height,
 so the Scale XSec controls stretch the curve rather than move its
@@ -459,7 +525,20 @@ below it (Figure 8), where the selected point is highlighted. <em>Split
 U</em> adds a point at the U given, and <em>Split Pick</em> where the
 curve is clicked; <em>Delete Selected</em> and <em>Delete Pick</em>
 remove one. On a Bezier curve these act on a point on the curve together
-with its two tangent points.</p>
+with its two tangent points. With R-L Symmetry on, a point and its
+mirror are deleted together, whichever of the two is picked, and the
+Bottom, Left and Top points cannot be deleted.</p>
+<p>Away from a point, the mouse moves the view as in the other plots;
+see <a href="MouseKeyboard.html#plots">Mouse and Keyboard</a>. In
+OpenVSP's own scheme a left drag zooms to the box it draws, keeping the
+plot's scale the same in both directions; the wheel zooms about the
+pointer, and a middle drag or a left drag with Ctrl or Cmd zooms about
+the middle of the view, dragging down to zoom in; a right drag, or a
+left drag with Alt, pans. The view stays as zoomed while points are
+edited, so a small detail can be shaped close up. A double click,
+<em>Reset Zoom &amp; Pan</em> on the Display tab, another View or
+another section returns to the whole curve. A larger window gives the
+plot the extra room.</p>
 <p>In the plot, the points on the curve are black and, on a Bezier
 curve, the tangent points green, each joined to its point on the curve
 by a blue line. The selected point is yellow, or grey when R-L Symmetry
@@ -467,7 +546,7 @@ is on and it lies on the left half, which follows the right. In the
 table the selected point's labels are yellow, and a tangent point's U,
 R, G1 and Fix U are greyed: only points on the curve carry them.</p>
 <p><img src="images/XSecCurves_cedit_window.png"
-title="Figure 8. Edit Curve window"
+title="Figure 8. Edit Curve window" style="max-width: none" width="750"
 alt="Figure 8. Edit Curve window" /></p>
 <p><em>Figure 8. The Edit Curve window on the middle section of a
 Fuselage, a Cubic Bezier curve with R-L Symmetry off and point 0, at the

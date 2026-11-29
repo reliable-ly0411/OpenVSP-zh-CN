@@ -599,16 +599,6 @@ double LineSimpleSource::GetTargetLen( double base_len, vec3d & pos, const strin
         retlen = fract_len + fract_sqr * ( base_len - fract_len  );
     }
 
-    if ( retlen > base_len )
-    {
-        printf( "Ret Len\n" );
-    }
-    else if ( retlen < m_Len && retlen < m_Len2 )
-    {
-        printf( "Ret Len\n" );
-    }
-
-
     return retlen;
 }
 
@@ -821,7 +811,8 @@ void BoxSimpleSource::Update( Geom* geomPtr )
         double u = u1 + fu * ( u2 - u1 );
         for ( int j = 0 ; j < num_segs ; j++ )
         {
-            double w = m_WLoc1 + fu * ( m_WLoc2 - m_WLoc1 );
+            double fw = ( double )j / ( double )( num_segs - 1 );
+            double w = m_WLoc1 + fw * ( m_WLoc2 - m_WLoc1 );
             vec3d p = geomPtr->CompPnt01( m_SurfIndx, u, w );
             pVec.push_back( p );
             box.Update( p );
@@ -1505,18 +1496,16 @@ void GridDensity::Show( bool flag )
 
 void GridDensity::Highlight( BaseSource * source )
 {
-    if ( source )
+    // With no current source, none is highlighted.
+    for ( int i = 0; i < ( int )m_Sources.size(); i++ )
     {
-        for ( int i = 0; i < ( int )m_Sources.size(); i++ )
+        if ( source && m_Sources[i]->m_OrigSourceID == source->GetID() )
         {
-            if( m_Sources[i]->m_OrigSourceID == source->GetID() )
-            {
-                m_Sources[i]->Highlight( true );
-            }
-            else
-            {
-                m_Sources[i]->Highlight( false );
-            }
+            m_Sources[i]->Highlight( true );
+        }
+        else
+        {
+            m_Sources[i]->Highlight( false );
         }
     }
 }
@@ -1572,6 +1561,15 @@ double CfdGridDensity::GetModelLen()
 double CfdGridDensity::GetDomainLen()
 {
     Vehicle* veh = VehicleMgr.GetVehicle();
+
+    if ( veh->GetCfdSettingsPtr()->m_FarCompFlag() )
+    {
+        Geom* g = veh->FindGeom( veh->GetCfdSettingsPtr()->GetFarGeomID() );
+        if ( g )
+        {
+            return g->GetBndBox().DiagDist();
+        }
+    }
 
     double l = veh->GetCfdSettingsPtr()->m_FarLength();
     double w = veh->GetCfdSettingsPtr()->m_FarWidth();

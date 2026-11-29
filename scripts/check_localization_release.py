@@ -31,7 +31,7 @@ AIRSHOW_356_MODELS = {
 
 def check_model_bytes(files):
     if set(files) != set(AIRSHOW_356_MODELS):
-        raise ValueError("OpenVSP 3.56 must include only the five reviewed Airshow model files")
+        raise ValueError("The bundle may contain only the five reviewed Airshow model files")
     for name, data in files.items():
         if hashlib.sha256(data).hexdigest() != AIRSHOW_356_MODELS[name]:
             raise ValueError("Airshow model bytes differ from reviewed source: " + name)
@@ -55,14 +55,22 @@ def check_archive_models(archive):
     check_model_bytes(files)
 
 
-def check_stock_356_resources(root):
-    """3.56 keeps the official vsp target; older families retain their resource contract."""
+# Only the reviewed source identities omit the old downstream Windows resource.
+# Each entry is the Git blob ID of src/vsp/CMakeLists.txt at its official version tag.
+STOCK_WINDOW_RESOURCE_BLOBS = {
+    "3.56.0": "1cad6c9de584d302eb6c23a0240ba879c61e20d2",
+    "3.57.1": "5947fa110b763a439a824217b1ce455736917589",
+}
+
+
+def check_stock_window_resources(root, version):
+    """Require the exact official target and no downstream resource template."""
     cmake = (root / "src/vsp/CMakeLists.txt").read_bytes()
     blob = b"blob " + str(len(cmake)).encode("ascii") + b"\0" + cmake
-    if hashlib.sha1(blob).hexdigest() != "1cad6c9de584d302eb6c23a0240ba879c61e20d2":
-        raise SystemExit("3.56 原版窗口资源校验失败：src/vsp/CMakeLists.txt")
+    if hashlib.sha1(blob).hexdigest() != STOCK_WINDOW_RESOURCE_BLOBS[version]:
+        raise SystemExit(f"{version} 原版窗口资源校验失败：src/vsp/CMakeLists.txt")
     if (root / "src/vsp/vsp.rc.in").exists():
-        raise SystemExit("3.56 原版窗口资源校验失败：不应包含下游 vsp.rc.in")
+        raise SystemExit(f"{version} 原版窗口资源校验失败：不应包含下游 vsp.rc.in")
 
 
 def read_version() -> str:
@@ -151,10 +159,10 @@ def main() -> None:
         "vspIcon.ico",
         "vspIcon.png",
     ]
-    stock_356_resources = version == "3.56.0"
-    windows_resource_required = not stock_356_resources and args.packaging_target != "ubuntu-24.04-amd64"
-    if stock_356_resources:
-        check_stock_356_resources(ROOT)
+    stock_resources = version in STOCK_WINDOW_RESOURCE_BLOBS
+    windows_resource_required = not stock_resources and args.packaging_target != "ubuntu-24.04-amd64"
+    if stock_resources:
+        check_stock_window_resources(ROOT, version)
     if windows_resource_required:
         required.append("src/vsp/vsp.rc.in")
     missing = [path for path in required if not (ROOT / path).is_file()]
@@ -177,7 +185,7 @@ def main() -> None:
     if "【显著声明】" in about:
         raise SystemExit("本地化守卫失败：关于窗口仍包含旧的【显著声明】")
 
-    if version == "3.56.0":
+    if version in ("3.56.0", "3.57.1"):
         try:
             check_source_models(ROOT / "examples" / "Complete_Aircraft")
         except (OSError, ValueError) as error:

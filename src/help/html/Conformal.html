@@ -115,9 +115,9 @@ href="#a-hinged-flap">襟翼</a>等蒙皮部分挂在铰链上，独立于提供
 Conformal Parent</em>
 按共形父件所在位置确定组件相对铰链的位置，使铰链静止时组件贴合机体，偏转时随铰链运动。解除挂接后，对称仍跟随共形父件，对称控件仍呈灰色。</p>
 <p>共形组件可基于 Fuselage、Stack、Wing、Pod、Ellipsoid、Body of
-Revolution、Cobra、Custom，或这些组件的 Clone
-创建；基于克隆体时采用其位置。不能基于 Human、Gear 或另一个 Conformal
-创建，否则 OpenVSP 报错。对于 Propeller
+Revolution、Cobra、Custom、DATCOM 组件、以曲面表示的 Human，或这些组件的
+Clone 创建；基于克隆体时采用其位置。不能基于网格表示的 Human、Gear
+或另一个 Conformal 创建，否则 OpenVSP 报错。对于 Propeller、Human
 等没有偏移概念的组件，共形组件只是父件曲面的副本。基于 Cobra
 时可以偏移，但所有裁剪均被忽略。</p>
 <p><a id="offset"></a></p>
@@ -131,15 +131,18 @@ alt="图 1：偏移" /></p>
 的共形组件，在长度中点同时截开两者。</em></p>
 <p>父件两端为尖点或端盖时，<em>Offset Ends</em>
 也将共形组件两端向内移动。每端沿机体移动至与父件表面保持指定偏移，使组件在父件内部闭合（图
-2）。取消时，两端仍位于父件头尾点并在那里与父件接触。对于机翼，两端沿展向内移相应偏移距离。</p>
-<p>该复选框作用于截面构造组件：Fuselage、Stack、Wing 或
-Custom。Pod、Ellipsoid、Body of Revolution 和 Cobra
+2）。取消时，两端仍位于父件头尾点并在那里与父件接触。对于机翼，或
+MDC_FIN 等具有机翼式曲面的组件，两端沿展向内移相应偏移距离。</p>
+<p>该复选框作用于截面构造组件：Fuselage、Stack、Wing、Custom 或
+DATCOM。Pod、Ellipsoid、Body of Revolution 和 Cobra
 的两端始终按偏移内移，复选框呈灰色。</p>
 <p><img src="images/Conformal_ends.png" title="图 2：端部偏移"
 alt="图 2：端部偏移" /></p>
 <p><em>图 2：同一机身及共形组件的头部轴向剖面，填充部分启用了 Offset
 Ends，虚线未启用。</em></p>
-<p>除非进行了纵向裁剪，共形组件的端盖沿用父件端盖。</p>
+<p>除非进行了纵向裁剪，共形组件的端盖沿用父件端盖并向其内部偏移。Cone 或
+Ogive 端盖保留父件的球面，但球半径减去偏移量；Round、Point
+等延续体部的端盖，其端部只后移到偏移后的体部与端盖相交的位置。</p>
 <p><a id="trimming-along-the-length"></a></p>
 <h2 id="纵向裁剪">纵向裁剪</h2>
 <p><em>Enable U Trimming</em>
@@ -156,7 +159,7 @@ Ends，虚线未启用。</em></p>
 href="#trimming-a-wing">机翼裁剪</a>。</li>
 </ul>
 <p><img src="images/Conformal_gui_utrim.png" title="图 3：U 裁剪"
-alt="图 3：U 裁剪" /></p>
+style="max-width: none" width="392" alt="图 3：U 裁剪" /></p>
 <p><em>图 3：默认机身内共形组件的 U Trim，已启用 U 裁剪。起点使用 U
 Min，终点使用长度比例 L Max。未选形式呈灰色并显示同一端点的等价值，每个
 L 旁还显示距起点的距离。</em></p>
@@ -164,8 +167,12 @@ L 旁还显示距起点的距离。</em></p>
 <em>L</em>。默认机身中，<em>U</em> 0.1 距头部为 2.5，而 <em>L</em> 0.1
 约为 3，即全长的十分之一。两端不能交叉，彼此至少保留 0.001 的间隔。</p>
 <p>裁剪端面使用 <em>U Trim Tip Treatment</em> 指定的端盖闭合，默认为
-Flat。其工作方式与机身端盖相同，见<a
-href="FuselageStack.html#end-caps">端盖</a>。</p>
+Flat。可选机身的 None、Flat、Round、Edge、Sharp 端盖（见<a
+href="FuselageStack.html#end-caps">端盖</a>），尺寸始终相对于端部，不采用父件端盖的
+Radius、Truncate、Shear 或 Scaled Rows。</p>
+<p><em>Trim the Capped Surface</em>
+先按父件方式给共形组件加端盖，再对包含端盖的曲面度量并进行 U
+裁剪，因此可以裁到端盖内部，例如卵形头部以内。切口由裁剪端盖闭合；裁剪未触及的一端保留父件端盖。</p>
 <p><a id="trimming-around-the-surface"></a></p>
 <h2 id="周向裁剪">周向裁剪</h2>
 <p>周向裁剪在每个截面切掉一段，并以直线封闭切口。组件因此保持封闭，同时沿长度方向形成平面（图
@@ -185,8 +192,8 @@ End，则区间跨过
 Trim</em>。每侧只需一个值，切除区间始终以该侧为中心，因此加宽平地板时仍保持水平，且可裁四侧；V
 Trim 需指定每段两端，只能裁两段。只有区间不以某侧为中心时才使用 V
 Trim。</p>
-<p>父件不是 Wing 时提供 <em>Side Trim</em>。<em>Side 1</em> 至 <em>Side
-4</em> 的区间中心依次位于
+<p>父件不是 Wing 或 MDC_FIN 时提供 <em>Side Trim</em>。<em>Side 1</em>
+至 <em>Side 4</em> 的区间中心依次位于
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>W</mi><annotation encoding="application/x-tex">W</annotation></semantics></math>
 =
 0、0.5、0.25、0.75；每个值是切除区间占整周的比例。Fuselage、Stack、Ellipsoid
@@ -202,8 +209,8 @@ alt="图 4：裁剪" /></p>
 至 0.7，Side 4 0.3 将顶部裁平。</em></p>
 <p><a id="trimming-a-wing"></a></p>
 <h2 id="机翼裁剪">机翼裁剪</h2>
-<p>基于 Wing
-时，共形截面由机翼翼型向内偏移得到，两端沿展向内移相应偏移距离。Side
+<p>基于 Wing，或 MDC_FIN
+等具有机翼式曲面的组件时，共形截面由机翼翼型向内偏移得到，两端沿展向内移相应偏移距离。Side
 Trim 区域改为 Wing Trim。</p>
 <ul>
 <li>勾选 <em>Chord Min</em>、<em>Chord Max</em>
@@ -216,7 +223,8 @@ Wing 设置 Chord Min 0.2、Chord Max 0.6 时，根部实际保留距前缘 0.41
 0、翼尖为 1。用其前面的切换按钮代替 <em>U</em> 或 <em>L</em> 定位。</li>
 </ul>
 <p><img src="images/Conformal_gui_wingtrim.png"
-title="图 5：V Trim 与 Wing Trim" alt="图 5：V Trim 与 Wing Trim" /></p>
+title="图 5：V Trim 与 Wing Trim" style="max-width: none" width="392"
+alt="图 5：V Trim 与 Wing Trim" /></p>
 <p><em>图 5：默认机翼内 Offset 0.1 的共形组件，Chord Min 0.2、Chord Max
 0.6，Eta 0.2 至 0.7，即图 6 的油箱。弦向裁剪已设定
 V1、V2，因此两者呈灰色。</em></p>
@@ -278,6 +286,11 @@ style="text-align: left;"><code>HingeConformalPositionFlag</code></td>
 <tr>
 <td style="text-align: left;">Enable U Trimming</td>
 <td style="text-align: left;"><code>UTrimFlag</code></td>
+<td style="text-align: left;">关闭</td>
+</tr>
+<tr>
+<td style="text-align: left;">Trim the Capped Surface</td>
+<td style="text-align: left;"><code>CapBeforeTrimFlag</code></td>
 <td style="text-align: left;">关闭</td>
 </tr>
 <tr>

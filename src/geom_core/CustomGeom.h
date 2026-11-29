@@ -39,6 +39,7 @@ CustomGeomMgr - store parsed scripts
 #include "Geom.h"
 #include "XSec.h"
 #include "XSecSurf.h"
+#include "XSecSurfGeom.h"
 
 #include <unordered_map>
 using std::unordered_map;
@@ -82,6 +83,10 @@ public:
 */
 
     string GetCurrCustomGeom()                            { return m_CurrGeom; }
+
+    // The custom component whose script is running now, or empty when none is.
+    void SetRunningCustomGeom( const string& id )         { m_RunningGeom = id; }
+    string GetRunningCustomGeom()                         { return m_RunningGeom; }
 
     void ReadCustomScripts( Vehicle* veh );
     bool IsBundledDiskModule( const string &module, const string &exe_path ) const;
@@ -141,8 +146,9 @@ public:
     \endcode
     \endforcpponly
     A control that shows a Parm (a slider, input, output, button, counter, index selector, choice or radio
-    group) takes its label as arg1 and the Parm's name and group as arg2 and arg3; a slider takes its range as
-    arg4.  A control given no Parm is tied to one with AddUpdateGui.  An index selector and a radio group show
+    group) takes its label as arg1 and the Parm's name and group as arg2 and arg3; a slider or an input takes
+    its range as arg4, a half width, which for an input sets how fast the value scrubs.  A control given no
+    Parm is tied to one with AddUpdateGui.  An index selector and a radio group show
     no label.  A GDEV_SLIDER_ADJ_RANGE_TWO_INPUT shows the Parm arg2 in its first input and the Parm arg5, in
     the same group, in its second, as a Fuselage's end cap length shows its Rel and Abs values; the first
     drives the slider unless AddUpdateGui says otherwise.  It always shows two Parms: arg2 without arg5 is an
@@ -164,7 +170,7 @@ public:
     \param [in] arg1 string Label of most controls; title, width or format of the others
     \param [in] arg2 string Name of the Parm a control shows
     \param [in] arg3 string Name of the group of the Parm in arg2
-    \param [in] arg4 double Range of a slider
+    \param [in] arg4 double Range of a slider or an input, a half width
     \param [in] arg5 string Name of the Parm in a two input slider's second input, or the integer value of a
     choice item
     \return int GUI device index
@@ -625,6 +631,7 @@ private:
     CustomGeomMgrSingleton& operator=( CustomGeomMgrSingleton const& copy ) = delete; // Not Implemented
 
     string m_CurrGeom;
+    string m_RunningGeom;
     vector< GeomType > m_CustomTypeVec;
     unordered_map< string, string > m_ModuleGeomIDMap;
 
@@ -646,27 +653,22 @@ private:
     InsertCustomXSec rather than directly, and positioned with SetCustomXSecLoc and
     SetCustomXSecRot.
 */
-class CustomXSec : public SkinXSec
+class CustomXSec : public BareXSec
 {
 public:
 
     CustomXSec( XSecCurve *xsc );
 
-    virtual void Update();
-    virtual void CopyBasePos( XSec* xs );
-
-    virtual void SetLoc( const vec3d & loc );
-    virtual vec3d GetLoc()                                  { return m_Loc; }
     virtual void SetRot( const vec3d & rot );
     virtual vec3d GetRot()                                  { return m_Rot; }
 
-    virtual double GetScale();
+    virtual void CopyBasePos( XSec* xs );
 
 protected:
 
-    vec3d m_Loc;
-    vec3d m_Rot;
+    virtual void GetPlacement( Matrix4d & placement );
 
+    vec3d m_Rot;
 };
 
 
@@ -684,7 +686,7 @@ protected:
     Parms and the GUI, and its Update function whenever something changes, which is where the cross
     sections are placed and SkinXSecSurf is called.
 */
-class CustomGeom : public Geom
+class CustomGeom : public XSecSurfGeom
 {
 public:
     CustomGeom( Vehicle* vehicle_ptr );
@@ -694,6 +696,9 @@ public:
     void InitGeom( );
     void SetScriptModuleName( const string& name )      { m_ScriptModuleName = name; }
     string GetScriptModuleName()                        { return m_ScriptModuleName; }
+
+    // Run a function of this component's script, as the running custom component.
+    int RunScript( const char* function_name, bool arg_flag = false, double arg = 0.0 );
     void SetDisplayName( const string& name )      { m_DisplayName = name; }
     string GetDisplayName()                        { return m_DisplayName; }
 
@@ -710,37 +715,32 @@ public:
     void AddUpdateGui( const GuiUpdate & gu );
     vector< GuiUpdate > GetGuiUpdateVec();
 
-    //==== Add XSec Surface Return ID =====//
-    string AddXSecSurf();
-    void RemoveXSecSurf( const string& id );
-    void ClearXSecSurfs();
-
-    virtual int GetNumXSecSurfs() const                   { return ( int )m_XSecSurfVec.size(); }
-    virtual XSecSurf* GetXSecSurf( int index );
-
-    //==== Skin XSecs ====//
-    virtual void SkinXSecSurf( bool closed_flag );
-    virtual void CloneSurf( int index, Matrix4d & mat );
-    virtual void TransformSurf( int index, Matrix4d & mat );
-
     //==== Encode/Decode XML ====//
     virtual xmlNodePtr EncodeXml( xmlNodePtr & node );
     virtual xmlNodePtr DecodeXml( xmlNodePtr & node );
 
-    //==== Set VSP Surf Type ====//
-    virtual void SetVspSurfType( int type, int surf_id = -1 );
-    virtual void SetVspSurfCfdType( int type, int surf_id = -1);
-
-    //==== CFD Sources =====//
-    virtual void AddDefaultSources( double base_len = 1.0);
-    virtual void SetUpDefaultSource( SourceData & sd )      { m_DefaultSourceVec.push_back( sd ); }
-    virtual void ClearAllDefaultSources()                   { m_DefaultSourceVec.clear(); }
-
     virtual void ComputeCenter();
     virtual void ApplyScale( double currentScale );
 
-    //==== Offset XSecs For Conformal =====//
-    virtual void OffsetXSecs( double off );
+    //==== The Script's Surfaces ====//
+    string AddXSecSurf();
+    void RemoveXSecSurf( const string& id );
+    virtual void ClearXSecSurfs();
+
+    // The skinned and flagged types of one surface, or of every surface where surf_id is -1.
+    void SetVspSurfType( int type, int surf_id );
+    virtual int GetVspSurfType( int surf_id ) const;
+    void SetVspSurfCfdType( int type, int surf_id );
+
+    //==== CFD Sources =====//
+    virtual void AddDefaultSources( double base_len = 1.0 );
+    void SetUpDefaultSource( SourceData & sd )              { m_DefaultSourceVec.push_back( sd ); }
+    void ClearAllDefaultSources()                           { m_DefaultSourceVec.clear(); }
+
+    // Translate the surfaces so the first one's nose tip lies on the Geom's origin in each chosen coordinate.
+    BoolParm m_NoseOriginXFlag;
+    BoolParm m_NoseOriginYFlag;
+    BoolParm m_NoseOriginZFlag;
 
 protected:
 
@@ -751,24 +751,21 @@ protected:
     vector< Parm* > m_CustomGeomParmVec;    // Storage For Pointers
     vector< GuiDef > m_GuiDefVec;           // Gui Definition
     vector< GuiUpdate > m_UpdateGuiVec;     // Match Gui with Parms
-    vector< XSecSurf* > m_XSecSurfVec;
     vector< int > m_TriggerVec;
-    vector< SourceData > m_DefaultSourceVec;
-
-    int m_VspSurfType;
-    unordered_map< int, int > m_VspSurfTypeMap;
-    int m_VspSurfCfdType;
-    unordered_map< int, int > m_VspSurfCfdTypeMap;
-
 
     virtual void UpdateSurf();
-    // Updates the cfd surface types
-    // Needed for transparent custom geoms
+    virtual void UpdateEndCaps();
+
+    // A subsurface this component's own script adds is internal to it: not listed with it.
+    virtual SubSurface* AddSubSurf( int type, int surfindex );
+
+    // The types a surface was given of its own, over those every surface was given.  Needed for transparent
+    // custom geoms.
     virtual void UpdateFlags();
 
-    bool m_ConformalFlag;
-    double m_ConformalOffset;
-    virtual void ApplyConformalOffset( double off );
+    unordered_map< int, int > m_VspSurfTypeMap;
+    unordered_map< int, int > m_VspSurfCfdTypeMap;
+    vector< SourceData > m_DefaultSourceVec;
 };
 
 

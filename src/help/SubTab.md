@@ -120,3 +120,7 @@ Wing 和 Propeller 提供 Control_Surf 类型（图 4）。它在 *Upper*、*Low
 | Constant                      | `SE_Const_Flag`                                            | SS_Control   |
 | Surface End Angle             | `StartAngleFlag`, `EndAngleFlag`, `SameAngleFlag`, `StartAngle`, `EndAngle` | SS_Control |
 | Control surface Num Points    | `Tess_Num`                                                 | SS_Control   |
+
+以上参数组通过子曲面自身的 ID 访问，该 ID 可由 `AddSubSurf` 或 `GetSubSurfIDVec` 获得。通过 Geom 的 ID 访问时，组名从 1 编号，使每个子曲面都有独立的参数名称。所有类型共有的 SubSurface、ParasiteDragProps 和 FeaSubSurface 组，按子曲面在 Geom 全部子曲面中的位置编号，例如 `SubSurface_2` 属于第二个子曲面。类型专属组按该类型内部的数量编号，例如 `SS_Rectangle_1` 属于第一个 Rectangle。
+
+Intersect 的 SS_XsecCurve 组与 XSec_Curve 子曲面一起计数；两者的曲线参数组均使用该编号并加上 `SS_` 前缀，如 `SS_XSecCurve_1`、`SS_Close_1` 等。移动、添加或删除子曲面会重新编号。通过子曲面自身 ID 访问时，曲线参数仍使用 XSecCurve、Close 等曲线原组名。

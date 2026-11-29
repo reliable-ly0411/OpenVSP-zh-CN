@@ -112,6 +112,11 @@ public:
     XSecCurve * GetSavedXSecCurve();
     void DeleteSavedXSecCurve();
 
+    // Copying a curve replaces whatever the clipboard held.
+    void SaveXSecCurve( XSecCurve * source );
+    // The curve a paste takes: the copied curve, or the curve of the copied section.
+    XSecCurve * GetXSecCurveToPaste();
+
     vector< TMesh* > CreateTMeshVec( int normal_set );
     vector< TMesh* > CreateTMeshVec( const vector < string > &geom_vec );
     vector< TMesh* > CreateTMeshVec( const string &geomid );
@@ -123,7 +128,7 @@ public:
     vector< TetraMassProp* > CreateTetraMassPropVec( int set );
     vector< TetraMassProp* > CreateTetraMassPropVec( const string &geomid );
 
-    virtual void AddLinkableContainers( vector< string > & linkable_container_vec );
+    virtual void AddTopContainerIDs( vector< string > & container_ids );
 
     //==== Get All Geoms (Does NOT Return Collapsed Geoms if check_display_flag == true) ====//
     vector< string > GetGeomVec( bool check_display_flag = false );
@@ -178,6 +183,19 @@ public:
     // and under its ID.  Returns that ID, or an empty string if it cannot be converted.
     string ConvertFuselageToStack( const string & fuse_id );
 
+    // Makes a Stack of the same surface as an MDC_BOD, and answers its ID, or an empty string if it cannot be made.
+    // Where replace_flag is set the Stack goes in the MDC_BOD's place in the model, under its name and with its
+    // children, subsurfaces, structures, mesh sources, textures and attributes, and the MDC_BOD is deleted.  Where it
+    // is not set the Stack is added beside the MDC_BOD, which is left as it was.  No ID is kept.
+    string ConvertMdcBodToStack( const string & mdc_bod_id, bool replace_flag );
+
+    // Makes a Wing of the same surfaces as an MDC_FIN, and answers its ID and the IDs of the Clones of it that make the
+    // rest of the surfaces; answers none if they cannot be made.  Where replace_flag is set the Wing and its Clones go
+    // in the MDC_FIN's place in the model, under its name, and it is deleted; its children, structures, mesh sources,
+    // textures and attributes go to the Wing, except for those on a surface the Wing does not have.  Where it is not
+    // set they are added beside the MDC_FIN, which is left as it was.  No ID is kept.
+    vector< string > ConvertMdcFinToWing( const string & finset_id, bool replace_flag );
+
     void LoadDrawObjs( vector< DrawObj* > & draw_obj_vec );
 
     //==== Geom Sets ====//
@@ -224,7 +242,8 @@ public:
 
     vector < string > GetPtCloudGeoms();
 
-    int ReadXMLFile( const string & file_name );
+    // replace_model: once the file is found to be a model, renew this one and take the file's name.
+    int ReadXMLFile( const string & file_name, bool replace_model = false );
     int ReadXMLFileGeomsOnly( const string & file_name );
 
     void SetVSP3FileName( const string & f_name );
@@ -585,6 +604,9 @@ public:
     Parm m_ZRotationValue;
 
     bool m_ViewDirty;
+
+    // True while the camera writes its own state to the view Parms, which need not be sent back.
+    bool m_ViewFromCamera;
 
     // ScreenshotScreen
     FractionParm m_NewRatioValue;

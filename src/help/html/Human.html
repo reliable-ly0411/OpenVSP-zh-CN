@@ -94,7 +94,7 @@
 </header>
 <p><a href="index.html">目录</a></p>
 <p>Human
-组件用于建立飞行员、乘客或地勤人员的人体模型：按人群统计数据确定尺寸，并逐个关节设置姿态。外形来自成年人体扫描的统计模型，只需性别、身高、身体质量指数、年龄和坐高等少量输入，即可生成完整、逼真的人体。体内骨架可将其调整为站立、坐姿等姿态。结果是带有质量、体积及设计眼点的封闭三角网格，可用于检查容纳空间、触及范围、可视性和质量特性。</p>
+组件用于建立飞行员、乘客或地勤人员的人体模型：按人群统计数据确定尺寸，并逐个关节设置姿态。外形来自成年人体扫描的统计模型，只需性别、身高、身体质量指数、年龄和坐高等少量输入，即可生成完整、逼真的人体。体内骨架可将其调整为站立、坐姿等姿态，十七种预设姿势（大多来自公开测量数据）可作为起点。结果是带有质量、体积及设计眼点的封闭三角网格或一组封闭曲面，可用于检查容纳空间、触及范围、可视性和质量特性。</p>
 <table>
 <thead>
 <tr>
@@ -106,6 +106,11 @@
 <tr>
 <td style="text-align: left;"><a href="#quick-start">快速入门</a></td>
 <td style="text-align: left;"></td>
+</tr>
+<tr>
+<td style="text-align: left;"><a
+href="#representation">几何表示</a></td>
+<td style="text-align: left;">Anthropometric（人体测量）</td>
 </tr>
 <tr>
 <td style="text-align: left;"><a href="#units">单位</a></td>
@@ -121,7 +126,16 @@ href="#origin-and-axes">原点与坐标轴</a></td>
 <td style="text-align: left;"></td>
 </tr>
 <tr>
-<td style="text-align: left;"><a href="#pose">姿态</a></td>
+<td style="text-align: left;"><a href="#presets">姿态预设</a></td>
+<td style="text-align: left;">Pose（姿态）</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="#joint-angles">关节角</a></td>
+<td style="text-align: left;">Pose（姿态）</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a
+href="#how-the-body-follows">人体如何随骨架变形</a></td>
 <td style="text-align: left;">Pose（姿态）</td>
 </tr>
 <tr>
@@ -167,27 +181,51 @@ href="MassTab.html">Mass</a>。Human 没有 Sub 选项卡。</p>
 <li>选择 <em>Gender</em>，再设置与模型一致的 <em>Length Unit</em> 和
 <em>Mass Unit</em>。</li>
 <li>与站立人体相同，设置体型尺寸。</li>
-<li>在 Pose 选项卡将 <em>Preset（预设）</em> 设为 SITTING，点击
+<li>在 Pose 选项卡选择坐姿 <em>Preset（预设）</em>（SEATED
+ERECT、PASSENGER、DRIVER、PILOT 等），点击
 <em>Set（应用）</em>，再调整各关节以适配座椅。</li>
-<li>通过 XForm 选项卡按腰部关节位置放置人体（图 2）。为其附加 Super Cone
-Auxiliary 组件可以显示视场，参见<a
-href="#design-eye">设计眼点</a>。</li>
+<li>通过 XForm 选项卡按腰部关节位置放置人体（图 3），倾斜座椅可用
+<em>YRot</em> 调整人体俯仰。为其附加 Super Cone Auxiliary
+组件可以显示视场，参见<a href="#design-eye">设计眼点</a>。</li>
 </ol>
+<p><a id="representation"></a></p>
+<h2 id="几何表示">几何表示</h2>
+<p><em>Shape</em> 选择人体由哪种几何构成。</p>
+<ul>
+<li>MESH（默认）：人体模型本身的三角网格。</li>
+<li>SURFACE：二十个互相重叠的封闭曲面，包括躯干、头颈，以及左右各一条手臂、一个手掌、一个拇指、四个手指、一条腿和一只脚（图
+1）。各部分伸入相邻部分内部，其并集构成封闭人体；CompGeom 和 CFD Mesh
+会求出交线，如同机翼与机身求交。除各部分的封闭端点外，曲面均光滑。通常与网格相差约半毫米，几乎所有位置相差不超过几毫米；较大差异出现在摆姿后身体挤压自身的位置，例如坐姿的腹股沟。脚趾连为一体，脚部曲面跨过趾间空隙。眼点固定在头部曲面上。</li>
+</ul>
+<p><img src="images/Human_surface.png" title="图 1. 人体曲面"
+alt="图 1. 人体曲面" /></p>
+<p><em>图 1. SURFACE
+人体，各部分用不同颜色表示：躯干、头颈，以及左右各一条手臂、手掌、拇指、四个手指、腿和脚。</em></p>
+<p>两种表示使用相同的体型尺寸、骨架及四面体网格共同摆姿（见<a
+href="#how-the-body-follows">人体如何随骨架变形</a>）。两种模式的 Volume
+和 Auto Density 密度均以网格为准；曲面并集的体积与网格通常相差不足
+1%（默认人体约 0.2%）。需要曲面的分析（见<a
+href="#the-human-in-analyses">人体参与的分析</a>）或 STEP、IGES
+等光滑几何导出使用 SURFACE，其他情况使用 MESH。</p>
+<p>SURFACE 下，Gen 选项卡的 <em>Num_U</em>、<em>Num_W</em>
+分别为每块曲面沿纵向和周向的点数，默认均为 3。</p>
 <p><a id="units"></a></p>
 <h2 id="单位">单位</h2>
 <p><em>Length Unit</em> 和 <em>Mass Unit</em>
 指定构建人体时使用的单位，而非仅改变显示单位。人体按所选长度单位中的身高建模，因此一个身高
-1.76 m 的男性，在 Length Unit 为 M 时高 1.76 个模型单位，为 FT 时高 5.76
-个模型单位。应与模型其他部分的单位一致。默认值为 FT 和 LBM。</p>
+1.756 m 的男性，在 Length Unit 为 M 时高 1.756 个模型单位，为 FT 时高
+5.76 个模型单位。应与模型其他部分的单位一致。默认值为 FT 和 LBM。</p>
 <p>改变长度单位会保持人体的实际尺寸：身高百分位不变，身高数值换算为新单位。改变质量单位会换算质量数值。</p>
 <p>XForm 选项卡的 <em>Scale（缩放）</em>
 对人体无效；人体尺寸仅由身高和长度单位决定。</p>
 <p><a id="body-size"></a></p>
 <h2 id="体型尺寸">体型尺寸</h2>
 <p>人体外形使用 Human Shapes
-的统计模型（humanshape.org，由密歇根大学交通研究所 Matthew P. Reed
-教授开发），已获得使用许可
-[1]。输入包括身高、身体质量指数、坐高与身高之比以及年龄，身体各点的位置由这些输入确定。Anthropometric
+的统计模型（humanshape.org，由密歇根大学交通研究所 UMTRI 的 Matthew P.
+Reed 开发），已获得使用许可 [1, 2]。与 UMTRI
+的其他体型模型一样，它对数百名成年人的激光扫描进行主成分分析拟合
+[3]，以身高、身体质量指数、坐高与身高之比和年龄等少量人体测量输入预测整个皮肤及关节中心。身体各点都是这些输入及
+BMI 与年龄乘积的线性函数，因此修改输入会平滑改变体型。Anthropometric
 选项卡的这些控件可描述成年人体型的大部分差异。</p>
 <table>
 <thead>
@@ -278,7 +316,7 @@ Volume。</td>
 <p>身高和 BMI
 均有数值与百分位两种表示；设置其中一个，另一个随之变化。百分位来自美国
 2011—2014 年 NHANES 调查中 20 岁及以上成年人的数据，男性和女性分别统计
-[2]：</p>
+[4]：</p>
 <table>
 <thead>
 <tr>
@@ -313,9 +351,13 @@ Volume。</td>
 </tr>
 </tbody>
 </table>
-<p>切换 <em>Gender</em> 会保持百分位不变，因此第 95 百分位男性会变为第
-95 百分位女性，身高也会降低。<em>Stature</em> 的上下限是所选性别的第 5
-和第 95 百分位身高。</p>
+<p>在表列百分位（5、10、15、25、50、75、85、90、95）之间，数值采用平滑插值。切换
+<em>Gender</em> 会保持百分位不变，因此第 95 百分位男性会变为第 95
+百分位女性，身高也会降低。<em>Stature</em> 的上下限是所选性别的第 5 和第
+95 百分位身高。</p>
+<p>这些百分位代表普通成年人口。按职业选拔的人群可能不同，例如军用机组人员经过身材筛选，通常更瘦。对此应依据该人群自己的调查数据设置
+<em>Stature</em> 和 <em>Mass</em>（或 <em>BMI</em>），例如美军 ANSUR II
+[5]；百分位控件此时表示该人体在普通人口中的相对位置。</p>
 <p>质量、BMI 和身高的关系为：</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">B</mi><mi mathvariant="normal">M</mi><mi mathvariant="normal">I</mi></mrow><mo>=</mo><mfrac><mi>m</mi><msup><mi>h</mi><mn>2</mn></msup></mfrac></mrow><annotation encoding="application/x-tex">
 \mathrm{BMI} = \frac{m}{h^2}
@@ -338,6 +380,10 @@ BMI。除非已知目标人体与默认情况不同，否则保持两者默认�
 是当前姿态下封闭人体的体积，单位为所选长度单位的立方。开启 <em>Auto
 Density</em> 时，Mass 选项卡中的人体密度被设为 <em>Mass</em> /
 <em>Volume</em>，使模型的质量特性在正确位置计入人体质量。关闭后可手动指定密度。</p>
+<p>体积会随姿态变化，因为深度弯曲的关节会压缩软组织。默认人体坐下时比站立时的体积小
+6%—7%，下蹲时最多小 11%（见<a
+href="#how-the-body-follows">人体如何随骨架变形</a>）。开启 <em>Auto
+Density</em> 后，人体质量不变，密度相应升高。</p>
 <p><a id="origin-and-axes"></a></p>
 <h2 id="原点与坐标轴">原点与坐标轴</h2>
 <p>人体面朝
@@ -346,75 +392,178 @@ Density</em> 时，Mass 选项卡中的人体密度被设为 <em>Mass</em> /
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><mi>Y</mi></mrow><annotation encoding="application/x-tex">+Y</annotation></semantics></math>，与坐在机头朝
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mi>X</mi></mrow><annotation encoding="application/x-tex">-X</annotation></semantics></math>
 的飞机中的飞行员方向一致（图
-1）。原点位于腰部关节，不随姿态改变：站立时双腿从腰部向下伸展，坐姿时在腰部前方弯折（图
-2）。放置坐姿乘员时应以腰部关节为定位点，而非座椅或脚部。</p>
-<p><img src="images/Human_axes.png" title="图 1. 人体坐标轴"
-alt="图 1. 人体坐标轴" /></p>
-<p><em>图 1. 新建人体、腰部关节处的原点及坐标轴。人体面朝
+2）。原点位于腰部关节，不随姿态改变：站立时双腿从腰部向下伸展，坐姿时在腰部前方弯折（图
+3）。放置坐姿乘员时应以腰部关节为定位点，而非座椅或脚部。</p>
+<p><img src="images/Human_axes.png" title="图 2. 人体坐标轴"
+alt="图 2. 人体坐标轴" /></p>
+<p><em>图 2. 新建人体、腰部关节处的原点及坐标轴。人体面朝
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mi>X</mi></mrow><annotation encoding="application/x-tex">-X</annotation></semantics></math>，右手朝
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><mi>Y</mi></mrow><annotation encoding="application/x-tex">+Y</annotation></semantics></math>。</em></p>
-<p><img src="images/Human_seated.png" title="图 2. 站立与坐姿"
-alt="图 2. 站立与坐姿" /></p>
-<p><em>图 2. 新建人体的默认站姿与 Sitting
+<p><img src="images/Human_seated.png" title="图 3. 站立与坐姿"
+alt="图 3. 站立与坐姿" /></p>
+<p><em>图 3. 新建人体的默认站姿与 Sitting
 预设坐姿。两种姿态的原点均位于身体同一点。</em></p>
-<p><a id="pose"></a></p>
-<h2 id="姿态">姿态</h2>
-<p>姿态通过骨架关节使人体弯曲。皮肤平滑地随骨骼运动，因此肘部或髋部弯曲时，周围软组织会变形，而不是像刚性部件那样仅绕铰链转动。皮肤通过
-Pinocchio 自动绑定方法与骨架关联 [3]。</p>
-<p><a id="presets"></a></p>
-<h3 id="预设">预设</h3>
-<p>Pose 选项卡顶部的 <em>Preset</em> 和 <em>Set</em>
-将人体置于标准姿态。Set 会替换所有关节角并开启 <em>R/L
-Sym（左右对称）</em>；应先应用预设，再进行调整。</p>
+<p><a id="pose"></a> <a id="presets"></a></p>
+<h2 id="姿态预设">姿态预设</h2>
+<p>姿态通过骨架关节使人体弯曲。Pose 选项卡顶部的 <em>Preset</em> 和
+<em>Set</em> 将人体置于标准姿势（图 4—5）。Set
+替换所有关节角，并按姿势需要开启或关闭 <em>R/L
+Sym（左右对称）</em>；应先选预设，再进行调整。脚本中的
+<code>SetHumanPresetPose</code> 作用相同，使用下表枚举（见<a
+href="#scripting">脚本</a>）。新建人体采用 Standing 站姿。</p>
+<p>有公开测量数据的姿势按数据设定，其他按对应姿态绘制，表中标为「示意」。预设只设置关节。躺卧、爬行或后仰需要在
+XForm 调整整个人体俯仰：<em>YRot</em> 为 -90
+时面朝下，适于爬行；正值使人体后仰。</p>
 <table>
 <thead>
 <tr>
-<th style="text-align: left;">关节</th>
-<th style="text-align: left;">Standing（站立）</th>
-<th style="text-align: left;">Sitting（坐姿）</th>
+<th style="text-align: left;">预设</th>
+<th style="text-align: left;">枚举</th>
+<th style="text-align: left;">姿势</th>
+<th style="text-align: left;">来源</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;">Elbow</td>
-<td style="text-align: left;">15</td>
-<td style="text-align: left;">80</td>
+<td style="text-align: left;">STANDING</td>
+<td style="text-align: left;"><code>HUMAN_PRESET_STANDING</code></td>
+<td style="text-align: left;">自然站立，双臂下垂；默认姿势</td>
+<td style="text-align: left;"></td>
 </tr>
 <tr>
-<td style="text-align: left;">Shoulder IE</td>
-<td style="text-align: left;">0</td>
-<td style="text-align: left;">45</td>
+<td style="text-align: left;">SITTING</td>
+<td style="text-align: left;"><code>HUMAN_PRESET_SITTING</code></td>
+<td style="text-align: left;">坐姿，双手放在大腿上</td>
+<td style="text-align: left;">示意</td>
 </tr>
 <tr>
-<td style="text-align: left;">Hip AB/AD</td>
-<td style="text-align: left;">0.5</td>
-<td style="text-align: left;">0.5</td>
+<td style="text-align: left;">SEATED ERECT</td>
+<td
+style="text-align: left;"><code>HUMAN_PRESET_SEATED_ERECT</code></td>
+<td style="text-align: left;">人体测量用直立坐姿，大腿与前臂水平</td>
+<td style="text-align: left;">[5]</td>
 </tr>
 <tr>
-<td style="text-align: left;">Hip FE</td>
-<td style="text-align: left;">2.5</td>
-<td style="text-align: left;">80</td>
+<td style="text-align: left;">PASSENGER</td>
+<td style="text-align: left;"><code>HUMAN_PRESET_PASSENGER</code></td>
+<td style="text-align: left;">放松的汽车乘客</td>
+<td style="text-align: left;">[6]</td>
 </tr>
 <tr>
-<td style="text-align: left;">Knee</td>
-<td style="text-align: left;">0</td>
-<td style="text-align: left;">80</td>
+<td style="text-align: left;">DRIVER</td>
+<td style="text-align: left;"><code>HUMAN_PRESET_DRIVER</code></td>
+<td style="text-align: left;">汽车驾驶员，双手握方向盘</td>
+<td style="text-align: left;">[7]</td>
 </tr>
 <tr>
-<td style="text-align: left;">其他所有关节</td>
-<td style="text-align: left;">0</td>
-<td style="text-align: left;">0</td>
+<td style="text-align: left;">PILOT</td>
+<td style="text-align: left;"><code>HUMAN_PRESET_PILOT</code></td>
+<td
+style="text-align: left;">飞行员，右手握中央驾驶杆、左手握油门；关闭左右对称</td>
+<td style="text-align: left;">示意</td>
+</tr>
+<tr>
+<td style="text-align: left;">RECUMBENT</td>
+<td style="text-align: left;"><code>HUMAN_PRESET_RECUMBENT</code></td>
+<td style="text-align: left;">类似猎户座飞船的后仰乘员座椅姿势</td>
+<td style="text-align: left;">[8]</td>
+</tr>
+<tr>
+<td style="text-align: left;">NBP SKYLAB</td>
+<td style="text-align: left;"><code>HUMAN_PRESET_NBP_SKYLAB</code></td>
+<td style="text-align: left;">天空实验室测得的失重中性姿态</td>
+<td style="text-align: left;">[9, 10]</td>
+</tr>
+<tr>
+<td style="text-align: left;">NBP ISS</td>
+<td style="text-align: left;"><code>HUMAN_PRESET_NBP_ISS</code></td>
+<td style="text-align: left;">国际空间站测得的中性姿态</td>
+<td style="text-align: left;">[11]</td>
+</tr>
+<tr>
+<td style="text-align: left;">KNEELING</td>
+<td style="text-align: left;"><code>HUMAN_PRESET_KNEELING</code></td>
+<td style="text-align: left;">双膝跪地、上身直立</td>
+<td style="text-align: left;">[12]，示意</td>
+</tr>
+<tr>
+<td style="text-align: left;">KNEELING ONE KNEE</td>
+<td
+style="text-align: left;"><code>HUMAN_PRESET_KNEELING_ONE_KNEE</code></td>
+<td style="text-align: left;">左膝跪地、右脚在前；关闭左右对称</td>
+<td style="text-align: left;">[13]，示意</td>
+</tr>
+<tr>
+<td style="text-align: left;">SQUATTING</td>
+<td style="text-align: left;"><code>HUMAN_PRESET_SQUATTING</code></td>
+<td style="text-align: left;">下蹲，脚跟着地</td>
+<td style="text-align: left;">[12]，示意</td>
+</tr>
+<tr>
+<td style="text-align: left;">CRAWLING</td>
+<td style="text-align: left;"><code>HUMAN_PRESET_CRAWLING</code></td>
+<td style="text-align: left;">手膝着地，配合整个人体前倾 90 度</td>
+<td style="text-align: left;">[12]，示意</td>
+</tr>
+<tr>
+<td style="text-align: left;">FORWARD REACH</td>
+<td
+style="text-align: left;"><code>HUMAN_PRESET_FORWARD_REACH</code></td>
+<td style="text-align: left;">右臂前伸、手掌向下；关闭左右对称</td>
+<td style="text-align: left;">[5]</td>
+</tr>
+<tr>
+<td style="text-align: left;">OVERHEAD REACH</td>
+<td
+style="text-align: left;"><code>HUMAN_PRESET_OVERHEAD_REACH</code></td>
+<td style="text-align: left;">右臂竖直上举；关闭左右对称</td>
+<td style="text-align: left;">[5]</td>
+</tr>
+<tr>
+<td style="text-align: left;">SPAN</td>
+<td style="text-align: left;"><code>HUMAN_PRESET_SPAN</code></td>
+<td style="text-align: left;">双臂向两侧平伸，手掌向前</td>
+<td style="text-align: left;">[5]</td>
+</tr>
+<tr>
+<td style="text-align: left;">WALKING</td>
+<td style="text-align: left;"><code>HUMAN_PRESET_WALKING</code></td>
+<td style="text-align: left;">右脚跟着地的步态；关闭左右对称</td>
+<td style="text-align: left;">示意</td>
 </tr>
 </tbody>
 </table>
-<p>新建人体使用 Standing 预设。</p>
+<p>两种中性姿态采用文献中的关节角，但上臂旋转（Shoulder IE
+30）按文献图示匹配。中性姿态是身体在失重环境中放松时的姿势，可作为航天器工作台高度和触及范围的参考。</p>
+<p><img src="images/Human_presets_seated.png" title="图 4. 坐姿预设"
+alt="图 4. 坐姿预设" /></p>
+<p><em>图 4. 应用 Set 后的坐姿和失重姿态。RECUMBENT 还需在 XForm
+中随座椅一起后仰。</em></p>
+<p><img src="images/Human_presets_other.png" title="图 5. 其他预设"
+alt="图 5. 其他预设" /></p>
+<p><em>图 5. 应用 Set 后的站立、跪姿、下蹲、爬行和伸展姿势；CRAWLING 在
+XForm 中前倾了 90 度。</em></p>
 <p><a id="joint-angles"></a></p>
-<h3 id="关节角">关节角</h3>
-<p>所有角度单位均为度。名称采用解剖学术语：AB/AD
-表示外展（远离身体中线）与内收，FE 表示屈曲与伸展，IE
-表示内旋与外旋。<em>Elbow（肘部）</em>
-是上臂和前臂之间的弯曲角，手臂伸直时为零；其他角度在自然站姿下为零。图
-3—5 展示主要关节正角度对应的动作。</p>
+<h2 id="关节角">关节角</h2>
+<p>所有角度均以度计。名称采用解剖学术语：AB/AD
+为外展（远离身体中线）与内收，FE 为屈曲与伸展，IE 为内旋与外旋。Pose
+选项卡先列 Torso and Head（躯干和头部），再列
+Limbs（四肢）。每个手臂和腿部关节分别出现在 Right Arm/Left Arm、Right
+Leg/Left Leg 两列，参数以 <code>Rt</code>、<code>Lt</code>
+结尾；右列的行标签同时对应两侧（图 6）。</p>
+<p><img src="images/Human_pose_tab.png" title="图 6. Pose 选项卡"
+alt="图 6. Pose 选项卡" /></p>
+<p><em>图 6. 新建人体的姿态选项卡，包括预设、方法、躯干头部及四肢。FAST
+模式下 ARAP 设置变灰；开启 R/L Sym 时左侧变灰。</em></p>
+<p>左右侧相同角度表示相同动作：正 Shoulder AB/AD
+使各臂向自身外侧抬起，左侧按右侧设置时得到镜像姿态。Limbs 分隔栏上的
+<em>R/L Sym</em>
+默认开启，左侧复制右侧且控件变灰；关闭后可独立设置。</p>
+<p>角度范围大致遵循临床测得的成人正常关节活动范围
+[14]，在部分预设需要时有所放宽。范围内的姿势仍可能使身体部分互相穿透（见<a
+href="#collisions">碰撞</a>）。</p>
+<p><a id="torso-and-head"></a></p>
+<h3 id="躯干与头部">躯干与头部</h3>
 <table>
 <thead>
 <tr>
@@ -441,10 +590,24 @@ Sym（左右对称）</em>；应先应用预设，再进行调整。</p>
 <td style="text-align: left;">上身从腰部向前弯曲。</td>
 </tr>
 <tr>
+<td style="text-align: left;">Twist</td>
+<td style="text-align: left;"><code>TorsoTwist</code></td>
+<td style="text-align: left;">0</td>
+<td style="text-align: left;">-45 - 45</td>
+<td style="text-align: left;">骨盆不动，胸部向人体右侧转动。</td>
+</tr>
+<tr>
+<td style="text-align: left;">Side Bend</td>
+<td style="text-align: left;"><code>TorsoBend</code></td>
+<td style="text-align: left;">0</td>
+<td style="text-align: left;">-30 - 30</td>
+<td style="text-align: left;">上身向人体右侧弯曲。</td>
+</tr>
+<tr>
 <td style="text-align: left;">Nod</td>
 <td style="text-align: left;"><code>Nod</code></td>
 <td style="text-align: left;">0</td>
-<td style="text-align: left;">-40 - 50</td>
+<td style="text-align: left;">-60 - 50</td>
 <td style="text-align: left;">头部前倾，下巴向下。</td>
 </tr>
 <tr>
@@ -455,25 +618,59 @@ Sym（左右对称）</em>；应先应用预设，再进行调整。</p>
 <td style="text-align: left;">头部转向人体右侧。</td>
 </tr>
 <tr>
+<td style="text-align: left;">Tilt</td>
+<td style="text-align: left;"><code>HeadTilt</code></td>
+<td style="text-align: left;">0</td>
+<td style="text-align: left;">-40 - 40</td>
+<td style="text-align: left;">头部向右肩倾斜。</td>
+</tr>
+</tbody>
+</table>
+<p>Back 和 Waist 都使上身前弯，前者在背部中段，后者在腰部关节（图
+7）。Side Bend 平均分配在这两处。Twist
+绕脊柱转动胸部，并沿脊柱分散扭转，使躯干平滑扭转而不是仅转动一个关节（图
+8）。这些动作均保持腿部和原点不动。头部绕颈根转动，颈部随之平滑弯曲。</p>
+<p><img src="images/Human_pose_body.png" title="图 7. 背部、腰部与点头"
+alt="图 7. 背部、腰部与点头" /></p>
+<p><em>图 7. Back、Waist 和 Nod 为 30
+时的状态。着色部分表示运动部位在原站姿中的位置。</em></p>
+<p><img src="images/Human_pose_torso.png" title="图 8. 扭转、侧弯和头部"
+alt="图 8. 扭转、侧弯和头部" /></p>
+<p><em>图 8. Twist、Rotate 从上方观察，Side Bend、Tilt
+从人体前方观察。</em></p>
+<p><a id="arms"></a></p>
+<h3 id="手臂">手臂</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">控件</th>
+<th style="text-align: left;">参数</th>
+<th style="text-align: left;">默认值</th>
+<th style="text-align: left;">范围</th>
+<th style="text-align: left;">正角度对应的动作</th>
+</tr>
+</thead>
+<tbody>
+<tr>
 <td style="text-align: left;">Shoulder AB/AD</td>
 <td style="text-align: left;"><code>ShoulderABADRt</code></td>
-<td style="text-align: left;">0</td>
-<td style="text-align: left;">-40 - 170</td>
+<td style="text-align: left;">20</td>
+<td style="text-align: left;">-20 - 180</td>
 <td style="text-align: left;">手臂向身体侧方抬起（外展）。</td>
 </tr>
 <tr>
 <td style="text-align: left;">Shoulder FE</td>
 <td style="text-align: left;"><code>ShoulderFERt</code></td>
 <td style="text-align: left;">0</td>
-<td style="text-align: left;">-30 - 180</td>
+<td style="text-align: left;">-60 - 180</td>
 <td style="text-align: left;">手臂向前、向上摆动（屈曲）。</td>
 </tr>
 <tr>
 <td style="text-align: left;">Shoulder IE</td>
 <td style="text-align: left;"><code>ShoulderIERt</code></td>
 <td style="text-align: left;">0</td>
-<td style="text-align: left;">-30 - 100</td>
-<td style="text-align: left;">手臂绕自身长轴向内转动（内旋）。</td>
+<td style="text-align: left;">-90 - 90</td>
+<td style="text-align: left;">上臂绕自身长轴向内转动（内旋）。</td>
 </tr>
 <tr>
 <td style="text-align: left;">Elbow</td>
@@ -487,28 +684,82 @@ Sym（左右对称）</em>；应先应用预设，再进行调整。</p>
 <td style="text-align: left;"><code>ForearmRt</code></td>
 <td style="text-align: left;">0</td>
 <td style="text-align: left;">-90 - 90</td>
-<td style="text-align: left;">拇指朝身体内侧转动（旋前）。</td>
+<td style="text-align: left;">手掌朝身体并向后转动（旋前）。</td>
 </tr>
 <tr>
-<td style="text-align: left;">Wrist</td>
+<td style="text-align: left;">Wrist FE</td>
 <td style="text-align: left;"><code>WristRt</code></td>
 <td style="text-align: left;">0</td>
-<td style="text-align: left;">-90 - 90</td>
-<td style="text-align: left;">手向手背方向弯曲（伸展）。</td>
+<td style="text-align: left;">-90 - 80</td>
+<td style="text-align: left;">手向掌侧弯曲（屈曲）。</td>
 </tr>
+<tr>
+<td style="text-align: left;">Wrist Deviation</td>
+<td style="text-align: left;"><code>WristDevRt</code></td>
+<td style="text-align: left;">0</td>
+<td style="text-align: left;">-20 - 35</td>
+<td style="text-align: left;">手向小指侧弯曲（尺偏）。</td>
+</tr>
+</tbody>
+</table>
+<p>肩角从手臂竖直下垂计量。其他角为零时，Shoulder AB/AD 90
+使手臂向侧方平伸，Shoulder FE 90 使手臂向前平伸，不受体型尺寸影响（图
+9）。默认手臂与人体外侧成 20 度，与统计体型模型一致。AB/AD 与 FE
+合成一次旋转，沿从下垂位置出发的最短弧转向侧方与前方之间的方向。例如两者均为
+45 时，手臂约抬起 64
+度，位于两个平面的中间。因此手臂向前或向上时，两个角仍保持各自含义。Shoulder
+IE
+再使上臂绕长轴转动，前臂和手随之运动；屈肘时最易观察，内旋使前臂横过身体。</p>
+<p>举臂同时会带动肩部，模拟真实肩带运动。锁骨和肩胛骨随手臂离开下垂位置的抬升角按比例转动，采用
+Holzbaur、Murray、Delp 上肢模型的肩部节律 [15]，其依据是 de Groot、Brand
+的测量
+[16]。手臂上举时，肩关节上升、后移并靠近颈部，肩顶部随之升高。节律仅依赖抬升角，放下手臂后肩部回到原位。</p>
+<p><em>Elbow</em>
+是上下臂夹角，伸直时为零。前臂在上臂平面内向前弯曲，保持静止前臂略向外的提携角。<em>Forearm</em>
+绕前臂长轴旋转前臂与手，零值时手掌朝大腿；肘弯 90
+度时正值使手掌向下，下垂时使手掌向后。<em>Wrist FE</em>
+使手向掌侧屈曲或向手背伸展；<em>Wrist Deviation</em>
+再在掌面内向小指（尺偏）或拇指（桡偏）摆动。手掌贴大腿时，正值使指尖向后。符号遵循国际生物力学学会
+ISB 的关节坐标系 [17]：屈曲、尺偏和旋前为正。</p>
+<p><img src="images/Human_pose_arm.png" title="图 9. 手臂"
+alt="图 9. 手臂" /></p>
+<p><em>图 9. 肩、肘、前臂及手腕的正角动作。Shoulder
+AB/AD、Forearm、Wrist FE 从前方观察右臂；Shoulder FE、Elbow、Wrist
+Deviation 从人体左侧观察左臂；Shoulder IE 从上方观察肘角为 90
+的右臂。着色部分表示原位置。</em></p>
+<p><a id="legs"></a></p>
+<h3 id="腿部">腿部</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">控件</th>
+<th style="text-align: left;">参数</th>
+<th style="text-align: left;">默认值</th>
+<th style="text-align: left;">范围</th>
+<th style="text-align: left;">正角度对应的动作</th>
+</tr>
+</thead>
+<tbody>
 <tr>
 <td style="text-align: left;">Hip AB/AD</td>
 <td style="text-align: left;"><code>HipABADRt</code></td>
 <td style="text-align: left;">0.5</td>
-<td style="text-align: left;">-45 - 45</td>
+<td style="text-align: left;">-30 - 45</td>
 <td style="text-align: left;">腿向身体侧方摆动（外展）。</td>
 </tr>
 <tr>
 <td style="text-align: left;">Hip FE</td>
 <td style="text-align: left;"><code>HipFERt</code></td>
 <td style="text-align: left;">2.5</td>
-<td style="text-align: left;">-15 - 130</td>
+<td style="text-align: left;">-30 - 130</td>
 <td style="text-align: left;">腿向前摆动（屈曲）。</td>
+</tr>
+<tr>
+<td style="text-align: left;">Hip IE</td>
+<td style="text-align: left;"><code>HipIERt</code></td>
+<td style="text-align: left;">0</td>
+<td style="text-align: left;">-45 - 45</td>
+<td style="text-align: left;">大腿绕自身长轴向内转动（内旋）。</td>
 </tr>
 <tr>
 <td style="text-align: left;">Knee</td>
@@ -521,42 +772,58 @@ Sym（左右对称）</em>；应先应用预设，再进行调整。</p>
 <td style="text-align: left;">Ankle</td>
 <td style="text-align: left;"><code>AnkleRt</code></td>
 <td style="text-align: left;">0</td>
-<td style="text-align: left;">-15 - 15</td>
-<td style="text-align: left;">脚趾抬起（背屈）。</td>
+<td style="text-align: left;">-50 - 35</td>
+<td style="text-align: left;">抬起脚趾（背屈）。</td>
 </tr>
 </tbody>
 </table>
-<p>四肢关节在 Pose 选项卡中分别列于 Right Side（右侧）和 Left
-Side（左侧），参数名分别以 <code>Rt</code> 和 <code>Lt</code>
-结尾。左侧角度与右侧表示相同的动作：正 Shoulder AB/AD
-会使任一手臂向其自身外侧抬起。默认开启 <em>R/L
-Sym</em>，此时左侧复制右侧姿态，左侧控件变灰；关闭即可独立调整两侧。</p>
-<p>Back 和 Waist 都使上身前弯，但 Back 的弯曲位置更高，在背部中段；Waist
-则在腰部关节处弯曲（图 3）。两种情况下腿部和原点都保持原位。</p>
-<p><img src="images/Human_pose_body.png" title="图 3. 背部、腰部与头部"
-alt="图 3. 背部、腰部与头部" /></p>
-<p><em>图 3. 从人体左侧观察 Back、Waist 和 Nod 分别为 30
-度时的情况。着色部分表示发生运动的部位在原站姿中的位置。</em></p>
-<p><img src="images/Human_pose_arm.png" title="图 4. 手臂"
-alt="图 4. 手臂" /></p>
-<p><em>图 4. 肩部与肘部的正角度。Shoulder AB/AD
-从人体前方观察，运动的是右臂；Shoulder FE 和 Elbow
-从左侧观察，运动的是左臂；Shoulder IE 从上方观察，运动的是肘角为 90
-度的右臂。着色部分表示手臂原来的位置。</em></p>
-<p>肘部弯曲时最容易看清 Shoulder
-IE：内旋会使前臂向内摆动并横过身体，如图
-4。手臂伸直下垂时，它仅使手臂绕自身长轴旋转。同样，Forearm 在肘部弯曲 90
-度时使手掌转向下方，在手臂下垂时使手掌转向后方；零角度时手掌朝向大腿。</p>
-<p><img src="images/Human_pose_leg.png" title="图 5. 腿部"
-alt="图 5. 腿部" /></p>
-<p><em>图 5. 髋部与膝部的正角度。Hip AB/AD
-从人体前方观察，运动的是右腿；Hip FE 和 Knee
-从左侧观察，运动的是左腿。</em></p>
-<p>骨架不进行碰撞检查，因此某些姿态可能导致手臂穿过身体或两腿互相穿透；复杂姿态应通过目视检查。</p>
+<p>髋部按 ISB 髋关节坐标系顺序旋转 [18]：先按 Hip FE
+向前摆腿，再从该位置按 Hip AB/AD 向外摆，最后按 Hip IE
+绕长轴转动。因此坐姿时 Hip AB/AD 按自身角度分开两膝；Hip IE
+使小腿摆动，大腿内旋会使脚向外摆（图 10）。</p>
+<p><img src="images/Human_pose_leg.png" title="图 10. 腿部"
+alt="图 10. 腿部" /></p>
+<p><em>图 10. 髋、膝、踝的正角动作。Hip AB/AD、Hip IE
+从前方观察右腿；Hip FE、Knee、Ankle 从人体左侧观察左腿。</em></p>
+<p><a id="collisions"></a></p>
+<h3 id="碰撞">碰撞</h3>
+<p>骨架不检查碰撞，某些姿势可能使手臂穿过身体或两腿互相穿透，复杂姿态须目视检查。身体互相挤压时，例如坐姿中腹部压在大腿上、下蹲时小腿贴大腿，两处皮肤会重叠而非压平接触。</p>
+<p>旧版本保存的文件保留原关节角，但这些角现在表示本文所述动作：肩角和髋角从竖直方向计量并按上述方式组合，腕部屈曲为正。因此旧姿态可能需要调整。</p>
+<p><a id="how-the-body-follows"></a></p>
+<h2 id="人体如何随骨架变形">人体如何随骨架变形</h2>
+<p>皮肤平滑跟随骨骼，使弯曲肘部或髋部时周围软组织变形，而不是仅转动刚性部件。为此，身体内部以约
+40 mm 格距填充约 37,000
+个四面体，皮肤顶点及骨骼上的点也是四面体顶点。网格只构建一次，供两种性别的所有体型使用，且左右镜像对称，因此对称姿态产生对称人体。网格顶点随体型尺寸移动。</p>
+<p>摆姿时，骨骼上的点随骨骼移动，其他四面体网格随之变形。上臂、前臂、大腿、脊柱和颈部等扭转骨骼沿长度分散扭转。皮肤以及
+SURFACE
+的曲面控制点随包含它们的四面体运动，使网格和曲面得到相同姿态。</p>
+<p><em>Method</em> 选择四面体变形方法，另一方法的设置变灰。</p>
+<ul>
+<li>FAST（默认）：Fast Automatic Skinning Transformations
+[19]。每个网格点以在身体内部平滑衰减的有界双调和权重 [20]
+混合骨骼运动，并加入由 FAST
+求解运动的额外权重，使变形尽量接近刚性。<em>FAST It.</em>
+为迭代次数，默认
+30。默认人体每个姿态耗时几毫秒，可在拖动滑块时实时摆姿。</li>
+<li>ARAP：体积型尽可能刚性变形 [21,
+22]。骨骼点固定在骨骼指定位置，其余网格点自由移动，使各四面体尽可能保持刚性旋转。迭代到十次迭代期间所有皮肤点移动均不超过
+<em>ARAP Tol</em>（毫米，默认 0.2），或达到 <em>ARAP It.</em> 次（默认
+100）即停止。默认人体每个姿态约十分之一秒，约为 FAST 的三十倍。</li>
+</ul>
+<p>适度姿态下两者接近；深度屈曲时 ARAP
+更能保持体积。默认人体下蹲时，ARAP 体积减少约 4%，FAST 约
+11%；双臂上举时分别少于 1% 和接近 4%。摆姿过程用
+FAST，最终姿态深度弯曲或重视体积、质量分布时用 ARAP。</p>
+<p>两者均为迭代近似，结果取决于迭代次数。ARAP
+容差衡量十次迭代中的皮肤位移，而非距最终收敛形状的误差；极端姿势可能在仍缓慢变化时停止。默认设置下，坐姿距离收敛形状约
+5 mm 以内，但爬行姿态的腹部可能相差超过 150 mm，双臂上举的上背部约 90
+mm。增加 <em>ARAP It.</em> 或降低 <em>ARAP Tol</em>
+可更接近收敛形状，但耗时增加，部分姿势可能始终不收敛。两种方法都不能阻止深度折叠处皮肤自穿透，例如坐姿腹股沟、举臂腋窝；双臂上举时颈根也会略收窄。结果可重复：相同体型、姿态及设置产生相同形状，与之前的姿态无关。</p>
+<p>两种方法都使用 libigl 计算 [23]。</p>
 <p><a id="design-eye"></a></p>
 <h2 id="设计眼点">设计眼点</h2>
 <p>人体在双眼之间设有一个设计眼点（图
-1），随头部移动和旋转。有两项功能使用该点：</p>
+2），随头部移动和旋转。有两项功能使用该点：</p>
 <ul>
 <li>以人体为父组件的 Super Cone <a href="Auxiliary.html">Auxiliary</a>
 组件会放置在设计眼点，并随头部转动，用于显示该人体的视场。</li>
@@ -569,23 +836,37 @@ Visibility（从点观察的可视性）</a>
 会随人体姿态或尺寸变化而跟随眼点。</p>
 <p><a id="the-human-in-analyses"></a></p>
 <h2 id="人体参与的分析">人体参与的分析</h2>
-<p>人体是封闭三角网格，在各项分析中使用同一网格。CompGeom、Mass
-Properties、切片分析、干涉检查及网格导出都会使用它，VSPAERO
-将其作为一个组件处理。网格由人体模型固定决定；Gen
-选项卡的离散细分控件不适用。</p>
-<p>人体不是曲面，因此没有子曲面，退化几何为空，也不参与必须使用曲面的功能：CFD
-Mesh、FEA Mesh、Fit Model，或作为投影的边界和方向。XForm 选项卡中的
-Symmetry 和 Flip 与其他组件相同，参见<a
+<p>MESH 人体是封闭三角网格，各分析均使用同一网格。CompGeom、Mass
+Properties、切片分析、干涉检查和网格导出使用它，VSPAERO
+将其作为一个组件。网格由模型固定决定，Gen
+的细分控件不适用。它不是曲面，没有子曲面，退化几何为空，也不参与需要曲面的
+CFD Mesh、FEA Mesh、Fit Model 或投影边界与方向定义。</p>
+<p>SURFACE 人体与其他曲面组件相同：CompGeom、Mass Properties、CFD Mesh
+使用各部分的并集，支持 STEP、IGES 导出，退化几何每部分一项，VSPAERO
+每部分作为一个组件。但投影、Fit Model 或 FEA
+固定点的组件选择窗口仍不列出人体。</p>
+<p>XForm 的 Symmetry 和 Flip 与其他组件相同，参见<a
 href="XFormTab.html#symmetry">对称</a>和<a
 href="XFormTab.html#flip">翻转</a>。</p>
 <p><a id="scripting"></a></p>
 <h2 id="脚本">脚本</h2>
-<p>人体在 API 中没有专用函数；通过 <code>Anthropometric</code> 和
-<code>Pose</code> 参数组中上表所列的参数来构建和设置姿态。API 不提供
-<em>Set</em>
-按钮；要应用预设姿态，应按预设表设置关节角。<code>Anthropometric</code>
-组中的 <code>ShowSkelFlag</code>
-会随特征线绘制骨架：未摆姿态的骨架为黑色，摆姿态后的骨架为蓝色；界面中没有对应控件。</p>
+<p>通过 <code>Anthropometric</code>、<code>Pose</code>
+参数组中上表的参数构建和摆放人体；<code>SetHumanPresetPose</code>
+可应用预设。<em>Shape</em> 对应 <code>Design</code> 组的
+<code>Representation</code>，可选 <code>HUMAN_REP_MESH</code> 或
+<code>HUMAN_REP_SURF</code>。曲面顺序为躯干、头部，然后各右侧部分及对应左侧部分（手臂、手掌、拇指、从食指起的其他手指、腿、脚）。<em>Method</em>
+对应 <code>Pose</code> 组的 <code>PoseMethod</code>，可选
+<code>HUMAN_POSE_ARAP</code> 或 <code>HUMAN_POSE_FAST</code>，相关设置为
+<code>FASTIter</code>、<code>ARAPMaxIter</code>、<code>ARAPTol</code>。<em>R/L
+Sym</em> 对应 <code>RLSym</code>。</p>
+<p><code>SetHumanPresetPose</code> 与 <em>Set</em> 一样设置
+<code>RLSym</code>
+和全部姿态角，保留方法、算法设置和体型尺寸。预设使用上表的
+<code>HUMAN_PRESET_POSE</code> 枚举，之后调用
+<code>Update</code>。随后可用 <code>SetParmVal</code> 单独调整各角，与
+Pose 选项卡相同。<code>Anthropometric</code> 组的
+<code>ShowSkelFlag</code>
+随特征线绘制骨架，未摆姿为黑色、摆姿后为蓝色；界面没有对应控件。</p>
 <div class="sourceCode" id="cb1"><pre
 class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> openvsp <span class="im">as</span> vsp</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
@@ -593,26 +874,116 @@ class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a hr
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>vsp.SetParmVal( h, <span class="st">&quot;LenUnit&quot;</span>, <span class="st">&quot;Anthropometric&quot;</span>, vsp.LEN_M )</span>
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>vsp.SetParmVal( h, <span class="st">&quot;Stature_pct&quot;</span>, <span class="st">&quot;Anthropometric&quot;</span>, <span class="fl">0.95</span> )</span>
 <span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Seated, as the Sitting preset</span></span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> name, val <span class="kw">in</span> ( ( <span class="st">&quot;ElbowRt&quot;</span>, <span class="dv">80</span> ), ( <span class="st">&quot;ShoulderIERt&quot;</span>, <span class="dv">45</span> ), ( <span class="st">&quot;HipFERt&quot;</span>, <span class="dv">80</span> ), ( <span class="st">&quot;KneeRt&quot;</span>, <span class="dv">80</span> ) ):</span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    vsp.SetParmVal( h, name, <span class="st">&quot;Pose&quot;</span>, val )</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="co"># 应用驾驶姿态，头部向左转 20 度</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>vsp.SetHumanPresetPose( h, vsp.HUMAN_PRESET_DRIVER )</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>vsp.SetParmVal( h, <span class="st">&quot;RotateHead&quot;</span>, <span class="st">&quot;Pose&quot;</span>, <span class="op">-</span><span class="fl">20.0</span> )</span>
 <span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>vsp.Update()</span></code></pre></div>
+<p>AngelScript 写法：</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>string h <span class="op">=</span> AddGeom<span class="op">(</span> <span class="st">&quot;HUMAN&quot;</span> <span class="op">);</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>SetParmVal<span class="op">(</span> h<span class="op">,</span> <span class="st">&quot;LenUnit&quot;</span><span class="op">,</span> <span class="st">&quot;Anthropometric&quot;</span><span class="op">,</span> LEN_M <span class="op">);</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>SetParmVal<span class="op">(</span> h<span class="op">,</span> <span class="st">&quot;Stature_pct&quot;</span><span class="op">,</span> <span class="st">&quot;Anthropometric&quot;</span><span class="op">,</span> <span class="fl">0.95</span> <span class="op">);</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="co">// 应用驾驶姿态，头部向左转 20 度</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>SetHumanPresetPose<span class="op">(</span> h<span class="op">,</span> HUMAN_PRESET_DRIVER <span class="op">);</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>SetParmVal<span class="op">(</span> h<span class="op">,</span> <span class="st">&quot;RotateHead&quot;</span><span class="op">,</span> <span class="st">&quot;Pose&quot;</span><span class="op">,</span> <span class="op">-</span><span class="fl">20.0</span> <span class="op">);</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>Update<span class="op">();</span></span></code></pre></div>
 <p><a id="references"></a></p>
 <h2 id="参考文献">参考文献</h2>
 <ol type="1">
-<li>Reed, M. P., Human Shapes, University of Michigan Transportation
+<li>Reed, M. P., "Human Shapes," University of Michigan Transportation
 Research Institute. <a
 href="http://humanshape.org/">http://humanshape.org/</a></li>
+<li>Reed, M. P., Raschke, U., Tirumali, R. and Parkinson, M. B.,
+"Developing and Implementing Parametric Human Body Shape Models in
+Ergonomics Software," Digital Human Modeling Symposium, 2014.</li>
+<li>Park, B.-K. and Reed, M. P., "Parametric Body Shape Model of
+Standing Children Aged 3-11 Years," Ergonomics, Vol. 58, No. 10, 2015,
+pp. 1714-1725. doi:10.1080/00140139.2015.1033480</li>
 <li>Fryar, C. D., Gu, Q., Ogden, C. L. and Flegal, K. M.,
 "Anthropometric Reference Data for Children and Adults: United States,
-2011-2014," Vital and Health Statistics, Series 3, Number 39, National
-Center for Health Statistics, 2016. Tables 9 and 11 (stature) and 14 and
-15 (body mass index).</li>
-<li>Baran, I. and Popovic, J., "Automatic Rigging and Animation of 3D
-Characters," ACM Transactions on Graphics, Vol. 26, No. 3 (SIGGRAPH
-2007), 2007. The Pinocchio library: <a
-href="https://github.com/elrond79/Pinocchio">https://github.com/elrond79/Pinocchio</a></li>
+2011-2014," Vital and Health Statistics, Series 3, No. 39, National
+Center for Health Statistics, DHHS Publication No. 2016-1604, 2016.
+Tables 9 and 11 (stature) and 14 and 15 (body mass index).</li>
+<li>Gordon, C. C., Blackwell, C. L., Bradtmiller, B., Parham, J. L.,
+Barrientos, P., Paquette, S. P., Corner, B. D., Carson, J. M., Venezia,
+J. C., Rockwell, B. M., Mucher, M. and Kristensen, S., "2012
+Anthropometric Survey of U.S. Army Personnel: Methods and Summary
+Statistics," Technical Report NATICK/TR-15/007, U.S. Army Natick Soldier
+Research, Development and Engineering Center, 2014. DTIC ADA611869.</li>
+<li>Reed, M. P., "Survey of Auto Seat Design Recommendations for
+Improved Comfort," University of Michigan Transportation Research
+Institute, 2000. Table 12.</li>
+<li>Reed, M. P., Manary, M. A., Flannagan, C. A. C. and Schneider, L.
+W., "Comparison of Methods for Predicting Automobile Driver Posture,"
+SAE Technical Paper 2000-01-2180, 2000. Table 2.
+doi:10.4271/2000-01-2180</li>
+<li>Blackledge, C., Margerum, S., Ferrer, M., Morency, R. and Rajulu,
+S., "Modeling the Impact of Space Suit Components and Anthropometry on
+the Center of Mass of a Seated Crewmember," International Conference on
+Applied Human Factors and Ergonomics (AHFE), Miami, 2010. NASA NTRS
+20100008465. Table 1.</li>
+<li>NASA, "Man-Systems Integration Standards," NASA-STD-3000, Volume I,
+Revision B, 1995. Figure 3.3.4.3-1.</li>
+<li>Mount, F. E., Whitmore, M. and Stealey, S. L., "Evaluation of
+Neutral Body Posture on Shuttle Mission STS-57 (SPACEHAB-1),"
+NASA/TM-2003-104805, NASA Johnson Space Center, 2003. Table 1.</li>
+<li>Kim, K. H., Young, K. S. and Rajulu, S. L., "Neutral Body Posture in
+Spaceflight," Proceedings of the Human Factors and Ergonomics Society
+Annual Meeting, Vol. 63, No. 1, 2019, pp. 992-996.
+doi:10.1177/1071181319631129</li>
+<li>U.S. Department of Defense, "Department of Defense Design Criteria
+Standard: Human Engineering," MIL-STD-1472H, 2020.</li>
+<li>Moore, S. M., Pollard, J. P., Porter, W. L., Gallagher, S. and
+Mayton, A. G., "Demands on the Knee During Kneeling and Squatting
+Activities Common to Low-Seam Mining," Report of Investigations 9681,
+DHHS (NIOSH) Publication No. 2011-176, National Institute for
+Occupational Safety and Health, 2011.</li>
+<li>Soucie, J. M., Wang, C., Forsyth, A., Funk, S., Denny, M., Roach, K.
+E., Boone, D. and the Hemophilia Treatment Center Network, "Range of
+Motion Measurements: Reference Values and a Database for Comparison
+Studies," Haemophilia, Vol. 17, No. 3, 2011, pp. 500-507.
+doi:10.1111/j.1365-2516.2010.02399.x</li>
+<li>Holzbaur, K. R. S., Murray, W. M. and Delp, S. L., "A Model of the
+Upper Extremity for Simulating Musculoskeletal Surgery and Analyzing
+Neuromuscular Control," Annals of Biomedical Engineering, Vol. 33, No.
+6, 2005, pp. 829-840. doi:10.1007/s10439-005-3320-7</li>
+<li>de Groot, J. H. and Brand, R., "A Three-Dimensional Regression Model
+of the Shoulder Rhythm," Clinical Biomechanics, Vol. 16, No. 9, 2001,
+pp. 735-743. doi:10.1016/S0268-0033(01)00065-1</li>
+<li>Wu, G., van der Helm, F. C. T., Veeger, H. E. J., Makhsous, M., Van
+Roy, P., Anglin, C., Nagels, J., Karduna, A. R., McQuade, K., Wang, X.,
+Werner, F. W. and Buchholz, B., "ISB Recommendation on Definitions of
+Joint Coordinate Systems of Various Joints for the Reporting of Human
+Joint Motion -- Part II: Shoulder, Elbow, Wrist and Hand," Journal of
+Biomechanics, Vol. 38, No. 5, 2005, pp. 981-992.
+doi:10.1016/j.jbiomech.2004.05.042</li>
+<li>Wu, G., Siegler, S., Allard, P., Kirtley, C., Leardini, A.,
+Rosenbaum, D., Whittle, M., D'Lima, D. D., Cristofolini, L., Witte, H.,
+Schmid, O. and Stokes, I., "ISB Recommendation on Definitions of Joint
+Coordinate System of Various Joints for the Reporting of Human Joint
+Motion -- Part I: Ankle, Hip, and Spine," Journal of Biomechanics, Vol.
+35, No. 4, 2002, pp. 543-548. doi:10.1016/S0021-9290(01)00222-6</li>
+<li>Jacobson, A., Baran, I., Kavan, L., Popovic, J. and Sorkine, O.,
+"Fast Automatic Skinning Transformations," ACM Transactions on Graphics,
+Vol. 31, No. 4 (SIGGRAPH 2012), Article 77, 2012.
+doi:10.1145/2185520.2185573</li>
+<li>Jacobson, A., Baran, I., Popovic, J. and Sorkine, O., "Bounded
+Biharmonic Weights for Real-Time Deformation," ACM Transactions on
+Graphics, Vol. 30, No. 4 (SIGGRAPH 2011), Article 78, 2011.
+doi:10.1145/2010324.1964973</li>
+<li>Sorkine, O. and Alexa, M., "As-Rigid-As-Possible Surface Modeling,"
+Proceedings of the Eurographics Symposium on Geometry Processing, 2007,
+pp. 109-116. doi:10.2312/SGP/SGP07/109-116</li>
+<li>Chao, I., Pinkall, U., Sanan, P. and Schroeder, P., "A Simple
+Geometric Model for Elastic Deformations," ACM Transactions on Graphics,
+Vol. 29, No. 4 (SIGGRAPH 2010), Article 38, 2010.
+doi:10.1145/1778765.1778775</li>
+<li>Jacobson, A., Panozzo, D., et al., "libigl: A Simple C++ Geometry
+Processing Library," 2018. <a
+href="https://libigl.github.io/">https://libigl.github.io/</a></li>
 </ol>
 </body>
 </html>

@@ -192,6 +192,7 @@ StructScreen::StructScreen( ScreenMgr* mgr ) : TabScreen( mgr, 550, 554 + STRUCT
     int browser_h = 150;
     m_StructureSelectBrowser = m_StructureTabLayout.AddColResizeBrowser( struct_col_widths, 3, browser_h );
     m_StructureSelectBrowser->Init( this, m_StructureTabLayout.GetGroup() );
+    m_StructureSelectBrowser->type( FL_MULTI_BROWSER );
 
     int buttonwidth = m_StructureTabLayout.GetButtonWidth();
 
@@ -352,6 +353,7 @@ StructScreen::StructScreen( ScreenMgr* mgr ) : TabScreen( mgr, 550, 554 + STRUCT
     m_FeaMaterialSelectBrowser->labelfont( 13 );
     m_FeaMaterialSelectBrowser->labelsize( 12 );
     m_FeaMaterialSelectBrowser->Init( this, m_MaterialEditGroup.GetGroup() );
+    m_FeaMaterialSelectBrowser->type( FL_MULTI_BROWSER );
 
     m_MaterialEditGroup.SetSameLineFlag( true );
     m_MaterialEditGroup.SetFitWidthFlag( false );
@@ -404,26 +406,6 @@ StructScreen::StructScreen( ScreenMgr* mgr ) : TabScreen( mgr, 550, 554 + STRUCT
     int smallw = ( m_IsoSubGroup.GetW() - gapw ) / 8.0;
     int fieldw = ( m_IsoSubGroup.GetW() - gapw - labelw - 2 * choicew ) / 2.0;
 
-    char rho[5];
-    int indx = 0;
-    indx += fl_utf8encode( 961, &rho[ indx ] ); // Greek character rho
-    rho[ indx ] = 0;
-
-    char alpha[5];
-    indx = 0;
-    indx += fl_utf8encode( 961-16, &alpha[ indx ] ); // Greek character alpha
-    alpha[ indx ] = 0;
-
-    char nu[5];
-    indx = 0;
-    indx += fl_utf8encode( 961-16+12, &nu[ indx ] ); // Greek character nu
-    nu[ indx ] = 0;
-
-    char theta[16];
-    indx = 0;
-    indx += fl_utf8encode( 952, &theta[ indx ] ); // Greek character theta
-    theta[ indx ] = 0;
-
     m_IsoSubGroup.SetSameLineFlag( true );
     m_IsoSubGroup.SetFitWidthFlag( false );
 
@@ -441,7 +423,7 @@ StructScreen::StructScreen( ScreenMgr* mgr ) : TabScreen( mgr, 550, 554 + STRUCT
 
     m_IsoSubGroup.SetButtonWidth( labelw );
 
-    m_IsoSubGroup.AddInput( m_MatDensityInput, rho, "%5.3g" );
+    m_IsoSubGroup.AddInput( m_MatDensityInput, "$\\rho$", "%5.3g", 0, 0.1 );
 
     m_IsoSubGroup.SetButtonWidth( smallw );
 
@@ -469,7 +451,7 @@ StructScreen::StructScreen( ScreenMgr* mgr ) : TabScreen( mgr, 550, 554 + STRUCT
 
 
     m_IsoSubGroup.SetButtonWidth( labelw );
-    m_IsoSubGroup.AddInput( m_MatElasticModInput, "E", "%5.3g" );
+    m_IsoSubGroup.AddInput( m_MatElasticModInput, "E", "%5.3g", 0, 1.0e7 );
 
     m_IsoSubGroup.SetButtonWidth( smallw );
     m_IsoMatElasticModUnitChoice.AddItem( "psi", vsp::PRES_UNIT_PSI );
@@ -492,7 +474,7 @@ StructScreen::StructScreen( ScreenMgr* mgr ) : TabScreen( mgr, 550, 554 + STRUCT
     m_IsoSubGroup.ForceNewLine();
 
     m_IsoSubGroup.SetButtonWidth( labelw );
-    m_IsoSubGroup.AddInput( m_MatThermalExCoeffInput, alpha, "%5.3g" );
+    m_IsoSubGroup.AddInput( m_MatThermalExCoeffInput, "$\\alpha$", "%5.3g", 0, 1.0e-5 );
 
     m_IsoSubGroup.SetButtonWidth( smallw );
 
@@ -516,7 +498,7 @@ StructScreen::StructScreen( ScreenMgr* mgr ) : TabScreen( mgr, 550, 554 + STRUCT
 
     m_IsoSubGroup.SetFitWidthFlag( true );
     m_IsoSubGroup.SetButtonWidth( labelw );
-    m_IsoSubGroup.AddInput( m_MatPoissonInput, nu, "%5.3g" );
+    m_IsoSubGroup.AddInput( m_MatPoissonInput, "$\\nu$", "%5.3g", 0, 0.5 );
     m_IsoSubGroup.SetFitWidthFlag( false );
 
     m_IsoSubGroup.ForceNewLine();
@@ -567,7 +549,7 @@ StructScreen::StructScreen( ScreenMgr* mgr ) : TabScreen( mgr, 550, 554 + STRUCT
 
     m_OrthoSubGroup.SetButtonWidth( labelw );
 
-    m_OrthoSubGroup.AddInput( m_OrthoMatDensityInput, rho, "%5.3g" );
+    m_OrthoSubGroup.AddInput( m_OrthoMatDensityInput, "$\\rho$", "%5.3g", 0, 0.1 );
 
     m_OrthoMatDensityUnitChoice.AddItem( "lbm/in^3", vsp::RHO_UNIT_LBM_IN3 );
     m_OrthoMatDensityUnitChoice.AddItem( "lbf s^2/in^4", vsp::RHO_UNIT_LBFSEC2_IN4 );
@@ -614,11 +596,11 @@ StructScreen::StructScreen( ScreenMgr* mgr ) : TabScreen( mgr, 550, 554 + STRUCT
 
     m_OrthoSubGroup.SetButtonWidth( labelw );
 
-    m_OrthoSubGroup.AddInput( m_MatE1Input, "E", "%5.3g" );
+    m_OrthoSubGroup.AddInput( m_MatE1Input, "E", "%5.3g", 0, 1.0e7 );
     m_OrthoSubGroup.SetButtonWidth( 0 );
-    m_OrthoSubGroup.AddInput( m_MatE2Input, "", "%5.3g" );
+    m_OrthoSubGroup.AddInput( m_MatE2Input, "", "%5.3g", 0, 1.0e7 );
     m_MatE2Input.SetButtonNameUpdate( false );
-    m_OrthoSubGroup.AddInput( m_MatE3Input, "", "%5.3g" );
+    m_OrthoSubGroup.AddInput( m_MatE3Input, "", "%5.3g", 0, 1.0e7 );
     m_MatE3Input.SetButtonNameUpdate( false );
 
 
@@ -648,11 +630,11 @@ StructScreen::StructScreen( ScreenMgr* mgr ) : TabScreen( mgr, 550, 554 + STRUCT
 
     m_OrthoSubGroup.SetButtonWidth( labelw );
 
-    m_OrthoSubGroup.AddInput( m_MatA1Input, alpha, "%5.3g" );
+    m_OrthoSubGroup.AddInput( m_MatA1Input, "$\\alpha$", "%5.3g", 0, 1.0e-5 );
     m_OrthoSubGroup.SetButtonWidth( 0 );
-    m_OrthoSubGroup.AddInput( m_MatA2Input, "", "%5.3g" );
+    m_OrthoSubGroup.AddInput( m_MatA2Input, "", "%5.3g", 0, 1.0e-5 );
     m_MatA2Input.SetButtonNameUpdate( false );
-    m_OrthoSubGroup.AddInput( m_MatA3Input, "", "%5.3g" );
+    m_OrthoSubGroup.AddInput( m_MatA3Input, "", "%5.3g", 0, 1.0e-5 );
     m_MatA3Input.SetButtonNameUpdate( false );
 
     m_OrthoMatThermalExCoeffUnitChoice.AddItem( "1/F", vsp::TEMP_UNIT_F );
@@ -695,11 +677,11 @@ StructScreen::StructScreen( ScreenMgr* mgr ) : TabScreen( mgr, 550, 554 + STRUCT
 
 
     m_OrthoSubGroup.SetButtonWidth( labelw );
-    m_OrthoSubGroup.AddInput( m_MatG12Input, "G", "%5.3g" );
+    m_OrthoSubGroup.AddInput( m_MatG12Input, "G", "%5.3g", 0, 5.0e6 );
     m_OrthoSubGroup.SetButtonWidth( 0 );
-    m_OrthoSubGroup.AddInput( m_MatG13Input, "", "%5.3g" );
+    m_OrthoSubGroup.AddInput( m_MatG13Input, "", "%5.3g", 0, 5.0e6 );
     m_MatG13Input.SetButtonNameUpdate( false );
-    m_OrthoSubGroup.AddInput( m_MatG23Input, "", "%5.3g" );
+    m_OrthoSubGroup.AddInput( m_MatG23Input, "", "%5.3g", 0, 5.0e6 );
     m_MatG23Input.SetButtonNameUpdate( false );
 
     m_OrthoSubGroup.SetButtonWidth( little );
@@ -726,11 +708,11 @@ StructScreen::StructScreen( ScreenMgr* mgr ) : TabScreen( mgr, 550, 554 + STRUCT
 
 
     m_OrthoSubGroup.SetButtonWidth( labelw );
-    m_OrthoSubGroup.AddInput( m_Matnu12Input, nu, "%5.3g", 2.0 * m_OrthoSubGroup.GetW() / 3.0 );
+    m_OrthoSubGroup.AddInput( m_Matnu12Input, "$\\nu$", "%5.3g", 2.0 * m_OrthoSubGroup.GetW() / 3.0, 0.5 );
     m_OrthoSubGroup.SetButtonWidth( 0 );
-    m_OrthoSubGroup.AddInput( m_Matnu13Input, "", "%5.3g", 2.0 * m_OrthoSubGroup.GetW() / 3.0 );
+    m_OrthoSubGroup.AddInput( m_Matnu13Input, "", "%5.3g", 2.0 * m_OrthoSubGroup.GetW() / 3.0, 0.5 );
     m_Matnu13Input.SetButtonNameUpdate( false );
-    m_OrthoSubGroup.AddInput( m_Matnu23Input, "", "%5.3g", 2.0 * m_OrthoSubGroup.GetW() / 3.0 );
+    m_OrthoSubGroup.AddInput( m_Matnu23Input, "", "%5.3g", 2.0 * m_OrthoSubGroup.GetW() / 3.0, 0.5 );
     m_Matnu23Input.SetButtonNameUpdate( false );
 
 
@@ -764,7 +746,7 @@ StructScreen::StructScreen( ScreenMgr* mgr ) : TabScreen( mgr, 550, 554 + STRUCT
     m_LaminateSubGroup.SetInputWidth( little );
     m_LaminateSubGroup.SetButtonWidth( labelw );
 
-    m_LaminateSubGroup.AddOutput( m_LaminateMatDensity_FEMOutput, rho, "%5.3g" );
+    m_LaminateSubGroup.AddOutput( m_LaminateMatDensity_FEMOutput, "$\\rho$", "%5.3g" );
 
     m_LaminateSubGroup.SetButtonWidth( little );
     m_LaminateSubGroup.AddButton( m_LaminateMatDensityUnit_FEM, "" );
@@ -819,7 +801,7 @@ StructScreen::StructScreen( ScreenMgr* mgr ) : TabScreen( mgr, 550, 554 + STRUCT
 
     m_LaminateSubGroup.SetButtonWidth( labelw );
 
-    m_LaminateSubGroup.AddOutput( m_LaminateMatA1Output_FEM, alpha, "%5.3g" );
+    m_LaminateSubGroup.AddOutput( m_LaminateMatA1Output_FEM, "$\\alpha$", "%5.3g" );
     m_LaminateSubGroup.SetButtonWidth( 0 );
     m_LaminateSubGroup.AddOutput( m_LaminateMatA2Output_FEM, "", "%5.3g" );
     m_MatA2Input.SetButtonNameUpdate( false );
@@ -864,7 +846,7 @@ StructScreen::StructScreen( ScreenMgr* mgr ) : TabScreen( mgr, 550, 554 + STRUCT
 
 
     m_LaminateSubGroup.SetButtonWidth( labelw );
-    m_LaminateSubGroup.AddOutput( m_LaminateMatnu12Output, nu, "%5.3g", 2.0 * m_LaminateSubGroup.GetW() / 3.0 );
+    m_LaminateSubGroup.AddOutput( m_LaminateMatnu12Output, "$\\nu$", "%5.3g", 2.0 * m_LaminateSubGroup.GetW() / 3.0 );
     m_LaminateSubGroup.SetButtonWidth( 0 );
     m_LaminateSubGroup.AddOutput( m_LaminateMatnu13Output, "", "%5.3g", 2.0 * m_LaminateSubGroup.GetW() / 3.0 );
     m_Matnu13Input.SetButtonNameUpdate( false );
@@ -986,7 +968,7 @@ StructScreen::StructScreen( ScreenMgr* mgr ) : TabScreen( mgr, 550, 554 + STRUCT
 
     m_LaminateEditGroup.SetButtonWidth( little );
 
-    m_LaminateEditGroup.AddInput( m_LayerThickInput, "Thickness", "%7.5g" );
+    m_LaminateEditGroup.AddInput( m_LayerThickInput, "Thickness", "%7.5g", 0, 0.1 );
 
     m_LaminateEditGroup.SetButtonWidth( little );
     m_LaminateEditGroup.AddButton( m_LayerThickUnit, "" );
@@ -1008,7 +990,7 @@ StructScreen::StructScreen( ScreenMgr* mgr ) : TabScreen( mgr, 550, 554 + STRUCT
 
     m_LaminateEditGroup.SetFitWidthFlag( false );
     m_LaminateEditGroup.SetButtonWidth( little );
-    m_LaminateEditGroup.AddInput( m_LayerThetaInput, theta, "%7.5g" );
+    m_LaminateEditGroup.AddInput( m_LayerThetaInput, "$\\theta$", "%7.5g", 0, 90.0 );
 
     m_LaminateEditGroup.ForceNewLine();
 
@@ -1030,6 +1012,7 @@ StructScreen::StructScreen( ScreenMgr* mgr ) : TabScreen( mgr, 550, 554 + STRUCT
 
     m_FeaPropertySelectBrowser = m_PropertyEditGroup.AddColResizeBrowser( prop_col_widths, 4, browser_h - 20 );
     m_FeaPropertySelectBrowser->Init( this, m_PropertyEditGroup.GetGroup() );
+    m_FeaPropertySelectBrowser->type( FL_MULTI_BROWSER );
 
     m_PropertyEditGroup.SetChoiceButtonWidth( buttonwidth );
 
@@ -1084,7 +1067,7 @@ StructScreen::StructScreen( ScreenMgr* mgr ) : TabScreen( mgr, 550, 554 + STRUCT
     m_FeaPropertyShellGroup.SetInputWidth( propw );
     m_FeaPropertyShellGroup.SetButtonWidth( propw );
 
-    m_FeaPropertyShellGroup.AddInput( m_PropThickInput, "Thickness", "%5.3g" );
+    m_FeaPropertyShellGroup.AddInput( m_PropThickInput, "Thickness", "%5.3g", 0, 0.1 );
 
     m_FeaPropertyShellGroup.AddButton( m_PropThickUnit, "" );
     m_PropThickUnit.GetFlButton()->box( FL_THIN_UP_BOX );
@@ -1157,7 +1140,7 @@ StructScreen::StructScreen( ScreenMgr* mgr ) : TabScreen( mgr, 550, 554 + STRUCT
     m_GenXSecGroup.SetInputWidth( propw );
     m_GenXSecGroup.SetButtonWidth( propw );
 
-    m_GenXSecGroup.AddInput( m_PropAreaInput, "Cross-Sect Area", "%5.3g" );
+    m_GenXSecGroup.AddInput( m_PropAreaInput, "Cross-Sect Area", "%5.3g", 0, 0.1 );
 
     m_GenXSecGroup.AddButton( m_PropAreaUnit, "" );
     m_PropAreaUnit.GetFlButton()->box( FL_THIN_UP_BOX );
@@ -1175,7 +1158,7 @@ StructScreen::StructScreen( ScreenMgr* mgr ) : TabScreen( mgr, 550, 554 + STRUCT
     m_GenXSecGroup.ForceNewLine();
 
 
-    m_GenXSecGroup.AddInput( m_PropIzzInput, "Izz", "%5.3g" );
+    m_GenXSecGroup.AddInput( m_PropIzzInput, "Izz", "%5.3g", 0, 0.1 );
 
     m_GenXSecGroup.AddButton( m_PropIzzUnit, "" );
     m_PropIzzUnit.GetFlButton()->box( FL_THIN_UP_BOX );
@@ -1193,7 +1176,7 @@ StructScreen::StructScreen( ScreenMgr* mgr ) : TabScreen( mgr, 550, 554 + STRUCT
     m_GenXSecGroup.ForceNewLine();
 
 
-    m_GenXSecGroup.AddInput( m_PropIyyInput, "Iyy", "%5.3g" );
+    m_GenXSecGroup.AddInput( m_PropIyyInput, "Iyy", "%5.3g", 0, 0.1 );
 
     m_GenXSecGroup.AddButton( m_PropIyyUnit, "" );
     m_PropIyyUnit.GetFlButton()->box( FL_THIN_UP_BOX );
@@ -1212,7 +1195,7 @@ StructScreen::StructScreen( ScreenMgr* mgr ) : TabScreen( mgr, 550, 554 + STRUCT
     m_GenXSecGroup.ForceNewLine();
 
 
-    m_GenXSecGroup.AddInput( m_PropIzyInput, "Izy", "%5.3g" );
+    m_GenXSecGroup.AddInput( m_PropIzyInput, "Izy", "%5.3g", 0, 0.1 );
 
     m_GenXSecGroup.AddButton( m_PropIzyUnit, "" );
     m_PropIzyUnit.GetFlButton()->box( FL_THIN_UP_BOX );
@@ -1230,7 +1213,7 @@ StructScreen::StructScreen( ScreenMgr* mgr ) : TabScreen( mgr, 550, 554 + STRUCT
     m_GenXSecGroup.ForceNewLine();
 
 
-    m_GenXSecGroup.AddInput( m_PropIxxInput, "Ixx", "%5.3g" );
+    m_GenXSecGroup.AddInput( m_PropIxxInput, "Ixx", "%5.3g", 0, 0.1 );
 
     m_GenXSecGroup.AddButton( m_PropIxxUnit, "" );
     m_PropIxxUnit.GetFlButton()->box( FL_THIN_UP_BOX );
@@ -1267,7 +1250,7 @@ StructScreen::StructScreen( ScreenMgr* mgr ) : TabScreen( mgr, 550, 554 + STRUCT
     m_CircXSecGroup.SetInputWidth( propw );
     m_CircXSecGroup.SetButtonWidth( propw );
 
-    m_CircXSecGroup.AddInput( m_CircDim1Input, "Radius", "%5.3f" );
+    m_CircXSecGroup.AddInput( m_CircDim1Input, "Radius", "%5.3f", 0, 0.1 );
 
     m_CircXSecGroup.AddButton( m_CircDim1Unit, "" );
     m_CircDim1Unit.GetFlButton()->box( FL_THIN_UP_BOX );
@@ -1302,7 +1285,7 @@ StructScreen::StructScreen( ScreenMgr* mgr ) : TabScreen( mgr, 550, 554 + STRUCT
     m_PipeXSecGroup.SetInputWidth( propw );
     m_PipeXSecGroup.SetButtonWidth( propw );
 
-    m_PipeXSecGroup.AddInput( m_PipeDim1Input, "R_outer", "%5.3f" );
+    m_PipeXSecGroup.AddInput( m_PipeDim1Input, "$R_\\mathrm{outer}$", "%5.3f", 0, 0.1 );
 
     m_PipeXSecGroup.AddButton( m_PipeDim1Unit, "" );
     m_PipeDim1Unit.GetFlButton()->box( FL_THIN_UP_BOX );
@@ -1319,7 +1302,7 @@ StructScreen::StructScreen( ScreenMgr* mgr ) : TabScreen( mgr, 550, 554 + STRUCT
 
     m_PipeXSecGroup.ForceNewLine();
 
-    m_PipeXSecGroup.AddInput( m_PipeDim2Input, "R_inner", "%5.3f" );
+    m_PipeXSecGroup.AddInput( m_PipeDim2Input, "$R_\\mathrm{inner}$", "%5.3f", 0, 0.1 );
 
     m_PipeXSecGroup.AddButton( m_PipeDim2Unit, "" );
     m_PipeDim2Unit.GetFlButton()->box( FL_THIN_UP_BOX );
@@ -1354,7 +1337,7 @@ StructScreen::StructScreen( ScreenMgr* mgr ) : TabScreen( mgr, 550, 554 + STRUCT
     m_IXSecGroup.SetInputWidth( propw );
     m_IXSecGroup.SetButtonWidth( propw );
 
-    m_IXSecGroup.AddInput( m_IDim1Input, "Dim1", "%5.3f" );
+    m_IXSecGroup.AddInput( m_IDim1Input, "Dim1", "%5.3f", 0, 0.1 );
 
     m_IXSecGroup.AddButton( m_IDim1Unit, "" );
     m_IDim1Unit.GetFlButton()->box( FL_THIN_UP_BOX );
@@ -1371,7 +1354,7 @@ StructScreen::StructScreen( ScreenMgr* mgr ) : TabScreen( mgr, 550, 554 + STRUCT
 
     m_IXSecGroup.ForceNewLine();
 
-    m_IXSecGroup.AddInput( m_IDim2Input, "Dim2", "%5.3f" );
+    m_IXSecGroup.AddInput( m_IDim2Input, "Dim2", "%5.3f", 0, 0.1 );
 
     m_IXSecGroup.AddButton( m_IDim2Unit, "" );
     m_IDim2Unit.GetFlButton()->box( FL_THIN_UP_BOX );
@@ -1389,7 +1372,7 @@ StructScreen::StructScreen( ScreenMgr* mgr ) : TabScreen( mgr, 550, 554 + STRUCT
     m_IXSecGroup.ForceNewLine();
 
 
-    m_IXSecGroup.AddInput( m_IDim3Input, "Dim3", "%5.3f" );
+    m_IXSecGroup.AddInput( m_IDim3Input, "Dim3", "%5.3f", 0, 0.1 );
 
     m_IXSecGroup.AddButton( m_IDim3Unit, "" );
     m_IDim3Unit.GetFlButton()->box( FL_THIN_UP_BOX );
@@ -1407,7 +1390,7 @@ StructScreen::StructScreen( ScreenMgr* mgr ) : TabScreen( mgr, 550, 554 + STRUCT
     m_IXSecGroup.ForceNewLine();
 
 
-    m_IXSecGroup.AddInput( m_IDim4Input, "Dim4", "%5.3f" );
+    m_IXSecGroup.AddInput( m_IDim4Input, "Dim4", "%5.3f", 0, 0.1 );
 
     m_IXSecGroup.AddButton( m_IDim4Unit, "" );
     m_IDim4Unit.GetFlButton()->box( FL_THIN_UP_BOX );
@@ -1425,7 +1408,7 @@ StructScreen::StructScreen( ScreenMgr* mgr ) : TabScreen( mgr, 550, 554 + STRUCT
     m_IXSecGroup.ForceNewLine();
 
 
-    m_IXSecGroup.AddInput( m_IDim5Input, "Dim5", "%5.3f" );
+    m_IXSecGroup.AddInput( m_IDim5Input, "Dim5", "%5.3f", 0, 0.1 );
 
     m_IXSecGroup.AddButton( m_IDim5Unit, "" );
     m_IDim5Unit.GetFlButton()->box( FL_THIN_UP_BOX );
@@ -1443,7 +1426,7 @@ StructScreen::StructScreen( ScreenMgr* mgr ) : TabScreen( mgr, 550, 554 + STRUCT
     m_IXSecGroup.ForceNewLine();
 
 
-    m_IXSecGroup.AddInput( m_IDim6Input, "Dim6", "%5.3f" );
+    m_IXSecGroup.AddInput( m_IDim6Input, "Dim6", "%5.3f", 0, 0.1 );
 
     m_IXSecGroup.AddButton( m_IDim6Unit, "" );
     m_IDim6Unit.GetFlButton()->box( FL_THIN_UP_BOX );
@@ -1478,7 +1461,7 @@ StructScreen::StructScreen( ScreenMgr* mgr ) : TabScreen( mgr, 550, 554 + STRUCT
     m_RectXSecGroup.SetInputWidth( propw );
     m_RectXSecGroup.SetButtonWidth( propw );
 
-    m_RectXSecGroup.AddInput( m_RectDim1Input, "Width", "%5.3f" );
+    m_RectXSecGroup.AddInput( m_RectDim1Input, "Width", "%5.3f", 0, 0.1 );
 
     m_RectXSecGroup.AddButton( m_RectDim1Unit, "" );
     m_RectDim1Unit.GetFlButton()->box( FL_THIN_UP_BOX );
@@ -1495,7 +1478,7 @@ StructScreen::StructScreen( ScreenMgr* mgr ) : TabScreen( mgr, 550, 554 + STRUCT
 
     m_RectXSecGroup.ForceNewLine();
 
-    m_RectXSecGroup.AddInput( m_RectDim2Input, "Height", "%5.3f" );
+    m_RectXSecGroup.AddInput( m_RectDim2Input, "Height", "%5.3f", 0, 0.1 );
 
     m_RectXSecGroup.AddButton( m_RectDim2Unit, "" );
     m_RectDim2Unit.GetFlButton()->box( FL_THIN_UP_BOX );
@@ -1529,7 +1512,7 @@ StructScreen::StructScreen( ScreenMgr* mgr ) : TabScreen( mgr, 550, 554 + STRUCT
     m_BoxXSecGroup.SetInputWidth( propw );
     m_BoxXSecGroup.SetButtonWidth( propw );
 
-    m_BoxXSecGroup.AddInput( m_BoxDim1Input, "Dim1", "%5.3f" );
+    m_BoxXSecGroup.AddInput( m_BoxDim1Input, "Dim1", "%5.3f", 0, 0.1 );
 
     m_BoxXSecGroup.AddButton( m_BoxDim1Unit, "" );
     m_BoxDim1Unit.GetFlButton()->box( FL_THIN_UP_BOX );
@@ -1546,7 +1529,7 @@ StructScreen::StructScreen( ScreenMgr* mgr ) : TabScreen( mgr, 550, 554 + STRUCT
 
     m_BoxXSecGroup.ForceNewLine();
 
-    m_BoxXSecGroup.AddInput( m_BoxDim2Input, "Dim2", "%5.3f" );
+    m_BoxXSecGroup.AddInput( m_BoxDim2Input, "Dim2", "%5.3f", 0, 0.1 );
 
     m_BoxXSecGroup.AddButton( m_BoxDim2Unit, "" );
     m_BoxDim2Unit.GetFlButton()->box( FL_THIN_UP_BOX );
@@ -1563,7 +1546,7 @@ StructScreen::StructScreen( ScreenMgr* mgr ) : TabScreen( mgr, 550, 554 + STRUCT
 
     m_BoxXSecGroup.ForceNewLine();
 
-    m_BoxXSecGroup.AddInput( m_BoxDim3Input, "Dim3", "%5.3f" );
+    m_BoxXSecGroup.AddInput( m_BoxDim3Input, "Dim3", "%5.3f", 0, 0.1 );
 
     m_BoxXSecGroup.AddButton( m_BoxDim3Unit, "" );
     m_BoxDim3Unit.GetFlButton()->box( FL_THIN_UP_BOX );
@@ -1581,7 +1564,7 @@ StructScreen::StructScreen( ScreenMgr* mgr ) : TabScreen( mgr, 550, 554 + STRUCT
     m_BoxXSecGroup.ForceNewLine();
 
 
-    m_BoxXSecGroup.AddInput( m_BoxDim4Input, "Dim4", "%5.3f" );
+    m_BoxXSecGroup.AddInput( m_BoxDim4Input, "Dim4", "%5.3f", 0, 0.1 );
 
     m_BoxXSecGroup.AddButton( m_BoxDim4Unit, "" );
     m_BoxDim4Unit.GetFlButton()->box( FL_THIN_UP_BOX );
@@ -2251,11 +2234,35 @@ void StructScreen::UpdateStructBrowser()
         }
         m_CurrFeaMeshChoice.UpdateItems();
 
-        if ( StructureMgr.ValidTotalFeaStructInd( StructureMgr.m_CurrStructIndex() ) )
+        //==== Sync selection with current structure, which may be changed outside this browser ====//
+        int index = StructureMgr.m_CurrStructIndex();
+        if ( StructureMgr.ValidTotalFeaStructInd( index ) )
         {
-            m_StructureSelectBrowser->select( StructureMgr.m_CurrStructIndex() + 2 );
+            if ( m_StructureSelVec.size() != 1 || m_StructureSelVec[0] != index )
+            {
+                m_StructureSelVec.clear();
+                m_StructureSelVec.push_back( index );
+            }
             m_CurrFeaMeshChoice.Update( StructureMgr.m_CurrStructIndex.GetID() );
         }
+        else if ( m_StructureSelVec.size() == 1 )
+        {
+            m_StructureSelVec.clear();
+        }
+
+        //==== Repopulate browser with existing selection ====//
+        for ( int i = 0; i < ( int )m_StructureSelVec.size(); i++ )
+        {
+            if ( StructureMgr.ValidTotalFeaStructInd( m_StructureSelVec[i] ) )
+            {
+                // offset by +2 to convert to browser indexing past header row
+                m_StructureSelectBrowser->select( m_StructureSelVec[i] + 2 );
+            }
+        }
+    }
+    else
+    {
+        m_StructureSelVec.clear();
     }
 
     // Make sure FeaMeshMgr is consistent.
@@ -2266,6 +2273,11 @@ void StructScreen::UpdateStructBrowser()
 
     m_StructureSelectBrowser->vposition( scroll_pos );
     m_StructureSelectBrowser->hposition( h_pos );
+    //==== Scroll to selected item if only one is selected ====//
+    if ( m_StructureSelVec.size() == 1 )
+    {
+        m_StructureSelectBrowser->ScrollToLine( m_StructureSelVec[0] + 2 );
+    }
 }
 
 void StructScreen::UpdateFeaPartBrowser()
@@ -2405,6 +2417,22 @@ void StructScreen::UpdateFeaPartBrowser()
             m_FeaPartSelectBrowser->add( str );
         }
 
+        //==== Sync selection with current part, which may be changed outside this browser ====//
+        int curr_part_ind = StructureMgr.GetCurrPartIndex();
+        if ( curr_part_ind >= 0 && curr_part_ind < structVec[StructureMgr.m_CurrStructIndex()]->NumFeaParts() + structVec[StructureMgr.m_CurrStructIndex()]->NumFeaSubSurfs() )
+        {
+            if ( m_SelectedPartIndexVec.size() != 1 || m_SelectedPartIndexVec[0] != curr_part_ind )
+            {
+                m_SelectedPartIndexVec.clear();
+                m_SelectedPartIndexVec.push_back( curr_part_ind );
+            }
+        }
+        else if ( m_SelectedPartIndexVec.size() == 1 )
+        {
+            m_SelectedPartIndexVec.clear();
+        }
+
+        //==== Repopulate browser with existing selection ====//
         for ( size_t i = 0; i < m_SelectedPartIndexVec.size(); i++ )
         {
             if ( structVec[StructureMgr.m_CurrStructIndex()]->ValidFeaPartInd( m_SelectedPartIndexVec[i] ) ||
@@ -2417,6 +2445,11 @@ void StructScreen::UpdateFeaPartBrowser()
 
     m_FeaPartSelectBrowser->vposition( scroll_pos );
     m_FeaPartSelectBrowser->hposition( h_pos );
+    //==== Scroll to selected item if only one is selected ====//
+    if ( m_SelectedPartIndexVec.size() == 1 )
+    {
+        m_FeaPartSelectBrowser->ScrollToLine( m_SelectedPartIndexVec[0] + 2 );
+    }
 }
 
 void StructScreen::UpdateDrawPartBrowser()
@@ -2615,13 +2648,38 @@ void StructScreen::UpdateFeaPropertyBrowser()
         m_FeaPropertySelectBrowser->add( str );
     }
 
-    if ( StructureMgr.ValidFeaPropertyInd( StructureMgr.GetCurrPropertyIndex() ) )
+    //==== Sync selection with current property, which may be changed outside this browser ====//
+    int index = StructureMgr.GetCurrPropertyIndex();
+    if ( StructureMgr.ValidFeaPropertyInd( index ) )
     {
-        m_FeaPropertySelectBrowser->select( StructureMgr.GetCurrPropertyIndex() + 2 );
+        if ( m_FeaPropertySelVec.size() != 1 || m_FeaPropertySelVec[0] != index )
+        {
+            m_FeaPropertySelVec.clear();
+            m_FeaPropertySelVec.push_back( index );
+        }
+    }
+    else if ( m_FeaPropertySelVec.size() == 1 )
+    {
+        m_FeaPropertySelVec.clear();
+    }
+
+    //==== Repopulate browser with existing selection ====//
+    for ( int i = 0; i < ( int )m_FeaPropertySelVec.size(); i++ )
+    {
+        if ( StructureMgr.ValidFeaPropertyInd( m_FeaPropertySelVec[i] ) )
+        {
+            // offset by +2 to convert to browser indexing past header row
+            m_FeaPropertySelectBrowser->select( m_FeaPropertySelVec[i] + 2 );
+        }
     }
 
     m_FeaPropertySelectBrowser->vposition( scroll_pos );
     m_FeaPropertySelectBrowser->hposition( h_pos );
+    //==== Scroll to selected item if only one is selected ====//
+    if ( m_FeaPropertySelVec.size() == 1 )
+    {
+        m_FeaPropertySelectBrowser->ScrollToLine( m_FeaPropertySelVec[0] + 2 );
+    }
 }
 
 void StructScreen::UpdateFeaMaterialBrowser()
@@ -2638,17 +2696,42 @@ void StructScreen::UpdateFeaMaterialBrowser()
         m_FeaMaterialSelectBrowser->add( mat_name.c_str() );
     }
 
-    if ( StructureMgr.ValidFeaMaterialInd( StructureMgr.GetCurrMaterialIndex() ) )
+    //==== Sync selection with current material, which may be changed outside this browser ====//
+    int index = StructureMgr.GetCurrMaterialIndex();
+    if ( StructureMgr.ValidFeaMaterialInd( index ) )
     {
         m_MaterialEditSubGroup.Show();
-        m_FeaMaterialSelectBrowser->select( StructureMgr.GetCurrMaterialIndex() + 1 );
+        if ( m_FeaMaterialSelVec.size() != 1 || m_FeaMaterialSelVec[0] != index )
+        {
+            m_FeaMaterialSelVec.clear();
+            m_FeaMaterialSelVec.push_back( index );
+        }
     }
     else
     {
         m_MaterialEditSubGroup.Hide();
+        if ( m_FeaMaterialSelVec.size() == 1 )
+        {
+            m_FeaMaterialSelVec.clear();
+        }
+    }
+
+    //==== Repopulate browser with existing selection ====//
+    for ( int i = 0; i < ( int )m_FeaMaterialSelVec.size(); i++ )
+    {
+        if ( StructureMgr.ValidFeaMaterialInd( m_FeaMaterialSelVec[i] ) )
+        {
+            // offset by +1 to convert to browser indexing
+            m_FeaMaterialSelectBrowser->select( m_FeaMaterialSelVec[i] + 1 );
+        }
     }
 
     m_FeaMaterialSelectBrowser->vposition( scroll_pos );
+    //==== Scroll to selected item if only one is selected ====//
+    if ( m_FeaMaterialSelVec.size() == 1 )
+    {
+        m_FeaMaterialSelectBrowser->ScrollToLine( m_FeaMaterialSelVec[0] + 1 );
+    }
 }
 
 void StructScreen::UpdateFeaMaterialChoice()
@@ -2755,6 +2838,11 @@ void StructScreen::UpdateFeaBCBrowser()
 
             m_FeaBCSelectBrowser->vposition( scroll_pos );
             m_FeaBCSelectBrowser->hposition( h_pos );
+            //==== Scroll to current BC ====//
+            if ( curr_struct->ValidFeaBCInd( StructureMgr.GetCurrBCIndex() ) )
+            {
+                m_FeaBCSelectBrowser->ScrollToLine( StructureMgr.GetCurrBCIndex() + 1 );
+            }
         }
     }
 }
@@ -2853,6 +2941,11 @@ void StructScreen::UpdateLayerBrowser()
             }
 
             m_FeaLayerSelectBrowser->vposition( scroll_pos );
+            //==== Scroll to current layer ====//
+            if ( fea_mat->ValidLayerInd( fea_mat->GetCurrLayerIndex() ) )
+            {
+                m_FeaLayerSelectBrowser->ScrollToLine( fea_mat->GetCurrLayerIndex() + 1 );
+            }
         }
     }
 }
@@ -4138,7 +4231,7 @@ void StructScreen::CallBack( Fl_Widget* w )
                 else if ( slow_double_click_flag || m_FeaPartSelectBrowser->GetCBReason() == BROWSER_CALLBACK_POPUP_OPEN )
                 {
                     FeaStructure* feastruct = structVec[StructureMgr.m_CurrStructIndex()];
-                    if ( feastruct )
+                    if ( feastruct && m_SelectedPartIndexVec.size() > 0 )
                     {
                         FeaPart* feaprt = feastruct->GetFeaPart( m_SelectedPartIndexVec[0] );
                         if ( feaprt )
@@ -4173,14 +4266,41 @@ void StructScreen::CallBack( Fl_Widget* w )
                 }
             }
 
-            // Select new structure from browser
-            int indx = m_StructureSelectBrowser->value() - 2;
-            if ( StructureMgr.ValidTotalFeaStructInd( indx  ) )
+            // Select new structure(s) from browser
+            m_StructureSelectBrowser->GetSelected( m_StructureSelVec );
+            for ( int i = ( int )m_StructureSelVec.size() - 1; i >= 0; i-- )
             {
-                StructureMgr.m_CurrStructIndex.Set( indx );
-                MarkDOChanged();
+                if ( m_StructureSelVec[i] > 0 )
+                {
+                    // offset by -1 to skip header row
+                    m_StructureSelVec[i]--;
+                }
+                else
+                {
+                    // erase index if <= 0 as this is at or below header row
+                    m_StructureSelVec.erase( m_StructureSelVec.begin() + i );
+                }
+            }
+
+            int prev_struct_index = StructureMgr.m_CurrStructIndex();
+
+            if ( m_StructureSelVec.size() == 1 && StructureMgr.ValidTotalFeaStructInd( m_StructureSelVec[0] ) )
+            {
+                StructureMgr.m_CurrStructIndex.Set( m_StructureSelVec[0] );
                 FeaMeshMgr.SetFeaMeshStructID( m_StructIDs[ StructureMgr.m_CurrStructIndex() ] );
             }
+            else
+            {
+                StructureMgr.m_CurrStructIndex.Set( -1 );
+            }
+
+            // part multi-selection belongs to the previous structure
+            if ( StructureMgr.m_CurrStructIndex() != prev_struct_index )
+            {
+                m_SelectedPartIndexVec.clear();
+                StructureMgr.SetCurrPartIndex( -1 );
+            }
+            MarkDOChanged();
 
             // Draw new popup over selected structure
             if ( m_StructureSelectBrowser->GetCBReason() == BROWSER_CALLBACK_POPUP_OPEN )
@@ -4241,8 +4361,30 @@ void StructScreen::CallBack( Fl_Widget* w )
                 }
             }
 
-            // set new fea property from browser
-            StructureMgr.SetCurrPropertyIndex( m_FeaPropertySelectBrowser->value() - 2 );
+            // set new fea property(s) from browser
+            m_FeaPropertySelectBrowser->GetSelected( m_FeaPropertySelVec );
+            for ( int i = ( int )m_FeaPropertySelVec.size() - 1; i >= 0; i-- )
+            {
+                if ( m_FeaPropertySelVec[i] > 0 )
+                {
+                    // offset by -1 to skip header row
+                    m_FeaPropertySelVec[i]--;
+                }
+                else
+                {
+                    // erase index if <= 0 as this is at or below header row
+                    m_FeaPropertySelVec.erase( m_FeaPropertySelVec.begin() + i );
+                }
+            }
+
+            if ( m_FeaPropertySelVec.size() == 1 )
+            {
+                StructureMgr.SetCurrPropertyIndex( m_FeaPropertySelVec[0] );
+            }
+            else
+            {
+                StructureMgr.SetCurrPropertyIndex( -1 );
+            }
 
             // make new popup over new fea property
             if ( m_FeaPropertySelectBrowser->GetCBReason() == BROWSER_CALLBACK_POPUP_OPEN )
@@ -4267,8 +4409,16 @@ void StructScreen::CallBack( Fl_Widget* w )
                 }
             }
 
-            // Select new material from browser
-            StructureMgr.SetCurrMaterialIndex( m_FeaMaterialSelectBrowser->value() - 1 );
+            // Select new material(s) from browser
+            m_FeaMaterialSelectBrowser->GetSelected( m_FeaMaterialSelVec );
+            if ( m_FeaMaterialSelVec.size() == 1 )
+            {
+                StructureMgr.SetCurrMaterialIndex( m_FeaMaterialSelVec[0] );
+            }
+            else
+            {
+                StructureMgr.SetCurrMaterialIndex( -1 );
+            }
 
             // Open up new popup input over currently selected material
             if ( m_FeaMaterialSelectBrowser->GetCBReason() == BROWSER_CALLBACK_POPUP_OPEN )
@@ -4431,6 +4581,8 @@ void StructScreen::GuiDeviceCallBack( GuiDevice* device )
                 StructureMgr.InitFeaProperties(); // Add default FeaProperties if none available
 
                 StructureMgr.m_CurrStructIndex.Set( StructureMgr.GetTotFeaStructIndex( newstruct ) );
+                m_SelectedPartIndexVec.clear();
+                StructureMgr.SetCurrPartIndex( -1 );
             }
         }
     }
@@ -4438,34 +4590,50 @@ void StructScreen::GuiDeviceCallBack( GuiDevice* device )
     {
         vector < FeaStructure* > structvec = StructureMgr.GetAllFeaStructs();
 
-        if ( StructureMgr.ValidTotalFeaStructInd( StructureMgr.m_CurrStructIndex() ) )
+        if ( !m_StructureSelVec.empty() )
         {
-            FeaStructure* delstruct = structvec[StructureMgr.m_CurrStructIndex()];
-
-            if ( delstruct )
+            // structvec is a copy taken before deleting, so selected indices stay valid against it
+            for ( int j = 0; j < ( int )m_StructureSelVec.size(); j++ )
             {
-                Geom* currgeom = veh->FindGeom( delstruct->GetParentGeomID() );
-
-                if ( currgeom )
+                FeaStructure* delstruct = nullptr;
+                if ( m_StructureSelVec[j] >= 0 && m_StructureSelVec[j] < ( int )structvec.size() )
                 {
-                    vector < FeaStructure* > geomstructvec = currgeom->GetFeaStructVec();
+                    delstruct = structvec[ m_StructureSelVec[j] ];
+                }
 
-                    for ( unsigned int i = 0; i < geomstructvec.size(); i++ )
+                if ( delstruct )
+                {
+                    Geom* currgeom = veh->FindGeom( delstruct->GetParentGeomID() );
+
+                    if ( currgeom )
                     {
-                        if ( geomstructvec[i] == delstruct )
+                        vector < FeaStructure* > geomstructvec = currgeom->GetFeaStructVec();
+
+                        for ( unsigned int i = 0; i < geomstructvec.size(); i++ )
                         {
-                            currgeom->DeleteFeaStruct( i );
+                            if ( geomstructvec[i] == delstruct )
+                            {
+                                currgeom->DeleteFeaStruct( i );
+                            }
                         }
                     }
                 }
             }
-        }
 
-        StructureMgr.m_CurrStructIndex.Set( StructureMgr.m_CurrStructIndex() - 1 );
-
-        if ( !StructureMgr.ValidTotalFeaStructInd( StructureMgr.m_CurrStructIndex() ) )
-        {
-            StructureMgr.m_CurrStructIndex.Set( -1 );
+            // select the structure that shifts into the first deleted slot, or the new last structure
+            int index = min( m_StructureSelVec[0], ( int )StructureMgr.GetAllFeaStructs().size() - 1 );
+            m_StructureSelVec.clear();
+            m_SelectedPartIndexVec.clear();
+            StructureMgr.SetCurrPartIndex( -1 );
+            if ( StructureMgr.ValidTotalFeaStructInd( index ) )
+            {
+                StructureMgr.m_CurrStructIndex.Set( index );
+                m_StructureSelVec.push_back( index );
+            }
+            else
+            {
+                StructureMgr.m_CurrStructIndex.Set( -1 );
+            }
         }
     }
     else if ( device == &m_FeaStructNameInput )
@@ -4645,12 +4813,14 @@ void StructScreen::GuiDeviceCallBack( GuiDevice* device )
 
                 if ( first_selection != -1 )
                 {
-                    if ( structvec[StructureMgr.m_CurrStructIndex()]->ValidFeaPartInd( first_selection - 1 ) )
+                    // select the part that shifts into the first deleted slot, or the new last part
+                    int index = min( first_selection, structvec[StructureMgr.m_CurrStructIndex()]->NumFeaParts() + structvec[StructureMgr.m_CurrStructIndex()]->NumFeaSubSurfs() - 1 );
+                    m_SelectedPartIndexVec.clear();
+                    if ( index > -1 )
                     {
-                        m_SelectedPartIndexVec.clear();
-                        m_SelectedPartIndexVec.push_back( first_selection - 1 );
-                        StructureMgr.SetCurrPartIndex( m_SelectedPartIndexVec[0] );
+                        m_SelectedPartIndexVec.push_back( index );
                     }
+                    StructureMgr.SetCurrPartIndex( index );
                 }
             }
         }
@@ -4812,12 +4982,25 @@ void StructScreen::GuiDeviceCallBack( GuiDevice* device )
     }
     else if ( device == &m_DelFeaPropertyButton )
     {
-        FeaProperty* fea_prop = StructureMgr.GetCurrProperty();
-
-        if ( fea_prop )
+        if ( !m_FeaPropertySelVec.empty() )
         {
-            StructureMgr.DeleteFeaProperty( fea_prop->GetID() );
-            StructureMgr.SetCurrPropertyIndex( StructureMgr.GetCurrPropertyIndex() - 1 );
+            vector < FeaProperty* > property_vec = StructureMgr.GetFeaPropertyVec();
+            for ( int i = ( int )m_FeaPropertySelVec.size() - 1; i >= 0; i-- )
+            {
+                if ( StructureMgr.ValidFeaPropertyInd( m_FeaPropertySelVec[i] ) )
+                {
+                    StructureMgr.DeleteFeaProperty( property_vec[ m_FeaPropertySelVec[i] ]->GetID() );
+                }
+            }
+
+            // select the property that shifts into the first deleted slot, or the new last property
+            int index = min( m_FeaPropertySelVec[0], StructureMgr.NumFeaProperties() - 1 );
+            StructureMgr.SetCurrPropertyIndex( index );
+            m_FeaPropertySelVec.clear();
+            if ( index > -1 )
+            {
+                m_FeaPropertySelVec.push_back( index );
+            }
         }
         else
         {
@@ -4840,13 +5023,24 @@ void StructScreen::GuiDeviceCallBack( GuiDevice* device )
     }
     else if ( device == &m_DelFeaMaterialButton )
     {
-        FeaMaterial* fea_mat = StructureMgr.GetCurrMaterial();
-
-        if ( fea_mat )
+        if ( !m_FeaMaterialSelVec.empty() )
         {
-            if ( StructureMgr.DeleteFeaMaterial( fea_mat->GetID() ) )
+            vector < FeaMaterial* > material_vec = StructureMgr.GetFeaMaterialVec();
+            for ( int i = (int)m_FeaMaterialSelVec.size() - 1; i >= 0; i-- )
             {
-                StructureMgr.SetCurrMaterialIndex( StructureMgr.GetCurrMaterialIndex() - 1 );
+                if ( StructureMgr.ValidFeaMaterialInd( m_FeaMaterialSelVec[i] ) )
+                {
+                    StructureMgr.DeleteFeaMaterial( material_vec[ m_FeaMaterialSelVec[i] ]->GetID() );
+                }
+            }
+
+            // select the material that shifts into the first deleted slot, or the new last material
+            int index = min( m_FeaMaterialSelVec[0], StructureMgr.NumFeaMaterials() - 1 );
+            StructureMgr.SetCurrMaterialIndex( index );
+            m_FeaMaterialSelVec.clear();
+            if ( index > -1 )
+            {
+                m_FeaMaterialSelVec.push_back( index );
             }
         }
         else
@@ -4919,7 +5113,7 @@ void StructScreen::GuiDeviceCallBack( GuiDevice* device )
     {
         FeaMaterial* fea_mat = StructureMgr.GetCurrMaterial();
 
-        if ( fea_mat->m_FeaMaterialType() == FEA_LAMINATE )
+        if ( fea_mat && fea_mat->m_FeaMaterialType() == FEA_LAMINATE )
         {
             FeaLayer * fea_prev_layer = fea_mat->GetCurrLayer();
 
@@ -4942,14 +5136,15 @@ void StructScreen::GuiDeviceCallBack( GuiDevice* device )
     {
         FeaMaterial* fea_mat = StructureMgr.GetCurrMaterial();
 
-        if ( fea_mat->m_FeaMaterialType() == FEA_LAMINATE )
+        if ( fea_mat && fea_mat->m_FeaMaterialType() == FEA_LAMINATE )
         {
             FeaLayer* fea_layer = fea_mat->GetCurrLayer();
 
             if ( fea_layer )
             {
                 fea_mat->DeleteLayer( fea_layer->GetID() );
-                fea_mat->SetCurrLayerIndex( fea_mat->GetCurrLayerIndex() - 1 );
+                // select the previous layer, or stay at the top if the first was deleted
+                fea_mat->SetCurrLayerIndex( min( max( fea_mat->GetCurrLayerIndex() - 1, 0 ), fea_mat->NumLayers() - 1 ) );
             }
             else
             {
@@ -5154,7 +5349,8 @@ void StructScreen::GuiDeviceCallBack( GuiDevice* device )
                 {
                     curr_struct->DelFeaBC( StructureMgr.GetCurrBCIndex() );
 
-                    StructureMgr.SetCurrBCIndex( StructureMgr.GetCurrBCIndex() - 1 );
+                    // select the previous BC, or stay at the top if the first was deleted (-1 when none remain)
+                    StructureMgr.SetCurrBCIndex( min( max( StructureMgr.GetCurrBCIndex() - 1, 0 ), curr_struct->NumFeaBCs() - 1 ) );
                 }
                 else
                 {
@@ -5298,9 +5494,7 @@ void StructScreen::OrientStructure( VSPGraphic::Common::VSPenum type )
             glwin->getGraphicEngine()->getDisplay()->relativePan( 0.0f, 0.0f );
             glwin->getGraphicEngine()->getDisplay()->getCamera()->relativeZoom( z );
 
-            glwin->UpdateCORParms();
-            glwin->UpdatePanParms();
-            glwin->UpdateZoomParms();
+            glwin->UpdateAllViewParms();
         }
     }
 }

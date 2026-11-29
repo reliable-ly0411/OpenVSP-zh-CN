@@ -170,18 +170,6 @@ public:
         return m_XSecSurf.NumXSec();
     }
 
-    //==== Override Geom Cut/Copy/Paste/Insert ====//
-    virtual void CutXSec( int index );
-    virtual void CopyXSec( int index );
-    virtual void PasteXSec( int index );
-    virtual void InsertXSec( int index, int type );
-
-    virtual void CutActiveXSec();
-    virtual void CopyActiveXSec();
-    virtual void PasteActiveXSec();
-    virtual void InsertXSec( );
-    virtual void InsertXSec( int type );
-
     virtual int GetNumXSecSurfs() const
     {
         return 1;
@@ -191,7 +179,6 @@ public:
         return &m_XSecSurf;
     }
 
-    virtual void AddLinkableParms( vector< string > & linkable_parm_vec, const string & link_container_id = string() );
     virtual void ApplyScale( double currentScale );
     virtual void AddDefaultSources( double base_len = 1.0 );
 
@@ -369,6 +356,8 @@ public:
     Parm m_PChord;
 
 protected:
+    virtual void InitInsertedXSec( int index );
+
     virtual void ChangeID( const string &id );
 
     virtual void UpdateSurf();
@@ -407,6 +396,10 @@ protected:
     virtual void GetUWTess( const VspSurf &surf, bool capUMinSuccess, bool capUMaxSuccess, bool degen, vector< double > &utess, vector< double > &vtess, const int & n_ref = 0 ) const;
     virtual void UpdateTesselate( const VspSurf &surf, bool capUMinSuccess, bool capUMaxSuccess, bool degen, vector< vector< vec3d > > &pnts, vector< vector< vec3d > > &norms, vector< vector< vec3d > > &uw_pnts, const int & n_ref = 0 ) const;
     virtual void UpdateSplitTesselate( const VspSurf &surf, bool capUMinSuccess, bool capUMaxSuccess, vector< vector< vector< vec3d > > > &pnts, vector< vector< vector< vec3d > > > &norms ) const;
+    virtual bool TessCapPatches() const
+    {
+        return true;
+    }
     virtual void UpdatePreTess();
 
     virtual void ReserveBlades( int n );

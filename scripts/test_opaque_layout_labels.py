@@ -52,7 +52,9 @@ def generate(destination):
     declarations, definitions = [], []
     for name, arg in [('AddButton', 'TriggerButton&'), ('AddButtonRaw', 'TriggerButton&'),
                       ('AddDividerBox', 'const string&'), ('AddDividerBoxRaw', 'const string&'),
-                      ('AddLabel', r'const char\*'), ('AddLabelRaw', r'const char\*')]:
+                      ('AddLabel', r'const char\*'), ('AddLabelRaw', r'const char\*'),
+                      ('AddButtonImpl', 'TriggerButton&'), ('AddDividerBoxImpl', 'const string&'),
+                      ('AddLabelImpl', r'const char\*')]:
         declaration = re.search(r'(?:void|Fl_Box\*)\s+' + name + r'\(\s*' +
                                 arg + r'[^;]+;', header)
         if declaration:
@@ -69,6 +71,7 @@ def generate(destination):
         raise ValueError('Cannot identify the production dynamic-label call sites')
     definitions += [
         'const bool kLabelOutputOnly = ' + str(label_output_only()).lower() + ';',
+        'const bool kHasMathLabels = ' + str('GroupLayout::AddButtonImpl(' in source).lower() + ';',
         'void component_label(GroupLayout& layout, TriggerButton& button, const string& label)\n'
         '{ layout.' + component[1] + '(button, label.c_str()); }',
         'Fl_Box* user_group_label(GroupLayout& layout, const string& label)\n'
@@ -107,14 +110,24 @@ class OpaqueLayoutLabelTests(unittest.TestCase):
 
     def test_raw_helpers_copy_without_translation(self):
         source = (GUI / 'GroupLayout.cpp').read_text(encoding='utf-8')
-        for name, arg, value in [('AddButtonRaw', 'TriggerButton&', 'label'),
-                                 ('AddDividerBoxRaw', 'const string&', r'text\.c_str\(\s*\)'),
-                                 ('AddLabelRaw', r'const char\*', 'label')]:
-            body = method(source, name, arg)
+        for name, arg, value, args in [
+            ('AddButton', 'TriggerButton&', 'label', r'tbutton,\s*label,\s*used_w'),
+            ('AddDividerBox', 'const string&', r'text\.c_str\(\s*\)', r'text,\s*used_w,\s*color'),
+            ('AddLabel', r'const char\*', 'label', r'label,\s*width,\s*bgcolor'),
+        ]:
+            raw = method(source, name + 'Raw', arg)
+            self.assertNotRegex(raw, r'\b(?:VSPTranslate\w*|SetMathLabel)\s*\(')
+            if 'GroupLayout::' + name + 'Impl(' in source:
+                self.assertRegex(raw, name + r'Impl\(\s*' + args + r',\s*false\s*\)')
+                body = method(source, name + 'Impl', arg)
+                self.assertRegex(body, r'if\s*\(\s*math_label\s*\)\s*\{?\s*SetMathLabel\(\s*(\w+),\s*'
+                                 + value + r'\s*\);\s*\}?\s*else\s*\{?\s*\1->copy_label\(\s*' + value + r'\s*\)')
+            else:
+                body = raw
             self.assertRegex(body, r'copy_label\(\s*' + value + r'\s*\)')
             self.assertNotRegex(body, r'\bVSPTranslate\w*\s*\(')
             self.assertIn('m_Group->add(', body)
-            if name == 'AddLabelRaw':
+            if name == 'AddLabel':
                 self.assertEqual('set_output();' in body, label_output_only())
                 self.assertNotIn('NewLineX();', body)
             else:
@@ -127,7 +140,10 @@ class OpaqueLayoutLabelTests(unittest.TestCase):
                                  ('AddLabel', r'const char\*', 'label')]:
             body = method(source, name, arg)
             self.assertEqual(body.count('VSPTranslate('), 1)
-            self.assertIn(name + 'Raw(', body)
+            if 'GroupLayout::' + name + 'Impl(' in source:
+                self.assertRegex(body, name + r'Impl\([^;]+,\s*true\s*\)')
+            else:
+                self.assertIn(name + 'Raw(', body)
             self.assertRegex(body, r'VSPTranslate\(\s*' + value + r'\s*\)')
 
     def test_callsite_guards_ignore_comments(self):

@@ -286,7 +286,6 @@ protected:
     TriggerButton m_MeshAndExport;
 
     ProcessUtil m_CFDMeshProcess;
-    ProcessUtil m_MonitorProcess;
 
 private:
 
@@ -312,6 +311,7 @@ private:
 
     Vehicle* m_Vehicle;
 
+    vector< int > m_SelVec;
     vector< string > m_GeomVec;
     vector< string > m_WingGeomVec;
 

@@ -18,7 +18,8 @@ class EngineeringTermContextTests(unittest.TestCase):
                                  r'DrawObjKeyColor\(\s*PropGeom::HingeDrawColor\(\s*PropGeom::FLAP_HINGE\s*\)')
         self.assertNotRegex(source, r'm_HingeLayout\.AddDividerBox\(\s*"Flap"')
         # The opaque hinge identifier remains upstream's FLAP_HINGE.
-        self.assertIn('AddHarmonicGui( m_FlapHarmonicGui, m_FlapAngleSlider, beta );', source)
+        self.assertRegex(source, r'AddHarmonicGui\(\s*m_FlapHarmonicGui,\s*m_FlapAngleSlider,\s*'
+                                 r'(?:beta|"\\\\beta")\s*\);')
 
     def test_plan_is_the_wing_planform_tab(self):
         wing = (GUI / "WingScreen.cpp").read_text(encoding="utf-8")
@@ -30,8 +31,21 @@ class EngineeringTermContextTests(unittest.TestCase):
         self.assertEqual(sorted(plan_files), ["WingScreen.cpp"])
 
     def test_end_caps_have_context_specific_display_keys_and_unchanged_enums(self):
-        expected = {f"{name}Screen.cpp" for name in
-                    ("Wing", "Prop", "Fuselage", "Stack", "Conformal")}
+        expected = {f"{name}Screen.cpp" for name in ("Wing", "Prop", "Conformal")}
+        base = (GUI / "ScreenBase.cpp").read_text(encoding="utf-8")
+        if "void EndCapGUI::Build(" in base:
+            # The 3.57 fuselage and stack share upstream's new end-cap control.
+            build = base.split("void EndCapGUI::Build(", 1)[1].split("\n}", 1)[0]
+            for key in ("Flat", "Round"):
+                option = f'm_TypeChoice.AddItemWithDisplayLabel( "{key}", VSPTranslate( "{key} End Cap" ), vsp::{key.upper()}_END_CAP );'
+                self.assertEqual(build.count(option), 1)
+            for name, geometry in (("Fuselage", "fuselage_ptr"), ("Stack", "stackgeom_ptr")):
+                src = (GUI / f"{name}Screen.cpp").read_text(encoding="utf-8")
+                for end, flag in (("Nose", "false"), ("Tail", "true")):
+                    self.assertIn(f'm_{end}CapGUI.Build( m_DesignLayout, this, "{end} Cap Type" );', src)
+                    self.assertIn(f'm_{end}CapGUI.Update( {geometry}, {flag} );', src)
+        else:
+            expected.update(("FuselageScreen.cpp", "StackScreen.cpp"))
         found = set()
         pattern = r'\.AddItem\(\s*"([^"]+)",\s*vsp::(FLAT|ROUND)_END_CAP\s*\)'
         for path in GUI.glob("*.cpp"):

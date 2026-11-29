@@ -85,7 +85,6 @@ protected:
 
     // Bogie
     TriggerButton m_AddBogieButton;
-    TriggerButton m_RenameBogieButton;
     TriggerButton m_RemoveBogieButton;
     TriggerButton m_RemoveAllBogiesButton;
 
@@ -93,6 +92,9 @@ protected:
     StringInput m_BogieNameInput;
 
     ColResizeBrowser* m_BogieBrowser;
+    vector < int > m_BogieSelVec;
+    // The gear the bogie selection was made on
+    string m_BogieSelGeomID;
 
     ToggleButton m_SymmetricalButton;
 

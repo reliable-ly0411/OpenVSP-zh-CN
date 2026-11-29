@@ -39,6 +39,7 @@
 #include "PropGeom.h"
 #include "RoutingGeom.h"
 #include "AuxiliaryGeom.h"
+#include "HumanGeom.h"
 #include "GearGeom.h"
 #include "GeomEngine.h"
 #include "StackGeom.h"
@@ -51,14 +52,20 @@
 #include "VKTAirfoil.h"
 #include "VSP_Geom_API.h"
 #include "CloneGeom.h"
+#include "CustomGeom.h"
 #include "VSPAEROMgr.h"
 #include "LightMgr.h"
 #include "VspUtil.h"
 #include "WingGeom.h"
+#include "MdcBodGeom.h"
+#include "MdcFinGeom.h"
+#include "MdcProtubGeom.h"
+#include "MdcInletGeom.h"
 #include "MeshGeom.h"
 #include "PtCloudGeom.h"
 #include "StlHelper.h"
 #include "ModeMgr.h"
+#include "ResultsPlotMgr.h"
 
 #include <cstdlib>
 #include <csignal>
@@ -95,7 +102,9 @@ Vehicle* GetVehicle()
     return veh;
 }
 
-// Find the pointer to a XSecSurf given its id
+static bool IsHidden( ParmContainer* pc );
+
+// Find the pointer to a XSecSurf given its id; a component's internal one only from its own script
 XSecSurf* FindXSecSurf( const std::string & id )
 {
     Vehicle* veh = GetVehicle();
@@ -110,6 +119,10 @@ XSecSurf* FindXSecSurf( const std::string & id )
             XSecSurf* xsec_surf = gptr->GetXSecSurf( j );
             if ( xsec_surf && ( id == xsec_surf->GetID() ) )
             {
+                if ( IsHidden( xsec_surf ) )
+                {
+                    return nullptr;
+                }
                 return xsec_surf;
             }
         }
@@ -232,13 +245,18 @@ int GetAndResetUpdateCount()
 void ReadVSPFile( const std::string & file_name )
 {
     Vehicle* veh = GetVehicle();
+
+    // Paths saved relative to the file resolve against it as it is read.
+    string prev_file_name = veh->GetVSP3FileName();
+    veh->SetVSP3FileName( file_name );
+
     int err = veh->ReadXMLFile( file_name );
     if( err != 0 )
     {
+        veh->SetVSP3FileName( prev_file_name );
         ErrorMgr.AddError( VSP_WRONG_FILE_TYPE, "ReadVSPFile::Error Reading File " + file_name );
         return;
     }
-    veh->SetVSP3FileName( file_name );
     ErrorMgr.NoError();
 }
 
@@ -3644,6 +3662,32 @@ void DeleteResult( const std::string & id )
     ResultsMgr.DeleteResult( id );
 }
 
+void SetResultsNickname( const std::string & results_id, const std::string & nickname )
+{
+    Results* res = ResultsMgr.FindResultsPtr( results_id );
+    if ( !res )
+    {
+        ErrorMgr.AddError( VSP_INVALID_ID, "SetResultsNickname::Invalid ID " + results_id );
+        return;
+    }
+
+    res->SetNickname( nickname );
+    ErrorMgr.NoError();
+}
+
+std::string GetResultsNickname( const std::string & results_id )
+{
+    Results* res = ResultsMgr.FindResultsPtr( results_id );
+    if ( !res )
+    {
+        ErrorMgr.AddError( VSP_INVALID_ID, "GetResultsNickname::Invalid ID " + results_id );
+        return std::string();
+    }
+
+    ErrorMgr.NoError();
+    return res->GetNickname();
+}
+
 // Write Results To CSV File ====//
 void WriteResultsCSVFile( const std::string & id, const std::string & file_name )
 {
@@ -3686,6 +3730,395 @@ void WriteTestResults()
 {
     ResultsMgr.WriteTestResults();
     ErrorMgr.NoError();
+}
+
+//===================================================================//
+//===============       Results Plot Functions    ===================//
+//===================================================================//
+
+//==== Look up a Results plot by ID, reporting through the named caller ====//
+static ResultsPlot* FindResultsPlot( const std::string & plot_id, const std::string & caller )
+{
+    ResultsPlot* plot = ResultsPlotMgr.FindPlot( plot_id );
+    if ( !plot )
+    {
+        ErrorMgr.AddError( VSP_INVALID_ID, caller + "::Can't Find Results Plot " + plot_id );
+    }
+    return plot;
+}
+
+//==== Look up a Results plot curve by ID, reporting through the named caller ====//
+static ResultsCurve* FindResultsCurve( const std::string & curve_id, const std::string & caller )
+{
+    int index = -1;
+    ResultsPlot* plot = ResultsPlotMgr.FindCurvePlot( curve_id, index );
+    if ( !plot )
+    {
+        ErrorMgr.AddError( VSP_INVALID_ID, caller + "::Can't Find Results Curve " + curve_id );
+        return nullptr;
+    }
+    return plot->GetCurve( index );
+}
+
+std::string AddResultsPlot()
+{
+    ResultsPlot* plot = ResultsPlotMgr.AddPlot();
+
+    ErrorMgr.NoError();
+    return plot->GetID();
+}
+
+std::string CopyResultsPlot( const std::string & plot_id )
+{
+    int index = ResultsPlotMgr.FindPlotIndex( plot_id );
+    if ( index < 0 )
+    {
+        ErrorMgr.AddError( VSP_INVALID_ID, "CopyResultsPlot::Can't Find Results Plot " + plot_id );
+        return std::string();
+    }
+
+    ResultsPlot* plot = ResultsPlotMgr.CopyPlot( index );
+
+    ErrorMgr.NoError();
+    return plot->GetID();
+}
+
+void DeleteResultsPlot( const std::string & plot_id )
+{
+    int index = ResultsPlotMgr.FindPlotIndex( plot_id );
+    if ( index < 0 )
+    {
+        ErrorMgr.AddError( VSP_INVALID_ID, "DeleteResultsPlot::Can't Find Results Plot " + plot_id );
+        return;
+    }
+
+    ResultsPlotMgr.DeletePlot( index );
+    ErrorMgr.NoError();
+}
+
+void DeleteAllResultsPlots()
+{
+    ResultsPlotMgr.Wype();
+    ErrorMgr.NoError();
+}
+
+void WriteResultsPlotFile( const std::string & plot_id, const std::string & file_name )
+{
+    int index = ResultsPlotMgr.FindPlotIndex( plot_id );
+    if ( index < 0 )
+    {
+        ErrorMgr.AddError( VSP_INVALID_ID, "WriteResultsPlotFile::Can't Find Results Plot " + plot_id );
+        return;
+    }
+
+    if ( !ResultsPlotMgr.WritePlotFile( index, file_name ) )
+    {
+        ErrorMgr.AddError( VSP_FILE_WRITE_FAILURE, "WriteResultsPlotFile::Failure Writing File " + file_name );
+        return;
+    }
+
+    ErrorMgr.NoError();
+}
+
+std::string ReadResultsPlotFile( const std::string & file_name )
+{
+    ResultsPlot* plot = ResultsPlotMgr.ReadPlotFile( file_name );
+    if ( !plot )
+    {
+        ErrorMgr.AddError( VSP_FILE_READ_FAILURE, "ReadResultsPlotFile::No Results Plot Read From " + file_name );
+        return std::string();
+    }
+
+    ErrorMgr.NoError();
+    return plot->GetID();
+}
+
+std::vector < std::string > GetAllResultsPlotIDs()
+{
+    std::vector < std::string > ids;
+    for ( int i = 0; i < ResultsPlotMgr.GetNumPlots(); i++ )
+    {
+        ids.push_back( ResultsPlotMgr.GetPlot( i )->GetID() );
+    }
+
+    ErrorMgr.NoError();
+    return ids;
+}
+
+void SetActiveResultsPlot( const std::string & plot_id )
+{
+    int index = ResultsPlotMgr.FindPlotIndex( plot_id );
+    if ( index < 0 )
+    {
+        ErrorMgr.AddError( VSP_INVALID_ID, "SetActiveResultsPlot::Can't Find Results Plot " + plot_id );
+        return;
+    }
+
+    ResultsPlotMgr.SetCurrIndex( index );
+    ErrorMgr.NoError();
+}
+
+std::string GetActiveResultsPlot()
+{
+    std::string id;
+    ResultsPlot* plot = ResultsPlotMgr.GetCurrPlot();
+    if ( plot )
+    {
+        id = plot->GetID();
+    }
+
+    ErrorMgr.NoError();
+    return id;
+}
+
+std::string AddResultsCurve( const std::string & plot_id )
+{
+    ResultsPlot* plot = FindResultsPlot( plot_id, "AddResultsCurve" );
+    if ( !plot )
+    {
+        return std::string();
+    }
+
+    ResultsCurve* curve = plot->AddCurve( nullptr );
+
+    ErrorMgr.NoError();
+    return curve->GetID();
+}
+
+void DeleteResultsCurve( const std::string & curve_id )
+{
+    int index = -1;
+    ResultsPlot* plot = ResultsPlotMgr.FindCurvePlot( curve_id, index );
+    if ( !plot )
+    {
+        ErrorMgr.AddError( VSP_INVALID_ID, "DeleteResultsCurve::Can't Find Results Curve " + curve_id );
+        return;
+    }
+
+    plot->DeleteCurve( index );
+    ErrorMgr.NoError();
+}
+
+std::vector < std::string > GetResultsCurveIDs( const std::string & plot_id )
+{
+    std::vector < std::string > ids;
+
+    ResultsPlot* plot = FindResultsPlot( plot_id, "GetResultsCurveIDs" );
+    if ( !plot )
+    {
+        return ids;
+    }
+
+    for ( int i = 0; i < plot->GetNumCurves(); i++ )
+    {
+        ids.push_back( plot->GetCurve( i )->GetID() );
+    }
+
+    ErrorMgr.NoError();
+    return ids;
+}
+
+void SetResultsCurveSources( const std::string & curve_id, const std::vector < std::string > & names, const std::vector < std::string > & case_names )
+{
+    ResultsCurve* curve = FindResultsCurve( curve_id, "SetResultsCurveSources" );
+    if ( !curve )
+    {
+        return;
+    }
+
+    if ( names.size() != case_names.size() )
+    {
+        ErrorMgr.AddError( VSP_INVALID_INPUT_VAL, "SetResultsCurveSources::names and case_names differ in length" );
+        return;
+    }
+
+    curve->m_Sources.clear();
+    for ( int i = 0; i < ( int ) names.size(); i++ )
+    {
+        curve->m_Sources.push_back( ResultsSource( names[i], case_names[i] ) );
+    }
+    ErrorMgr.NoError();
+}
+
+std::vector < std::string > GetResultsCurveSourceNames( const std::string & curve_id )
+{
+    std::vector < std::string > names;
+
+    ResultsCurve* curve = FindResultsCurve( curve_id, "GetResultsCurveSourceNames" );
+    if ( !curve )
+    {
+        return names;
+    }
+
+    for ( int i = 0; i < ( int ) curve->m_Sources.size(); i++ )
+    {
+        names.push_back( curve->m_Sources[i].m_Name );
+    }
+
+    ErrorMgr.NoError();
+    return names;
+}
+
+std::vector < std::string > GetResultsCurveSourceCaseNames( const std::string & curve_id )
+{
+    std::vector < std::string > case_names;
+
+    ResultsCurve* curve = FindResultsCurve( curve_id, "GetResultsCurveSourceCaseNames" );
+    if ( !curve )
+    {
+        return case_names;
+    }
+
+    for ( int i = 0; i < ( int ) curve->m_Sources.size(); i++ )
+    {
+        case_names.push_back( curve->m_Sources[i].m_Case );
+    }
+
+    ErrorMgr.NoError();
+    return case_names;
+}
+
+void SetResultsCurveXVar( const std::string & curve_id, const std::string & label )
+{
+    ResultsCurve* curve = FindResultsCurve( curve_id, "SetResultsCurveXVar" );
+    if ( !curve )
+    {
+        return;
+    }
+
+    curve->m_XLabel = label;
+    ErrorMgr.NoError();
+}
+
+std::string GetResultsCurveXVar( const std::string & curve_id )
+{
+    ResultsCurve* curve = FindResultsCurve( curve_id, "GetResultsCurveXVar" );
+    if ( !curve )
+    {
+        return std::string();
+    }
+
+    ErrorMgr.NoError();
+    return curve->m_XLabel;
+}
+
+void SetResultsCurveYVars( const std::string & curve_id, const std::vector < std::string > & labels )
+{
+    ResultsCurve* curve = FindResultsCurve( curve_id, "SetResultsCurveYVars" );
+    if ( !curve )
+    {
+        return;
+    }
+
+    curve->m_YLabels = labels;
+    ErrorMgr.NoError();
+}
+
+std::vector < std::string > GetResultsCurveYVars( const std::string & curve_id )
+{
+    ResultsCurve* curve = FindResultsCurve( curve_id, "GetResultsCurveYVars" );
+    if ( !curve )
+    {
+        return std::vector < std::string > ();
+    }
+
+    ErrorMgr.NoError();
+    return curve->m_YLabels;
+}
+
+std::vector < std::string > GetResultsCurveResultIDs( const std::string & curve_id )
+{
+    std::vector < std::string > ids;
+
+    ResultsCurve* curve = FindResultsCurve( curve_id, "GetResultsCurveResultIDs" );
+    if ( !curve )
+    {
+        return ids;
+    }
+
+    curve->GetResultIDs( ids );
+
+    ErrorMgr.NoError();
+    return ids;
+}
+
+void SetResultsCurveChosenIDs( const std::string & curve_id, const std::vector < std::string > & results_ids )
+{
+    ResultsCurve* curve = FindResultsCurve( curve_id, "SetResultsCurveChosenIDs" );
+    if ( !curve )
+    {
+        return;
+    }
+
+    for ( int i = 0; i < ( int ) results_ids.size(); i++ )
+    {
+        if ( !ResultsMgr.ValidResultsID( results_ids[i] ) )
+        {
+            ErrorMgr.AddError( VSP_INVALID_ID, "SetResultsCurveChosenIDs::Can't Find Results " + results_ids[i] );
+            return;
+        }
+    }
+
+    curve->SetChosenIDs( results_ids );
+    ErrorMgr.NoError();
+}
+
+std::vector < std::string > GetResultsCurveChosenIDs( const std::string & curve_id )
+{
+    ResultsCurve* curve = FindResultsCurve( curve_id, "GetResultsCurveChosenIDs" );
+    if ( !curve )
+    {
+        return std::vector < std::string > ();
+    }
+
+    std::vector < std::string > ids;
+    curve->GetChosenIDs( ids );
+
+    ErrorMgr.NoError();
+    return ids;
+}
+
+std::vector < std::string > GetResultsPlotVarLabels( const std::string & results_id, bool matrix_rows )
+{
+    std::vector < std::string > labels;
+
+    Results* res = ResultsMgr.FindResultsPtr( results_id );
+    if ( !res )
+    {
+        ErrorMgr.AddError( VSP_INVALID_ID, "GetResultsPlotVarLabels::Can't Find Results " + results_id );
+        return labels;
+    }
+
+    vector < ResultsPlotVar > vars;
+    ListResultsPlotVars( res, matrix_rows, vars );
+    for ( int i = 0; i < ( int ) vars.size(); i++ )
+    {
+        labels.push_back( vars[i].m_Label );
+    }
+
+    ErrorMgr.NoError();
+    return labels;
+}
+
+std::vector < double > GetResultsPlotVarData( const std::string & results_id, const std::string & label, bool matrix_rows )
+{
+    std::vector < double > data;
+
+    Results* res = ResultsMgr.FindResultsPtr( results_id );
+    if ( !res )
+    {
+        ErrorMgr.AddError( VSP_INVALID_ID, "GetResultsPlotVarData::Can't Find Results " + results_id );
+        return data;
+    }
+
+    if ( !::GetResultsPlotVarData( res, label, matrix_rows, data ) )
+    {
+        ErrorMgr.AddError( VSP_CANT_FIND_NAME, "GetResultsPlotVarData::Can't Find Variable " + label + " in Results " + results_id );
+        return data;
+    }
+
+    ErrorMgr.NoError();
+    return data;
 }
 
 //===================================================================//
@@ -4156,6 +4589,30 @@ void ShowScreen( int s )
 #endif
 }
 
+void SetWindowMode( int mode )
+{
+    if ( mode != vsp::WINDOW_MODE_FREE && mode != vsp::WINDOW_MODE_CAPTIVE )
+    {
+        ErrorMgr.AddError( VSP_INVALID_INPUT_VAL, "SetWindowMode::Invalid WINDOW_MODE " + to_string( mode ) );
+        return;
+    }
+
+#ifdef VSP_USE_FLTK
+    GuiInterface::getInstance().SetWindowMode( mode );
+#endif
+    ErrorMgr.NoError();
+}
+
+int GetWindowMode()
+{
+    ErrorMgr.NoError();
+#ifdef VSP_USE_FLTK
+    return GuiInterface::getInstance().GetWindowMode();
+#else
+    return vsp::WINDOW_MODE_FREE;
+#endif
+}
+
 //===================================================================//
 //===============       Geom Functions            ===================//
 //===================================================================//
@@ -4439,6 +4896,128 @@ std::string ConvertFuselageToStack( const std::string & geom_id )
 
     ErrorMgr.NoError();
     return stack_id;
+}
+
+void SetMdcPreset( const std::string & geom_id, int preset )
+{
+    Vehicle* veh = GetVehicle();
+    Geom* geom_ptr = veh->FindGeom( geom_id );
+    if ( !geom_ptr )
+    {
+        ErrorMgr.AddError( VSP_INVALID_GEOM_ID, "SetMdcPreset::Can't Find Geom " + geom_id );
+        return;
+    }
+
+    MdcBodGeom* body = dynamic_cast< MdcBodGeom* >( geom_ptr );
+    MdcFinGeom* fin = dynamic_cast< MdcFinGeom* >( geom_ptr );
+    MdcInletGeom* inlet = dynamic_cast< MdcInletGeom* >( geom_ptr );
+    MdcProtubGeom* protub = dynamic_cast< MdcProtubGeom* >( geom_ptr );
+
+    int npreset = 0;
+    if ( body )
+    {
+        npreset = NUM_MDC_BOD_PRESET;
+    }
+    else if ( fin )
+    {
+        npreset = NUM_MDC_FIN_PRESET;
+    }
+    else if ( inlet )
+    {
+        npreset = NUM_MDC_INLET_PRESET;
+    }
+    else if ( protub )
+    {
+        npreset = NUM_MDC_PROTUB_PRESET;
+    }
+    else
+    {
+        ErrorMgr.AddError( VSP_WRONG_GEOM_TYPE, "SetMdcPreset::Geom " + geom_id + " is not an MDC_BOD, MDC_FIN, MDC_INLET or MDC_PROTUB" );
+        return;
+    }
+
+    if ( preset < 0 || preset >= npreset )
+    {
+        ErrorMgr.AddError( VSP_INVALID_TYPE, "SetMdcPreset::Invalid Preset " + to_string( preset ) );
+        return;
+    }
+
+    if ( body )
+    {
+        body->m_Preset = preset;
+        body->SetPreset();
+    }
+    else if ( fin )
+    {
+        fin->m_Preset = preset;
+        fin->SetPreset();
+    }
+    else if ( inlet )
+    {
+        inlet->m_Preset = preset;
+        inlet->SetPreset();
+    }
+    else
+    {
+        protub->m_Preset = preset;
+        protub->SetPreset();
+    }
+
+    ErrorMgr.NoError();
+}
+
+std::string ConvertMdcBodToStack( const std::string & geom_id, bool replace_flag )
+{
+    Vehicle* veh = GetVehicle();
+    Geom* geom_ptr = veh->FindGeom( geom_id );
+    if ( !geom_ptr )
+    {
+        ErrorMgr.AddError( VSP_INVALID_GEOM_ID, "ConvertMdcBodToStack::Can't Find Geom " + geom_id );
+        return std::string();
+    }
+
+    if ( geom_ptr->GetType().m_Type != MDC_BOD_GEOM_TYPE )
+    {
+        ErrorMgr.AddError( VSP_WRONG_GEOM_TYPE, "ConvertMdcBodToStack::Geom " + geom_id + " is not an MDC_BOD" );
+        return std::string();
+    }
+
+    std::string stack_id = veh->ConvertMdcBodToStack( geom_id, replace_flag );
+    if ( stack_id.empty() )
+    {
+        ErrorMgr.AddError( VSP_INVALID_ID, "ConvertMdcBodToStack::Could not convert MDC_BOD " + geom_id );
+        return std::string();
+    }
+
+    ErrorMgr.NoError();
+    return stack_id;
+}
+
+std::vector< std::string > ConvertMdcFinToWing( const std::string & geom_id, bool replace_flag )
+{
+    Vehicle* veh = GetVehicle();
+    Geom* geom_ptr = veh->FindGeom( geom_id );
+    if ( !geom_ptr )
+    {
+        ErrorMgr.AddError( VSP_INVALID_GEOM_ID, "ConvertMdcFinToWing::Can't Find Geom " + geom_id );
+        return std::vector< std::string >();
+    }
+
+    if ( geom_ptr->GetType().m_Type != MDC_FIN_GEOM_TYPE )
+    {
+        ErrorMgr.AddError( VSP_WRONG_GEOM_TYPE, "ConvertMdcFinToWing::Geom " + geom_id + " is not an MDC_FIN" );
+        return std::vector< std::string >();
+    }
+
+    std::vector< std::string > wing_ids = veh->ConvertMdcFinToWing( geom_id, replace_flag );
+    if ( wing_ids.empty() )
+    {
+        ErrorMgr.AddError( VSP_INVALID_ID, "ConvertMdcFinToWing::Could not convert MDC_FIN " + geom_id );
+        return std::vector< std::string >();
+    }
+
+    ErrorMgr.NoError();
+    return wing_ids;
 }
 
 /// Find and return all geoms
@@ -4781,6 +5360,48 @@ int GetGeomVSPSurfCfdType( const std::string& geom_id, int main_surf_ind )
 }
 
 /// Get of the linkable parms ids for this geometry
+// Whether a container's Parms are hidden from whoever asks.  A container that is not listed, and what is below
+// it, is internal to the component at the top of its parents -- a custom component's cross sections and the
+// subsurfaces its script makes -- and only that component's own script finds its Parms.
+static bool IsHidden( ParmContainer* pc )
+{
+    ParmContainer* c = pc;
+    while ( c && c->GetListedFlag() )
+    {
+        c = c->GetParentContainerPtr();
+    }
+    if ( !c )
+    {
+        return false;
+    }
+
+    ParmContainer* owner = c;
+    for ( ParmContainer* p = c->GetParentContainerPtr(); p; p = p->GetParentContainerPtr() )
+    {
+        owner = p;
+    }
+    return owner->GetID() != CustomGeomMgr.GetRunningCustomGeom();
+}
+
+// A Parm by name among the containers internal to a component -- those below it that are not listed -- as a
+// custom component's script finds its own cross sections' and subsurfaces' Parms through the component.
+static std::string FindInternalParm( ParmContainer* pc, const std::string& parm_name, const std::string& group_name )
+{
+    const vector< ParmContainer* > & children = ParmMgr.GetChildContainers( pc->GetID() );
+    for ( int i = 0; i < ( int )children.size(); i++ )
+    {
+        if ( !children[i]->GetListedFlag() )
+        {
+            std::string parm_id = ParmMgr.FindParmUnder( children[i], parm_name, group_name );
+            if ( !parm_id.empty() )
+            {
+                return parm_id;
+            }
+        }
+    }
+    return std::string();
+}
+
 std::vector< std::string > GetGeomParmIDs( const std::string & geom_id )
 {
     std::vector< std::string > parm_vec;
@@ -4793,7 +5414,7 @@ std::vector< std::string > GetGeomParmIDs( const std::string & geom_id )
         return parm_vec;
     }
 
-    geom_ptr->AddLinkableParms( parm_vec );
+    geom_ptr->GetParmIDsUnder( parm_vec );
 
     ErrorMgr.NoError();
     return parm_vec;
@@ -5272,7 +5893,8 @@ std::string AddSubSurf( const std::string & geom_id, int type, int surfindex )
 
     if ( type == SS_CONTROL && !SSControlSurf::IsValidParent( geom_ptr ) )
     {
-        ErrorMgr.AddError( VSP_INVALID_TYPE, "AddSubSurf::Control surfaces need a Wing or Prop, not " + geom_ptr->GetType().m_Name );
+        ErrorMgr.AddError( VSP_INVALID_TYPE, "AddSubSurf::Control surfaces need a Wing, a Prop or a component with a wing surface, not " +
+                           geom_ptr->GetType().m_Name );
         return std::string();
     }
 
@@ -5354,7 +5976,8 @@ void ReorderSubSurf( const std::string & geom_id, const std::string & sub_id, in
         return;
     }
 
-    if ( !geom_ptr->GetSubSurf( sub_id ) )
+    SubSurface* ssurf = geom_ptr->GetSubSurf( sub_id );
+    if ( !ssurf || IsHidden( ssurf ) )
     {
         ErrorMgr.AddError( VSP_INVALID_ID, "ReorderSubSurf::Can't Find Sub Surface " + sub_id );
         return;
@@ -5381,7 +6004,7 @@ void DeleteSubSurf( const std::string & geom_id, const std::string & sub_id )
         return;
     }
     int index = geom_ptr->GetSubSurfIndex( sub_id );
-    if ( index == -1 )
+    if ( index == -1 || IsHidden( geom_ptr->GetSubSurf( index ) ) )
     {
         ErrorMgr.AddError( VSP_INVALID_ID, "DeleteSubSurf::Can't Find SubSurf " + sub_id );
         return;
@@ -5418,7 +6041,7 @@ void DeleteSubSurf( const std::string & sub_id )
         return;
     }
     int index = geom_ptr->GetSubSurfIndex( sub_id );
-    if ( index == -1 )
+    if ( index == -1 || IsHidden( geom_ptr->GetSubSurf( index ) ) )
     {
         ErrorMgr.AddError( VSP_INVALID_ID, "DeleteSubSurf::Can't Find SubSurf " + sub_id );
         return;
@@ -5450,7 +6073,7 @@ void SetSubSurfName( const std::string & geom_id, const std::string & sub_id, co
     }
     SubSurface* ssurf = nullptr;
     ssurf = geom_ptr->GetSubSurf( sub_id );
-    if ( !ssurf )
+    if ( !ssurf || IsHidden( ssurf ) )
     {
         ErrorMgr.AddError( VSP_INVALID_ID, "SetSubSurfName::Can't Find Sub Surface " + sub_id );
         return;
@@ -5463,7 +6086,7 @@ void SetSubSurfName( const std::string & geom_id, const std::string & sub_id, co
 void SetSubSurfName( const std::string & sub_id, const std::string & name )
 {
     SubSurface* ss_ptr = SubSurfaceMgr.GetSubSurf( sub_id );
-    if ( !ss_ptr )
+    if ( !ss_ptr || IsHidden( ss_ptr ) )
     {
         ErrorMgr.AddError( VSP_INVALID_ID, "SetSubSurfName::Can't Find Sub Surface " + sub_id );
         return;
@@ -5602,13 +6225,13 @@ std::vector<std::string> GetSubSurfParmIDs( const std::string & sub_id )
 
     Vehicle* veh = GetVehicle();
     SubSurface* ss_ptr = SubSurfaceMgr.GetSubSurf( sub_id );
-    if ( !ss_ptr )
+    if ( !ss_ptr || IsHidden( ss_ptr ) )
     {
         ErrorMgr.AddError( VSP_INVALID_ID, "GetSubSurfParmIDs::Can't Find SubSurface " + sub_id );
         return parm_vec;
     }
 
-    ss_ptr->AddLinkableParms( parm_vec );
+    ss_ptr->GetParmIDsUnder( parm_vec );
 
     ErrorMgr.NoError();
     return parm_vec;
@@ -6619,7 +7242,8 @@ static std::string AddFeaSubSurfImpl( FeaStructure* feastruct, int type, const s
             {
                 parent = geom_ptr->GetType().m_Name;
             }
-            ErrorMgr.AddError( VSP_INVALID_TYPE, caller + "::Control surfaces need a Wing or Prop, not " + parent );
+            ErrorMgr.AddError( VSP_INVALID_TYPE,
+                               caller + "::Control surfaces need a Wing, a Prop or a component with a wing surface, not " + parent );
             return std::string();
         }
     }
@@ -8576,7 +9200,15 @@ static std::vector < int > GetDriverGroupImpl( const std::string & geom_id, int 
     Geom* geom_ptr = veh->FindGeom( geom_id );
     if ( !geom_ptr )
     {
-        ErrorMgr.AddError( VSP_INVALID_GEOM_ID, caller + "::Can't Find Geom " + geom_id );
+        // An actuator disk has one driver group, so section_index is not used.
+        RotorDisk* disk = dynamic_cast < RotorDisk* > ( ParmMgr.FindParmContainer( geom_id ) );
+        if ( disk )
+        {
+            ErrorMgr.NoError();
+            return disk->m_DriverGroup.GetChoices();
+        }
+
+        ErrorMgr.AddError( VSP_INVALID_GEOM_ID, caller + "::Can't Find Geom or Actuator Disk " + geom_id );
         return choices;
     }
 
@@ -8650,7 +9282,29 @@ static void SetDriverGroupImpl( const std::string & geom_id, int section_index, 
     Geom* geom_ptr = veh->FindGeom( geom_id );
     if ( !geom_ptr )
     {
-        ErrorMgr.AddError( VSP_INVALID_GEOM_ID, caller + "::Can't Find Geom " + geom_id );
+        // An actuator disk has one driver group, so section_index is not used.
+        RotorDisk* disk = dynamic_cast < RotorDisk* > ( ParmMgr.FindParmContainer( geom_id ) );
+        if ( disk )
+        {
+            std::vector < int > prevchoices = disk->m_DriverGroup.GetChoices();
+
+            disk->m_DriverGroup.SetChoice( 0, driver_0 );
+            disk->m_DriverGroup.SetChoice( 1, driver_1 );
+            disk->m_DriverGroup.SetChoice( 2, driver_2 );
+
+            bool valid = disk->m_DriverGroup.ValidDrivers( disk->m_DriverGroup.GetChoices() );
+            if ( !valid )
+            {
+                ErrorMgr.AddError( VSP_INVALID_DRIVERS, caller + "::Invalid actuator disk drivers." );
+                disk->m_DriverGroup.SetChoices( prevchoices );
+                return;
+            }
+
+            ErrorMgr.NoError();
+            return;
+        }
+
+        ErrorMgr.AddError( VSP_INVALID_GEOM_ID, caller + "::Can't Find Geom or Actuator Disk " + geom_id );
         return;
     }
 
@@ -8770,6 +9424,12 @@ std::string GetXSecSurf( const std::string & geom_id, int index )
         return std::string();
     }
 
+    if ( IsHidden( xsec_surf ) )
+    {
+        ErrorMgr.AddError( VSP_INVALID_ID, "GetXSecSurf::XSecSurf Index " + to_string( ( long long )index ) + " of Geom " + geom_id + " is internal to it" );
+        return std::string();
+    }
+
     ErrorMgr.NoError();
     return xsec_surf->GetID();
 }
@@ -8787,7 +9447,11 @@ std::vector < std::string > GetXSecSurfIDVec( const std::string & geom_id )
 
     for ( int i = 0; i < geom_ptr->GetNumXSecSurfs(); i++ )
     {
-        ret_vec.push_back( geom_ptr->GetXSecSurf( i )->GetID() );
+        XSecSurf* xsec_surf = geom_ptr->GetXSecSurf( i );
+        if ( !IsHidden( xsec_surf ) )
+        {
+            ret_vec.push_back( xsec_surf->GetID() );
+        }
     }
 
     ErrorMgr.NoError();
@@ -9276,7 +9940,6 @@ void SetXSecWidthHeight( const std::string& xsec_id, double w, double h )
         return;
     }
     xs->GetXSecCurve()->SetWidthHeight( w, h );
-    xs->ParmChanged( nullptr, Parm::SET_FROM_DEVICE ); // Force Update
     ErrorMgr.NoError();
 }
 
@@ -9322,13 +9985,13 @@ std::vector< std::string > GetXSecParmIDs( const std::string & xsec_id )
     std::vector< std::string > parm_vec;
 
     XSec* xs = FindXSec( xsec_id );
-    if ( !xs )
+    if ( !xs || IsHidden( xs ) )
     {
         ErrorMgr.AddError( VSP_INVALID_XSEC_ID, "GetXSecParmIDs::Can't Find XSec " + xsec_id );
         return parm_vec;
     }
 
-    xs->AddLinkableParms( parm_vec );
+    xs->GetParmIDsUnder( parm_vec );
 
     ErrorMgr.NoError();
     return parm_vec;
@@ -9339,7 +10002,7 @@ std::vector< std::string > GetXSecParmIDs( const std::string & xsec_id )
 std::string GetXSecParm( const std::string& xsec_id, const std::string& name )
 {
     XSec* xs = FindXSec( xsec_id );
-    if ( !xs )
+    if ( !xs || IsHidden( xs ) )
     {
         ErrorMgr.AddError( VSP_INVALID_XSEC_ID, "GetXSecParm::Can't Find XSec " + xsec_id );
         return std::string();
@@ -10139,6 +10802,27 @@ void ReadFileAirfoil( const std::string& xsec_id, const std::string& file_name )
 
     ErrorMgr.AddError( VSP_WRONG_XSEC_TYPE, "ReadFileAirfoil::XSec Not XS_FILE_AIRFOIL Type " + xsec_id );
     return;
+}
+
+std::string GetMdcFinUserXSec( const std::string& geom_id )
+{
+    Vehicle* veh = GetVehicle();
+    Geom* geom_ptr = veh->FindGeom( geom_id );
+    if ( !geom_ptr )
+    {
+        ErrorMgr.AddError( VSP_INVALID_GEOM_ID, "GetMdcFinUserXSec::Can't Find Geom " + geom_id );
+        return std::string();
+    }
+
+    MdcFinGeom* fin = dynamic_cast< MdcFinGeom* >( geom_ptr );
+    if ( !fin )
+    {
+        ErrorMgr.AddError( VSP_WRONG_GEOM_TYPE, "GetMdcFinUserXSec::Geom " + geom_id + " is not an MDC_FIN" );
+        return std::string();
+    }
+
+    ErrorMgr.NoError();
+    return fin->GetUserXSec()->GetID();
 }
 
 void SetAirfoilUpperPnts( const std::string& xsec_id, const std::vector< vec3d > & up_pnt_vec )
@@ -11917,6 +12601,36 @@ void ReadAuxiliaryGeomCCEFile( const std::string &geom_id, const std::string &fi
 //=================       Stack Geom Functions      =================//
 //===================================================================//
 
+void SetHumanPresetPose( const std::string &geom_id, int preset )
+{
+    Vehicle* veh = GetVehicle();
+    Geom* geom_ptr = veh->FindGeom( geom_id );
+    if ( !geom_ptr )
+    {
+        ErrorMgr.AddError( VSP_INVALID_GEOM_ID, "SetHumanPresetPose::Can't Find Geom " + geom_id );
+        return;
+    }
+
+    HumanGeom* human_ptr = dynamic_cast< HumanGeom* > ( geom_ptr );
+
+    if ( !human_ptr )
+    {
+        ErrorMgr.AddError( VSP_WRONG_GEOM_TYPE, "SetHumanPresetPose::Geom " + geom_id + " is not a HumanGeom" );
+        return;
+    }
+
+    if ( preset < HUMAN_PRESET_STANDING || preset >= HUMAN_NUM_PRESET_POSE )
+    {
+        ErrorMgr.AddError( VSP_INVALID_TYPE, "SetHumanPresetPose::Invalid Preset " + to_string( preset ) );
+        return;
+    }
+
+    human_ptr->m_PresetPose = preset;
+    human_ptr->SetPreset();
+
+    ErrorMgr.NoError();
+}
+
 void InitStackPreset( const std::string &geom_id, int preset )
 {
     Vehicle* veh = GetVehicle();
@@ -13318,12 +14032,16 @@ void MoveEditXSecPnt( const std::string & xsec_id, const int & indx, const vec3d
         return;
     }
 
-    // edit_xs->MovePnt also moves adjacent CEDIT points, so just set parm values directly
-    edit_xs->m_XParmVec[indx]->Set( new_pnt.x() );
-    edit_xs->m_YParmVec[indx]->Set( new_pnt.y() );
-    edit_xs->m_ZParmVec[indx]->Set( new_pnt.z() );
-
-    edit_xs->ParmChanged( nullptr, Parm::SET_FROM_DEVICE ); // Force update
+    // edit_xs->MovePnt also moves adjacent CEDIT points, so just set parm values directly.
+    // A point tied by a G0 flag moves with its point, so its point is moved.
+    int ipt = indx;
+    if ( edit_xs->m_CurveType() != vsp::CEDIT && ipt > 0 && edit_xs->m_G0Vec[ipt - 1]->Get() )
+    {
+        ipt = ipt - 1;
+    }
+    edit_xs->m_XParmVec[ipt]->Set( new_pnt.x() );
+    edit_xs->m_YParmVec[ipt]->Set( new_pnt.y() );
+    edit_xs->m_ZParmVec[ipt]->Set( new_pnt.z() );
 
     ErrorMgr.NoError();
 }
@@ -13911,6 +14629,38 @@ double SetParmValUpdate( const std::string & container_id, const std::string & p
     return p->SetFromDevice( val );         // Force Update
 }
 
+/// Set the value of each Parm in parm_ids to the matching entry of vals.
+/// Nothing is set unless the sizes match and every Parm is found.
+/// The final values of the Parms are returned.
+std::vector < double > SetParmVals( const std::vector < std::string > & parm_ids, const std::vector < double > & vals )
+{
+    std::vector < double > ret_vec;
+    if ( parm_ids.size() != vals.size() )
+    {
+        ErrorMgr.AddError( VSP_INVALID_INPUT_VAL, "SetParmVals::Got " + to_string( parm_ids.size() ) + " Parm IDs and " + to_string( vals.size() ) + " values" );
+        return ret_vec;
+    }
+
+    std::vector < Parm* > parm_vec( parm_ids.size() );
+    for ( size_t i = 0; i < parm_ids.size(); i++ )
+    {
+        parm_vec[i] = ParmMgr.FindParm( parm_ids[i] );
+        if ( !parm_vec[i] )
+        {
+            ErrorMgr.AddError( VSP_CANT_FIND_PARM, "SetParmVals::Can't Find Parm " + parm_ids[i] );
+            return ret_vec;
+        }
+    }
+
+    ret_vec.resize( parm_vec.size() );
+    for ( size_t i = 0; i < parm_vec.size(); i++ )
+    {
+        ret_vec[i] = parm_vec[i]->Set( vals[i] );
+    }
+    ErrorMgr.NoError();
+    return ret_vec;
+}
+
 /// Get the value of parm
 double GetParmVal( const std::string & parm_id )
 {
@@ -14134,20 +14884,19 @@ std::string GetParmDescript( const std::string & parm_id )
 ///  Find a parm id given parm container, name and group
 static std::string FindParmImpl( const std::string & parm_container_id, const std::string& parm_name, const std::string& group_name, const std::string & caller )
 {
-    if ( ParmMgr.GetDirtyFlag() )
-    {
-        LinkMgr.BuildLinkableParmData();        // Make Sure Name/Group Get Mapped To Parms
-    }
-
     ParmContainer* pc = ParmMgr.FindParmContainer( parm_container_id );
 
-    if ( !pc )
+    if ( !pc || IsHidden( pc ) )
     {
         ErrorMgr.AddError( VSP_INVALID_ID, caller + "::Can't Find Parm Container " + parm_container_id );
         return std::string();
     }
 
-   std::string parm_id = pc->FindParm( parm_name, group_name );
+   std::string parm_id = ParmMgr.FindParmUnder( pc, parm_name, group_name );
+   if ( parm_id.empty() && pc->GetID() == CustomGeomMgr.GetRunningCustomGeom() )
+   {
+       parm_id = FindInternalParm( pc, parm_name, group_name );
+   }
    Parm* p = ParmMgr.FindParm( parm_id );
    if ( !p )
    {
@@ -14172,10 +14921,6 @@ std::string FindParm( const std::string & parm_container_id, const std::string& 
 std::vector< std::string > FindContainers()
 {
     std::vector< std::string > containerVec;
-    if ( ParmMgr.GetDirtyFlag() )
-    {
-        LinkMgr.BuildLinkableParmData();
-    }
     LinkMgr.GetAllContainerVec( containerVec );
 
     ErrorMgr.NoError();
@@ -14186,10 +14931,6 @@ std::vector< std::string > FindContainersWithName( const std::string & name )
 {
     std::vector< std::string > containerVec;
     std::vector< std::string > ret_vec;
-    if ( ParmMgr.GetDirtyFlag() )
-    {
-        LinkMgr.BuildLinkableParmData();
-    }
     LinkMgr.GetAllContainerVec( containerVec );
 
     for ( int i = 0 ; i < ( int )containerVec.size() ; i++ )
@@ -14209,10 +14950,6 @@ std::string FindContainer( const std::string & name, int index )
 {
     std::vector< std::string > containerVec;
     std::vector< std::string > id_vec;
-    if ( ParmMgr.GetDirtyFlag() )
-    {
-        LinkMgr.BuildLinkableParmData();
-    }
     LinkMgr.GetAllContainerVec( containerVec );
 
     for ( int i = 0 ; i < ( int )containerVec.size() ; i++ )
@@ -14283,13 +15020,13 @@ std::vector< std::string > FindContainerGroupNames( const std::string & parm_con
 
     ParmContainer* pc = ParmMgr.FindParmContainer( parm_container_id );
 
-    if ( !pc )
+    if ( !pc || IsHidden( pc ) )
     {
         ErrorMgr.AddError( VSP_INVALID_ID, "FindContainerGroupNames::Can't Find Parm Container " + parm_container_id );
         return ret_names;
     }
 
-    pc->GetGroupNames( ret_names );
+    ret_names = ParmMgr.GetListing( pc ).m_GroupNames;
 
     ErrorMgr.NoError();
     return ret_names;
@@ -14301,13 +15038,13 @@ std::vector< std::string > FindContainerParmIDs( const std::string & parm_contai
 
     ParmContainer* pc = ParmMgr.FindParmContainer( parm_container_id );
 
-    if ( !pc )
+    if ( !pc || IsHidden( pc ) )
     {
         ErrorMgr.AddError( VSP_INVALID_ID, "FindContainerParmIDs::Can't Find Parm Container " + parm_container_id );
         return parm_vec;
     }
 
-    pc->AddLinkableParms( parm_vec );
+    pc->GetParmIDsUnder( parm_vec );
 
     ErrorMgr.NoError();
     return parm_vec;
@@ -18435,7 +19172,7 @@ std::vector < vec3d > ControlSurfaceHingeLine( const std::string & id, int surf_
 
     if ( cs ) // If control surface is a valid subsurface
     {
-        string gid = cs->GetParentContainer();
+        string gid = cs->GetCompID();
         Geom *geom_ptr = veh->FindGeom( gid );
         if ( geom_ptr )
         {
@@ -19016,6 +19753,42 @@ std::vector < std::string > GetGeometryAnalysisCutoutVec( const std::string & ge
     return gcase->m_CutoutVec;
 }
 
+void SetGeometryAnalysisFileName( const std::string & geom_analysis_id, int file_type, const std::string & file_name )
+{
+    GeometryAnalysisCase* gcase = FindGeometryAnalysis( geom_analysis_id, "SetGeometryAnalysisFileName" );
+    if ( !gcase )
+    {
+        return;
+    }
+
+    if ( !GeometryAnalysisCase::IsFileType( file_type ) )
+    {
+        ErrorMgr.AddError( VSP_INVALID_TYPE, "SetGeometryAnalysisFileName::Invalid file type " + to_string( file_type ) );
+        return;
+    }
+
+    gcase->SetFileName( file_type, file_name );
+    ErrorMgr.NoError();
+}
+
+std::string GetGeometryAnalysisFileName( const std::string & geom_analysis_id, int file_type )
+{
+    GeometryAnalysisCase* gcase = FindGeometryAnalysis( geom_analysis_id, "GetGeometryAnalysisFileName" );
+    if ( !gcase )
+    {
+        return std::string();
+    }
+
+    if ( !GeometryAnalysisCase::IsFileType( file_type ) )
+    {
+        ErrorMgr.AddError( VSP_INVALID_TYPE, "GetGeometryAnalysisFileName::Invalid file type " + to_string( file_type ) );
+        return std::string();
+    }
+
+    ErrorMgr.NoError();
+    return gcase->GetFileName( file_type );
+}
+
 //================ Measure Tool Display Functions ====================//
 
 void ShowAllRulers()
@@ -19198,7 +19971,7 @@ static void CopyAirfoilImpl( const std::string & geom_id, int index, const std::
         return;
     }
 
-    wg->CopyAirfoil( index );
+    wg->CopyXSecCurve( index );
 
     ErrorMgr.NoError();
 }
@@ -19241,7 +20014,7 @@ static void PasteAirfoilImpl( const std::string & geom_id, int index, const std:
         return;
     }
 
-    wg->PasteAirfoil( index );
+    wg->PasteXSecCurve( index );
     Update();
 
     ErrorMgr.NoError();
@@ -19585,7 +20358,7 @@ static void CopyXSecCurveImpl( const std::string & geom_id, int index, const std
         return;
     }
 
-    gxs->GetXSecSurf( 0 )->CopyXSecCurve( index );
+    gxs->CopyXSecCurve( index );
 
     ErrorMgr.NoError();
 }
@@ -19638,7 +20411,7 @@ static void PasteXSecCurveImpl( const std::string & geom_id, int index, const st
         return;
     }
 
-    gxs->GetXSecSurf( 0 )->PasteXSecCurve( index );
+    gxs->PasteXSecCurve( index );
     Update();
 
     ErrorMgr.NoError();
@@ -20273,6 +21046,12 @@ void AddAdvLinkInput( int index, const std::string & parm_id, const std::string 
         return;
     }
 
+    if ( adv_link->DuplicateVarParm( parm_id ) )
+    {
+        ErrorMgr.AddError( VSP_INVALID_ID, "AddAdvLinkInput::Parm " + parm_id + " is already a variable of this advanced link" );
+        return;
+    }
+
     adv_link->AddVar( parm_id, var_name, true );
 
     ErrorMgr.NoError();
@@ -20298,6 +21077,12 @@ void AddAdvLinkOutput( int index, const std::string & parm_id, const std::string
     if ( !ParmMgr.FindParm( parm_id ) )
     {
         ErrorMgr.AddError( VSP_CANT_FIND_PARM, "AddAdvLinkOutput::Can't Find Parm " + parm_id );
+        return;
+    }
+
+    if ( adv_link->DuplicateVarParm( parm_id ) )
+    {
+        ErrorMgr.AddError( VSP_INVALID_ID, "AddAdvLinkOutput::Parm " + parm_id + " is already a variable of this advanced link" );
         return;
     }
 

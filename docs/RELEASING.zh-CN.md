@@ -41,9 +41,8 @@
 
 ### OpenVSP 维护线与版本
 
-截至 2026-10-20，`main` 维护最新 3.55.0 产品代码与共同构建流程；它的存在不代表每次提交均已发布或成为稳定版。
-五个版本族分别使用 `develop/<版本>-zh-CN` 长期开发线，专项分支为 `fix/<版本>-<主题>`，
-通过普通 merge 进入本族开发线。只将最新 3.55.0 产品历史合回 main，不把旧版整库混入新版本。
+版本开发线使用 `develop/<版本>-zh-CN`，专项分支使用 `fix/<版本>-<主题>`，通过普通 merge 进入对应开发线。
+3.57.1 的首次同步只推进 `develop/3.57.1-zh-CN`，不会改动 `main`、旧开发线或已发布的 3.56.0 RC41。
 当前没有独立的各族稳定分支；已公开的精确标签与 Release 是发布锚点，不能把开发分支当作可安装发布。
 历史稳定 Latest 目前是 `3.53.0-Codex-AI-zh-CN`，预发布不替换它。
 官方只读来源为 [OpenVSP/OpenVSP](https://github.com/OpenVSP/OpenVSP)，不向官方仓库推送本地规范或汉化改动。
@@ -53,6 +52,8 @@
 
 | 软件版本 | 官方版本参考（OpenVSP_<版本>） | 开发分支 | 新预发布标签 |
 |---|---|---|---|
+| 3.57.1 | [`db456f703b28991c9fe269a393a297ef12c030aa`](https://github.com/OpenVSP/OpenVSP/commit/db456f703b28991c9fe269a393a297ef12c030aa) | `develop/3.57.1-zh-CN` | 暂无发布 |
+| 3.56.0 | [`ca4958f2cf98d5e787a2a3fa37efb497e4903902`](https://github.com/OpenVSP/OpenVSP/commit/ca4958f2cf98d5e787a2a3fa37efb497e4903902) | 发布锚点 `3.56.0-zh-CN.rc.41` | `3.56.0-zh-CN.rc.41` |
 | 3.55.0 | [`5240ef210f41c5d6aeed0ba7687f6fab0ca0cafb`](https://github.com/OpenVSP/OpenVSP/commit/5240ef210f41c5d6aeed0ba7687f6fab0ca0cafb) | `develop/3.55.0-zh-CN` | `3.55.0-zh-CN.rc.N` |
 | 3.54.0 | [`db6c6fe8f4eca27d7517f4ae0b2078abdd3fd927`](https://github.com/OpenVSP/OpenVSP/commit/db6c6fe8f4eca27d7517f4ae0b2078abdd3fd927) | `develop/3.54.0-zh-CN` | `3.54.0-zh-CN.rc.N` |
 | 3.53.0 | [`fbf9afc31d3bf337a75253e403423cb8c8dd86dc`](https://github.com/OpenVSP/OpenVSP/commit/fbf9afc31d3bf337a75253e403423cb8c8dd86dc) | `develop/3.53.0-zh-CN` | `3.53.0-zh-CN.rc.N` |

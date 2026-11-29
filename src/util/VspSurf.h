@@ -78,6 +78,7 @@ public:
 
     void CreateDisk( double dia, int ix = vsp::X_DIR, int iy = vsp::Y_DIR );
     void CreatePlane( double xmin, double xmax, double ymin, double ymax );
+    void CreateBicubic( const vector < vector < vec3d > > &cpts );
 
     void BuildCubic( const vector<rib_data_type> &ribs, const vector < double > &param );
 
@@ -134,6 +135,11 @@ public:
 
     double GetUMax() const;
     double GetUMapMax() const { return m_UMapMax; };
+
+    // Whether GeomEngine trimmed the surface, so that each piece of a section takes the rows of the whole section
+    // nearest its ends, in place of rows spaced along the section.
+    void SetTrimmedUTess( bool trimmed )    { m_TrimmedUTess = trimmed; }
+
     double GetWMax() const;
 
     void ReverseUDirection();
@@ -270,9 +276,12 @@ public:
     {
         return m_WFeature;
     }
-    bool CapUMin(int capType, double len, double str, double offset, const vec3d &ptoff, bool swflag);
-    bool CapUMax(int capType, double len, double str, double offset, const vec3d &ptoff, bool swflag);
-    bool CapUHandler(int whichCap, int CapType, double len, double str, double offset, const vec3d &pt, bool swflag);
+    bool CapUMin(int capType, double len, double str, double offset, const vec3d &ptoff, bool swflag, double rad = 0.0, double ogang = 0.0, double pexp = 1.0, double haack = 0.0, bool trunc = false, bool shear = false, bool scaled = false);
+    bool CapUMax(int capType, double len, double str, double offset, const vec3d &ptoff, bool swflag, double rad = 0.0, double ogang = 0.0, double pexp = 1.0, double haack = 0.0, bool trunc = false, bool shear = false, bool scaled = false);
+    bool CapUHandler(int whichCap, int CapType, double len, double str, double offset, const vec3d &pt, bool swflag, double rad, double ogang, double pexp, double haack, bool trunc, bool shear, bool scaled);
+
+    bool CapScales( bool umax, int capType, double len, double str, bool swflag, double &lenscale, double &offscale ) const;
+    bool CapTipPnt( bool umax, int capType, double len, double str, double offset, bool swflag, vec3d &pnt ) const;
 
     void FetchXFerSurf( const std::string &geom_id, const std::string &name, int surf_ind, int comp_ind, int copyindex, int part_surf_num, vector< XferSurf > &xfersurfs, const vector < double > &usuppress = std::vector< double >(), const vector < double > &wsuppress = std::vector< double >(), const vector < double > &utess = std::vector< double >(), const vector < double > &wtess = std::vector< double >(), bool capumin = false, bool capumax = false, bool splitjoin = true, bool symcut = false, bool cfdcaps = false ) const;
 
@@ -383,6 +392,25 @@ public:
 
     void MakePolyPlaneSurf( const vector < vec3d > &up_pts, const vector < vec3d > &low_pts );
 
+    // The frame the surface is built in, which a cap that closes on a point is measured in: its length along
+    // axis and its offset along up.  Without one, the cap finds its direction from the end.
+    void SetCapFrame( const vec3d &axis, const vec3d &up )
+    {
+        m_CapFrameFlag = true;
+        m_CapAxis = axis;
+        m_CapUp = up;
+    }
+
+    // DATCOM style camber, applied once the surface is capped: at each of stations x along the cap
+    // frame's axis from origin, the surface is moved along its up direction by z, linearly between stations
+    // and as at the first or last beyond them.
+    void SetCamber( const vec3d &origin, const vector < double > &x, const vector < double > &z );
+    void ClearCamber()                                       { m_CamberFlag = false; }
+    void ApplyCamber();
+
+    // The value of vals at d, linear between stations xs, which increase, and as at the first or last beyond them.
+    static double CamberInterp( const vector < double > &xs, const vector < double > &vals, double d );
+
     void SetFeaOrientation( int otype, const vec3d &orient )
     {
         m_FeaOrientationType = otype;
@@ -438,6 +466,10 @@ public:
 
 protected:
 
+    // Skins the one rib of ribs as a surface of degree zero across it, so of no length: the end caps give it its
+    // shape.
+    void SkinOneRib( const vector<rib_data_type> &ribs, const vector < int > &degree, const vector < double > & param, bool closed_flag );
+
     void Tesselate( const vector<double> &utess, const vector<double> &vtess, std::vector< vector< vec3d > > & pnts,  std::vector< vector< vec3d > > & norms,  std::vector< vector< vec3d > > & uw_pnts ) const;
     void SplitTesselate( const vector<double> &usplit, const vector<double> &vsplit, const vector<double> &u, const vector<double> &v, std::vector< vector< vector< vec3d > > > & pnts,  std::vector< vector< vector< vec3d > > > & norms ) const;
 
@@ -454,6 +486,15 @@ protected:
     vec3d m_FeaOrientation;
     int m_FeaSymmIndex;
 
+    bool m_CapFrameFlag;
+    vec3d m_CapAxis;
+    vec3d m_CapUp;
+
+    bool m_CamberFlag;
+    vec3d m_CamberOrigin;
+    vector < double > m_CamberX;
+    vector < double > m_CamberZ;
+
     bool m_ThickSurf;
     int m_PlateNum;
     piecewise_surface_type m_Surface;
@@ -463,6 +504,7 @@ protected:
 
     Vsp1DCurve m_UMapping;
     double m_UMapMax;
+    bool m_TrimmedUTess;
 
     double m_Lmax;
     Vsp1DCurve m_LCurve;

@@ -13,6 +13,7 @@ INCLUDE_DIRECTORIES(
     ${CFD_MESH_INCLUDE_DIR}
     ${FLTK_INCLUDE_DIR}
     ${VSP_GRAPHIC_INCLUDE_DIR}
+    ${VSP_TEXT_INCLUDE_DIR}
     ${GLEW_INCLUDE_PATH}
     ${GLM_INCLUDE_DIR}
     ${STB_INCLUDE_DIR}
@@ -23,7 +24,6 @@ INCLUDE_DIRECTORIES(
     ${LIBIGES_INCLUDE_DIR}
     ${GUI_AND_DRAW_INCLUDE_DIR}
     ${CARTESIAN_INCLUDE_DIR}
-    ${PINOCCHIO_INCLUDE_DIR}
     ${EXPRPARSE_INCLUDE_PATH}
 )
 
@@ -43,6 +43,10 @@ ClippingScreen.cpp
 CloneDeleteDialog.cpp
 CloneNameSuffixScreen.cpp
 CloneScreen.cpp
+MdcBodScreen.cpp
+MdcProtubScreen.cpp
+MdcInletScreen.cpp
+MdcFinScreen.cpp
 CobraScreen.cpp
 CompGeomScreen.cpp
 ConformalScreen.cpp
@@ -58,6 +62,7 @@ FitModelScreen.cpp
 FuselageScreen.cpp
 GearScreen.cpp
 GeometryAnalysisScreen.cpp
+GesturePlayer.cpp
 GroupLayout.cpp
 GuiDevice.cpp
 HingeScreen.cpp
@@ -68,6 +73,7 @@ ImportScreen.cpp
 MainGLWindow.cpp
 MainGLWindow.cpp
 MainVSPScreen.cpp
+MathLabel.cpp
 ManageBackgroundScreen.cpp
 ManageBackground3DScreen.cpp
 ManageCORScreen.cpp
@@ -82,6 +88,11 @@ MenuItem.cpp
 MeshScreen.cpp
 ModeEditorScreen.cpp
 MultTransScreen.cpp
+NavController.cpp
+NavDevice.cpp
+NavIcons.cpp
+NavProfile.cpp
+NavView.cpp
 NerfManageGeomScreen.cpp
 NGonMeshScreen.cpp
 ParasiteDragScreen.cpp
@@ -89,12 +100,15 @@ ParmDebugScreen.cpp
 ParmLinkScreen.cpp
 ParmScreen.cpp
 PickSetScreen.cpp
+PlotNav.cpp
 PodScreen.cpp
 PreferencesScreen.cpp
 ProjectionScreen.cpp
 PropScreen.cpp
 PSliceScreen.cpp
 PtCloudScreen.cpp
+ResultsChooserScreen.cpp
+ResultsPlotCanvas.cpp
 ResultsViewer.cpp
 RoutingScreen.cpp
 ScreenBase.cpp
@@ -115,6 +129,7 @@ STLOptionsScreen.cpp
 SubGLWindow.cpp
 SurfaceIntersectionScreen.cpp
 SVGOptionsScreen.cpp
+ToolbarIcons.cpp
 TreeColumnWidget.cpp
 TreeIconWidget.cpp
 CustomGeomExportScreen.cpp
@@ -122,6 +137,9 @@ UserParmScreen.cpp
 VectorScreenshotScreen.cpp
 VarPresetEditorScreen.cpp
 VehNotesScreen.cpp
+VspCaptiveRaise.cpp
+VspCaptiveWindow.cpp
+VspSidePanel.cpp
 VSPAEROPlotScreen.cpp
 VSPAEROScreen.cpp
 VSPWindow.cpp
@@ -144,6 +162,10 @@ ClippingScreen.h
 CloneDeleteDialog.h
 CloneNameSuffixScreen.h
 CloneScreen.h
+MdcBodScreen.h
+MdcProtubScreen.h
+MdcInletScreen.h
+MdcFinScreen.h
 CobraScreen.h
 CompGeomScreen.h
 ConformalScreen.h
@@ -159,6 +181,7 @@ FitModelScreen.h
 FuselageScreen.h
 GearScreen.h
 GeometryAnalysisScreen.h
+GesturePlayer.h
 GroupLayout.h
 GuiDevice.h
 HingeScreen.h
@@ -169,6 +192,7 @@ ImportScreen.h
 MainGLWindow.h
 MainGLWindow.h
 MainVSPScreen.h
+MathLabel.h
 ManageBackgroundScreen.h
 ManageBackground3DScreen.h
 ManageCORScreen.h
@@ -183,6 +207,11 @@ MenuItem.h
 MeshScreen.h
 ModeEditorScreen.h
 MultTransScreen.h
+NavController.h
+NavDevice.h
+NavIcons.h
+NavProfile.h
+NavView.h
 NerfManageGeomScreen.h
 NGonMeshScreen.h
 ParasiteDragScreen.h
@@ -190,12 +219,15 @@ ParmDebugScreen.h
 ParmLinkScreen.h
 ParmScreen.h
 PickSetScreen.h
+PlotNav.h
 PodScreen.h
 PreferencesScreen.h
 ProjectionScreen.h
 PropScreen.h
 PSliceScreen.h
 PtCloudScreen.h
+ResultsChooserScreen.h
+ResultsPlotCanvas.h
 ResultsViewer.h
 RoutingScreen.h
 ScreenBase.h
@@ -216,6 +248,7 @@ STLOptionsScreen.h
 SubGLWindow.h
 SurfaceIntersectionScreen.h
 SVGOptionsScreen.h
+ToolbarIcons.h
 TreeColumnWidget.h
 TreeIconWidget.h
 CustomGeomExportScreen.h
@@ -223,6 +256,8 @@ UserParmScreen.h
 VectorScreenshotScreen.h
 VarPresetEditorScreen.h
 VehNotesScreen.h
+VspCaptiveWindow.h
+VspSidePanel.h
 VSPAEROPlotScreen.h
 VSPAEROScreen.h
 VSPWindow.h
@@ -246,3 +281,8 @@ util
 )
 
 target_link_libraries( gui_and_draw Eigen3::Eigen )
+
+IF( VSP_ENABLE_OPENAXIS )
+    target_compile_definitions( gui_and_draw PRIVATE VSP_OPENAXIS )
+    target_include_directories( gui_and_draw PRIVATE ${OPENAXIS_INCLUDE_DIRS} )
+ENDIF()

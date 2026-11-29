@@ -705,15 +705,23 @@ void UpdateBBox( BndBox &bbox, vector<TMesh*> &tmv, const Matrix4d &transMat )
     }
 }
 
+// Scale every node of the meshes and their split tris once, though tris share them.
+static void ScaleNodeOnce( TNode* n, double scalefac )
+{
+    if ( !n->m_ScaleMark )
+    {
+        n->m_ScaleMark = true;
+        n->m_Pnt = n->m_Pnt * ( scalefac );
+    }
+}
+
 void ApplyScale( double scalefac, vector<TMesh*> &tmv )
 {
-    unordered_set < TNode* > nodeSet;
     for ( int i = 0 ; i < ( int )tmv.size() ; i++ )
     {
         for ( int j = 0 ; j < ( int )tmv[i]->m_NVec.size() ; j++ )
         {
-            TNode* n = tmv[i]->m_NVec[j];
-            nodeSet.insert( n );
+            ScaleNodeOnce( tmv[i]->m_NVec[j], scalefac );
         }
         //==== Split Tris ====//
         for ( int j = 0 ; j < ( int )tmv[i]->m_TVec.size() ; j++ )
@@ -721,8 +729,7 @@ void ApplyScale( double scalefac, vector<TMesh*> &tmv )
             TTri* t = tmv[i]->m_TVec[j];
             for ( int k = 0 ; k < ( int )t->m_NVec.size() ; k++ )
             {
-                TNode* n = t->m_NVec[k];
-                nodeSet.insert( n );
+                ScaleNodeOnce( t->m_NVec[k], scalefac );
             }
         }
 
@@ -734,9 +741,22 @@ void ApplyScale( double scalefac, vector<TMesh*> &tmv )
             }
         }
     }
-    for ( const auto& n : nodeSet )
+
+    // Clear the marks for the next scaling.
+    for ( int i = 0 ; i < ( int )tmv.size() ; i++ )
     {
-        n->m_Pnt = n->m_Pnt * ( scalefac );
+        for ( int j = 0 ; j < ( int )tmv[i]->m_NVec.size() ; j++ )
+        {
+            tmv[i]->m_NVec[j]->m_ScaleMark = false;
+        }
+        for ( int j = 0 ; j < ( int )tmv[i]->m_TVec.size() ; j++ )
+        {
+            TTri* t = tmv[i]->m_TVec[j];
+            for ( int k = 0 ; k < ( int )t->m_NVec.size() ; k++ )
+            {
+                t->m_NVec[k]->m_ScaleMark = false;
+            }
+        }
     }
 }
 
@@ -2265,8 +2285,11 @@ bool DecideIgnoreTri( int aType, const vector < int > & bTypes, const vector < b
 
     bool aInOneNormal = false;
 
-    for ( int b = 0 ; b < ( int )aInB.size() ; b++ )
+    // Only the meshes the tri is inside matter, so only those are visited, in order.
+    for ( vector < bool >::const_iterator it = std::find( aInB.begin(), aInB.end(), true ) ; it != aInB.end() ;
+          it = std::find( it + 1, aInB.end(), true ) )
     {
+        int b = ( int )( it - aInB.begin() );
         bool aInThisB = aInB[b];
         int bType = bTypes[b];
         bool bThick = thicksurf[b];
@@ -2319,8 +2342,10 @@ bool DecideIgnoreTri( int aType, const vector < int > & bTypes, const vector < b
     }
 
     // Check non-absolute cases
-    for ( int b = 0 ; b < ( int )aInB.size() ; b++ )
+    for ( vector < bool >::const_iterator it = std::find( aInB.begin(), aInB.end(), true ) ; it != aInB.end() ;
+          it = std::find( it + 1, aInB.end(), true ) )
     {
+        int b = ( int )( it - aInB.begin() );
         bool aInThisB = aInB[b];
         int bType = bTypes[b];
         bool bThick = thicksurf[b];
@@ -2961,6 +2986,23 @@ void DeterIntExtTri( TTri* tri, const vector< TMesh* >& meshVec, const vec3d &di
 
 void DeterIntExtTri( TTri* tri, const vector< TMesh* >& meshVec, const vec3d &dir, int own, const vector< TMeshFaceZone > & zones )
 {
+    vector < int > cand;
+    for ( int m = 0 ; m < ( int )meshVec.size() ; m++ )
+    {
+        if ( meshVec[m] != tri->GetTMeshPtr() && meshVec[m]->m_ThickSurf )
+        {
+            cand.push_back( m );
+        }
+    }
+    DeterIntExtTri( tri, meshVec, dir, own, zones, cand );
+}
+
+// As above, testing only the meshes in cand (ascending), which must hold every thick mesh other than
+// the tri's own whose zone can contain the tri.  A point outside a mesh's zone is outside the mesh: a
+// ray from it can cross the mesh an odd number of times only where the mesh is not closed.
+void DeterIntExtTri( TTri* tri, const vector< TMesh* >& meshVec, const vec3d &dir, int own, const vector< TMeshFaceZone > & zones,
+                     const vector < int > & cand )
+{
     vec3d orig = ( tri->m_N0->m_Pnt + tri->m_N1->m_Pnt + tri->m_N2->m_Pnt ) / 3.0;
     tri->m_IgnoreTriFlag = false;
     int prior = -1;
@@ -2969,12 +3011,16 @@ void DeterIntExtTri( TTri* tri, const vector< TMesh* >& meshVec, const vec3d &di
     tri->m_insideSurf.clear();
     tri->m_insideSurf.resize( nmesh, false );
 
-    for ( int m = 0 ; m < ( int )meshVec.size() ; m++ )
+    for ( int c = 0 ; c < ( int )cand.size() ; c++ )
     {
-        if ( meshVec[m] != tri->GetTMeshPtr() && meshVec[m]->m_ThickSurf )
+        int m = cand[c];
+        const TMeshFaceZone &zone = zones[m];
+        if ( orig.x() >= zone.m_Lo.x() && orig.x() <= zone.m_Hi.x() &&
+             orig.y() >= zone.m_Lo.y() && orig.y() <= zone.m_Hi.y() &&
+             orig.z() >= zone.m_Lo.z() && orig.z() <= zone.m_Hi.z() )
         {
             bool inside = false;
-            if ( !CoincidentInside( tri, orig, meshVec, own, m, zones[m], inside ) )
+            if ( !CoincidentInside( tri, orig, meshVec, own, m, zone, inside ) )
             {
                 vector<double > tParmVec;
                 vector <TTri*> triVec;
@@ -2996,6 +3042,23 @@ void DeterIntExtTri( TTri* tri, const vector< TMesh* >& meshVec, const vec3d &di
             }
         }
     }
+}
+
+// Whether the tri lies on a face of one of the meshes in cand, where DeterIntExtTri decides it by the
+// faces and not by a ray.
+bool OnCoincidentFace( TTri* tri, const vector< TMesh* >& meshVec, int own, const vector< TMeshFaceZone > & zones,
+                       const vector < int > & cand )
+{
+    vec3d cen = ( tri->m_N0->m_Pnt + tri->m_N1->m_Pnt + tri->m_N2->m_Pnt ) / 3.0;
+    for ( int c = 0 ; c < ( int )cand.size() ; c++ )
+    {
+        bool inside = false;
+        if ( CoincidentInside( tri, cen, meshVec, own, cand[c], zones[ cand[c] ], inside ) )
+        {
+            return true;
+        }
+    }
+    return false;
 }
 
 bool DeterIntExtTri( TTri* tri, TMesh* mesh, const vec3d &dir )
@@ -4003,6 +4066,11 @@ void IntersectTrim( vector<TMesh*> &tmv, vector<TMesh*> &subSurfVec, BndBox &bbo
     bbox = b;
 
     //==== Intersect All Mesh Geoms ====//
+    // Which meshes touch each tri lets DeterIntExt decide split tris' pieces with fewer rays.
+    for ( int i = 0 ; i < ( int )tmv.size() ; i++ )
+    {
+        tmv[i]->RecordTouches();
+    }
     for ( int i = 0 ; i < ( int )tmv.size() ; i++ )
     {
         for ( int j = i + 1 ; j < ( int )tmv.size() ; j++ )
@@ -4521,7 +4589,15 @@ void AreaSlice( vector<TMesh*> &tmv, vector<TMesh*> &slicevec, const BndBox &bbo
     {
         slicevec[s]->ComputeWetArea();
         area_vec.push_back( slicevec[s]->m_WetArea );
-        AreaCenter.push_back( TransMat.xform( slicevec[s]->m_AreaCenter ) );
+
+        vec3d cen = slicevec[s]->m_AreaCenter;
+        if ( slicevec[s]->m_WetArea <= 0 )
+        {
+            // An empty slice has no area to weight; use the middle of its plane.
+            cen = tbbox.GetCenter();
+            cen[ vsp::X_DIR ] = loc_vec[s];
+        }
+        AreaCenter.push_back( TransMat.xform( cen ) );
     }
     res->Add( new NameValData( "Slice_Area_Center", AreaCenter, "Slice center of area." ) );
     res->Add( new NameValData( "Num_Slices", ( int )slicevec.size(), "Number of slices." ) );

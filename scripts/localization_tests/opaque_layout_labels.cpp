@@ -24,6 +24,7 @@ struct Widget
     string label;
     Fl_Color background = 0;
     bool output = false;
+    bool math_renderer_called = false;
     Widget(int xx, int yy, int ww, int hh, const char* text = nullptr)
         : x(xx), y(yy), w(ww), h(hh), label(text ? text : "") {}
     virtual ~Widget() {}
@@ -36,6 +37,12 @@ struct Widget
     void color(Fl_Color value) { background = value; }
     void set_output() { output = true; }
 };
+// Record the label passed to the real renderer; this double does not render TeX.
+void SetMathLabel(Widget* widget, const char* text)
+{
+    widget->math_renderer_called = true;
+    widget->copy_label(text);
+}
 struct Fl_Button : Widget { using Widget::Widget; };
 struct Fl_Box : Widget { using Widget::Widget; };
 struct Group
@@ -69,7 +76,7 @@ int main()
     const std::vector<string> names = {
         "Fuselage", "Wing", "Export", "Cancel", "Center", "CG", "Pod_3",
         "主翼", "用户模型_7", "Wing&Body_1", "Wing &amp; Body", "Wing / Fuselage: Export_100%",
-        "@b@.Wing|Left:Right", "C:\\Wing\\Export", "%s %n 100%", "", "  Wing  "
+        "@b@.Wing|Left:Right", "C:\\Wing\\Export", "%s %n 100%", "", "  Wing  ", "$x + y$", "$\\beta$"
     };
     int failures = 0;
     const auto check = [&failures](bool ok, const char* reason) {
@@ -88,6 +95,7 @@ int main()
                 std::cerr << "Component label changed: " << value << '\n';
                 ++failures;
             }
+            check(!button.widget || !button.widget->math_renderer_called, "Component name interpreted as TeX");
             check(layout.group.children.size() == 1, "Widget count changed");
             check(layout.m_X == 0 && layout.m_Y == layout.m_StdHeight, "Button placement changed");
             check(button.widget->w == 200 && button.widget->h == 20, "Button dimensions changed");
@@ -99,6 +107,7 @@ int main()
             std::cerr << "User group changed: " << name << '\n';
             ++failures;
         }
+        check(!box->math_renderer_called, "Group name interpreted as TeX");
         check(layout.group.children.size() == 1, "Widget count changed");
         check(layout.m_X == 0 && layout.m_Y == layout.m_DividerHeight, "Divider placement changed");
         check(box->w == 200 && box->h == 15, "Divider dimensions changed");
@@ -110,6 +119,7 @@ int main()
             std::cerr << "Excrescence label changed: " << name << '\n';
             ++failures;
         }
+        check(!extra->math_renderer_called, "Excrescence name interpreted as TeX");
         check(extra->output == kLabelOutputOnly, "Excrescence output flag changed");
         check(extra->w == 145 && extra_layout.m_X == 145 && extra_layout.m_Y == 0,
               "Excrescence label placement changed");
@@ -119,13 +129,18 @@ int main()
     TriggerButton static_button;
     layout.AddButton(static_button, "Fuselage", 17);
     if (static_button.widget->label != "机身") ++failures;
-    if (layout.AddDividerBox("Wing", 17)->label != "机翼") ++failures;
+    const Widget* static_divider = layout.AddDividerBox("Wing", 17);
+    if (static_divider->label != "机翼") ++failures;
+    check(static_button.widget->math_renderer_called == kHasMathLabels &&
+          static_divider->math_renderer_called == kHasMathLabels, "Static formula renderer changed");
     check(static_button.widget->w == 183, "Static used-width handling changed");
     layout.AddLabel("Wing", 71, 77);
     Widget* static_label = layout.group.children.back();
     check(static_label->label == "机翼", "Static AddLabel translation disabled");
+    check(static_label->math_renderer_called == kHasMathLabels, "Static AddLabel formula renderer changed");
     check(static_label->output == kLabelOutputOnly && static_label->background == 77 && static_label->w == 71,
           "Static label properties changed");
     if (failures) return 1;
-    std::cout << "Production button/divider/label paths preserve 85 opaque labels; static translation and layout pass\n";
+    std::cout << "Production button/divider/label paths preserve " << names.size() * 5
+              << " opaque labels; static translation and layout pass\n";
 }

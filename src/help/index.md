@@ -11,12 +11,21 @@ OpenVSP 是一款面向概念设计的参数化几何建模工具。程序采用
 
 内置帮助提供高级功能说明。目录中标有「中文」的条目提供简体中文，其他条目保留上游英文。
 
-## 工具（中文）
+## 使用 OpenVSP
 
-- [高级参数链接](AdvLink.md)
-- [属性浏览器](AttributeExplorer.md)
-- [几何分析](GeometryAnalysis.md)
-- [集合编辑器](SetEdit.md)
+- [鼠标与键盘（英文）](MouseKeyboard.md)
+
+## 工具
+
+- [高级参数链接（中文）](AdvLink.md)
+- [属性浏览器（中文）](AttributeExplorer.md)
+- [几何分析（中文）](GeometryAnalysis.md)
+- [集合编辑器（中文）](SetEdit.md)
+- [CFD 网格（英文）](CFDMesh.md)
+- [用于 POGS 的 OpenVSP（英文）](POGS.md)
+- [结果查看器（英文）](ResultsViewer.md)
+- [VSPAERO 结果（英文）](VSPAEROResults.md)
+- [波阻（英文）](WaveDrag.md)
 
 ## 组件
 
@@ -47,6 +56,15 @@ OpenVSP 使用一组参数化组件描述几何体。每种组件有特定用途
 
 - [自定义组件](Custom.md)
 
+### DATCOM 组件
+
+这些组件按 DATCOM 输入方式布置几何体，控件名称沿用其 namelist 输入项。以下帮助保留上游英文。
+
+- [MDC_BOD](MdcBod.md)
+- [MDC_PROTUB](MdcProtub.md)
+- [MDC_INLET](MdcInlet.md)
+- [MDC_FIN](MdcFin.md)
+
 ### 特殊几何组件
 
 - [保形组件（中文）](Conformal.md)
@@ -70,4 +88,4 @@ OpenVSP 使用一组参数化组件描述几何体。每种组件有特定用途
   - [子曲面（中文）](SubTab.md)
 - [截面曲线](XSecCurves.md)
 - [翼型（中文）](Airfoils.md)
-- [截面蒙皮（中文）](XSecSkinning.md)
+- [截面与蒙皮（中文）](XSecSkinning.md)

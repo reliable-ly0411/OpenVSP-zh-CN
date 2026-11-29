@@ -38,6 +38,9 @@ FeaStructure::FeaStructure( const string& geomID, int surf_index )
     m_FeaSubSurfCount = 0;
 
     m_FeaGridDensity.SetParentStruct( this );
+
+    m_StructSettings.SetParentContainer( GetID() );
+    m_FeaGridDensity.SetParentContainer( GetID() );
 }
 
 FeaStructure::~FeaStructure()
@@ -160,7 +163,7 @@ xmlNodePtr FeaStructure::DecodeXml( xmlNodePtr & node )
             {
                 FeaPart* feaskin = new FeaSkin( m_ParentGeomID, GetID() );
                 feaskin->DecodeXml( part_info );
-                m_FeaPartVec.push_back( feaskin );
+                AddFeaPart( feaskin );
             }
         }
     }
@@ -204,29 +207,6 @@ xmlNodePtr FeaStructure::DecodeXml( xmlNodePtr & node )
     return node;
 }
 
-void FeaStructure::AddLinkableParms( vector< string > & linkable_parm_vec, const string & link_container_id )
-{
-    ReSuffixGroupNames();
-
-    for ( size_t i = 0; i < (int)m_FeaPartVec.size(); i++ )
-    {
-        m_FeaPartVec[i]->AddLinkableParms( linkable_parm_vec, m_ID );
-    }
-
-    for ( size_t i = 0; i < (int)m_FeaSubSurfVec.size(); i++ )
-    {
-        m_FeaSubSurfVec[i]->AddLinkableParms( linkable_parm_vec, m_ID );
-    }
-
-    for ( size_t i = 0; i < (int)m_FeaBCVec.size(); i++ )
-    {
-        m_FeaBCVec[i]->AddLinkableParms( linkable_parm_vec, m_ID );
-    }
-
-    m_StructSettings.AddLinkableParms( linkable_parm_vec, m_ID );
-    m_FeaGridDensity.AddLinkableParms( linkable_parm_vec, m_ID );
-}
-
 void FeaStructure::SetDrawFlag( bool flag )
 {
     for ( size_t i = 0; i < m_FeaPartVec.size(); i++ )
@@ -247,12 +227,32 @@ void FeaStructure::ReSuffixGroupNames()
 
     for ( size_t i = 0; i < m_FeaPartVec.size(); i++ )
     {
-        m_FeaPartVec[i]->SetDisplaySuffix( i );
+        m_FeaPartVec[i]->SetGroupDisplaySuffix( i );
     }
 
     for ( size_t i = 0; i < m_FeaSubSurfVec.size(); i++ )
     {
-        m_FeaSubSurfVec[i]->SetDisplaySuffix( i );
+        m_FeaSubSurfVec[i]->SetGroupDisplaySuffix( i );
+    }
+
+    for ( size_t i = 0; i < m_FeaBCVec.size(); i++ )
+    {
+        m_FeaBCVec[i]->SetGroupDisplaySuffix( i );
+    }
+
+    // The points of every poly spar, counted across the structure, as they are all listed under it.
+    int npt = 0;
+    for ( size_t i = 0; i < m_FeaPartVec.size(); i++ )
+    {
+        FeaPolySpar* spar = dynamic_cast< FeaPolySpar* >( m_FeaPartVec[i] );
+        if ( spar )
+        {
+            vector < PolySparPoint* > pts = spar->GetAllPt();
+            for ( size_t j = 0; j < pts.size(); j++ )
+            {
+                pts[j]->SetGroupDisplaySuffix( npt++ );
+            }
+        }
     }
 }
 
@@ -329,6 +329,7 @@ void FeaStructure::DelFeaPart( int ind )
     {
         delete m_FeaPartVec[ind];
         m_FeaPartVec.erase( m_FeaPartVec.begin() + ind );
+        ReSuffixGroupNames();
     }
 }
 
@@ -341,6 +342,7 @@ void FeaStructure::ReorderFeaPart( int ind, int action )
     }
 
     ReorderVectorIndex( m_FeaPartVec, ind, action );
+    ReSuffixGroupNames();
 }
 
 //==== Highlight Active FeaParts ====//
@@ -422,7 +424,9 @@ SubSurface* FeaStructure::AddFeaSubSurf( int type )
     if ( ssurf )
     {
         ssurf->m_MainSurfIndx.Set( m_MainSurfIndx );
+        ssurf->SetParentContainer( GetID() );
         m_FeaSubSurfVec.push_back( ssurf );
+        ReSuffixGroupNames();
     }
 
     m_FeaSubSurfCount++;
@@ -448,6 +452,7 @@ void FeaStructure::DelFeaSubSurf( int ind )
     {
         delete m_FeaSubSurfVec[ind];
         m_FeaSubSurfVec.erase( m_FeaSubSurfVec.begin() + ind );
+        ReSuffixGroupNames();
     }
 }
 
@@ -481,6 +486,7 @@ void FeaStructure::ReorderFeaSubSurf( int ind, int action )
     }
 
     ReorderVectorIndex( m_FeaSubSurfVec, ind, action );
+    ReSuffixGroupNames();
 }
 
 bool FeaStructure::ValidFeaPartInd( int ind )
@@ -548,7 +554,7 @@ vector < FeaPart* > FeaStructure::InitFeaSkin()
                 
                 feaskin->Update();
 
-                m_FeaPartVec.push_back( feaskin );
+                AddFeaPart( feaskin );
             }
         }
     }
@@ -928,6 +934,7 @@ void FeaStructure::DelFeaBC( int ind )
     {
         delete m_FeaBCVec[ind];
         m_FeaBCVec.erase( m_FeaBCVec.begin() + ind );
+        ReSuffixGroupNames();
     }
 }
 
@@ -1013,6 +1020,7 @@ FeaPart::FeaPart( const string &geomID, const string &structID, int type )
     m_FeaPartType = type;
     m_ParentGeomID = geomID;
     m_StructID = structID;
+    SetParentContainer( structID );
 
     m_MainSurfIndx = 0;
 
@@ -1308,19 +1316,6 @@ xmlNodePtr FeaPart::DecodeXml( xmlNodePtr & node )
     }
 
     return ParmContainer::DecodeXml( node );
-}
-
-void FeaPart::SetDisplaySuffix( int num )
-{
-    for ( int i = 0; i < (int)m_ParmVec.size(); i++ )
-    {
-        Parm* p = ParmMgr.FindParm( m_ParmVec[i] );
-
-        if ( p )
-        {
-            p->SetGroupDisplaySuffix( num );
-        }
-    }
 }
 
 void FeaPart::UpdateSymmParts()
@@ -2882,16 +2877,6 @@ xmlNodePtr FeaPolySpar::DecodeXml( xmlNodePtr & node )
     return ps_node;
 }
 
-void FeaPolySpar::ChangeID( const string &id )
-{
-    FeaSlice::ChangeID( id );
-
-    for ( int i = 0; i < m_SparPointVec.size(); i++ )
-    {
-        m_SparPointVec[i]->SetParentContainer( id );
-    }
-}
-
 void FeaPolySpar::UpdateSurface()
 {
     UpdateParms();
@@ -2998,12 +2983,23 @@ void FeaPolySpar::ComputePlanarSurf()
     }
 }
 
+// The structure numbers every spar's points together.
+void FeaPolySpar::ReSuffixPoints()
+{
+    FeaStructure* fea_struct = StructureMgr.GetFeaStruct( m_StructID );
+    if ( fea_struct )
+    {
+        fea_struct->ReSuffixGroupNames();
+    }
+}
+
 PolySparPoint* FeaPolySpar::AddPt()
 {
     PolySparPoint *spt = new PolySparPoint();
     spt->SetParentContainer( m_ID );
 
     m_SparPointVec.push_back( spt );
+    ReSuffixPoints();
     return spt;
 }
 
@@ -3015,6 +3011,7 @@ PolySparPoint* FeaPolySpar::InsertPt( int index )
         rpt->SetParentContainer( m_ID );
 
         m_SparPointVec.insert( m_SparPointVec.begin() + index, rpt );
+        ReSuffixPoints();
         return rpt;
     }
     return nullptr;
@@ -3028,6 +3025,7 @@ void FeaPolySpar::DelPt( int index )
         m_SparPointVec.erase( m_SparPointVec.begin() + index );
 
         delete spt;
+        ReSuffixPoints();
     }
 }
 
@@ -3045,6 +3043,7 @@ int FeaPolySpar::MovePt( int index, int reorder_type )
     if ( ValidPtIndex( index ) )
     {
         int newindx = ReorderVectorIndex( m_SparPointVec, index, reorder_type );
+        ReSuffixPoints();
 
         return newindx;
     }
@@ -4018,7 +4017,7 @@ vector < vec3d > FeaFixPoint::GetPntVec( const double & scale )
 
         if ( other_geom )
         {
-            vector <Matrix4d> tmv = other_geom->GetTransMatVec();
+            vector <Matrix4d> tmv = other_geom->GetCopyTransMatVec();
 
             pnt_vec.resize( tmv.size() );
 
@@ -6302,7 +6301,11 @@ FeaMaterial::FeaMaterial() : ParmContainer()
 
 FeaMaterial::~FeaMaterial()
 {
-
+    for ( int i = 0; i < ( int )m_LayerVec.size(); i++ )
+    {
+        delete m_LayerVec[i];
+    }
+    m_LayerVec.clear();
 }
 
 void FeaMaterial::Update()
@@ -7122,7 +7125,9 @@ FeaLayer* FeaMaterial::AddLayer()
     if ( fealayer )
     {
         fealayer->SetName( string( "Layer" + std::to_string( m_FeaLayerCount ) ), false ); // false is for removeslashes
+        fealayer->SetParentContainer( GetID() );
         m_LayerVec.push_back( fealayer );
+        ReSuffixLayers();
         m_FeaLayerCount++;
     }
 
@@ -7163,7 +7168,16 @@ bool FeaMaterial::DeleteLayer( const string &id )
         }
     }
     m_LayerVec = newlayervec;
+    ReSuffixLayers();
     return delsuccess;
+}
+
+void FeaMaterial::ReSuffixLayers()
+{
+    for ( int i = 0; i < ( int )m_LayerVec.size(); i++ )
+    {
+        m_LayerVec[i]->SetGroupDisplaySuffix( i );
+    }
 }
 
 bool FeaMaterial::ValidLayerInd( int index )
@@ -7179,6 +7193,7 @@ void FeaMaterial::ReorderCurrentLayer( int action )
 {
     int index = GetCurrLayerIndex();
     index = ReorderVectorIndex( m_LayerVec, index, action );
+    ReSuffixLayers();
 
     SetCurrLayerIndex( index );
 }
@@ -7876,6 +7891,7 @@ void FeaConnection::SetDrawObjHighlight ( bool highlight )
 
 FeaAssembly::FeaAssembly( )
 {
+    m_AssemblySettings.SetParentContainer( GetID() );
 }
 
 FeaAssembly::~FeaAssembly()
@@ -7977,7 +7993,9 @@ xmlNodePtr FeaAssembly::DecodeXml( xmlNodePtr & assy_node )
                 {
                     FeaConnection *conn = new FeaConnection();
                     conn->DecodeXml( n );
+                    conn->SetParentContainer( GetID() );
                     m_ConnectionVec.push_back( conn );
+                    ReSuffixConnections();
                 }
             }
         }
@@ -8041,7 +8059,9 @@ void FeaAssembly::AddConnection( const string &startid, const string &startstruc
         conn->m_EndStructID = endstructid;
         conn->m_EndFixPtSurfIndex = endindx;
 
+        conn->SetParentContainer( GetID() );
         m_ConnectionVec.push_back( conn );
+        ReSuffixConnections();
     }
 }
 
@@ -8055,17 +8075,21 @@ void FeaAssembly::DelConnection( int index )
             delete con;
         }
         m_ConnectionVec.erase( m_ConnectionVec.begin() + index );
+        ReSuffixConnections();
+    }
+}
+
+void FeaAssembly::ReSuffixConnections()
+{
+    for ( int i = 0; i < ( int )m_ConnectionVec.size(); i++ )
+    {
+        m_ConnectionVec[i]->SetGroupDisplaySuffix( i );
     }
 }
 
 void FeaAssembly::ResetExportFileNames()
 {
     m_AssemblySettings.ResetExportFileNames( GetName() );
-}
-
-void FeaAssembly::AddLinkableParms( vector< string > & linkable_parm_vec, const string & link_container_id )
-{
-    m_AssemblySettings.AddLinkableParms( linkable_parm_vec, m_ID );
 }
 
 //////////////////////////////////////////////////////
@@ -8075,6 +8099,7 @@ void FeaAssembly::AddLinkableParms( vector< string > & linkable_parm_vec, const 
 FeaBC::FeaBC( const string &structID )
 {
     m_StructID = structID;
+    SetParentContainer( structID );
     m_FeaBCType.Init( "Type", "FeaBC", this, vsp::FEA_BC_STRUCTURE, vsp::FEA_BC_STRUCTURE, vsp::FEA_NUM_BC_TYPES - 1 );
 
     m_ConMode.Init( "ConMode", "FeaBC", this, vsp::FEA_BCM_USER, vsp::FEA_BCM_USER, vsp::FEA_NUM_BCM_MODES - 1 );

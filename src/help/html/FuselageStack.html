@@ -166,6 +166,11 @@ href="EngineModel.html">发动机模型</a>。</li>
 <td style="text-align: left;">V Align</td>
 </tr>
 <tr>
+<td style="text-align: left;">水平对齐</td>
+<td style="text-align: left;">无</td>
+<td style="text-align: left;">H Align</td>
+</tr>
+<tr>
 <td style="text-align: left;">预设</td>
 <td style="text-align: left;">无</td>
 <td style="text-align: left;">Stack Preset</td>
@@ -259,7 +264,8 @@ alt="图 2. 截面旋转" /></p>
 <p>对需要固定的截面（例如与其他组件贴合的唇口或端面）使用
 Abs，即可在调整前方截面时保持它不动。</p>
 <p><img src="images/FuselageStack_gui_coord.png"
-title="图 3. Coord System" alt="图 3. Coord System" /></p>
+title="图 3. Coord System" style="max-width: none" width="498"
+alt="图 3. Coord System" /></p>
 <p><em>图 3. 新 Stack 的截面 1 设置 Rot Y 10，截面 2 处于
 Rel：相对值驱动，灰色列显示已受前截面转角影响的绝对位置和姿态。</em></p>
 <p><em>V Align</em>
@@ -273,6 +279,23 @@ alt="图 4. V Align" /></p>
 <p><em>图 4. 点状两端之间，高度 0.8、1.4、0.6 的三个椭圆。上方均为 V
 Align 0，下方均为 1。取 1 时中心在路径下方
 H/2，各顶部与路径相齐。</em></p>
+<p><em>H Align</em>
+在截面宽度方向进行同样的平移，位移量为该值乘以截面宽度的一半。值为 1
+时，截面的
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><mi>Y</mi></mrow><annotation encoding="application/x-tex">+Y</annotation></semantics></math>
+侧位于 Stack 路径上；为 -1
+时，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mi>Y</mi></mrow><annotation encoding="application/x-tex">-Y</annotation></semantics></math>
+侧位于路径上（图 5）。不同宽度的截面由此可共用一个平齐侧面。与 V Align
+相同，平移仅作用于当前截面。</p>
+<p><img src="images/FuselageStack_halign.png" title="图 5. H Align"
+alt="图 5. H Align" /></p>
+<p><em>图 5. 从上方观察点状两端之间宽度为 0.8、1.4、0.6
+的三个椭圆。上方均为 H Align 0，下方均为 1。取 1 时，各截面中心位于
+Stack 路径的
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mi>Y</mi></mrow><annotation encoding="application/x-tex">-Y</annotation></semantics></math>
+侧，距离为半宽 W/2，截面 1 至 3 的
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><mi>Y</mi></mrow><annotation encoding="application/x-tex">+Y</annotation></semantics></math>
+侧与路径相齐。</em></p>
 <p>两类组件的 <em>Spin</em> 都按曲线参数比例（-1 至
 1）沿截面移动曲线起点，不改变截面形状，但改变相邻截面哪些点在蒙皮中相连，尤其影响不同类型截面之间的连接。</p>
 <p><a id="section-order"></a></p>
@@ -310,14 +333,14 @@ H/2，各顶部与路径相齐。</em></p>
 X 值。</p>
 <p>LOOP
 使截面首尾闭合，适用于截面沿闭合路径延伸的组件，例如从内部流道向前到入口唇口、再沿外壁向后的短舱（图
-5）。末截面不再独立编辑，而复制首截面形状、尺寸和位置。Fuselage
+6）。末截面不再独立编辑，而复制首截面形状、尺寸和位置。Fuselage
 还复制位置、旋转、Spin，首末均在后端 X 1；Stack
-无论累计步进如何，都令末截面精确重合于首截面，并复制 Spin 和 V
+无论累计步进如何，都令末截面精确重合于首截面，并复制 Spin、V Align 和 H
 Align。蒙皮条件不复制，需要光滑接缝时应手动匹配。Stack
 短舱预设使用环路。</p>
-<p><img src="images/FuselageStack_loop.png" title="图 5. Stack 环路"
-alt="图 5. Stack 环路" /></p>
-<p><em>图 5. Nacelle Flowthrough Mid Origin 沿轴线剖面：截面 0
+<p><img src="images/FuselageStack_loop.png" title="图 6. Stack 环路"
+alt="图 6. Stack 环路" /></p>
+<p><em>图 6. Nacelle Flowthrough Mid Origin 沿轴线剖面：截面 0
 位于流道中部，向前经入口到唇口，再沿外壁向后至出口唇口，随后沿出口内部向前回到与截面
 0 重合的截面 6。</em></p>
 <p><a id="inserting-and-cutting-sections"></a></p>
@@ -325,12 +348,15 @@ alt="图 5. Stack 环路" /></p>
 <p><em>Insert</em> 在当前截面之后添加其副本，并选中新副本。</p>
 <ul>
 <li>Fuselage：副本 X
-位于当前与下一截面的中间，其他不动；不能在最后截面后插入。</li>
+位于当前与下一截面的中间，其他不动。不能在最后截面后插入，除非它是唯一截面。只有一个截面时，新截面位于该截面至尾端的中点；若原截面已越过总长中点，则插入到其前方、至鼻端的中点。采用
+MONOTONIC
+时，两个截面分别位于鼻端和尾端，与首末截面的常规约束相同。</li>
 <li>Stack：副本采用当前截面的步进和转角，再前进同样一步，所有后续截面相应移动。Delta
 X 为零时变为 1。LOOP 不能在末截面之后插入；FREE 可以，Stack
 将按末截面的步进增长。</li>
 </ul>
-<p><em>Cut</em> 删除当前截面并保留供粘贴；只剩两截面时无效。Fuselage
+<p><em>Cut</em>
+删除当前截面并保留供粘贴；只剩一个截面时无效。单截面形成纵向长度为零、由端盖闭合的曲面。Fuselage
 其他截面不动；Stack 后续截面因相对前一截面定位而向前衔接。</p>
 <p><a id="tessellation-along-the-body"></a></p>
 <h2 id="纵向离散细分">纵向离散细分</h2>
@@ -344,19 +370,51 @@ Cluster</em> 分别控制向段前后端聚集，值小于 1
 <p>Design 的 <em>Tip Treatment</em> 封闭体部开放端：<em>Nose</em>
 对应首截面，<em>Tail</em> 对应末截面。点截面无需端盖；具有面积的截面选择
 <em>None</em> 时保持开放。</p>
-<p>端盖与 Wing 的 None、Flat、Round、Edge、Sharp 相同，共用
+<p>None、Flat、Round、Edge、Sharp 与 Wing 的对应端盖相同，共用
 <em>Length</em>、<em>Offset</em>、<em>Strength</em>、<em>Sweep
 Stretch</em>，参见<a
 href="Wing.html#tip-treatment">端部处理</a>。延伸圆端盖仅适用于
 Wing。端盖把截面当作弦线从右侧（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><mi>Y</mi></mrow><annotation encoding="application/x-tex">+Y</annotation></semantics></math>）指向左侧的翼型，在
 Length 1 时各位置向外伸出当地高度的一半。体部端部笔直时，圆截面 Round
 为半球；椭圆则伸出半个高度，与宽度无关（图
-6）：宽扁截面端盖短而钝，高窄截面端盖长。体部向末端收窄时，端盖延续曲面方向，伸出量更小。</p>
-<p><img src="images/FuselageStack_caps.png" title="图 6. 圆端盖"
-alt="图 6. 圆端盖" /></p>
-<p><em>图 6. 直体部 Length 1 的 Round 尾盖，左为俯视、右为侧视。直径 D
+7）：宽扁截面端盖短而钝，高窄截面端盖长。体部向末端收窄时，端盖延续曲面方向，伸出量更小。</p>
+<p><img src="images/FuselageStack_caps.png" title="图 7. 圆端盖"
+alt="图 7. 圆端盖" /></p>
+<p><em>图 7. 直体部 Length 1 的 Round 尾盖，左为俯视、右为侧视。直径 D
 的圆形成半球；宽 W 为高 H 两倍的椭圆，两视图中均伸出
 H/2，侧面为半圆、俯视为半椭圆。</em></p>
+<p>Fuselage 和 Stack 还支持 Wing 没有的尖点闭合端盖：</p>
+<ul>
+<li><em>Point</em> 闭合到相同 <em>Length</em>、<em>Offset</em> 的 Edge
+端盖尖端中点。长度沿体部轴线，偏移沿
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Z</mi><annotation encoding="application/x-tex">Z</annotation></semantics></math>
+抬高尖点。</li>
+<li><em>Cone</em> 用与该尖点相接、半径为 <em>Radius</em>
+的球面钝化尖端，侧面汇聚到球的极点。</li>
+<li><em>Ogive</em> 和 <em>Ogive Surf</em> 的各侧是从端部到 Cone
+端盖球面的圆弧。圆弧离开端部时朝轴线偏转 <em>Angle</em> 度：Ogive
+从端面法向计量，0 对应切线卵形；Ogive Surf 从跨过端部的原曲面方向计量，0
+则光滑延续原曲面。</li>
+<li><em>Power Law</em>、<em>Von Karman</em> 和 <em>Sears-Haack</em>
+将各站位的端部尺寸乘以指定轮廓：分别为指数 <em>Exponent</em>
+的幂律、系数 <em>Haack C</em> 的 Haack 系列（0 为 Von Karman 头形，1/3
+为 LV-Haack），或 Sears-Haack 体的前半段。<em>Radius</em> 大于 0
+时，以球面钝化尖端并保持端盖长度。</li>
+</ul>
+<p><em>Truncate</em> 将 Cone、Ogive 或轮廓端盖截在半径为 <em>Radius</em>
+的平面上，以替代尖点或球面。<em>Shear</em> 按 DATCOM 的机体弯度方式偏移
+Cone 或 Ogive：先不加偏移构造，再向上剪切，使尖点达到指定偏移。截平的
+Cone 不能剪切。<em>Scaled Rows</em> 按端部截面的缩放副本构建 Cone 或
+Ogive 的各排截面，与 DATCOM
+构建头部的方式相同；因此椭圆端面的钝端球面会变为椭球。轮廓端盖本来已按端部缩放，此选项仅调整球面或平面的尺寸。启用
+Scaled Rows 的端盖不能剪切。</p>
+<p>各端盖类型行的 <em>Rel</em>、<em>Abs</em> 选择
+<em>Length</em>、<em>Offset</em>、<em>Radius</em>
+使用相对于端部尺寸的值，还是模型单位的绝对值。滑块同时显示两种值，未选中的一项变灰并随另一项变化。None
+和 Flat 下这些控件禁用。</p>
+<p><em>Nose at Origin</em> 的 <em>X</em>、<em>Y</em>、<em>Z</em>
+平移整个体部，使鼻端盖尖点的对应坐标为
+0。截面参数值保持不变，仅曲面移动。</p>
 <p><a id="stack-presets"></a></p>
 <h2 id="stack-预设">Stack 预设</h2>
 <p><em>Stack Preset</em> 和 <em>Set</em>
@@ -433,6 +491,11 @@ ID，因此链接和设计变量仍能找到参数，但部分含义已变：原
 <td style="text-align: left;"><code>VAlign</code></td>
 </tr>
 <tr>
+<td style="text-align: left;">H Align</td>
+<td style="text-align: left;">无</td>
+<td style="text-align: left;"><code>HAlign</code></td>
+</tr>
+<tr>
 <td style="text-align: left;">Spin</td>
 <td style="text-align: left;"><code>Spin</code></td>
 <td style="text-align: left;"><code>Spin</code></td>
@@ -446,9 +509,79 @@ ID，因此链接和设计变量仍能找到参数，但部分含义已变：原
 </tr>
 </tbody>
 </table>
+<p>| Nose at Origin |
+<code>NoseOriginXFlag</code>、<code>NoseOriginYFlag</code>、<code>NoseOriginZFlag</code>（Design）
+| 相同 |</p>
 <p>两个 <code>OrderPolicy</code> 的枚举不同：0 在 Fuselage 中为
 <code>FUSE_MONOTONIC</code>，在 Stack 中则为
 <code>STACK_FREE</code>。</p>
+<p>端盖参数位于 <code>EndCap</code> 组。下表列出鼻端参数，尾端将
+<code>UMin</code> 改为 <code>UMax</code>。</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">控件</th>
+<th style="text-align: left;">参数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">端盖类型</td>
+<td style="text-align: left;"><code>CapUMinOption</code>，使用
+<code>CAP_TYPE</code>；不采用延伸圆端盖</td>
+</tr>
+<tr>
+<td style="text-align: left;">Rel / Abs</td>
+<td style="text-align: left;"><code>CapUMinRelFlag</code>，1 表示
+Rel</td>
+</tr>
+<tr>
+<td style="text-align: left;">Length</td>
+<td
+style="text-align: left;"><code>CapUMinLength</code>（Rel）、<code>CapUMinLengthDim</code>（Abs）</td>
+</tr>
+<tr>
+<td style="text-align: left;">Offset</td>
+<td
+style="text-align: left;"><code>CapUMinOffset</code>（Rel）、<code>CapUMinOffsetDim</code>（Abs）</td>
+</tr>
+<tr>
+<td style="text-align: left;">Radius</td>
+<td
+style="text-align: left;"><code>CapUMinRadius</code>（Rel）、<code>CapUMinRadiusDim</code>（Abs）</td>
+</tr>
+<tr>
+<td style="text-align: left;">Strength</td>
+<td style="text-align: left;"><code>CapUMinStrength</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Angle</td>
+<td style="text-align: left;"><code>CapUMinOgiveAngle</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Exponent</td>
+<td style="text-align: left;"><code>CapUMinPowerExp</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Haack C</td>
+<td style="text-align: left;"><code>CapUMinHaackC</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Truncate, Shear, Scaled Rows</td>
+<td
+style="text-align: left;"><code>CapUMinTruncFlag</code>、<code>CapUMinShearFlag</code>、<code>CapUMinScaledFlag</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Sweep Stretch</td>
+<td style="text-align: left;"><code>CapUMinSweepFlag</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Cap Tess</td>
+<td
+style="text-align: left;"><code>CapUMinTess</code>，同时设置两个端盖</td>
+</tr>
+</tbody>
+</table>
 <table>
 <thead>
 <tr>

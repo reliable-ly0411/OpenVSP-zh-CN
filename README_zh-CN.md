@@ -4,26 +4,26 @@
 > 仍属于 NASA/OpenVSP 原作者与贡献者，并遵循 NOSA 1.3。
 > 随包第三方库与社区模型另按各自许可处理，见 [第三方内容说明](THIRD_PARTY_NOTICES.md)。
 
-- 当前软件版本：OpenVSP 3.56.0
+- 当前软件版本：OpenVSP 3.57.1
 - 汉化仓库：<https://github.com/reliable-ly0411/OpenVSP-zh-CN>
 - 官方上游：<https://github.com/OpenVSP/OpenVSP>
 - 官方网站：<https://openvsp.org/>
 
-## 当前发布索引（2026-11-21 核对）
+## 当前发布索引（2026-11-29 核对）
 
-当前源码基线与可下载发布包是不同身份：`main` 为 OpenVSP 3.56.0 开发快照，
-不是 3.56.0 已发布汉化包。下列入口根据仓库公开 Release 元数据核对；
-本次文档核对没有重新下载附件或重新执行原生/GUI 测试，具体通过范围以各版发布说明为准。
+本分支跟进 [OpenVSP 官方 3.57.1](https://openvsp.org/download.php) 的源码；3.57.1 汉化包尚未发布。
+上一版 3.56.0 RC41 已公开，提供五个原生包和校验清单。各版测试范围以对应发布说明为准。
 
 | 软件版本族 | 最新公开汉化预发布 |
 |---|---|
+| 3.56.0 | [3.56.0-zh-CN.rc.41](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.56.0-zh-CN.rc.41) |
 | 3.55.0 | [3.55.0-zh-CN.rc.3](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.55.0-zh-CN.rc.3) |
 | 3.54.0 | [3.54.0-zh-CN.rc.3](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.54.0-zh-CN.rc.3) |
 | 3.53.0 | [3.53.0-zh-CN.rc.3](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.53.0-zh-CN.rc.3) |
 | 3.51.3 | [3.51.3-zh-CN.rc.3](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.51.3-zh-CN.rc.3) |
 | 3.51.2 | [3.51.2-zh-CN.rc.3](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.51.2-zh-CN.rc.3) |
 
-这些 rc.3 均保持预发布身份，各含五个平台 ZIP 和同页校验清单；不应将预发布称为稳定版。
+以上均为预发布，各含五个平台 ZIP 和同页校验清单。
 历史稳定 Latest 仍为 `3.53.0-Codex-AI-zh-CN`。每个下载目录只使用同一标签的 ZIP 与
 `SHA256SUMS.txt`，不要跨修订混用同名附件。
 
@@ -40,8 +40,7 @@
 25 个公开 ZIP 与 5 份清单已在发布后完整下载并逐个校验。Linux x86_64 有限 GUI 验收
 使用 Debian 13 云桌面运行 Ubuntu 24.04 构建包；Windows、macOS、ARM64 GUI 仍未作同范围验收。
 
-本源码快照现基于 OpenVSP 3.56.0，保留既有动态名称显示修复；尚未为此快照构建或发布安装包。
-下列历史下载入口与验收记录不代表本快照已通过原生构建或 GUI 验收。
+下列历史下载入口仅保留原验收记录，不用于说明 3.57.1 开发分支的验证状态。
 
 | 使用目的 | 下载入口 | 已知范围 |
 |---|---|---|
@@ -49,7 +48,7 @@
 | 需要新修复并接受预发布性质 | [3.55.0-zh-CN.rc.2](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.55.0-zh-CN.rc.2) | 五个平台均完成原生包检查；Linux AMD64 主界面、机翼页和名称/路径有有限 GUI 抽查。仍为预发布，其他平台 GUI 未作同范围验收。 |
 | 需要旧软件版本的新本地化修复 | [3.54.0 rc.2](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.54.0-zh-CN.rc.2)、[3.53.0 rc.2](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.53.0-zh-CN.rc.2)、[3.51.3 rc.2](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.51.3-zh-CN.rc.2)、[3.51.2 rc.2](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.51.2-zh-CN.rc.2) | 各族分别构建、核验和发布；不要在不同标签之间混用 ZIP 与校验清单。 |
 
-选择当前公开预发布请使用上面的 rc.3 索引，并查阅对应 Release 的验收范围。下方 rc.2 验收报告仅供历史参考。建议先用模型副本验证自己的工作流。
+选择当前公开预发布请使用上面的发布索引，并查阅对应 Release 的验收范围。下方 rc.2 验收报告仅供历史参考。建议先用模型副本验证自己的工作流。
 需要稳定发布策略的用户可保留 Latest，但应先阅读其已知限制。
 [五版本族验收报告](docs/five-family-rc2-acceptance-20261020.md)列出精确源码、25 个原生包、
 清单哈希和 GUI 边界；[逐页汉化状态](docs/localization-status.md)列出尚未目视验收的页面。
@@ -154,7 +153,7 @@ ARM64 使用上表对应 ZIP。3.51.2/3.51.3 的 Linux 新 rc 包应使用随包
 
 本分支源码标识（不等于当前下载推荐）：
 
-- 当前汉化版本：`3.56.0-zh-CN.rc.41`（五平台验收候选，尚未发布）
+- 当前汉化版本：`3.57.1-zh-CN.candidate.db456f703b28`（开发候选，尚未发布）
 
 完整依赖和通用构建说明以根目录 [`README.md`](README.md) 中保留的官方英文文档为准。
 本汉化版使用 CMake 两阶段构建，并关闭不随 ZIP 分发的 Python API 文档生成；Python API
@@ -262,10 +261,16 @@ PR 合并不会自动改写旧 Release 页面。稳定版 Latest 不变。CI 原
 
 ## 未发布
 
-- 文件 → 打开时，如果 VSP3 无法解析或不是可识别的项目，提示错误并保留当前模型、选择和文件关联；正常项目仍按原方式打开。插入和 API 读文件的既有行为不变。
+## 3.57.1-zh-CN.candidate.db456f703b28
 
-- README 增加官方源码、官网入口及主线相对上游的动态领先/落后提交数；每日维护独立
-  快进纯上游镜像，记录精确 SHA，不改变汉化分支同步或发布策略。
+- 同步官方 OpenVSP 3.57.1：`ca4958f2cf98` → `db456f703b28`。
+  [上游变更](https://github.com/OpenVSP/OpenVSP/compare/ca4958f2cf98d5e787a2a3fa37efb497e4903902...db456f703b28991c9fe269a393a297ef12c030aa)；
+  上游来源：[官方源码标签](https://github.com/OpenVSP/OpenVSP/tree/OpenVSP_3.57.1)；[官方原版](https://openvsp.org/download.php)已提供下载，本分支仅同步源码。
+  以 3.56.0 RC41 为汉化基线，适配上游更新的窗口、结果和帮助；新增界面仍有英文。此分支不提供 3.57.1 汉化包。
+
+- 本轮仅运行源码和定向回归，不构建 3.57.1 安装包，也不把旧版原包的目视验收算到此分支。
+- 原有严格词表检查仍会报告 [3.57.1 新增词表待审项](https://github.com/reliable-ly0411/OpenVSP-zh-CN/blob/develop/3.57.1-zh-CN/docs/openvsp-3.57.1-pending-gui-catalog.json)。
+  其中 扫描到的 359 个标签在所列位置均来自上游，含公式和技术标识，不都是漏译；文件框标题和表头也单独列出。
 
 ## 3.56.0-zh-CN.rc.41
 

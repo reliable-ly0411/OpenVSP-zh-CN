@@ -9,6 +9,8 @@ title: '几何分析'
 每项任务都要指定所需几何体。主几何体可以是集合、模式或单个组件；需要次几何体时，
 它可以是集合、单个组件，特殊情况下也可直接指定点或平面。
 
+每次运行分析工况都会保存带有该工况名称的 Result。点击 *Show Results* 或菜单 Analysis > Results... 可打开[结果查看器](ResultsViewer.md)，区分同一类型的不同工况，并绘制同一工况多次运行的结果。
+
 部分任务要求特定几何体类型。例如，用于计算擦尾角的“两点平面接触角”要求次输入为
 两点地面辅助几何体。各任务要求如下：
 
@@ -62,6 +64,24 @@ title: '几何分析'
 计算主几何体的质量、质心和惯量。几何体修剪后的 OML 按每个组件设置的面密度参与计算，
 组件体积按体密度参与计算。组件重叠时采用优先级最高组件的密度。管线几何体使用线密度。
 任何对象还可包含用户直接指定的质量特性，并一并计入结果。
+
+<span id="file-export"></span>
+
+## 文件导出
+
+湿表面积与体积、平面切片、投影面积和质量特性可以写出与 CompGeom、Planar Slice、Projected Area 和 Mass Properties 窗口相同的文件。分析选项底部的 File Export 区域为每种文件提供开关、文件名及选择其他名称的按钮。开关启用后，每次计算该分析都会写文件；新建分析的全部导出开关默认关闭。
+
+| 几何分析类型 | 文件 | 开关参数 | 文件类型 | 默认后缀 |
+|:-------------|:-----|:---------|:---------|:---------|
+| 湿表面积与体积 | .txt | CompGeomTxtFileFlag | COMP_GEOM_TXT_TYPE | _CompGeom.txt |
+| 湿表面积与体积 | .csv | CompGeomCsvFileFlag | COMP_GEOM_CSV_TYPE | _CompGeom.csv |
+| 平面切片 | .txt | SliceTxtFileFlag | SLICE_TXT_TYPE | _Slice.txt |
+| 投影面积 | .csv | ProjAreaCsvFileFlag | PROJ_AREA_CSV_TYPE | _ProjArea.csv |
+| 质量特性 | .txt | MassPropTxtFileFlag | MASS_PROP_TXT_TYPE | _MassProps.txt |
+
+未指定其他名称时，文件名由模型名（去掉 .vsp3）、下划线、分析名称（空格改为下划线）及上表后缀组成。例如 MyPlane.vsp3 中名为 Wet Area 的分析，会在模型旁生成 MyPlane_Wet_Area_CompGeom.txt。自定义文件名以相对于模型文件的路径随模型保存。
+
+API 中，这些开关是分析对象 `InterferenceCase` 组内的参数。文件名通过 `SetGeometryAnalysisFileName` 和 `GetGeometryAnalysisFileName`，按上表文件类型读写。
 
 <span id="external-interference"></span>
 

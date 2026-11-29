@@ -162,6 +162,10 @@ The XSec tab holds the blade's cross sections.  Each section sits at a *Radius* 
 tip radius; the last section is always at the tip, $r/R = 1$.  The first section's radius is the root of the blade
 and sets the hub diameter used by analyses.
 
+*Copy* and *Paste* carry a whole section but keep the radius of the one pasted over.  Since the Blade tab's curves set
+every section's chord, thickness and CLi, a pasted section builds the same blade as its airfoil alone would, so the
+Propeller has no Copy Curve or Paste Curve; see [Cross Section Skinning](XSecSkinning.md#working-with-sections).
+
 A section's type sets its airfoil family, not its proportions.  The Chord, Thick and CLi curves on the Blade tab set
 the chord, the thickness and the design lift coefficient at every radius, and the section's own values for these are
 greyed.  CLi sets the camber of the families that have one: the NACA 5-digit, 5-digit modified, 16-series and
@@ -216,10 +220,29 @@ shape.  *Del* deletes the selected point, with its handles; the root and tip poi
 and *Del Pick* act on the next click in the plot: Split Pick splits the curve at the $r/R$ clicked, and Del Pick
 deletes the point clicked.
 
+Away from a point, the mouse moves the view as in the other plots; see [Mouse and Keyboard](MouseKeyboard.md#plots).  In
+OpenVSP's own scheme a left drag zooms to the box it draws; the wheel, a middle drag or a left drag with Ctrl or Cmd
+zooms, dragging down to zoom in; a right drag, or a left drag with Alt, pans.  A double click returns to the whole
+curve.  The view stays as zoomed while points are dragged, split or deleted, until the double click or another curve is
+chosen, so a crowded root or tip can be edited close up.  Hovering over a point reads out its $r/R$ and value.  On the
+Thick curve the black line, the thickness as a fraction of the radius, keeps its own axis at the right, which zooms with
+the plot.  A taller window gives the plot the extra height.
+
 Linear suits a straight taper or a linear twist.  Cubic Bezier is the easiest type to shape by hand, since its
 handles set the slope at each point.  PCHIP passes through every point, but its shape between them is hard to
 steer; it is the type a BEM import gives (see [BEM Files](#bem-files)).  *Convert to* Approximate Cubic Bezier refits
 a single curve as a cubic Bezier with fewer points.
+
+A point listed twice in a row, at the same $r/R$ and value, makes a corner in a PCHIP or Linear curve.  The spline is
+fit separately on either side of it, so the curve passes through the point with a different slope on each side.
+*G0* on an interior point makes one: when the next point is at the same $r/R$ and value, it is tied to the point;
+when the point before is, the point is tied to that one instead; otherwise a copy of the point is put after it and
+tied to it.  A tied point's sliders are grayed out, and it moves with its point: dragging either in the plot, changing
+the first one's $r/R$ or value, or setting the tied one's through the API, moves both.  Switching G0 off leaves the two points where they are,
+still a corner, but each then moves alone.  A point can be slid onto its neighbor's $r/R$; given the same value too,
+the two make a corner, untied, and with different values the curve steps there.  Deleting the tied point with *Del*
+takes the corner out.  The API sets G0 like any other Parm, or makes an untied corner with a point repeated in the
+data given to `SetPCurve`.
 
 | Curve      | Units     | Meaning                                                                                     |
 |:-----------|:----------|:--------------------------------------------------------------------------------------------|
@@ -298,7 +321,7 @@ The Design tab reports several rotor metrics commonly used to describe propeller
 and the integrated design lift coefficient are mostly used for propellers; the mean chords and solidities mostly for
 rotors.  Each integral is taken over the blade curves themselves, by adaptive quadrature, not over a set of sampled
 stations.  Below, $x = r/R$, $c(x)$ is the Chord curve as $c/R$, $x_r$ the root, and $x_0$ the activity factor's
-lower limit *r_0* (0.2 by default, and never inboard of the root).
+lower limit *$r_0$* (0.2 by default, and never inboard of the root).
 
 The *Activity Factor* and the integrated design lift coefficient *CLi* are
 
@@ -306,17 +329,19 @@ $$
 \mathrm{AF} = \frac{100000}{16}\int_{x_0}^{1}\frac{c}{2}\,x^3\,dx, \qquad C_{L_i} = 4\int_{x_0}^{1} C_{l_i}(x)\,x^3\,dx
 $$
 
-The mean chord *C/R*, the thrust-weighted mean chord *C_T/R* and the power-weighted mean chord *C_P/R* are
+The mean chord *C/R*, the thrust-weighted mean chord *$C_\mathrm{T}/R$* and the power-weighted mean chord
+*$C_\mathrm{P}/R$* are
 
 $$
-\frac{C}{R} = \frac{1}{1 - x_r}\int_{x_r}^{1} c\,dx, \qquad \frac{C_T}{R} = \frac{3}{1 - x_r^3}\int_{x_r}^{1} c\,x^2\,dx, \qquad
-\frac{C_P}{R} = \frac{4}{1 - x_r^4}\int_{x_r}^{1} c\,x^3\,dx
+\frac{C}{R} = \frac{1}{1 - x_r}\int_{x_r}^{1} c\,dx, \qquad \frac{C_\mathrm{T}}{R} = \frac{3}{1 - x_r^3}\int_{x_r}^{1} c\,x^2\,dx, \qquad
+\frac{C_\mathrm{P}}{R} = \frac{4}{1 - x_r^4}\int_{x_r}^{1} c\,x^3\,dx
 $$
 
-and the solidities $\sigma$, $\sigma_T$ and $\sigma_P$, blade area over disk area, follow from them:
+and the solidities $\sigma$, $\sigma_\mathrm{T}$ and $\sigma_\mathrm{P}$, blade area over disk area, follow from them:
 
 $$
-\sigma = \frac{N}{\pi}\,\frac{C}{R}, \qquad \sigma_T = \frac{N}{\pi}\,\frac{C_T}{R}, \qquad \sigma_P = \frac{N}{\pi}\,\frac{C_P}{R}
+\sigma = \frac{N}{\pi}\,\frac{C}{R}, \qquad \sigma_\mathrm{T} = \frac{N}{\pi}\,\frac{C_\mathrm{T}}{R}, \qquad
+\sigma_\mathrm{P} = \frac{N}{\pi}\,\frac{C_\mathrm{P}}{R}
 $$
 
 ## Blade Spacing and Balance
@@ -645,7 +670,7 @@ flap, lag and feather angles (`Feather_n` too) are in *Articulation*.  The modes
 | `NumHarmonics`            | Articulation | 0 to 20                                                                 |
 | `IndividualBladeFoldFlag` | Design       | 0 or 1                                                                  |
 | `BladeAzimuthMode`        | Design       | `PROP_AZI_UNIFORM`, `PROP_AZI_FREE`, `PROP_AZI_BALANCED`                |
-| `AFLimit`                 | Design       | *r_0*, the activity factor's lower limit                                |
+| `AFLimit`                 | Design       | *$r_0$*, the activity factor's lower limit                                |
 
 `SetPCurve` and the other curve calls take the curve as `PROP_CHORD`, `PROP_TWIST`, `PROP_RAKE`, `PROP_SKEW`,
 `PROP_SWEEP`, `PROP_THICK`, `PROP_CLI`, `PROP_AXIAL` or `PROP_TANGENTIAL`, and its type as `LINEAR`, `PCHIP` or

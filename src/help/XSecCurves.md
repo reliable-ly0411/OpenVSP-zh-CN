@@ -4,7 +4,7 @@ title:  'Cross Section Curves'
 
 A cross section curve is the closed outline that a component is built from: a Fuselage or Stack is lofted through a
 series of them, a Wing or Propeller through a series of airfoils, and a Body of Revolution sweeps one around an axis.
-The XSec tab chooses each section's shape with *Choose Type* and sets that shape's parameters.  This page covers the
+The XSec tab chooses each section's shape with *Type* and sets that shape's parameters.  This page covers the
 body shapes; the airfoils, which every one of these components can use too, are on [Airfoils](Airfoils.md), and the
 controls for adding, removing and lofting sections are on [Cross Sections and Skinning](XSecSkinning.md).
 
@@ -47,16 +47,17 @@ not a circle or cylinder it can recognize as one.
 
 ## Choosing a Shape
 
-*Choose Type* replaces the active section's curve with a new one of the chosen type.  The new curve takes the old one's
+*Type* replaces the active section's curve with a new one of the chosen type.  The new curve takes the old one's
 width and height, so the section stays about the same size: a Circle takes the mean of the two as its diameter, and an
 airfoil takes the width as its chord and the height as its thickness.  Everything the two types share by name comes
 across too, such as the Modify tab's settings, and the section keeps its position and skinning.  Parameters the old
 type had and the new one does not are lost, so changing back does not restore them.
 
-*Show* opens a window that draws the active section on its own.  *Convert CEDIT* turns the active section, of whatever
-type, into an [Edit Curve](#edit-curve) of the same shape, so a standard shape can be the starting point for a custom
-one.  Most shapes become a cubic Bezier fitted to the curve; a Rounded Rectangle and the AC 25.773 shape become straight
-lines, with the rectangle's corner radii kept as point radii.  The new Edit Curve has *R-L Symmetry* off.
+*Show* opens a window that draws the active section on its own, beside the window whose button opened it.  *Convert
+CEDIT* turns the active section, of whatever type, into an [Edit Curve](#edit-curve) of the same shape, so a standard
+shape can be the starting point for a custom one.  Most shapes become a cubic Bezier fitted to the curve; a Rounded
+Rectangle and the AC 25.773 shape become straight lines, with the rectangle's corner radii kept as point radii.  The new
+Edit Curve has *R-L Symmetry* off.
 
 ## Width, Height, Area and H/W Ratio
 
@@ -173,7 +174,9 @@ Give them centered on the origin and symmetric about the vertical centerline: Op
 points nearest that line, and the left-hand point to be twice as far down the list as the bottom.  The points are
 normalized by their extent, which becomes the section's Width and Height; changing those then stretches the shape.  The
 curve passes through every point, as a smooth spline whose parameter follows the arc length between the bottom, side and
-top.
+top.  A point listed twice in a row makes a corner there: the spline is fit separately on either side, so the section
+passes through the point with a different slope on each side.  Listing the first point twice puts the corner at the
+start, where the curve closes.
 
 ## Edit Curve
 
@@ -198,6 +201,18 @@ with Width and Height, is the better start.
 Converting to Cubic Bezier keeps the shape exactly, adding the tangent points that reproduce it, and keeps the corner
 radii.  Converting a Bezier to Linear or Spline keeps only its points on the curve, and Linear and Spline pass through
 the same points in different ways, so those conversions change the shape between the points.
+
+A Spline or Linear point repeated with the same $U$, $X$ and $Y$ makes a corner: the Spline is fit separately on either
+side of it, so the curve passes through the point with a different slope on each side.  *G0* on a point makes one:
+when the next point has the same $X$ and $Y$, whatever its $U$, it is tied to the point; when the point before does,
+the point is tied to that one instead; otherwise a copy of the point is put after it and tied to it.  A tied point's
+row is grayed out, and the two keep one $U$, $X$ and $Y$: dragging either in the view, changing the first one's $U$,
+$X$ or $Y$, or setting the tied one's through the API, moves both.  Switching G0 off leaves the two points where they are, still a corner, but each then moves
+alone.  Two points moved together by hand make a corner too, untied; two points at the same $U$ but in different
+places are joined by a straight step.  *Delete Selected* on the tied point takes the corner out.  On a closed curve,
+G0 on the first point makes a corner where the curve closes; the last point is the first, so it has no G0.  With
+left/right symmetry, G0 on a right-side point gives both sides the corner.  The API sets G0 like any other Parm, or
+makes an untied corner with a point repeated in the data given to `SetEditXSecPnts`.
 
 ### Points and Size
 
@@ -267,6 +282,15 @@ value set by hand and kept consistent with its neighbors; use it only where a se
 Points can be dragged in the window's plot, or typed in the table below it (Figure 8), where the selected point is
 highlighted.  *Split U* adds a point at the U given, and *Split Pick* where the curve is clicked; *Delete Selected* and
 *Delete Pick* remove one.  On a Bezier curve these act on a point on the curve together with its two tangent points.
+With R-L Symmetry on, a point and its mirror are deleted together, whichever of the two is picked, and the Bottom,
+Left and Top points cannot be deleted.
+
+Away from a point, the mouse moves the view as in the other plots; see [Mouse and Keyboard](MouseKeyboard.md#plots).  In
+OpenVSP's own scheme a left drag zooms to the box it draws, keeping the plot's scale the same in both directions; the
+wheel zooms about the pointer, and a middle drag or a left drag with Ctrl or Cmd zooms about the middle of the view,
+dragging down to zoom in; a right drag, or a left drag with Alt, pans.  The view stays as zoomed while points are
+edited, so a small detail can be shaped close up.  A double click, *Reset Zoom & Pan* on the Display tab, another View
+or another section returns to the whole curve.  A larger window gives the plot the extra room.
 
 In the plot, the points on the curve are black and, on a Bezier curve, the tangent points green, each joined to its
 point on the curve by a blue line.  The selected point is yellow, or grey when R-L Symmetry is on and it lies on the

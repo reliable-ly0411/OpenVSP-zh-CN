@@ -6,8 +6,11 @@
 //////////////////////////////////////////////////////////////////////
 
 #include "GroupLayout.h"
+#include "DrawObj.h"
+#include "MathLabel.h"
 #include "ScreenBase.h"
 #include "VSPChinese.h"
+#include "ResultsPlotCanvas.h"
 #include <FL/Fl_Value_Slider.H>
 #include <typeinfo>
 #include <FL/Fl_Tabs.H>
@@ -338,7 +341,7 @@ void GroupLayout::SetGroupAndScreen( Fl_Group* group, VspScreen* screen )
 VspButton* GroupLayout::AddParmButton( const char* label )
 {
     VspButton* button = new VspButton( m_X, m_Y, m_ButtonWidth, m_StdHeight );
-    button->copy_label( VSPTranslate( label ).c_str() );
+    SetMathLabel( button, VSPTranslate( label ).c_str() );
     button->box( FL_THIN_UP_BOX );
     button->labelfont( FL_HELVETICA_BOLD );
     button->labelsize( 12 );
@@ -389,7 +392,7 @@ void GroupLayout::AddSlider( SliderAdjRangeInput& slid_adj_input,
     AddX( m_RangeButtonWidth );
 
     //==== Input ====//
-    Fl_Input* input = new Fl_Input( m_X, m_Y, m_InputWidth, m_StdHeight );
+    VspDragInput* input = new VspDragInput( m_X, m_Y, m_InputWidth, m_StdHeight );
 #ifdef NOREGEXP
     input->type( FL_FLOAT_INPUT );
 #endif
@@ -446,7 +449,7 @@ void GroupLayout::AddSlider( SliderAdjRange2Input& slid_adj_input,
     AddX( m_RangeButtonWidth );
 
     //==== Input ====//
-    Fl_Input* input1 = new Fl_Input( m_X, m_Y, m_InputWidth, m_StdHeight );
+    VspDragInput* input1 = new VspDragInput( m_X, m_Y, m_InputWidth, m_StdHeight );
 #ifdef NOREGEXP
     input1->type( FL_FLOAT_INPUT );
 #endif
@@ -456,7 +459,7 @@ void GroupLayout::AddSlider( SliderAdjRange2Input& slid_adj_input,
     m_Group->add( input1 );
     AddX( m_InputWidth );
 
-    Fl_Input* input2 = new Fl_Input( m_X, m_Y, m_InputWidth, m_StdHeight );
+    VspDragInput* input2 = new VspDragInput( m_X, m_Y, m_InputWidth, m_StdHeight );
 #ifdef NOREGEXP
     input2->type( FL_FLOAT_INPUT );
 #endif
@@ -513,7 +516,7 @@ void GroupLayout::AddSlider( SliderAdjRange3Input& slid_adj_input,
     AddX( m_RangeButtonWidth );
 
     //==== Input ====//
-    Fl_Input* input1 = new Fl_Input( m_X, m_Y, m_InputWidth, m_StdHeight );
+    VspDragInput* input1 = new VspDragInput( m_X, m_Y, m_InputWidth, m_StdHeight );
 #ifdef NOREGEXP
     input1->type( FL_FLOAT_INPUT );
 #endif
@@ -523,7 +526,7 @@ void GroupLayout::AddSlider( SliderAdjRange3Input& slid_adj_input,
     m_Group->add( input1 );
     AddX( m_InputWidth );
 
-    Fl_Input* input2 = new Fl_Input( m_X, m_Y, m_InputWidth, m_StdHeight );
+    VspDragInput* input2 = new VspDragInput( m_X, m_Y, m_InputWidth, m_StdHeight );
 #ifdef NOREGEXP
     input2->type( FL_FLOAT_INPUT );
 #endif
@@ -533,9 +536,9 @@ void GroupLayout::AddSlider( SliderAdjRange3Input& slid_adj_input,
     m_Group->add( input2 );
     AddX( m_InputWidth );
 
-    Fl_Input* input3 = new Fl_Input( m_X, m_Y, m_InputWidth, m_StdHeight );
+    VspDragInput* input3 = new VspDragInput( m_X, m_Y, m_InputWidth, m_StdHeight );
 #ifdef NOREGEXP
-    input2->type( FL_FLOAT_INPUT );
+    input3->type( FL_FLOAT_INPUT );
 #endif
     input3->box( FL_THIN_DOWN_BOX );
     input3->textsize( 12 );
@@ -590,7 +593,7 @@ void GroupLayout::AddSlider( FractParmSlider& slid_adj_input,
     AddX( m_RangeButtonWidth );
 
     //==== Input ====//
-    Fl_Input* input1 = new Fl_Input( m_X, m_Y, m_InputWidth, m_StdHeight );
+    VspDragInput* input1 = new VspDragInput( m_X, m_Y, m_InputWidth, m_StdHeight );
 #ifdef NOREGEXP
     input1->type( FL_FLOAT_INPUT );
 #endif
@@ -600,7 +603,7 @@ void GroupLayout::AddSlider( FractParmSlider& slid_adj_input,
     m_Group->add( input1 );
     AddX( m_InputWidth );
 
-    Fl_Input* input2 = new Fl_Input( m_X, m_Y, m_InputWidth, m_StdHeight );
+    VspDragInput* input2 = new VspDragInput( m_X, m_Y, m_InputWidth, m_StdHeight );
 #ifdef NOREGEXP
     input2->type( FL_FLOAT_INPUT );
 #endif
@@ -627,34 +630,10 @@ void GroupLayout::AddSlider( SliderInput& slider_input, const char* label, doubl
 {
     assert( m_Group && m_Screen );
 
-    int init_used_w = m_X - m_Group->x();
-
-    //==== Parm Button ====//
-    VspButton* button = AddParmButton( label );
-
-    //==== Slider ====//
-    int sw = FitWidth( m_ButtonWidth + m_InputWidth + init_used_w + used_w, m_SliderWidth );
-    VspSlider* slider = new VspSlider( m_X, m_Y, sw, m_StdHeight );
-    slider->type( FL_HOR_NICE_SLIDER );
-    slider->box( FL_THIN_DOWN_BOX );
-    slider->color( FL_BACKGROUND2_COLOR );
-    slider->selection_color( FL_SELECTION_COLOR );
-    m_Group->add( slider );
-    AddX( sw );
-
-    //==== Input ====//
-    Fl_Input* input = new Fl_Input( m_X, m_Y,  m_InputWidth, m_StdHeight );
-#ifdef NOREGEXP
-    input->type( FL_FLOAT_INPUT );
-#endif
-    input->box( FL_THIN_DOWN_BOX );
-    input->textsize( 12 );
-    input->when( FL_WHEN_ENTER_KEY | FL_WHEN_RELEASE );
-    m_Group->add( input );
-    AddX( m_InputWidth );
-
-    AddY( m_StdHeight );
-    NewLineX();
+    VspButton* button = nullptr;
+    VspSlider* slider = nullptr;
+    VspDragInput* input = nullptr;
+    AddSliderInputWidgets( label, &button, &slider, &input, used_w );
 
     slider_input.Init( m_Screen, slider, input, range, format, button, log_slider );
 
@@ -664,18 +643,64 @@ void GroupLayout::AddSlider( SliderInput& slider_input, const char* label, doubl
     }
 }
 
+void GroupLayout::AddSliderInputWidgets( const char* label, VspButton** button, VspSlider** slider, VspDragInput** input,
+                                         int used_w )
+{
+    assert( m_Group && m_Screen );
+
+    int init_used_w = m_X - m_Group->x();
+
+    //==== Parm Button ====//
+    *button = AddParmButton( label );
+
+    //==== Slider ====//
+    int sw = FitWidth( m_ButtonWidth + m_InputWidth + init_used_w + used_w, m_SliderWidth );
+    *slider = new VspSlider( m_X, m_Y, sw, m_StdHeight );
+    ( *slider )->type( FL_HOR_NICE_SLIDER );
+    ( *slider )->box( FL_THIN_DOWN_BOX );
+    ( *slider )->color( FL_BACKGROUND2_COLOR );
+    ( *slider )->selection_color( FL_SELECTION_COLOR );
+    m_Group->add( *slider );
+    AddX( sw );
+
+    //==== Input ====//
+    *input = new VspDragInput( m_X, m_Y,  m_InputWidth, m_StdHeight );
+#ifdef NOREGEXP
+    ( *input )->type( FL_FLOAT_INPUT );
+#endif
+    ( *input )->box( FL_THIN_DOWN_BOX );
+    ( *input )->textsize( 12 );
+    ( *input )->when( FL_WHEN_ENTER_KEY | FL_WHEN_RELEASE );
+    m_Group->add( *input );
+    AddX( m_InputWidth );
+
+    AddY( m_StdHeight );
+    NewLineX();
+}
+
 //==== Add Label ====//
 void GroupLayout::AddLabel( const char* label, int width, int bgcolor )
 {
-    AddLabelRaw( VSPTranslate( label ).c_str(), width, bgcolor );
+    AddLabelImpl( VSPTranslate( label ).c_str(), width, bgcolor, true );
 }
 
 // User-owned table labels must not be translated as fixed captions.
 void GroupLayout::AddLabelRaw( const char* label, int width, int bgcolor )
 {
+    AddLabelImpl( label, width, bgcolor, false );
+}
 
+void GroupLayout::AddLabelImpl( const char* label, int width, int bgcolor, bool math_label )
+{
     Fl_Button* button = new Fl_Button( m_X, m_Y, width, m_StdHeight );
-    button->copy_label( label );
+    if ( math_label )
+    {
+        SetMathLabel( button, label );
+    }
+    else
+    {
+        button->copy_label( label );
+    }
     button->box( FL_THIN_UP_BOX );
     button->labelfont( FL_HELVETICA_BOLD );
     button->labelsize( 12 );
@@ -702,7 +727,7 @@ void GroupLayout::AddButton( CheckButton& cbutton, const char* label, int used_w
     flbutton->labelsize( 12 );
     flbutton->labelcolor( FL_DARK_BLUE );
     flbutton->align( FL_ALIGN_NOWRAP );
-    flbutton->copy_label( VSPTranslate( label ).c_str() );
+    SetMathLabel( flbutton, VSPTranslate( label ).c_str() );
     m_Group->add( flbutton );
     DebugLabelSize( flbutton );
     AddX( bw );
@@ -726,7 +751,7 @@ void GroupLayout::AddButton( ToggleButton& tbutton, const char* label, int used_
     flbutton->align( Fl_Align( FL_ALIGN_LEFT | FL_ALIGN_INSIDE | FL_ALIGN_WRAP ) );
     flbutton->labelcolor( FL_DARK_BLUE );
     flbutton->align( FL_ALIGN_NOWRAP );
-    flbutton->copy_label( VSPTranslate( label ).c_str() );
+    SetMathLabel( flbutton, VSPTranslate( label ).c_str() );
     m_Group->add( flbutton );
     DebugLabelSize( flbutton );
     AddX( bw );
@@ -751,7 +776,7 @@ void GroupLayout::AddButton( CheckButtonBit& cbutton, const char* label, int val
     flbutton->align( Fl_Align( FL_ALIGN_LEFT | FL_ALIGN_INSIDE | FL_ALIGN_WRAP ) );
     flbutton->labelcolor( FL_DARK_BLUE );
     flbutton->align( FL_ALIGN_NOWRAP );
-    flbutton->copy_label( VSPTranslate( label ).c_str() );
+    SetMathLabel( flbutton, VSPTranslate( label ).c_str() );
     m_Group->add( flbutton );
     DebugLabelSize( flbutton );
     AddX( bw );
@@ -766,11 +791,16 @@ void GroupLayout::AddButton( CheckButtonBit& cbutton, const char* label, int val
 //==== Create & Init Gui TriggerButton  ====//
 void GroupLayout::AddButton( TriggerButton& tbutton, const char* label, int used_w )
 {
-    AddButtonRaw( tbutton, VSPTranslate( label ).c_str(), used_w );
+    AddButtonImpl( tbutton, VSPTranslate( label ).c_str(), used_w, true );
 }
 
 // User/model text is already formatted; do not interpret it as a UI caption.
 void GroupLayout::AddButtonRaw( TriggerButton& tbutton, const char* label, int used_w )
+{
+    AddButtonImpl( tbutton, label, used_w, false );
+}
+
+void GroupLayout::AddButtonImpl( TriggerButton& tbutton, const char* label, int used_w, bool math_label )
 {
     assert( m_Group && m_Screen );
 
@@ -781,7 +811,14 @@ void GroupLayout::AddButtonRaw( TriggerButton& tbutton, const char* label, int u
     flbutton->labelsize( 12 );
     flbutton->labelcolor( FL_DARK_BLUE );
     flbutton->align( FL_ALIGN_NOWRAP );
-    flbutton->copy_label( label );
+    if ( math_label )
+    {
+        SetMathLabel( flbutton, label );
+    }
+    else
+    {
+        flbutton->copy_label( label );
+    }
     m_Group->add( flbutton );
     DebugLabelSize( flbutton );
     AddX( bw );
@@ -800,7 +837,7 @@ void GroupLayout::AddButton( ParmButton& pbutton, const char* label )
     //==== Add Parm Button ====//
     int bw = FitWidth( 0, m_ButtonWidth );
     VspButton* flbutton = new VspButton( m_X, m_Y, bw, m_StdHeight, label );
-    flbutton->copy_label( VSPTranslate( label ).c_str() );
+    SetMathLabel( flbutton, VSPTranslate( label ).c_str() );
     flbutton->labelfont( FL_HELVETICA_BOLD );
     flbutton->labelsize( 12 );
     flbutton->labelcolor( FL_DARK_BLUE );
@@ -827,7 +864,7 @@ void GroupLayout::AddButton( RadioButton& rbutton, const char* label, int val )
     flbutton->labelsize( 12 );
     flbutton->labelcolor( FL_DARK_BLUE );
     flbutton->align( FL_ALIGN_NOWRAP );
-    flbutton->copy_label( VSPTranslate( label ).c_str() );
+    SetMathLabel( flbutton, VSPTranslate( label ).c_str() );
     m_Group->add( flbutton );
     DebugLabelSize( flbutton );
     AddX( bw );
@@ -842,11 +879,16 @@ void GroupLayout::AddButton( RadioButton& rbutton, const char* label, int val )
 //==== Create & Init Box Divider  ====//
 Fl_Box* GroupLayout::AddDividerBox( const string& text, int used_w, Fl_Color color )
 {
-    return AddDividerBoxRaw( VSPTranslate( text ), used_w, color );
+    return AddDividerBoxImpl( VSPTranslate( text ), used_w, color, true );
 }
 
 // Preserve user-defined group names while sharing the standard divider layout.
 Fl_Box* GroupLayout::AddDividerBoxRaw( const string& text, int used_w, Fl_Color color )
+{
+    return AddDividerBoxImpl( text, used_w, color, false );
+}
+
+Fl_Box* GroupLayout::AddDividerBoxImpl( const string& text, int used_w, Fl_Color color, bool math_label )
 {
     assert( m_Group && m_Screen );
 
@@ -873,7 +915,14 @@ Fl_Box* GroupLayout::AddDividerBoxRaw( const string& text, int used_w, Fl_Color 
         flbox->labelcolor( FL_BACKGROUND2_COLOR );
     }
     flbox->align( FL_ALIGN_NOWRAP );
-    flbox->copy_label( text.c_str() );
+    if ( math_label )
+    {
+        SetMathLabel( flbox, text.c_str() );
+    }
+    else
+    {
+        flbox->copy_label( text.c_str() );
+    }
     m_Group->add( flbox );
     DebugLabelSize( flbox );
     AddX( dw );
@@ -903,12 +952,51 @@ void GroupLayout::AddResizeBox( )
     NewLineX();
 }
 
-void GroupLayout::AddLegendEntry( const string& text, Fl_Color c )
+// Sample of a plotted line and its marker, on the plot's white.
+class LegendLineBox : public Fl_Box
+{
+public:
+    LegendLineBox( int x, int y, int w, int h, Fl_Color c, bool show_line, int linestyle, int marker ) : Fl_Box( x, y, w, h )
+    {
+        m_LineColor = c;
+        m_ShowLine = show_line;
+        m_LineStyle = linestyle;
+        m_Marker = marker;
+    }
+
+    void draw()
+    {
+        fl_color( FL_WHITE );
+        fl_rectf( x(), y(), w(), h() );
+
+        int cy = y() + h() / 2;
+        if ( m_ShowLine )
+        {
+            fl_color( m_LineColor );
+            fl_line_style( m_LineStyle, 2 );
+            fl_line( x() + 4, cy, x() + w() - 5, cy );
+            fl_line_style( 0 );
+        }
+        if ( m_Marker != CA_NO_POINT )
+        {
+            DrawPlotMarker( m_Marker, x() + w() / 2, cy, 6, m_LineColor );
+            fl_line_style( 0 );
+        }
+    }
+
+protected:
+    Fl_Color m_LineColor;
+    bool m_ShowLine;
+    int m_LineStyle;
+    int m_Marker;
+};
+
+void GroupLayout::AddLegendEntry( const string& text, Fl_Color c, bool show_line, int linestyle, int marker )
 {
     assert( m_Group && m_Screen );
 
     Fl_Button* button = new Fl_Button( m_X, m_Y, m_ButtonWidth, m_StdHeight );
-    button->copy_label( VSPTranslate( text ).c_str() );
+    SetMathLabel( button, VSPTranslate( text ).c_str() );
     button->box( FL_THIN_UP_BOX );
     button->labelfont( FL_HELVETICA_BOLD );
     button->labelsize( 12 );
@@ -920,9 +1008,7 @@ void GroupLayout::AddLegendEntry( const string& text, Fl_Color c )
 
     int dw = FitWidth( m_ButtonWidth, m_ButtonWidth );
 
-    Fl_Box* flbox = new Fl_Box( m_X, m_Y, dw, m_StdHeight );
-    flbox->box( FL_FLAT_BOX );
-    flbox->color( c );
+    Fl_Box* flbox = new LegendLineBox( m_X, m_Y, dw, m_StdHeight, c, show_line, linestyle, marker );
     m_Group->add( flbox );
     m_Group->resizable( flbox );
 
@@ -933,7 +1019,7 @@ void GroupLayout::AddLegendEntry( const string& text, Fl_Color c )
 }
 
 //==== Create Cartesian Canvas ====//
-Vsp_Canvas* GroupLayout::AddCanvas( int w, int h, double xmin, double xmax, double ymin, double ymax, const char *label, const char *xlabel, const char *ylabel )
+Vsp_Canvas* GroupLayout::AddCanvas( int w, int h, double xmin, double xmax, double ymin, double ymax, const char *label, const char *xlabel, const char *ylabel, Vsp_Canvas* canvas )
 {
     assert( m_Group && m_Screen );
 
@@ -941,7 +1027,14 @@ Vsp_Canvas* GroupLayout::AddCanvas( int w, int h, double xmin, double xmax, doub
     int wyaxis = 60;
     int margin = 10;
 
-    Vsp_Canvas* canvas = new Vsp_Canvas( m_X + wyaxis, m_Y, w - wyaxis, h - hxaxis, nullptr );
+    if ( canvas )
+    {
+        canvas->resize( m_X + wyaxis, m_Y, w - wyaxis, h - hxaxis );
+    }
+    else
+    {
+        canvas = new Vsp_Canvas( m_X + wyaxis, m_Y, w - wyaxis, h - hxaxis, nullptr );
+    }
     canvas->copy_label( VSPTranslate( label ).c_str() );
     Vsp_Canvas::current(canvas);
     canvas->box( FL_DOWN_BOX );
@@ -967,7 +1060,11 @@ Vsp_Canvas* GroupLayout::AddCanvas( int w, int h, double xmin, double xmax, doub
     xaxis->axis_align( CA_BOTTOM );
     m_Group->add( xaxis );
 
-    Ca_Y_Axis* yaxis = new Ca_Y_Axis( m_X, m_Y - margin, wyaxis, h + margin, nullptr );
+    // The y axes reach half a tick label below the plot, room for the lowest y label, and stop short of the
+    // x axis, since each axis erases its own area before it draws.
+    int hyaxis = h - hxaxis + margin + xaxis->label_size() / 2 + 1;
+
+    Ca_Y_Axis* yaxis = new Ca_Y_Axis( m_X, m_Y - margin, wyaxis, hyaxis, nullptr );
     yaxis->copy_label( VSPTranslate( ylabel ).c_str() );
     canvas->current_y(yaxis);    // this is needed to ensure that the axis gets associated with the right canvas
     yaxis->labelsize( 14 );
@@ -985,7 +1082,7 @@ Vsp_Canvas* GroupLayout::AddCanvas( int w, int h, double xmin, double xmax, doub
     yaxis->axis_align( CA_LEFT );
     m_Group->add( yaxis );      // this is needed for correct resize behavior
 
-    Ca_Y_Axis* y2axis = new Ca_Y_Axis( m_X + w - wyaxis, m_Y - margin, wyaxis, h + margin, nullptr );
+    Ca_Y_Axis* y2axis = new Ca_Y_Axis( m_X + w - wyaxis, m_Y - margin, wyaxis, hyaxis, nullptr );
     y2axis->copy_label( VSPTranslate( ylabel ).c_str() );
     y2axis->labelsize( 14 );
     y2axis->align( Fl_Align( FL_ALIGN_TOP ) );
@@ -1013,7 +1110,7 @@ Vsp_Canvas* GroupLayout::AddCanvas( int w, int h, double xmin, double xmax, doub
 }
 
 //==== Create Cartesian Point Line ====//
-void AddPointLine( const vector <double> & xdata, const vector <double> & ydata, int linewidth, Fl_Color color, int pointsize, int pointstyle )
+void AddPointLine( const vector <double> & xdata, const vector <double> & ydata, int linewidth, Fl_Color color, int pointsize, int pointstyle, int linestyle )
 {
     int n = xdata.size();
     
@@ -1023,22 +1120,23 @@ void AddPointLine( const vector <double> & xdata, const vector <double> & ydata,
         return;
     }
 
-    Ca_LinePoint* LP = 0;
+    // One polyline, so a dash runs on across the points.
+    Ca_PolyLine* LP = 0;
     for( int i=0; i<n; i++ )
     {
-        LP = new Ca_LinePoint( LP, xdata[i], ydata[i], linewidth, color, pointstyle|CA_BORDER, 0.0 );
+        LP = new Ca_PolyLine( LP, xdata[i], ydata[i], linestyle, linewidth, color, pointstyle, 0.0 );
     }
     // Second pass to plot symbols on top of line.
     for( int i=0; i<n; i++ )
     {
-        new Ca_Point( xdata[i], ydata[i], color, pointstyle|CA_BORDER, pointsize );
+        new Ca_Point( xdata[i], ydata[i], color, pointstyle, pointsize );
     }
 }
 
 //==== Create Cartesian Point ====//
 void AddPoint( const double & x, const double & y, Fl_Color color, int pointsize, int pointstyle )
 {
-    new Ca_Point( x, y, color, pointstyle|CA_BORDER, pointsize );
+    new Ca_Point( x, y, color, pointstyle, pointsize );
 }
 
 //==== Create Cartesian Point ====//
@@ -1048,7 +1146,36 @@ void AddPoint( const vector < double > & x, const vector < double > & y, Fl_Colo
 
     for( int i=0; i<n; i++ )
     {
-        new Ca_Point( x[i], y[i], color, pointstyle|CA_BORDER, pointsize );
+        new Ca_Point( x[i], y[i], color, pointstyle, pointsize );
+    }
+}
+
+//==== Markers ====//
+void DrawPlotMarker( int marker, int x, int y, int size, Fl_Color color )
+{
+    int r = size / 2 + 1;
+    fl_color( color );
+    fl_line_style( FL_SOLID, 1 );
+    switch ( marker )
+    {
+        case CA_ROUND:
+            fl_pie( x - r, y - r, 2 * r + 1, 2 * r + 1, 0, 360 );
+            break;
+        case CA_SQUARE:
+            fl_rectf( x - r, y - r, 2 * r + 1, 2 * r + 1 );
+            break;
+        case CA_UP_TRIANGLE:
+            fl_polygon( x - r, y + r, x + r, y + r, x, y - r );
+            break;
+        case CA_DOWN_TRIANGLE:
+            fl_polygon( x - r, y - r, x + r, y - r, x, y + r );
+            break;
+        case CA_DIAMOND:
+            fl_polygon( x - r, y, x, y - r, x + r, y, x, y + r );
+            break;
+        default:
+            fl_point( x, y );
+            break;
     }
 }
 
@@ -1058,9 +1185,10 @@ void GroupLayout::AddInput( StringInput& string_input, const char* label, int us
     assert( m_Group && m_Screen );
 
     //==== Button ====//
+    VspButton* button = nullptr;
     if ( m_ButtonWidth > 0 )
     {
-        AddParmButton( label );
+        button = AddParmButton( label );
     }
 
     //==== Add Text Input ====//
@@ -1078,7 +1206,7 @@ void GroupLayout::AddInput( StringInput& string_input, const char* label, int us
     AddY( m_StdHeight * nline );
     NewLineX();
 
-    string_input.Init( m_Screen, input );
+    string_input.Init( m_Screen, input, button );
 }
 
 //==== Create & Init Text Output without label ====//
@@ -1164,7 +1292,7 @@ void GroupLayout::AddOutput( Output& output, const char* label, const char* form
 }
 
 //==== Create & Init Float Input  ====//
-void GroupLayout::AddInput( Input& input, const char* label, const char* format, int used_w )
+void GroupLayout::AddInput( Input& input, const char* label, const char* format, int used_w, double range )
 {
     assert( m_Group && m_Screen );
 
@@ -1178,7 +1306,7 @@ void GroupLayout::AddInput( Input& input, const char* label, const char* format,
 
     //==== Add Text Input ====//
     int iw = FitWidth( m_ButtonWidth + used_w, m_InputWidth );
-    Fl_Input* flinput = new Fl_Input( m_X, m_Y, iw, m_StdHeight );
+    VspDragInput* flinput = new VspDragInput( m_X, m_Y, iw, m_StdHeight );
 #ifdef NOREGEXP
     flinput->type( FL_FLOAT_INPUT );
 #endif
@@ -1191,7 +1319,7 @@ void GroupLayout::AddInput( Input& input, const char* label, const char* format,
     AddY( m_StdHeight );
     NewLineX();
 
-    input.Init( m_Screen, flinput, format, button );
+    input.Init( m_Screen, flinput, format, button, range );
 
     if( strcmp( label, "AUTO_UPDATE" ) == 0 || strcmp( label, "" ) == 0 )
     {
@@ -1199,7 +1327,8 @@ void GroupLayout::AddInput( Input& input, const char* label, const char* format,
     }
 }
 
-void GroupLayout::AddInputEvenSpacedVector(Input& start_input, Input& end_input, Input& npts_input,const char * label,const char * format)
+void GroupLayout::AddInputEvenSpacedVector(Input& start_input, Input& end_input, Input& npts_input,const char * label,const char * format,
+                                           double range )
 {
     assert( m_Group && m_Screen );
 
@@ -1223,11 +1352,11 @@ void GroupLayout::AddInputEvenSpacedVector(Input& start_input, Input& end_input,
     string left_button_label;
     left_button_label = string(label) + " Start";
     SetInputWidth(tInputWidth);
-    AddInput( start_input, left_button_label.c_str(), format );
+    AddInput( start_input, left_button_label.c_str(), format, 0, range );
 
     SetButtonWidth( tButtonWidth );
-    AddInput( end_input, "End", format );
-    AddInput( npts_input, "Npts", "%3.0f" );    // this is an integer input
+    AddInput( end_input, "End", format, 0, range );
+    AddInput( npts_input, "Npts", "%3.0f", 0, 10.0 );    // this is an integer input
 
     // reset object settings
     SetButtonWidth( tButtonWidthOrig );
@@ -1390,7 +1519,7 @@ void GroupLayout::AddChoice( Choice & choice, const char* label, int used_w )
         button->labelsize( 12 );
         button->labelcolor( FL_BLACK );
         button->align( FL_ALIGN_NOWRAP );
-        button->copy_label( VSPTranslate( label ).c_str() );
+        SetMathLabel( button, VSPTranslate( label ).c_str() );
         m_Group->add( button );
         DebugLabelSize( button );
         AddX( m_ChoiceButtonWidth );
@@ -1658,7 +1787,7 @@ void GroupLayout::AddSkinControl( SkinControl & skin_control, const char* label,
     AddX( m_RangeButtonWidth );
 
     //==== Left Input ====//
-    Fl_Input* inputL = new Fl_Input( m_X, m_Y,  m_InputWidth, m_StdHeight );
+    VspDragInput* inputL = new VspDragInput( m_X, m_Y,  m_InputWidth, m_StdHeight );
 #ifdef NOREGEXP
     inputL->type( FL_FLOAT_INPUT );
 #endif
@@ -1717,7 +1846,7 @@ void GroupLayout::AddSkinControl( SkinControl & skin_control, const char* label,
     AddX( m_RangeButtonWidth );
 
     //==== Right Input ====//
-    Fl_Input* inputR = new Fl_Input( m_X, m_Y,  m_InputWidth, m_StdHeight );
+    VspDragInput* inputR = new VspDragInput( m_X, m_Y,  m_InputWidth, m_StdHeight );
 #ifdef NOREGEXP
     inputR->type( FL_FLOAT_INPUT );
 #endif
@@ -1837,7 +1966,7 @@ void GroupLayout::AddGeomPicker( GeomPicker & geom_picker, int used_w, string te
             text = string( "Geom" );
         }
         Fl_Button* button = new Fl_Button( m_X, m_Y, m_ChoiceButtonWidth, m_StdHeight );
-        button->copy_label( VSPTranslate( text ).c_str() );
+        SetMathLabel( button, VSPTranslate( text ).c_str() );
         button->box( FL_THIN_UP_BOX );
         button->labelfont( FL_HELVETICA_BOLD );
         button->labelsize( 12 );
@@ -1907,7 +2036,10 @@ void GroupLayout::AddPCurveEditor( PCurveEditor& curve_editor )
 
     AddY( 25 );
 
-    canvas = AddCanvas( canvas_w, m_CanvasHeight, 0, 1, 0, 1, "", "X", "Y" );
+    canvas = AddCanvas( canvas_w, m_CanvasHeight, 0, 1, 0, 1, "", "X", "Y", new ResultsPlotCanvas( 0, 0, 10, 10 ) );
+
+    // The curve's name runs right from the left edge, so a long one stays in the window.
+    canvas->m_Ymain->align( Fl_Align( FL_ALIGN_TOP_LEFT ) );
 
     split_label = "r/R Split";
 
@@ -2010,7 +2142,7 @@ VspBrowser* GroupLayout::AddVspBrowser( int height )
 }
 
 //==== Add Column Resize Browser ====//
-ColResizeBrowser* GroupLayout::AddColResizeBrowser( int* width_array_ptr, size_t num_col, int height )
+ColResizeBrowser* GroupLayout::AddColResizeBrowser( int* width_array_ptr, size_t num_col, int height, ColResizeBrowser* browser )
 {
     assert( m_Group && m_Screen && width_array_ptr );
 
@@ -2037,7 +2169,15 @@ ColResizeBrowser* GroupLayout::AddColResizeBrowser( int* width_array_ptr, size_t
         printf( "\n" );
     }
 
-    ColResizeBrowser* browser = new ColResizeBrowser( m_X, m_Y, m_W, height );
+    // A caller's browser, such as a ColCheckBrowser, is placed here.
+    if ( browser )
+    {
+        browser->resize( m_X, m_Y, m_W, height );
+    }
+    else
+    {
+        browser = new ColResizeBrowser( m_X, m_Y, m_W, height );
+    }
     browser->type( FL_HOLD_BROWSER );
     browser->textsize( 12 );
     browser->labelfont( 13 );
@@ -2252,34 +2392,52 @@ Fl_Color_Chooser* GroupLayout::AddFlColorChooser(int height)
     return color_chooser;
 }
 
-// nhue prime is good
-Fl_Color ColorWheel( int i, int nunique, int nhue )
+// Color of plot series i, from the shared sequence.
+Fl_Color SeriesColor( int i )
 {
-    // Golden ratio.
-    // double phi = ( 1.0 + sqrt( 5.0 ) ) / 2.0;
+    vec3d c = DrawObj::SequenceColor( i );
+    return fl_rgb_color( ( uchar ) std::lround( c.x() * 255 ), ( uchar ) std::lround( c.y() * 255 ), ( uchar ) std::lround( c.z() * 255 ) );
+}
 
-    double h, s, v, r, g, b;
+int LineDash( int k )
+{
+    static const int dashes[] = { FL_SOLID, FL_DASH, FL_DOT, FL_DASHDOT, FL_DASHDOTDOT };
+    return dashes[ k % 5 ];
+}
 
-    int npass = ( nunique / nhue ) + 1; // floor implied by integer division.
+int SeriesLineStyle( int i )
+{
+    return LineDash( i / DrawObj::NUM_SEQUENCE_COLORS );
+}
 
-    int hbase = i % nhue;
+void SourceSeriesStyle( int iseries, int isrc, int nsrc, Fl_Color & color, int & linestyle, int & marker )
+{
+    int k = ( iseries / DrawObj::NUM_SEQUENCE_COLORS ) * nsrc + isrc;
+    color = SeriesColor( iseries );
+    linestyle = LineDash( k );
+    marker = SeriesMarker( k + k / 5 );
+}
 
-    // h is [0,6)
-    h = ( hbase +  (i - hbase) * 1.0 / (nhue * npass) ) * 6.0 / nhue;
+void SeriesStyle( int iseries, int nseries, int isrc, int nsrc, Fl_Color & color, int & linestyle, int & marker )
+{
+    if ( nseries > 1 && nsrc > 1 )
+    {
+        SourceSeriesStyle( iseries, isrc, nsrc, color, linestyle, marker );
+        return;
+    }
 
-    // Uniformly distributed pseudo-random.
-    // h = ( i * phi - floor( i * phi ) ) * 6.0;
-    // s and v are [0,1]
-    s = 0.7;
-    v = 0.95;
-
-    Fl_Color_Chooser::hsv2rgb( h, s, v, r, g, b );
-    Fl_Color c = fl_rgb_color( r * 255, g * 255, b * 255 );
-    return c;
+    int i = iseries;
+    if ( nsrc > 1 )
+    {
+        i = isrc;
+    }
+    color = SeriesColor( i );
+    linestyle = SeriesLineStyle( i );
+    marker = SeriesMarker( i );
 }
 
 // Rotate through Cartesian symbol styles.
-int StyleWheel( int i )
+int SeriesMarker( int i )
 {
     // There are 5 true styles, but the 0th style is no-symbol at all.
     int nstyle = 5;
