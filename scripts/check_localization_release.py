@@ -55,6 +55,16 @@ def check_archive_models(archive):
     check_model_bytes(files)
 
 
+def check_stock_356_resources(root):
+    """3.56 keeps the official vsp target; older families retain their resource contract."""
+    cmake = (root / "src/vsp/CMakeLists.txt").read_bytes()
+    blob = b"blob " + str(len(cmake)).encode("ascii") + b"\0" + cmake
+    if hashlib.sha1(blob).hexdigest() != "1cad6c9de584d302eb6c23a0240ba879c61e20d2":
+        raise SystemExit("3.56 原版窗口资源校验失败：src/vsp/CMakeLists.txt")
+    if (root / "src/vsp/vsp.rc.in").exists():
+        raise SystemExit("3.56 原版窗口资源校验失败：不应包含下游 vsp.rc.in")
+
+
 def read_version() -> str:
     text = VERSION_FILE.read_text(encoding="utf-8")
     values = {}
@@ -141,7 +151,10 @@ def main() -> None:
         "vspIcon.ico",
         "vspIcon.png",
     ]
-    windows_resource_required = args.packaging_target != "ubuntu-24.04-amd64"
+    stock_356_resources = version == "3.56.0"
+    windows_resource_required = not stock_356_resources and args.packaging_target != "ubuntu-24.04-amd64"
+    if stock_356_resources:
+        check_stock_356_resources(ROOT)
     if windows_resource_required:
         required.append("src/vsp/vsp.rc.in")
     missing = [path for path in required if not (ROOT / path).is_file()]
