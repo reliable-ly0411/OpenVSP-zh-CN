@@ -15,6 +15,7 @@ import tempfile
 from urllib.parse import quote
 import zipfile
 
+from native_356_contract import SOURCE_SHA as STOCK_SOURCE_SHA, validate_report_policy
 from backfill_verify import digest
 from check_localization_release import check_archive_models
 from native_functional import validate_functional_summary
@@ -40,7 +41,9 @@ def validate_report(report, package, source_sha, tag, run_id, workflow_sha):
     if set(report.get('checks', [])) != REQUIRED_CHECKS:
         raise ValueError('Required native checks are missing or unknown')
     validate_functional_summary(report.get('functional_smoke'))
-    if report.get('requirements_install', {}).get('numpy') != '1.26.4':
+    if source_sha == STOCK_SOURCE_SHA:
+        validate_report_policy(report)
+    elif report.get('requirements_install', {}).get('numpy') != '1.26.4':
         raise ValueError('Fresh runtime NumPy ABI was not verified')
     if not package.is_file() or package.stat().st_size != report.get('bytes') or digest(package) != report.get('sha256'):
         raise ValueError('Package bytes differ from native verification report')
@@ -166,6 +169,21 @@ def release_body(tag, source_sha, repository, linux_gui_reviewed=False):
                           '不把二者视为相同二进制。')
     else:
         mac_difference = 'macOS 下载名沿用对应官方版本的平台拼写。'
+    if version == '3.56.0':
+        changes = [
+            '以官方 OpenVSP_3.56.0 标签为基线，整合 rc.40 的界面翻译与显示修复。',
+            '保留官方 Windows 资源配置和 Python requirements，不将旧版 NumPy 1.26.4 限制带入本版。',
+            '保留全部上游示例和五个来源明确的 CC0 整机案例，不再分发三份许可版本未核实的社区模型。',
+        ]
+    python_note = ('- Linux Python 3.12，Windows/macOS Python 3.11。按随包官方 requirements 在独立环境安装；'
+                   '原生构建和全新安装后的实际 NumPy 版本均记录在验收证据中。\n'
+                   if version == '3.56.0' else
+                   '- Linux Python 3.12，Windows/macOS Python 3.11；NumPy 1.26.4，依赖约束 <2。使用 Python API 前按随包 requirements 配置独立环境。\n')
+    model_note = ('- 随包仅包含五个有 CC0 来源记录的补充整机案例，官方示例保持原样。\n'
+                  '- 两项含 XML 实体的特殊模型名称仍保留上游行为，本轮未计入名称往返通过范围。\n'
+                  '- macOS 两种架构均使用 LLVM16 原生构建；与官方 ARM64 的 LLVM18 工具链不同。\n\n'
+                  if version == '3.56.0' else
+                  '- 八个整机示例全部保留。其中三个社区模型的来源标注为 CC BY-SA，具体许可版本尚未查明；再分发或商用前须另行核对，不能据本说明推断已补齐授权。\n\n')
     rows = '\n'.join(f'| {p["platform"]} | `{asset_name(version, p["platform"])}` |' for p in platforms_for(version))
     return (
         f'OpenVSP {version} 非官方简体中文{release_kind}，汉化修订 `{tag}`。'
@@ -183,10 +201,10 @@ def release_body(tag, source_sha, repository, linux_gui_reviewed=False):
         + mac_difference + '\n\n'
         '## 安装、兼容性与限制\n\n'
         '- 校验后完整解压，保留运行资源目录。Linux 需要中文字体；3.51.x 使用随包 `vsp-zh-CN` 启动器。\n'
-        '- Linux Python 3.12，Windows/macOS Python 3.11；NumPy 1.26.4，依赖约束 `<2`。使用 Python API 前按随包 requirements 配置独立环境。\n'
-        '- macOS 使用本地 ad-hoc 签名，尚未公证。平台名描述实际构建目标，不额外宣称未测试的旧系统兼容性。\n'
-        '- 八个整机示例全部保留。其中三个社区模型的来源标注为 CC BY-SA，具体许可版本尚未查明；再分发或商用前须另行核对，不能据本说明推断已补齐授权。\n\n'
-        '## 验证范围\n\n' + gui + '\n\n'
+        + python_note
+        + '- macOS 使用本地 ad-hoc 签名，尚未公证。平台名描述实际构建目标，不额外宣称未测试的旧系统兼容性。\n'
+        + model_note
+        + '## 验证范围\n\n' + gui + '\n\n'
         f'[使用说明与技术验证]({source_url}/README_zh-CN.md)。'
         + (f'[第三方内容与社区模型来源]({source_url}/THIRD_PARTY_NOTICES.md)。' if revision >= 2 else
            f'[社区模型来源记录]({source_url}/examples/Complete_Aircraft/SOURCES_AND_LICENSES.md)。')

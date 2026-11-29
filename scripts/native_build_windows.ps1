@@ -13,8 +13,20 @@ try {
     python -m venv O:\venv
     if ($LASTEXITCODE -ne 0) { throw 'Build venv creation failed' }
     $env:PATH = "O:\venv\Scripts;$env:PATH"
-    python -m pip install 'cmake==3.31.6' 'numpy==1.26.4' 'setuptools<76' wheel 'pefile==2024.8.26'
+    $numpySpec = 'numpy==1.26.4'
+    if ($env:OPENVSP_NATIVE_SOURCE_PROFILE) {
+        if (Test-Path Env:OPENVSP_QA_PARITY_PROFILE) { throw 'Native and legacy QA profiles are mutually exclusive' }
+        python -X utf8 O:\tooling\scripts\native_356_contract.py O:\source
+        if ($LASTEXITCODE -ne 0) { throw 'Native source/platform contract failed' }
+        if ((git rev-parse HEAD) -ne $env:BACKFILL_SHA) { throw 'Wrong sealed product source' }
+        $numpySpec = 'numpy'
+    }
+    python -m pip install 'cmake==3.31.6' $numpySpec 'setuptools<76' wheel 'pefile==2024.8.26'
     if ($LASTEXITCODE -ne 0) { throw 'Build Python dependencies failed' }
+    if ($env:OPENVSP_NATIVE_SOURCE_PROFILE) {
+        $env:OPENVSP_QA_NUMPY_BUILD_VERSION = (python -c 'import numpy; print(numpy.__version__)')
+        if ($LASTEXITCODE -ne 0) { throw 'Build NumPy version query failed' }
+    }
     python -c 'import os,sys; assert ".".join(map(str,sys.version_info[:2])) == os.environ["BACKFILL_PYTHON"]'
     if ($LASTEXITCODE -ne 0) { throw 'Wrong Python ABI selected' }
     cmake -S scripts/localization_tests -B O:\localization-tests
@@ -29,8 +41,12 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Dependency build failed' }
     cmake -S src -B build -A x64 -DCMAKE_BUILD_TYPE=Release -DVSP_CPACK_GEN=ZIP -DVSP_NO_PYDOC=ON `
         -DPANDOC_EXECUTABLE=O:/unavailable/pandoc -DVSP_LIBRARY_PATH=O:/source/buildlibs `
-        -DPython3_EXECUTABLE=O:/venv/Scripts/python.exe -DPYTHON_EXECUTABLE=O:/venv/Scripts/python.exe
+        -DPython3_EXECUTABLE=O:/venv/Scripts/python.exe -DPYTHON_EXECUTABLE=O:/venv/Scripts/python.exe 2>&1 | Tee-Object -FilePath O:\source-configure.log
     if ($LASTEXITCODE -ne 0) { throw 'OpenVSP configure failed' }
+    if ($env:OPENVSP_NATIVE_SOURCE_PROFILE) {
+        $expectedNumpy = "--   Numpy version: $env:OPENVSP_QA_NUMPY_BUILD_VERSION"
+        if (-not (Get-Content O:\source-configure.log).Contains($expectedNumpy)) { throw 'CMake used a different NumPy build ABI' }
+    }
     cmake --build build --target package --config Release --parallel 2
     if ($LASTEXITCODE -ne 0) { throw 'OpenVSP package build failed' }
     git diff --quiet --exit-code

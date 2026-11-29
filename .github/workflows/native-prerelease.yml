@@ -84,6 +84,7 @@ jobs:
     timeout-minutes: 240
     env:
       NATIVE_RELEASE: 'true'
+      OPENVSP_NATIVE_SOURCE_PROFILE: ${{ matrix.version == '3.56.0' && 'official-3.56.0-rc41' || '' }}
       BACKFILL_VERSION: ${{ matrix.version }}
       BACKFILL_TAG: ${{ matrix.tag }}
       BACKFILL_SHA: ${{ matrix.sha }}

@@ -13,6 +13,7 @@ import tempfile
 import xml.etree.ElementTree as ET
 import zipfile
 
+from native_356_contract import environment_requested, policy_record, preserve_static_openmp_notices
 from check_source_worktree import require_clean_source
 from backfill_package import verify as verify_package
 from backfill_verify import (EXECUTABLES, audit_native, bundle_mac, cli_help, digest,
@@ -405,7 +406,10 @@ def main():
     native_platform, arch = os.environ['BACKFILL_PLATFORM'], os.environ['BACKFILL_ARCH']
     expected_python = os.environ['BACKFILL_PYTHON']
     profile = os.environ.get('OPENVSP_QA_PARITY_PROFILE')
-    parity = ubuntu_parity_requested(profile, source_sha, version, native_platform, arch, platform.machine(),
+    stock_native = environment_requested(source)
+    if stock_native and profile is not None:
+        raise ValueError('Legacy QA and new native source profiles are mutually exclusive')
+    parity = stock_native or ubuntu_parity_requested(profile, source_sha, version, native_platform, arch, platform.machine(),
                                      platform.freedesktop_os_release() if profile is not None else {})
     official = (source / 'src/python_api/packages/requirements.txt').read_bytes() if parity else None
     if parity:
@@ -428,6 +432,8 @@ def main():
         # Keep it inside the module so pip's wheel relocation remains self-contained.
         module = root / 'python/openvsp/openvsp'
         _, notices = bundle_mac(root, destination=module / 'lib')
+        if stock_native and arch == 'x86_64':
+            preserve_static_openmp_notices(root, run('brew', '--prefix', 'libomp').strip(), notices)
         if (root / 'third-party-licenses').exists():
             shutil.copytree(root / 'third-party-licenses', module / 'third-party-licenses', dirs_exist_ok=True)
         shutil.copyfile(root / 'third-party-dependencies.json', module / 'third-party-dependencies.json')
@@ -492,6 +498,8 @@ def main():
                   source_worktree_clean=worktree_clean,
                   gui_review='pending visual review; screenshots alone do not establish acceptance',
                   macos_signing='ad-hoc only; not Developer ID signed or notarized' if mac else None)
+    if stock_native:
+        report['source_policy'] = policy_record()
     if parity:
         runtime_numpy = installed['numpy']
         if not re.fullmatch(r'[0-9][0-9A-Za-z.+!-]*', runtime_numpy):

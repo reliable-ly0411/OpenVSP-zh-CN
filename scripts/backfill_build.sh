@@ -29,7 +29,12 @@ else
 fi
 source "$ROOT/venv/bin/activate"
 numpy_spec=numpy==1.26.4
-if [[ -v OPENVSP_QA_PARITY_PROFILE ]]; then
+if [[ -n ${OPENVSP_NATIVE_SOURCE_PROFILE:-} ]]; then
+  test ! -v OPENVSP_QA_PARITY_PROFILE
+  python "$TOOLS/native_356_contract.py" "$SOURCE"
+  test "$(git rev-parse HEAD)" = "$BACKFILL_SHA"
+  numpy_spec=numpy
+elif [[ -v OPENVSP_QA_PARITY_PROFILE ]]; then
   test "$OPENVSP_QA_PARITY_PROFILE" = ubuntu-24.04-amd64-upstream-3.56.0
   test "$BACKFILL_PLATFORM" = Ubuntu-24.04_amd64
   test "$BACKFILL_ARCH" = x86_64
@@ -43,7 +48,7 @@ if [[ -v OPENVSP_QA_PARITY_PROFILE ]]; then
   numpy_spec=numpy
 fi
 python -m pip install 'cmake==3.31.6' "$numpy_spec" 'setuptools<76' wheel
-if [[ -v OPENVSP_QA_PARITY_PROFILE ]]; then
+if [[ -v OPENVSP_QA_PARITY_PROFILE || -n ${OPENVSP_NATIVE_SOURCE_PROFILE:-} ]]; then
   export OPENVSP_QA_NUMPY_BUILD_VERSION="$(python -c 'import numpy; print(numpy.__version__)')"
   printf 'OpenVSP parity build NumPy: %s\n' "$OPENVSP_QA_NUMPY_BUILD_VERSION"
 fi
@@ -56,6 +61,10 @@ args=()
 if [[ $(uname) == Darwin ]]; then
   libargs+=("-DCMAKE_OSX_ARCHITECTURES=$BACKFILL_ARCH")
   args+=("-DCMAKE_OSX_ARCHITECTURES=$BACKFILL_ARCH" "-DOpenMP_ROOT=$(brew --prefix libomp)" -DCMAKE_INSTALL_RPATH_USE_LINK_PATH=ON)
+  if [[ -n ${OPENVSP_NATIVE_SOURCE_PROFILE:-} && "$BACKFILL_ARCH" == x86_64 ]]; then
+    # Match the official 3.56 Intel workaround: avoid LLVM16's accidental dylib.
+    args+=("-DOpenMP_omp_LIBRARY=$(brew --prefix libomp)/lib/libomp.a")
+  fi
   export LDFLAGS='-Wl,-headerpad_max_install_names'
   if grep -q 'CMAKE_ARGS' Libraries/cmake/External_LibXml2.cmake; then
     export CMAKE_TOOLCHAIN_FILE="$TOOLS/backfill_libxml_toolchain.cmake"
@@ -87,7 +96,7 @@ configure_source() {
   "-DVSP_LIBRARY_PATH=$SOURCE/buildlibs" "-DPython3_EXECUTABLE=$(command -v python)" \
   "-DPYTHON_EXECUTABLE=$(command -v python)" "${args[@]}"
 }
-if [[ -v OPENVSP_QA_PARITY_PROFILE ]]; then
+if [[ -v OPENVSP_QA_PARITY_PROFILE || -n ${OPENVSP_NATIVE_SOURCE_PROFILE:-} ]]; then
   configure_source | tee "$ROOT/rc18-source-configure.log"
   grep -Fx -- "--   Numpy version: $OPENVSP_QA_NUMPY_BUILD_VERSION" "$ROOT/rc18-source-configure.log"
 else
