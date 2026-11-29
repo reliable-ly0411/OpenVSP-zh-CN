@@ -1,7 +1,8 @@
 cmake_minimum_required(VERSION 3.24)
 project(UnicodePathRegression LANGUAGES CXX)
+set(UNICODE_SOURCE_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../.." CACHE PATH "Exact product source for UTF-8 probes")
 add_executable(unicode_path_probe probe.cpp)
-target_include_directories(unicode_path_probe PRIVATE ../../src/util)
+target_include_directories(unicode_path_probe PRIVATE "${UNICODE_SOURCE_ROOT}/src/util")
 target_compile_features(unicode_path_probe PRIVATE cxx_std_17)
 if(MSVC)
   target_compile_options(unicode_path_probe PRIVATE /utf-8)
@@ -9,16 +10,16 @@ endif()
 
 # Compile the actual source functions, not a hand-written approximation. The
 # immutable baseline is needed only for this read-only causal comparison.
-set(PATTERN_BASELINE 1d6b0b6078716db5854ff04a92610aa58956a0c6)
+set(PATTERN_BASELINE 1d6b0b6078716db5854ff04a92610aa58956a0c6 CACHE STRING "Pinned official baseline for the actual source comparison")
 execute_process(COMMAND git show "${PATTERN_BASELINE}:src/util/FileUtil.cpp"
-  WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/../.."
+  WORKING_DIRECTORY "${UNICODE_SOURCE_ROOT}"
   OUTPUT_VARIABLE BASELINE_FILEUTIL RESULT_VARIABLE BASELINE_STATUS)
 if(NOT BASELINE_STATUS EQUAL 0)
   message(FATAL_ERROR "Pinned FileUtil baseline is unavailable; fetch its history")
 endif()
-file(READ "${CMAKE_CURRENT_SOURCE_DIR}/../../src/util/FileUtil.cpp" PATCHED_FILEUTIL)
+file(READ "${UNICODE_SOURCE_ROOT}/src/util/FileUtil.cpp" PATCHED_FILEUTIL)
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
-  "${CMAKE_CURRENT_SOURCE_DIR}/../../src/util/FileUtil.cpp")
+  "${UNICODE_SOURCE_ROOT}/src/util/FileUtil.cpp")
 set(PATTERN_SOURCE "#include \"FileUtil.h\"\n#include <algorithm>\n#include <regex>\n")
 foreach(VARIANT IN ITEMS BASELINE PATCHED)
   set(SOURCE "${${VARIANT}_FILEUTIL}")
@@ -42,7 +43,7 @@ foreach(VARIANT IN ITEMS BASELINE PATCHED)
 endforeach()
 file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/pattern_functions.cpp" "${PATTERN_SOURCE}")
 add_executable(unicode_pattern_probe pattern_probe.cpp "${CMAKE_CURRENT_BINARY_DIR}/pattern_functions.cpp")
-target_include_directories(unicode_pattern_probe PRIVATE ../../src/util)
+target_include_directories(unicode_pattern_probe PRIVATE "${UNICODE_SOURCE_ROOT}/src/util")
 target_compile_features(unicode_pattern_probe PRIVATE cxx_std_17)
 if(MSVC)
   target_compile_options(unicode_pattern_probe PRIVATE /utf-8)

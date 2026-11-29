@@ -172,6 +172,7 @@ def release_body(tag, source_sha, repository, linux_gui_reviewed=False):
     if version == '3.56.0':
         changes = [
             '以官方 OpenVSP_3.56.0 标签为基线，整合 rc.40 的界面翻译与显示修复。',
+            '修复 Windows 非 UTF-8 系统区域下 STL 中文路径和 Unicode 目录匹配；保留实际 CRT、文件名与原包输出检查。',
             '保留官方 Windows 资源配置和 Python requirements，不将旧版 NumPy 1.26.4 限制带入本版。',
             '保留全部上游示例和五个来源明确的 CC0 整机案例，不再分发三份许可版本未核实的社区模型。',
         ]

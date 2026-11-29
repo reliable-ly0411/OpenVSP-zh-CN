@@ -9,15 +9,19 @@ import re
 import sys
 
 PROFILE = "official-3.56.0-rc41"
-SOURCE_SHA = "7a2482e0d31551457380112bc72e15315ddb5401"
+SOURCE_SHA = "1bdee8d612f790f82fe41f8326fad1f79b3856ef"
 VERSION = "3.56.0"
 REQUIREMENTS_BLOB = "2572555874f9fb1aeb913cc08997a3f2e5b5d065"
 SOURCE_BLOBS = {
     "src/python_api/packages/requirements.txt": REQUIREMENTS_BLOB,
+    "src/geom_core/Vehicle.cpp": "349bdfd2cdfe7b6b7dc173a7933d669f8d636c0b",
+    "src/util/FileUtil.cpp": "c307c1b90bf29b15d53deb1dcbc249574c4a559a",
+    "src/util/FileUtil.h": "bf8730e2c870ae5b0d4c0e3974da222bb56a5ebd",
     "src/vsp/CMakeLists.txt": "1cad6c9de584d302eb6c23a0240ba879c61e20d2",
     "src/xmlvsp/XmlUtil.cpp": "177fd1c529e7db03f780feb07738d5629d24576d",
     "src/geom_core/ParmContainer.cpp": "ad6185ca511594593d1281caf74f88ee353488e9",
 }
+OFFICIAL_BASELINE = "ca4958f2cf98d5e787a2a3fa37efb497e4903902"
 XML_LIMIT = "not exercised; official upstream code retained"
 TARGETS = {
     "Ubuntu-24.04_amd64": ("x86_64", "Linux", "x86_64"),
@@ -87,6 +91,27 @@ def preserve_static_openmp_notices(root, formula_prefix, notices):
     (root / "third-party-dependencies.json").write_text(json.dumps(notices, indent=2) + "\n")
 
 
+def windows_unicode_evidence(directory):
+    directory = Path(directory)
+    crt_file, patterns_file = directory / 'crt.json', directory / 'patterns.json'
+    crt, patterns = json.loads(crt_file.read_text()), json.loads(patterns_file.read_text())
+    if (crt.get('kind') != 'crt-path-comparison' or crt.get('passed') is not True
+            or len(crt.get('cases', [])) != 16 or crt.get('failed_cases') != []
+            or crt.get('environment', {}).get('platform') != 'Windows'):
+        raise ValueError('Real Windows CRT evidence is missing or failed')
+    if (patterns.get('kind') != 'native-file-pattern-comparison' or patterns.get('passed') is not True
+            or patterns.get('source_baseline') != OFFICIAL_BASELINE
+            or len(patterns.get('cases', [])) != 10
+            or patterns.get('baseline_exception_reproduced') is not True
+            or patterns.get('environment', {}).get('platform') != 'Windows'
+            or patterns['environment'].get('acp') != 1252):
+        raise ValueError('Real official-baseline Windows filename comparison is missing or failed')
+    return dict(baseline=OFFICIAL_BASELINE, crt_cases=16, pattern_cases=10,
+        crt_sha256=hashlib.sha256(crt_file.read_bytes()).hexdigest(),
+        patterns_sha256=hashlib.sha256(patterns_file.read_bytes()).hexdigest(),
+        baseline_exception_reproduced=True)
+
+
 def policy_record():
     return dict(profile=PROFILE, requirements_git_blob=REQUIREMENTS_BLOB,
                 source_blobs=SOURCE_BLOBS, xml_entity_cases=XML_LIMIT)
@@ -108,6 +133,29 @@ def validate_report_policy(report):
     if (boundary.get("xml_entity_cases") != XML_LIMIT or boundary.get("unicode_filename") != "verified"
             or boundary.get("persisted_names") != 14 or boundary.get("xml") != "verified"):
         raise ValueError("Stock boundary coverage and explicit XML limitation must be recorded")
+    if report.get('platform') == 'win64':
+        evidence = report.get('windows_unicode_paths', {})
+        if (evidence.get('baseline') != OFFICIAL_BASELINE or evidence.get('crt_cases') != 16
+                or evidence.get('pattern_cases') != 10 or evidence.get('baseline_exception_reproduced') is not True
+                or any(not re.fullmatch('[0-9a-f]{64}', evidence.get(k, ''))
+                       for k in ('crt_sha256', 'patterns_sha256'))):
+            raise ValueError('Windows report lacks hash-bound real UTF-8 path regressions')
+        from native_356_windows import STL_CASES
+        modes = report.get('windows_stl_modes', {})
+        if set(modes) != set(STL_CASES):
+            raise ValueError('Both real Windows STL writer outputs must be verified')
+        for mode, filename in STL_CASES.items():
+            case = modes[mode]
+            if (case.get('filename') != filename or case.get('unicode_filename') is not True
+                    or case.get('format') != 'ascii' or not isinstance(case.get('triangles'), int)
+                    or case['triangles'] < 1 or case.get('finite_coordinates') is not True
+                    or case.get('nondegenerate_geometry') is not True
+                    or not re.fullmatch('[0-9a-f]{64}', case.get('sha256', ''))
+                    or not isinstance(case.get('bytes'), int) or case['bytes'] < 1
+                    or not isinstance(case.get('solids'), int)
+                    or (case['solids'] != 1 if mode == 'standard' else case['solids'] < 2)):
+                raise ValueError('Windows STL mode or exact UTF-8 output was not verified')
+
     if report.get("source_worktree_clean") is not True:
         raise ValueError("Stock source worktree was not verified clean")
 

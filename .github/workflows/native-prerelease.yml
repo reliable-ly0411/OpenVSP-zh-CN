@@ -141,6 +141,14 @@ jobs:
         if: runner.os == 'Windows'
         shell: pwsh
         run: ./tooling/scripts/native_build_windows.ps1
+      - name: Preserve actual Windows CRT and filename regressions
+        if: always() && runner.os == 'Windows' && hashFiles('unicode-evidence/*.json') != ''
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: native-unicode-${{ matrix.platform }}
+          path: unicode-evidence/*.json
+          if-no-files-found: error
+          retention-days: 14
       - name: Upload verified ZIP and CI-only evidence
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:

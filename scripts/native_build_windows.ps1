@@ -35,6 +35,22 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Localization test build failed' }
     ctest --test-dir O:\localization-tests -C Release --output-on-failure
     if ($LASTEXITCODE -ne 0) { throw 'Localization regressions failed' }
+    if ($env:OPENVSP_NATIVE_SOURCE_PROFILE) {
+        # Compile only the exact product helper/functions first. This is not an
+        # approximate reimplementation and cannot substitute for package gates.
+        cmake -S O:\tooling\scripts\unicode_path_tests -B O:\unicode-path-build -A x64 `
+            -DUNICODE_SOURCE_ROOT=O:/source -DPATTERN_BASELINE=ca4958f2cf98d5e787a2a3fa37efb497e4903902
+        if ($LASTEXITCODE -ne 0) { throw 'Exact product CRT probe configure failed' }
+        cmake --build O:\unicode-path-build --config Release --parallel 2
+        if ($LASTEXITCODE -ne 0) { throw 'Exact product CRT probe build failed' }
+        python -X utf8 O:\tooling\scripts\native_windows_unicode.py crt `
+            --executable O:\unicode-path-build\Release\unicode_path_probe.exe --output O:\unicode-evidence\crt.json
+        if ($LASTEXITCODE -ne 0) { throw 'Exact Windows CRT path regression failed' }
+        python -X utf8 O:\tooling\scripts\native_windows_unicode.py patterns `
+            --executable O:\unicode-path-build\Release\unicode_pattern_probe.exe `
+            --source-baseline ca4958f2cf98d5e787a2a3fa37efb497e4903902 --output O:\unicode-evidence\patterns.json
+        if ($LASTEXITCODE -ne 0) { throw 'Exact Windows directory-pattern regression failed' }
+    }
     cmake -S Libraries -B buildlibs -A x64 -DCMAKE_BUILD_TYPE=Release
     if ($LASTEXITCODE -ne 0) { throw 'Dependency configure failed' }
     cmake --build buildlibs --config Release --parallel 2

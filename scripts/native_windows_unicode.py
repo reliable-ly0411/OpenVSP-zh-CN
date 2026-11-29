@@ -121,9 +121,9 @@ def fixture_bytes(directory, names, roots=()):
     return records
 
 
-def pattern_probe(executable):
+def pattern_probe(executable, source_baseline=SOURCE_BASELINE):
     report = dict(schema=1, kind='native-file-pattern-comparison',
-                  source_baseline=SOURCE_BASELINE, environment=codepages(), cases=[])
+                  source_baseline=source_baseline, environment=codepages(), cases=[])
     for mode in ('baseline', 'patched'):
         for case in ('ascii', 'unicode', 'nonbmp', 'directory', 'unicode-pattern'):
             with tempfile.TemporaryDirectory(prefix='vsp-unicode-pattern-') as name:
@@ -372,6 +372,7 @@ def main():
     sub = parser.add_subparsers(dest='command', required=True)
     for command in ('crt', 'patterns'):
         p = sub.add_parser(command); p.add_argument('--executable', type=Path, required=True)
+    sub.choices['patterns'].add_argument('--source-baseline', default=SOURCE_BASELINE)
     p = sub.add_parser('package'); p.add_argument('--package', type=Path, required=True)
     p.add_argument('--source', type=Path, required=True); p.add_argument('--phase', choices=('baseline', 'patched'), required=True)
     p = sub.add_parser('apply'); p.add_argument('--source', type=Path, required=True); p.add_argument('--tooling', type=Path, required=True)
@@ -379,7 +380,7 @@ def main():
     for p in sub.choices.values(): p.add_argument('--output', type=Path, required=True)
     args = parser.parse_args()
     if args.command == 'crt': report = probe(args.executable.resolve())
-    elif args.command == 'patterns': report = pattern_probe(args.executable.resolve())
+    elif args.command == 'patterns': report = pattern_probe(args.executable.resolve(), args.source_baseline)
     elif args.command == 'package': report = package(args.package.resolve(), args.source.resolve(), args.phase)
     elif args.command == 'apply': report = apply_patch(args.source.resolve(), args.tooling.resolve())
     else: report = compare(json.loads(args.baseline.read_text()), json.loads(args.patched.read_text()))

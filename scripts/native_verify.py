@@ -464,6 +464,11 @@ def main():
             boundary_file['xml_entity_cases'] = 'not exercised; official upstream code retained'
         functional = run_functional_smoke(root / ('vspscript' + suffix),
             smoke_script_path(FUNCTIONAL_SCRIPT, source, Path(__file__).parent), scratch, env, diagnostics)
+        windows_stl = None
+        if stock_native and windows:
+            from native_356_windows import verify_stl_modes
+            windows_stl = verify_stl_modes(root / 'vspscript.exe',
+                Path(__file__).parent / 'native_356_stl_smoke.as', scratch, env)
         extensions = python_smoke(root, version, scratch, env)
         installed = fresh_requirements(root, version, scratch, env, official)
         if not (mac or windows):
@@ -500,6 +505,10 @@ def main():
                   macos_signing='ad-hoc only; not Developer ID signed or notarized' if mac else None)
     if stock_native:
         report['source_policy'] = policy_record()
+        if native_platform == 'win64':
+            from native_356_contract import windows_unicode_evidence
+            report['windows_unicode_paths'] = windows_unicode_evidence(source.parent / 'unicode-evidence')
+            report['windows_stl_modes'] = windows_stl
     if parity:
         runtime_numpy = installed['numpy']
         if not re.fullmatch(r'[0-9][0-9A-Za-z.+!-]*', runtime_numpy):
