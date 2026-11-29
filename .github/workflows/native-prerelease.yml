@@ -94,6 +94,12 @@ jobs:
       BACKFILL_PYTHON: ${{ matrix.python }}
       PYTHONUTF8: '1'
     steps:
+      - name: Preserve exact source bytes on Windows
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          git config --global core.autocrlf false
+          git config --global core.eol lf
       - name: Checkout exact workflow tooling
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
