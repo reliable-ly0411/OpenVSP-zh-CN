@@ -31,3 +31,12 @@
 ## 范围
 
 这是晋级前的指定页面短验，不是全部窗口、全部功能或五平台 GUI 全测。Windows、macOS、Linux ARM64 的自动原包测试记录由同一构建保存；这里的 Linux AMD64 界面结果不替代其桌面验收。官方 XML 实体名称边界仍是已知未覆盖项。
+
+## 关联的 Windows 原包回归
+
+同一构建的 `native-unicode-win64` 工件原字节保存在 [windows-native-regression.zip](windows-native-regression.zip)，SHA-256 `c5a36b8c350ec5c04bd5cbbbeae8ca9ce1ebe4b191845dfd2d1802982849311a`。
+
+- 实际 Windows ACP 1252 / OEM 437：CRT 路径16项通过，目录/文件名扫描10项通过；对照官方代码的文件名异常也已实际复现。
+- 最终产品原包执行普通 STL 和 Multi-Solid STL 两个入口，目录和文件名均含中文。普通模式输出544个有效三角形、1实体、163601字节；多实体模式输出544个有效三角形、2实体、163684字节。
+- `stl-modes.json` 绑定产品提交、实际可执行文件与脚本哈希，并记录两个独立输出文件的哈希。它不是仅凭脚本退出码判断导出成功。
+- 以上是自动原包测试，不是 Windows GUI 实测。
