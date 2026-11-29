@@ -119,6 +119,25 @@ class NativePlanTests(unittest.TestCase):
         self.assertNotIn('OpenAI', body)
         self.assertIn('待目视', body)
 
+    def test_rc41_gui_note_is_bound_to_the_reviewed_source(self):
+        body = release_body('3.56.0-zh-CN.rc.41',
+                            '1bdee8d612f790f82fe41f8326fad1f79b3856ef',
+                            'example/repo', linux_gui_reviewed=True)
+        scope = body.split('## 验证范围')[1].split('## 上游版本说明')[0]
+        self.assertIn('Debian 13 x86_64', scope)
+        self.assertIn('目视抽查', scope)
+        self.assertNotIn('人工', scope)
+        self.assertIn('原包自动验收', scope)
+        self.assertIn('GUI 未作同范围验收', scope)
+        self.assertIn('两项 XML 实体名称边界未计入通过范围', scope)
+        self.assertIn('37dda1ceb75710a49e66b2e508fad85a790cdcc3', scope)
+        for tag, sha, reviewed in (
+                ('3.56.0-zh-CN.rc.42', '1bdee8d612f790f82fe41f8326fad1f79b3856ef', True),
+                ('3.56.0-zh-CN.rc.41', SOURCE, True),
+                ('3.56.0-zh-CN.rc.41', '1bdee8d612f790f82fe41f8326fad1f79b3856ef', False)):
+            other = release_body(tag, sha, 'example/repo', linux_gui_reviewed=reviewed)
+            self.assertNotIn('37dda1ceb75710a49e66b2e508fad85a790cdcc3', other)
+
     def test_rc3_names_are_revision_scoped(self):
         for version in ('3.51.2', '3.51.3', '3.53.0', '3.54.0', '3.55.0'):
             for revision in (1, 2, 3):

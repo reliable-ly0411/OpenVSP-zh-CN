@@ -155,6 +155,15 @@ def release_body(tag, source_sha, repository, linux_gui_reviewed=False):
     if version == '3.56.0' and not linux_gui_reviewed:
         gui = ('这是候选发行说明，尚未执行或确认该候选的五平台原生构建及 Linux GUI 验收；'
                '离线定向测试不证明原生包通过。最终精确源码、构建 run、原包哈希与实际截图须另行记录。')
+    if (tag == '3.56.0-zh-CN.rc.41' and linux_gui_reviewed
+            and source_sha == '1bdee8d612f790f82fe41f8326fad1f79b3856ef'):
+        gui = ('五个平台均完成原生构建与原包自动验收：CLI、模型读写、分析、Python 导入、依赖及校验检查。'
+               'Linux AMD64 原始 ZIP 在 Debian 13 x86_64 桌面完成主界面、机翼平面形页的目视抽查，'
+               '以及中文目录下另存为、新建后重开、用户名称与尺寸回读。'
+               '这不是全部页面或功能的 GUI 全测；Windows、macOS、Linux ARM64 GUI 未作同范围验收。'
+               '两项 XML 实体名称边界未计入通过范围。'
+               f'[原包检查与原始窗口图](https://github.com/{repository}/tree/'
+               '37dda1ceb75710a49e66b2e508fad85a790cdcc3/docs/evidence/3.56.0-rc41-original-gui)。')
     publication_note = ('官方已于 2026-11-05 发布 3.56.0，标签源码与本仓上游基线相同；'
                         '汉化源码包含本地下游改动，不等同于官方原版源码树。\n\n'
                         if version == '3.56.0' else '')
