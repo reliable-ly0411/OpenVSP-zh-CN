@@ -1,0 +1,36 @@
+{
+  "source_sha": "1bdee8d612f790f82fe41f8326fad1f79b3856ef",
+  "controller_sha": "f000397669758e2ee6d2092985df7345fbb80b99",
+  "run_id": 46290063631,
+  "linux_zip_sha256": "f3c8cd511cf19dd456d4152265bf45169b79f3aa71d0a2b5325a77a165f07bab",
+  "kind": "Unmodified CUA window JPEG captures",
+  "screenshots": [
+    {
+      "name": "rc41-main-after-reopen.jpg",
+      "bytes": 86488,
+      "size": [
+        542,
+        921
+      ],
+      "sha256": "cd8bb691c9a07a689fcdf345bf3ebe9c84d0b1fd7af0cfb0cbfe63f833055535"
+    },
+    {
+      "name": "rc41-wing-after-reopen.jpg",
+      "bytes": 101234,
+      "size": [
+        460,
+        800
+      ],
+      "sha256": "391f363539bf55f5258712d3f60a94b5cf2bb20676150256a46b94912d07d7f1"
+    },
+    {
+      "name": "rc41-names-after-reopen.jpg",
+      "bytes": 38767,
+      "size": [
+        275,
+        671
+      ],
+      "sha256": "c72c3ee6fb5cf7d551eec2bc7b9fa2be15a0155e6379bff17dc577777266bdae"
+    }
+  ]
+}
