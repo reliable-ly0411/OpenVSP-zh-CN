@@ -1,0 +1,5 @@
+f3c8cd511cf19dd456d4152265bf45169b79f3aa71d0a2b5325a77a165f07bab  OpenVSP-3.56.0-Ubuntu-24.04_amd64-zh-CN.zip
+b90e75149020e953479a04f6d5c565bdffb8113a28f37e57a0fa9048430368f1  OpenVSP-3.56.0-Ubuntu-24.04_arm64-Python3.12-zh-CN.zip
+5d54ebaf5abe4a78ba3e8ac8f4084d49d7ab301e5c501b69de2f7898fc67638b  OpenVSP-3.56.0-macos-15-ARM64-Python3.11-zh-CN.zip
+96bde0d5128abb96ad89d8f4cf4b98e847e2a7d67af66cf3b97a159e2f40cf29  OpenVSP-3.56.0-macos-15-intel-X64-Python3.11-zh-CN.zip
+738638fa705db675ff96ae095c92f7946acf4471e71328e3ffbe3f1875d753c8  OpenVSP-3.56.0-win64-Python3.11-zh-CN.zip
