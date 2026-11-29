@@ -1,0 +1,67 @@
+{
+  "release_id": 462569527,
+  "promotion_run": 46295563729,
+  "product_sha": "1bdee8d612f790f82fe41f8326fad1f79b3856ef",
+  "assets": [
+    {
+      "id": 809418140,
+      "name": "OpenVSP-3.56.0-macos-15-ARM64-Python3.11-zh-CN.zip",
+      "size": 99445057,
+      "sha256": "5d54ebaf5abe4a78ba3e8ac8f4084d49d7ab301e5c501b69de2f7898fc67638b",
+      "url": "https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/download/3.56.0-zh-CN.rc.41/OpenVSP-3.56.0-macos-15-ARM64-Python3.11-zh-CN.zip",
+      "downloaded_bytes": 99445057,
+      "downloaded_sha256": "5d54ebaf5abe4a78ba3e8ac8f4084d49d7ab301e5c501b69de2f7898fc67638b",
+      "ok": true
+    },
+    {
+      "id": 809418418,
+      "name": "OpenVSP-3.56.0-macos-15-intel-X64-Python3.11-zh-CN.zip",
+      "size": 107088911,
+      "sha256": "96bde0d5128abb96ad89d8f4cf4b98e847e2a7d67af66cf3b97a159e2f40cf29",
+      "url": "https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/download/3.56.0-zh-CN.rc.41/OpenVSP-3.56.0-macos-15-intel-X64-Python3.11-zh-CN.zip",
+      "downloaded_bytes": 107088911,
+      "downloaded_sha256": "96bde0d5128abb96ad89d8f4cf4b98e847e2a7d67af66cf3b97a159e2f40cf29",
+      "ok": true
+    },
+    {
+      "id": 809417709,
+      "name": "OpenVSP-3.56.0-Ubuntu-24.04_amd64-zh-CN.zip",
+      "size": 111011337,
+      "sha256": "f3c8cd511cf19dd456d4152265bf45169b79f3aa71d0a2b5325a77a165f07bab",
+      "url": "https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/download/3.56.0-zh-CN.rc.41/OpenVSP-3.56.0-Ubuntu-24.04_amd64-zh-CN.zip",
+      "downloaded_bytes": 111011337,
+      "downloaded_sha256": "f3c8cd511cf19dd456d4152265bf45169b79f3aa71d0a2b5325a77a165f07bab",
+      "ok": true
+    },
+    {
+      "id": 809417945,
+      "name": "OpenVSP-3.56.0-Ubuntu-24.04_arm64-Python3.12-zh-CN.zip",
+      "size": 106152437,
+      "sha256": "b90e75149020e953479a04f6d5c565bdffb8113a28f37e57a0fa9048430368f1",
+      "url": "https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/download/3.56.0-zh-CN.rc.41/OpenVSP-3.56.0-Ubuntu-24.04_arm64-Python3.12-zh-CN.zip",
+      "downloaded_bytes": 106152437,
+      "downloaded_sha256": "b90e75149020e953479a04f6d5c565bdffb8113a28f37e57a0fa9048430368f1",
+      "ok": true
+    },
+    {
+      "id": 809418776,
+      "name": "OpenVSP-3.56.0-win64-Python3.11-zh-CN.zip",
+      "size": 87076082,
+      "sha256": "738638fa705db675ff96ae095c92f7946acf4471e71328e3ffbe3f1875d753c8",
+      "url": "https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/download/3.56.0-zh-CN.rc.41/OpenVSP-3.56.0-win64-Python3.11-zh-CN.zip",
+      "downloaded_bytes": 87076082,
+      "downloaded_sha256": "738638fa705db675ff96ae095c92f7946acf4471e71328e3ffbe3f1875d753c8",
+      "ok": true
+    },
+    {
+      "id": 809419041,
+      "name": "SHA256SUMS.txt",
+      "size": 577,
+      "sha256": "a818ebd2881d1a366ad3205d569dd6b910c406c83174ccbfaadcb54817502e7a",
+      "url": "https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/download/3.56.0-zh-CN.rc.41/SHA256SUMS.txt",
+      "downloaded_bytes": 577,
+      "downloaded_sha256": "a818ebd2881d1a366ad3205d569dd6b910c406c83174ccbfaadcb54817502e7a",
+      "ok": true
+    }
+  ]
+}
