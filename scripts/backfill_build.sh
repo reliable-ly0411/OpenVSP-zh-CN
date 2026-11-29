@@ -30,11 +30,11 @@ fi
 source "$ROOT/venv/bin/activate"
 numpy_spec=numpy==1.26.4
 if [[ -n ${OPENVSP_NATIVE_SOURCE_PROFILE:-} ]]; then
-  test ! -v OPENVSP_QA_PARITY_PROFILE
+  test -z "${OPENVSP_QA_PARITY_PROFILE+x}"
   python "$TOOLS/native_356_contract.py" "$SOURCE"
   test "$(git rev-parse HEAD)" = "$BACKFILL_SHA"
   numpy_spec=numpy
-elif [[ -v OPENVSP_QA_PARITY_PROFILE ]]; then
+elif [[ -n "${OPENVSP_QA_PARITY_PROFILE+x}" ]]; then
   test "$OPENVSP_QA_PARITY_PROFILE" = ubuntu-24.04-amd64-upstream-3.56.0
   test "$BACKFILL_PLATFORM" = Ubuntu-24.04_amd64
   test "$BACKFILL_ARCH" = x86_64
@@ -48,7 +48,7 @@ elif [[ -v OPENVSP_QA_PARITY_PROFILE ]]; then
   numpy_spec=numpy
 fi
 python -m pip install 'cmake==3.31.6' "$numpy_spec" 'setuptools<76' wheel
-if [[ -v OPENVSP_QA_PARITY_PROFILE || -n ${OPENVSP_NATIVE_SOURCE_PROFILE:-} ]]; then
+if [[ -n "${OPENVSP_QA_PARITY_PROFILE+x}" || -n ${OPENVSP_NATIVE_SOURCE_PROFILE:-} ]]; then
   export OPENVSP_QA_NUMPY_BUILD_VERSION="$(python -c 'import numpy; print(numpy.__version__)')"
   printf 'OpenVSP parity build NumPy: %s\n' "$OPENVSP_QA_NUMPY_BUILD_VERSION"
 fi
@@ -96,7 +96,7 @@ configure_source() {
   "-DVSP_LIBRARY_PATH=$SOURCE/buildlibs" "-DPython3_EXECUTABLE=$(command -v python)" \
   "-DPYTHON_EXECUTABLE=$(command -v python)" "${args[@]}"
 }
-if [[ -v OPENVSP_QA_PARITY_PROFILE || -n ${OPENVSP_NATIVE_SOURCE_PROFILE:-} ]]; then
+if [[ -n "${OPENVSP_QA_PARITY_PROFILE+x}" || -n ${OPENVSP_NATIVE_SOURCE_PROFILE:-} ]]; then
   configure_source | tee "$ROOT/rc18-source-configure.log"
   grep -Fx -- "--   Numpy version: $OPENVSP_QA_NUMPY_BUILD_VERSION" "$ROOT/rc18-source-configure.log"
 else

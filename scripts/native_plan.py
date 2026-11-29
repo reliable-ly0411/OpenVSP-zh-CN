@@ -85,6 +85,16 @@ def matrix(source_sha, new_tag):
     return {'include': [dict(version=version, tag=new_tag, sha=source_sha, **p) for p in platforms_for(version)]}
 
 
+def diagnostic_matrix(source_sha, new_tag, target=""):
+    result = matrix(source_sha, new_tag)
+    if not target:
+        return result
+    selected = [row for row in result["include"] if row["platform"] == target]
+    if len(selected) != 1:
+        raise ValueError("Diagnostic target must be one exact platform in the version family")
+    return {"include": selected}
+
+
 def family_revision(tag, version):
     """Ignore other tag families, but never silently ignore a malformed family RC."""
     if not isinstance(tag, str):
@@ -140,15 +150,18 @@ def validate_source(source, source_sha, new_tag):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--source', type=Path, required=True)
+    parser.add_argument('--diagnostic-platform', default='', help='One target only; never promotable as a release')
     args = parser.parse_args()
     source_sha, tag = os.environ['SOURCE_SHA'], os.environ['NEW_TAG']
     version = validate_source(args.source, source_sha, tag)
-    result = matrix(source_sha, tag)
+    result = diagnostic_matrix(source_sha, tag, args.diagnostic_platform)
     if output := os.environ.get('GITHUB_OUTPUT'):
         with open(output, 'a', encoding='utf-8') as f:
             f.write('matrix=' + json.dumps(result, separators=(',', ':')) + '\n')
             f.write('version=' + version + '\n')
-    print(f'Validated {tag}: five native targets from {source_sha}; historical releases are untouched')
+    print(f'Validated {tag}: {len(result["include"])} native targets from {source_sha}; historical releases are untouched')
+    if args.diagnostic_platform:
+        print('Single-platform diagnosis only; assembly and publication are forbidden')
 
 
 if __name__ == '__main__':

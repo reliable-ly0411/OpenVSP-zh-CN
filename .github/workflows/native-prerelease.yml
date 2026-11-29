@@ -22,16 +22,23 @@ on:
         required: true
         type: string
 
+      diagnostic_platform:
+        description: "Optional single-platform diagnosis only; cannot be promoted or assembled as a release"
+        required: false
+        default: ""
+        type: string
+
 permissions:
   contents: read
 
 concurrency:
-  group: native-prerelease-${{ inputs.new_tag || github.ref }}
+  group: native-prerelease-${{ inputs.new_tag || github.ref }}${{ inputs.diagnostic_platform != '' && format('-diagnostic-{0}', inputs.diagnostic_platform) || '' }}
   cancel-in-progress: false
 
 env:
   SOURCE_SHA: ${{ inputs.source_sha }}
   NEW_TAG: ${{ inputs.new_tag }}
+  DIAGNOSTIC_PLATFORM: ${{ inputs.diagnostic_platform }}
 
 jobs:
   regression:
@@ -68,7 +75,7 @@ jobs:
           path: source
           persist-credentials: false
       - id: plan
-        run: python3 tooling/scripts/native_plan.py --source source
+        run: python3 tooling/scripts/native_plan.py --source source --diagnostic-platform "$DIAGNOSTIC_PLATFORM"
       - name: Require versioned source release notes and localization guard
         working-directory: source
         run: python3 scripts/check_localization_release.py --expected-tag "$NEW_TAG"
@@ -171,6 +178,7 @@ jobs:
           retention-days: 14
 
   assemble:
+    if: inputs.diagnostic_platform == ''
     needs: [plan, build]
     runs-on: ubuntu-24.04
     steps:
