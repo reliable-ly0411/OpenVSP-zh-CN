@@ -8,7 +8,7 @@ import zipfile
 from check_localization_release import check_archive_models
 
 
-def verify(archive_path, source, runtime_resources=False):
+def verify(archive_path, source, runtime_resources=False, windows_git_bytes=False):
     tracked = subprocess.check_output(['git', '-C', str(source), 'ls-files', '-z']).decode().split('\0')
     expected = {}
     for name in ('README.md', 'README_zh-CN.md', 'AGENTS.md', 'LICENSE', 'CHANGELOG.md', 'vspIcon.png'):
@@ -53,7 +53,7 @@ def verify(archive_path, source, runtime_resources=False):
         for destination, original in expected.items():
             command = ['git', '-C', str(source)]
             command += (['-c', 'core.autocrlf=true', '-c', 'core.eol=crlf', 'cat-file', '--filters', 'HEAD:' + original]
-                        if windows else ['show', 'HEAD:' + original])
+                        if windows and not windows_git_bytes else ['show', 'HEAD:' + original])
             data = subprocess.check_output(command)
             if archive.read(prefix + destination) != data:
                 raise ValueError(f'Package differs from immutable source: {destination}')

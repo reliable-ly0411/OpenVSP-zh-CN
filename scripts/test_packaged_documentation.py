@@ -83,7 +83,7 @@ class PackagedDocumentationTests(unittest.TestCase):
                             'cat-file', '--filters', 'HEAD:' + name)
         return self.git('show', 'HEAD:' + name)
 
-    def archive(self, windows=False, omit=(), changed=None, include_docs=True):
+    def archive(self, windows=False, omit=(), changed=None, include_docs=True, windows_git_bytes=False):
         changed = changed or {}
         target = self.workspace / 'package.zip'
         tracked = self.git('ls-files', '-z').decode().split('\0')
@@ -102,7 +102,7 @@ class PackagedDocumentationTests(unittest.TestCase):
                     destination = 'help/' + Path(name).name
                 elif name.startswith('src/help/'):
                     destination = name.removeprefix('src/')
-                data = changed.get(name, self.source_bytes(name, windows))
+                data = changed.get(name, self.source_bytes(name, windows and not windows_git_bytes))
                 archive.writestr('OpenVSP/' + destination, data)
                 if name.startswith(('examples/scripts/', 'examples/textures/')):
                     archive.writestr('OpenVSP/' + name.removeprefix('examples/'), data)
@@ -112,6 +112,27 @@ class PackagedDocumentationTests(unittest.TestCase):
         for windows in (False, True):
             with self.subTest(windows=windows):
                 self.assertGreater(verify(self.archive(windows), self.source, runtime_resources=True), 20)
+
+    def test_sealed_windows_git_bytes_are_exact_and_do_not_relax_legacy_crlf(self):
+        archive = self.archive(windows=True, windows_git_bytes=True)
+        self.assertGreater(verify(archive, self.source, runtime_resources=True, windows_git_bytes=True), 20)
+        with self.assertRaisesRegex(ValueError, 'Package differs from immutable source: README.md'):
+            verify(archive, self.source)
+        archive = self.archive(windows=True)
+        self.assertGreater(verify(archive, self.source), 20)
+        with self.assertRaisesRegex(ValueError, 'Package differs from immutable source: README.md'):
+            verify(archive, self.source, windows_git_bytes=True)
+
+    def test_sealed_windows_git_bytes_reject_changed_text_model_and_binary(self):
+        for name in ('README.md', 'docs/status.md', 'docs/evidence/image.png',
+                     'examples/Complete_Aircraft/' + MODELS[0]):
+            with self.subTest(name=name):
+                data = self.source_bytes(name)
+                changed = data.replace(b'\n', b'\r\n')
+                self.assertNotEqual(data, changed)
+                archive = self.archive(windows=True, windows_git_bytes=True, changed={name:changed})
+                with self.assertRaisesRegex(ValueError, 'Package differs from immutable source'):
+                    verify(archive, self.source, windows_git_bytes=True)
 
     def test_missing_notice_or_nested_document_is_rejected(self):
         for name in ('THIRD_PARTY_NOTICES.md', 'docs/status.md',

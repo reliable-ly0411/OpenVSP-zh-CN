@@ -87,5 +87,7 @@ class Native356UnicodeTests(unittest.TestCase):
         self.assertIn('validate_stl',source)
         verify=(ROOT/'scripts/native_verify.py').read_text()
         self.assertIn('verify_functional_outputs',verify)
+        self.assertIn('windows_git_bytes=stock_native',verify)
+        self.assertLess(verify.index("evidence_dir / 'stl-modes.json'"),verify.index('source_files = verify_package'))
 
 if __name__ == '__main__': unittest.main()

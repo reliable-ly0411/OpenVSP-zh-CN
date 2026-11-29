@@ -469,6 +469,14 @@ def main():
             from native_356_windows import verify_stl_modes
             windows_stl = verify_stl_modes(root / 'vspscript.exe',
                 Path(__file__).parent / 'native_356_stl_smoke.as', scratch, env)
+            # Preserve the actual output records before later packaging checks,
+            # so an unrelated failure cannot discard the real mode evidence.
+            evidence_dir = source.parent / 'unicode-evidence'
+            evidence_dir.mkdir(exist_ok=True)
+            (evidence_dir / 'stl-modes.json').write_text(json.dumps(dict(
+                source_sha=source_sha, executable_sha256=digest(root / 'vspscript.exe'),
+                script_sha256=digest(Path(__file__).parent / 'native_356_stl_smoke.as'),
+                modes=windows_stl), ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
         extensions = python_smoke(root, version, scratch, env)
         installed = fresh_requirements(root, version, scratch, env, official)
         if not (mac or windows):
@@ -482,7 +490,7 @@ def main():
     output.mkdir(parents=True, exist_ok=True)
     archive = output / archive_name
     make_archive(root, archive)
-    source_files = verify_package(archive, source, runtime_resources=True)
+    source_files = verify_package(archive, source, runtime_resources=True, windows_git_bytes=stock_native)
     with zipfile.ZipFile(archive) as z:
         if z.testzip():
             raise ValueError('Final ZIP integrity failure')
