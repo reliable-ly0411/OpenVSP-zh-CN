@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import xml.etree.ElementTree as ET
@@ -16,6 +17,21 @@ RELEASE_NOTES_FILE = ROOT / "README_zh-CN.md"
 TAG_RE = re.compile(
     r"^(?P<version>\d+\.\d+\.\d+)(?:-Codex-AI-zh-CN(?:-r[1-9]\d*|-auto\.(?P<upstream>[0-9a-f]{12}))?|-zh-CN\.rc\.[1-9]\d*|-zh-CN\.(?:dev|candidate)\.[0-9a-f]{12})$"
 )
+
+# 3.57.1 explicitly restored the upstream Windows resources instead of the
+# downstream resource template. Keep 3.56 and older checks unchanged here.
+STOCK_WINDOW_RESOURCE_BLOBS = {
+    "3.57.1": "5947fa110b763a439a824217b1ce455736917589",
+}
+
+
+def check_stock_window_resources(root: Path, version: str) -> None:
+    cmake = (root / "src/vsp/CMakeLists.txt").read_bytes()
+    blob = b"blob " + str(len(cmake)).encode("ascii") + b"\0" + cmake
+    if hashlib.sha1(blob).hexdigest() != STOCK_WINDOW_RESOURCE_BLOBS[version]:
+        raise SystemExit(f"{version} 原版窗口资源校验失败：src/vsp/CMakeLists.txt")
+    if (root / "src/vsp/vsp.rc.in").exists():
+        raise SystemExit(f"{version} 原版窗口资源校验失败：不应包含下游 vsp.rc.in")
 
 
 def read_version() -> str:
@@ -99,10 +115,12 @@ def main() -> None:
         "README_zh-CN.md",
         "src/gui_and_draw/VSPChinese.cpp",
         "src/gui_and_draw/VSPChinese.h",
-        "src/vsp/vsp.rc.in",
         "vspIcon.ico",
         "vspIcon.png",
     ]
+    stock_resources = version in STOCK_WINDOW_RESOURCE_BLOBS
+    if not stock_resources:
+        required.append("src/vsp/vsp.rc.in")
     missing = [path for path in required if not (ROOT / path).is_file()]
     if missing:
         raise SystemExit("本地化守卫失败，缺少文件：" + ", ".join(missing))
@@ -117,7 +135,10 @@ def main() -> None:
         "https://github.com/reliable-ly0411/OpenVSP-zh-CN",
     )
     require_text("src/gui_and_draw/VSPChinese.cpp", "VSPTranslate")
-    require_text("src/vsp/CMakeLists.txt", "vsp.rc.in")
+    if stock_resources:
+        check_stock_window_resources(ROOT, version)
+    else:
+        require_text("src/vsp/CMakeLists.txt", "vsp.rc.in")
     about = (ROOT / "src/gui_and_draw/MainVSPScreen.cpp").read_text(encoding="utf-8")
     if "【显著声明】" in about:
         raise SystemExit("本地化守卫失败：关于窗口仍包含旧的【显著声明】")
