@@ -1,6 +1,7 @@
 """Keep credential boundaries and opt-in maintenance explicit in workflow text."""
 from pathlib import Path
 import copy
+import hashlib
 import re
 import subprocess
 import tempfile
@@ -9,6 +10,7 @@ from unittest.mock import patch
 
 import native_plan
 import native_promote
+import check_localization_release
 import test_native_release as release_fixtures
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -87,6 +89,18 @@ class WorkflowPolicyTests(unittest.TestCase):
         self.assertIn('GIT_CONFIG_KEY_1=core.hooksPath', text)
         self.assertNotIn('refs/heads/main', text)
 
+    def test_preparation_uses_reviewed_localized_development_base(self):
+        text = (ROOT / '.github/workflows/prepare-upstream-update.yml').read_text()
+        self.assertLess(text.index('Snapshot trusted maintenance tools'),
+                        text.index('Select the reviewed localized development base'))
+        self.assertIn('ref=refs/heads/develop/3.57.1-zh-CN', text)
+        self.assertIn('git merge-base --is-ancestor "$anchor" "$base"', text)
+        self.assertLess(text.index('git merge-base --is-ancestor "$anchor" "$base"'),
+                        text.index('switch --detach "$base"'))
+        self.assertIn('test "$selected" = "$localized_upstream" &&', text)
+        self.assertIn('steps.candidate.outputs.branch || steps.sync.outputs.branch', text)
+        self.assertIn("if: steps.candidate.outputs.changed == 'true'", text)
+
     def test_notification_and_cleanup_are_opt_in_and_separate(self):
         text = (ROOT / '.github/workflows/upstream-watch.yml').read_text()
         self.assertIn("vars.OPENVSP_NOTIFY_UPSTREAM_FAILURES == 'true'", text)
@@ -96,6 +110,27 @@ class WorkflowPolicyTests(unittest.TestCase):
         self.assertIn('cleanup --apply --output candidate-cleanup-record.json', text)
         self.assertIn('retention-days: 90', text)
         self.assertNotIn('native-promote', text)
+
+    def test_stock_window_resources_validate_exact_official_blob_only(self):
+        version = '3.57.1'
+        stock = b'official cmake fixture\n'
+        blob = b'blob ' + str(len(stock)).encode('ascii') + b'\0' + stock
+        expected = hashlib.sha1(blob).hexdigest()
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            directory = root / 'src/vsp'
+            directory.mkdir(parents=True)
+            cmake = directory / 'CMakeLists.txt'
+            cmake.write_bytes(stock)
+            with patch.dict(check_localization_release.STOCK_WINDOW_RESOURCE_BLOBS, {version: expected}):
+                check_localization_release.check_stock_window_resources(root, version)
+                cmake.write_bytes(stock + b'changed\n')
+                with self.assertRaisesRegex(SystemExit, 'CMakeLists'):
+                    check_localization_release.check_stock_window_resources(root, version)
+                cmake.write_bytes(stock)
+                (directory / 'vsp.rc.in').touch()
+                with self.assertRaisesRegex(SystemExit, 'vsp.rc.in'):
+                    check_localization_release.check_stock_window_resources(root, version)
 
     def test_backfill_checks_untracked_source_and_builds_tests_outside_source(self):
         text = (ROOT / 'scripts/backfill_build.sh').read_text()
