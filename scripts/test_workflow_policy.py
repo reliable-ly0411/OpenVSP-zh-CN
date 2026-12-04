@@ -87,6 +87,18 @@ class WorkflowPolicyTests(unittest.TestCase):
         self.assertIn('GIT_CONFIG_KEY_1=core.hooksPath', text)
         self.assertNotIn('refs/heads/main', text)
 
+    def test_preparation_uses_reviewed_localized_development_base(self):
+        text = (ROOT / '.github/workflows/prepare-upstream-update.yml').read_text()
+        self.assertLess(text.index('Snapshot trusted maintenance tools'),
+                        text.index('Select the reviewed localized development base'))
+        self.assertIn('ref=refs/heads/develop/3.57.1-zh-CN', text)
+        self.assertIn('git merge-base --is-ancestor "$anchor" "$base"', text)
+        self.assertLess(text.index('git merge-base --is-ancestor "$anchor" "$base"'),
+                        text.index('switch --detach "$base"'))
+        self.assertIn('test "$selected" = "$localized_upstream" &&', text)
+        self.assertIn('steps.candidate.outputs.branch || steps.sync.outputs.branch', text)
+        self.assertIn("if: steps.candidate.outputs.changed == 'true'", text)
+
     def test_notification_and_cleanup_are_opt_in_and_separate(self):
         text = (ROOT / '.github/workflows/upstream-watch.yml').read_text()
         self.assertIn("vars.OPENVSP_NOTIFY_UPSTREAM_FAILURES == 'true'", text)

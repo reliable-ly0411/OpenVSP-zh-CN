@@ -25,9 +25,9 @@ jobs:
     outputs:
       changed: ${{ steps.candidate.outputs.changed || steps.sync.outputs.changed }}
       sha: ${{ steps.candidate.outputs.sha || steps.sync.outputs.sha }}
-      branch: ${{ steps.candidate.outputs.branch }}
+      branch: ${{ steps.candidate.outputs.branch || steps.sync.outputs.branch }}
     steps:
-      - name: Checkout current localized main with history
+      - name: Checkout trusted maintenance main with history
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: main
@@ -40,6 +40,18 @@ jobs:
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/openvsp-maintenance"
           cp scripts/select_official_release.py scripts/sync_upstream.py scripts/upstream_candidate.py scripts/check_localization_release.py scripts/upstream_ui_report.py "$RUNNER_TEMP/openvsp-maintenance/"
+
+      - name: Select the reviewed localized development base
+        shell: bash
+        run: |
+          set -euo pipefail
+          ref=refs/heads/develop/3.57.1-zh-CN
+          anchor=f1d7f75d1b408583234979e3728347964f886b45
+          git fetch --no-tags origin "$ref"
+          base=$(git rev-parse --verify 'FETCH_HEAD^{commit}')
+          git merge-base --is-ancestor "$anchor" "$base"
+          git -c core.hooksPath=/dev/null switch --detach "$base"
+          printf '%s' "${ref#refs/heads/}" > "$RUNNER_TEMP/openvsp-maintenance/localized-base.txt"
 
       - name: Prepare upstream merge and metadata
         id: sync
@@ -59,6 +71,12 @@ jobs:
           git remote set-url --push official DISABLED
           git fetch --no-tags -- official "$upstream_ref"
           UPSTREAM_SOURCE_REF="$upstream_ref" python3 -I "$RUNNER_TEMP/openvsp-maintenance/sync_upstream.py" FETCH_HEAD
+          selected=$(git rev-parse --verify 'FETCH_HEAD^{commit}')
+          localized_upstream=$(cat "$RUNNER_TEMP/openvsp-maintenance/upstream-before.txt")
+          if test "$selected" = "$localized_upstream" && git merge-base --is-ancestor "$selected" HEAD; then
+            python3 -I "$RUNNER_TEMP/openvsp-maintenance/check_localization_release.py" --source "$GITHUB_WORKSPACE"
+            echo "branch=$(cat "$RUNNER_TEMP/openvsp-maintenance/localized-base.txt")" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Check and commit candidate without write credentials
         id: candidate
@@ -121,7 +139,7 @@ jobs:
 
       - name: Report unchanged upstream
         if: steps.sync.outputs.changed == 'false'
-        run: echo '所选官方上游已包含在 main 中；不重复创建候选或修改已发布资产。' >> "$GITHUB_STEP_SUMMARY"
+        run: echo '所选官方上游已包含在汉化开发基线中；不重复创建候选或修改已发布资产。' >> "$GITHUB_STEP_SUMMARY"
 
       - name: Report preparation failure
         if: failure()
