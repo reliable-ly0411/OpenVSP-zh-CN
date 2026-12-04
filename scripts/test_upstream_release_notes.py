@@ -42,7 +42,7 @@ class UpstreamReleaseNotesTests(unittest.TestCase):
                 path.write_bytes(raw)
                 with self.assertRaises(ValueError):
                     upstream_release_notes('3.55.0', copied)
-            for version in ('3.56.0', '../3.55.0', '3.55.0/other', '3.55.0\n'):
+            for version in ('9.999.999', '../3.55.0', '3.55.0/other', '3.55.0\n'):
                 with self.assertRaises(ValueError):
                     upstream_release_notes(version, copied)
 

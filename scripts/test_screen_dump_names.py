@@ -55,7 +55,8 @@ using std::vector;
 using std::to_string;
 static int shot = 0;
 static string mode;
-struct TestWindow { int w() { return 2; } int h() { return 3; } };
+// The production dump excludes one spacer row, leaving a 2 x 3 image.
+struct TestWindow { int w() { return 2; } int h() { return 4; } };
 struct Fl_RGB_Image {
     unsigned char array[18] = {};
     int data_w() { return 2; }
@@ -90,6 +91,7 @@ struct Fl_EPS_File_Surface {
 struct VspScreen {
     TestWindow window;
     TestWindow* m_FLTK_Window = &window;
+    int m_SpacerH = 1;
     void DumpWindow(const string& name, ScreenDumpLog& log);
 };
 '''
