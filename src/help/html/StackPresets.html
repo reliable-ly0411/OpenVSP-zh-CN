@@ -1,21 +1,18 @@
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="zh-CN" xml:lang="zh-CN">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
-  <title>Stack Presets</title>
+  <title>堆叠几何预设</title>
   <style>
     /* Default styles provided by pandoc.
     ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
     */
+    code{white-space: pre-wrap;}
     span.smallcaps{font-variant: small-caps;}
-    div.columns{display: flex; gap: 1.5em;}
-    div.column{flex: auto;}
-    @media screen {
-    div.columns{gap: min(4vw, 1.5em);}
-    div.column{overflow-x: auto;}
-    }
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
     div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
     /* The extra [class] is a hack that increases specificity enough to
        override a similar rule in reveal.js */
@@ -31,495 +28,453 @@
 </head>
 <body>
 <header id="title-block-header">
-<h1 class="title">Stack Presets</h1>
+<h1 class="title">堆叠几何预设</h1>
 </header>
-<p><a href="index.html">Contents</a></p>
-<p>A Stack preset replaces every section of a Stack with a ready-made
-layout. Choose it under <em>Stack Preset</em> on the Stack's Design tab
-and click <em>Set</em>; the existing sections are lost, so <em>Set</em>
-asks first. Besides the sections and their skinning, a preset sets the
-<a href="FuselageStack.html#section-order">XSec Order</a>, the end caps,
-and for the nacelles the parts of the <a href="EngineModel.html">engine
-model</a> its definition uses: what the sections describe, where the
-inlet and outlet lips and faces are, and what is built from them; <a
-href="EngineModel.html#stations">Stations</a> shows these controls as a
-nacelle preset leaves them. The engine model controls a preset does not
-use keep their values, and so do the <em>Extension</em> settings. Two
-presets are simple bodies and one is the Stack a new component starts
-with. The other fourteen are nacelles. Engine modeling has many choices,
-and not every combination of them makes a valid or useful model, so a
-nacelle preset is the best place to start one.</p>
+<p><a href="index.html">目录</a></p>
+<p>堆叠几何预设会用一套现成布局替换堆叠几何体的所有截面。在堆叠几何体的“设计”选项卡中，
+从“堆叠几何预设”（Stack
+Preset）下选择预设，然后单击“设置”（Set）；由于原有截面会丢失，
+“设置”会先请求确认。除截面及其蒙皮设置外，预设还会设置<a
+href="FuselageStack.html#section-order">截面顺序</a>、
+端盖，以及短舱预设定义中用到的<a
+href="EngineModel.html">发动机模型</a>部分：截面描述的内容、入口和出口的
+唇口与端面位置，以及据此构建的几何体。<a
+href="EngineModel.html#stations">站位</a>展示了应用短舱预设后
+这些控件的状态。预设未使用的发动机模型控件会保留原值，“延伸”（Extension）设置也保持不变。
+其中两个预设是简单几何体，一个是新建堆叠几何组件的初始形状，其余十四个是短舱。
+发动机建模有许多选项，并非所有组合都能形成有效或实用的模型，因此最好从短舱预设开始建模。</p>
 <table>
 <thead>
 <tr>
-<th style="text-align: left;">Preset</th>
-<th style="text-align: left;">XSec Order</th>
-<th style="text-align: left;">Geom Type</th>
-<th style="text-align: left;">Built as it comes</th>
+<th style="text-align: left;">预设</th>
+<th style="text-align: left;">截面顺序（XSec Order）</th>
+<th style="text-align: left;">几何类型（Geom Type）</th>
+<th style="text-align: left;">初始构建结果</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;"><a href="#default">Default</a></td>
+<td style="text-align: left;"><a href="#default">默认</a></td>
 <td style="text-align: left;">FREE</td>
 <td style="text-align: left;">NONE</td>
-<td style="text-align: left;">A closed body</td>
+<td style="text-align: left;">封闭几何体</td>
 </tr>
 <tr>
 <td style="text-align: left;"><a
-href="#cylinder-with-endpoints">Cylinder with EndPoints</a></td>
+href="#cylinder-with-endpoints">带端点的圆柱</a></td>
 <td style="text-align: left;">FREE</td>
 <td style="text-align: left;">NONE</td>
-<td style="text-align: left;">A cylinder closed by its sections</td>
+<td style="text-align: left;">由自身截面封闭的圆柱</td>
 </tr>
 <tr>
-<td style="text-align: left;"><a href="#cylinder-with-endcaps">Cylinder
-with EndCaps</a></td>
+<td style="text-align: left;"><a
+href="#cylinder-with-endcaps">带端盖的圆柱</a></td>
 <td style="text-align: left;">FREE</td>
 <td style="text-align: left;">NONE</td>
-<td style="text-align: left;">A cylinder closed by flat caps</td>
+<td style="text-align: left;">由平直端盖封闭的圆柱</td>
 </tr>
 <tr>
 <td style="text-align: left;"><a
-href="#nacelle-flowthrough-outlet-origin">Nacelle Flowthrough Outlet
-Origin</a></td>
+href="#nacelle-flowthrough-outlet-origin">出口为原点的贯通短舱</a></td>
 <td style="text-align: left;">LOOP</td>
 <td style="text-align: left;">BOTH</td>
-<td style="text-align: left;">Open nacelle, the flow passing through
-it</td>
+<td style="text-align: left;">气流穿过的开放短舱</td>
 </tr>
 <tr>
 <td style="text-align: left;"><a
-href="#nacelle-flowthrough-inlet-origin">Nacelle Flowthrough Inlet
-Origin</a></td>
+href="#nacelle-flowthrough-inlet-origin">入口为原点的贯通短舱</a></td>
 <td style="text-align: left;">LOOP</td>
 <td style="text-align: left;">BOTH</td>
-<td style="text-align: left;">Open nacelle, the flow passing through
-it</td>
+<td style="text-align: left;">气流穿过的开放短舱</td>
 </tr>
 <tr>
 <td style="text-align: left;"><a
-href="#nacelle-flowthrough-mid-origin">Nacelle Flowthrough Mid
-Origin</a></td>
+href="#nacelle-flowthrough-mid-origin">中部为原点的贯通短舱</a></td>
 <td style="text-align: left;">LOOP</td>
 <td style="text-align: left;">BOTH</td>
-<td style="text-align: left;">Open nacelle, the flow passing through
-it</td>
+<td style="text-align: left;">气流穿过的开放短舱</td>
 </tr>
 <tr>
 <td style="text-align: left;"><a
-href="#nacelle-inlet--outlet-to-face">Nacelle Inlet + Outlet to
-Face</a></td>
+href="#nacelle-inlet--outlet-to-face">入口和出口到端面</a></td>
 <td style="text-align: left;">FREE</td>
 <td style="text-align: left;">BOTH</td>
-<td style="text-align: left;">Nacelle closed at both faces</td>
+<td style="text-align: left;">在两端面处封闭的短舱</td>
 </tr>
 <tr>
 <td style="text-align: left;"><a
-href="#nacelle-inlet-lip--outlet-face">Nacelle Inlet Lip + Outlet
-Face</a></td>
+href="#nacelle-inlet-lip--outlet-face">入口唇口到出口端面</a></td>
 <td style="text-align: left;">FREE</td>
 <td style="text-align: left;">BOTH</td>
-<td style="text-align: left;">Closed at the inlet lip and the outlet
-face</td>
+<td style="text-align: left;">在入口唇口和出口端面处封闭</td>
 </tr>
 <tr>
 <td style="text-align: left;"><a
-href="#nacelle-inlet-face--outlet-lip">Nacelle Inlet Face + Outlet
-Lip</a></td>
+href="#nacelle-inlet-face--outlet-lip">入口端面到出口唇口</a></td>
 <td style="text-align: left;">FREE</td>
 <td style="text-align: left;">BOTH</td>
-<td style="text-align: left;">Closed at the inlet face and the outlet
-lip</td>
+<td style="text-align: left;">在入口端面和出口唇口处封闭</td>
 </tr>
 <tr>
 <td style="text-align: left;"><a
-href="#nacelle-inlet--outlet-to-lip">Nacelle Inlet + Outlet to
-Lip</a></td>
+href="#nacelle-inlet--outlet-to-lip">入口和出口到唇口</a></td>
 <td style="text-align: left;">FREE</td>
 <td style="text-align: left;">BOTH</td>
-<td style="text-align: left;">Closed at both lips</td>
+<td style="text-align: left;">在两唇口处封闭</td>
 </tr>
 <tr>
-<td style="text-align: left;"><a href="#nacelle-outlet-to-face">Nacelle
-Outlet to Face</a></td>
+<td style="text-align: left;"><a
+href="#nacelle-outlet-to-face">出口到端面</a></td>
 <td style="text-align: left;">FREE</td>
 <td style="text-align: left;">OUTLET</td>
-<td style="text-align: left;">Closed nose, outlet closed at its
-face</td>
-</tr>
-<tr>
-<td style="text-align: left;"><a href="#nacelle-outlet-to-lip">Nacelle
-Outlet to Lip</a></td>
-<td style="text-align: left;">FREE</td>
-<td style="text-align: left;">OUTLET</td>
-<td style="text-align: left;">Closed nose, outlet closed at its lip</td>
-</tr>
-<tr>
-<td style="text-align: left;"><a href="#nacelle-inlet-to-face">Nacelle
-Inlet to Face</a></td>
-<td style="text-align: left;">FREE</td>
-<td style="text-align: left;">INLET</td>
-<td style="text-align: left;">Inlet closed at its face, closed tail</td>
-</tr>
-<tr>
-<td style="text-align: left;"><a href="#nacelle-inlet-to-lip">Nacelle
-Inlet to Lip</a></td>
-<td style="text-align: left;">FREE</td>
-<td style="text-align: left;">INLET</td>
-<td style="text-align: left;">Inlet closed at its lip, closed tail</td>
+<td style="text-align: left;">封闭头部，出口在端面处封闭</td>
 </tr>
 <tr>
 <td style="text-align: left;"><a
-href="#nacelle-flowpath-inlet--outlet">Nacelle Flowpath Inlet +
-Outlet</a></td>
-<td style="text-align: left;">FREE</td>
-<td style="text-align: left;">BOTH</td>
-<td style="text-align: left;">Duct, lip to lip</td>
-</tr>
-<tr>
-<td style="text-align: left;"><a href="#nacelle-flowpath-inlet">Nacelle
-Flowpath Inlet</a></td>
-<td style="text-align: left;">FREE</td>
-<td style="text-align: left;">INLET</td>
-<td style="text-align: left;">Duct, inlet lip to face</td>
-</tr>
-<tr>
-<td style="text-align: left;"><a href="#nacelle-flowpath-outlet">Nacelle
-Flowpath Outlet</a></td>
+href="#nacelle-outlet-to-lip">出口到唇口</a></td>
 <td style="text-align: left;">FREE</td>
 <td style="text-align: left;">OUTLET</td>
-<td style="text-align: left;">Duct, outlet face to lip</td>
+<td style="text-align: left;">封闭头部，出口在唇口处封闭</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a
+href="#nacelle-inlet-to-face">入口到端面</a></td>
+<td style="text-align: left;">FREE</td>
+<td style="text-align: left;">INLET</td>
+<td style="text-align: left;">入口在端面处封闭，尾部封闭</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a
+href="#nacelle-inlet-to-lip">入口到唇口</a></td>
+<td style="text-align: left;">FREE</td>
+<td style="text-align: left;">INLET</td>
+<td style="text-align: left;">入口在唇口处封闭，尾部封闭</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a
+href="#nacelle-flowpath-inlet--outlet">入口和出口流道</a></td>
+<td style="text-align: left;">FREE</td>
+<td style="text-align: left;">BOTH</td>
+<td style="text-align: left;">从唇口到唇口的管道</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a
+href="#nacelle-flowpath-inlet">入口流道</a></td>
+<td style="text-align: left;">FREE</td>
+<td style="text-align: left;">INLET</td>
+<td style="text-align: left;">从入口唇口到端面的管道</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a
+href="#nacelle-flowpath-outlet">出口流道</a></td>
+<td style="text-align: left;">FREE</td>
+<td style="text-align: left;">OUTLET</td>
+<td style="text-align: left;">从出口端面到唇口的管道</td>
 </tr>
 </tbody>
 </table>
-<p>The figures below show each preset as it comes, cut through its axis,
-all at one scale. The surfaces built are filled, positive ones grey and
-negative ones red and hatched. The sections are numbered where they
-cross the upper half of the cut, and an arrowhead in each span points
-from a section to the next. Each figure shows one surface normal, the
-active engine stations in the colors the 3D view draws them, and the
-Stack's origin. A <a href="#scripting">Scripting</a> section at the end
-lists the presets' names in the API.</p>
-<h2 id="body-presets">Body Presets</h2>
-<h3 id="default">Default</h3>
-<p>A new Stack starts with this layout: a point, three ellipses 3 wide
-and 2.5 high, and a point, at
+<p>下图以相同比例展示各预设的初始状态，均沿轴线剖切。构建的曲面以填色显示：正体积为灰色，
+负体积为带剖面线的红色。截面在与剖切面上半部相交的位置标有编号，每个截面区间中的箭头从一个
+截面指向下一个截面。各图还显示了一个曲面法向、以三维视图中的颜色显示的已启用发动机站位，
+以及堆叠几何体的原点。文末的<a
+href="#scripting">脚本</a>部分列出了这些预设在 API 中的名称。</p>
+<p><span id="free-presets"></span> <span id="自由顺序预设"></span>
+<span id="body-presets"></span></p>
+<h2 id="普通几何体预设">普通几何体预设</h2>
+<p><span id="default"></span></p>
+<h3 id="默认">默认</h3>
+<p>新建堆叠几何体采用以下布局：一个点、三个宽 3、高 2.5
+的椭圆，再加一个点，分别位于
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math>
-= 0, 1, 3, 4 and 4.5 (Figure 1). The points carry tangent angles of 45
-degrees, so the nose and the tail are rounded. Use it to get back to a
-new Stack's sections.</p>
-<p><img src="images/StackPresets_default.png" title="Figure 1. Default"
-alt="Figure 1. Default" /></p>
-<p><em>Figure 1. The Default preset.</em></p>
-<h3 id="cylinder-with-endpoints">Cylinder with EndPoints</h3>
-<p>Four sections: a point, two circles 2.5 across, 3 apart, and a point
-(Figure 2). Each point is at its circle's
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math>,
-so the ends are flat disks that are part of the surface. No section has
-any skinning set, so the side is straight.</p>
+= 0、1、3、4 和 4.5 处（图 1）。两个点的切线角均为 45
+度，因此头部和尾部呈圆滑形状。
+使用此预设可恢复新建堆叠几何体的截面布局。</p>
+<p><img src="images/StackPresets_default.png" title="图 1. 默认"
+alt="图 1. 默认" /></p>
+<p><em>图 1. 默认预设。</em></p>
+<p><span id="cylinder-with-end-points"></span>
+<span id="cylinder-with-endpoints"></span></p>
+<h3 id="带端点的圆柱">带端点的圆柱</h3>
+<p>包含四个截面：一个点、两个直径为 2.5 且间距为 3 的圆，再加一个点（图
+2）。每个点的
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math>
+坐标与对应圆相同，因此两端是属于曲面一部分的平面圆盘。所有截面均未设置蒙皮约束，所以侧面是直的。</p>
 <p><img src="images/StackPresets_cylinder_endpts.png"
-title="Figure 2. Cylinder with EndPoints"
-alt="Figure 2. Cylinder with EndPoints" /></p>
-<p><em>Figure 2. The Cylinder with EndPoints preset.</em></p>
-<h3 id="cylinder-with-endcaps">Cylinder with EndCaps</h3>
-<p>The same cylinder from its two circles alone, closed by flat <a
-href="FuselageStack.html#end-caps">end caps</a> (Figure 3). Its sides
-are straight and its sections carry no skinning. Choose it over the end
-points when the ends may later be rounded: a cap's type can be changed,
-while an end point gives a flat end until it is reshaped on the Skinning
-tab.</p>
+title="图 2. 带端点的圆柱" alt="图 2. 带端点的圆柱" /></p>
+<p><em>图 2. 带端点的圆柱预设。</em></p>
+<p><span id="cylinder-with-end-caps"></span>
+<span id="cylinder-with-endcaps"></span></p>
+<h3 id="带端盖的圆柱">带端盖的圆柱</h3>
+<p>仅用上述两个圆构建相同的圆柱，并以平直<a
+href="FuselageStack.html#end-caps">端盖</a>封闭（图 3）。
+侧面是直的，截面未设置蒙皮约束。如果之后可能需要将两端改为圆滑形状，应优先选择此预设而非带端点的圆柱：
+端盖类型可以更改，而端点形成的端面会一直保持平直，直到在“蒙皮”选项卡中重新调整其形状。</p>
 <p><img src="images/StackPresets_cylinder_endcaps.png"
-title="Figure 3. Cylinder with EndCaps"
-alt="Figure 3. Cylinder with EndCaps" /></p>
-<p><em>Figure 3. The Cylinder with EndCaps preset.</em></p>
-<h2 id="nacelle-presets">Nacelle Presets</h2>
-<p>The nacelle presets all start from one nacelle, 4 across at its
-widest, with lips 3 across and a duct 2 across, 6 long from inlet lip to
-outlet lip. Each describes a different part of it, chosen to suit what
-the analyses need.</p>
-<h3 id="engine-definition-and-representation">Engine Definition and
-Representation</h3>
-<p>The engine model works in two steps, both on the Stack's Design tab
-and described in full in <a href="EngineModel.html">Engine
-Model</a>.</p>
-<p>First, the <a href="EngineModel.html#engine-definition">Engine
-Definition</a> says how the sections describe the engine. The flowpath
-may be modeled implicitly, as the inside of a FLOWTHROUGH nacelle wall,
-or explicitly, as a FLOWPATH: a duct whose sections are the flowpath
-itself. The <a href="EngineModel.html#stations">stations</a> then mark
-the inlet lip and face and the outlet face and lip on the sections; only
-those the definition needs are active. The presets place the stations by
-section index. A preset does not change whether a station is given by
-<em>Indx</em> or by <em>U</em>: a station already switched to <em>U</em>
-keeps its old <em>U</em>, so switch it back to <em>Indx</em> after
-<em>Set</em>.</p>
-<p>Second, the <a href="EngineModel.html#engine-representation">Engine
-Representation</a> says what is built from those sections for the
-analyses. The nacelle wall can be kept as a positive volume, or dropped
-by the NEGATIVE ONLY modes, which keep only the flowpath. A flowpath can
-be left open, as an unmodeled volume, or built as a negative volume,
-which CompGeom, CFD Mesh and the other analyses that understand negative
-volumes cut out of whatever it overlaps. Each end can also be closed
-short of its full definition, from the full flowpath back to the face or
-from the face back to the lip, or extended to the edge of a CFD domain
-(EXTEND). Figures 4 and 5 of <a
-href="EngineModel.html#engine-representation">Engine Model</a> show
-every representation of the flow-through nacelle.</p>
-<h3 id="section-order-and-normals">Section Order and Normals</h3>
-<p>The surface's outward normal follows the order of the sections: with
-the sections running from front to back along the outside, the normal
-points out of the material. On a flow-through nacelle the sections run
-back to front along the inner wall and front to back along the outer
-wall, around the loop (Figures 4-6), so the normal points into the duct
-on the inner wall and away from the axis on the outer one. Keep that
-order when adding or moving sections. To check it, set <em>Geom
-Type</em> to NONE so the sections' own surface is shown, attach a Blank
-as a child with UW translation and rotation (see <a
-href="XFormTab.html#attach-to-parent">Attach to Parent</a>) and move it
-over the surface: its
+title="图 3. 带端盖的圆柱" alt="图 3. 带端盖的圆柱" /></p>
+<p><em>图 3. 带端盖的圆柱预设。</em></p>
+<p><span id="loop-presets-nacelles"></span>
+<span id="循环顺序预设短舱"></span>
+<span id="nacelle-presets"></span></p>
+<h2 id="短舱预设">短舱预设</h2>
+<p>所有短舱预设均以同一个短舱为基础：最宽处直径为 4，唇口直径为
+3，管道直径为 2， 从入口唇口到出口唇口长
+6。每个预设描述其中不同的部分，以适应不同分析的需要。</p>
+<p><span id="engine-definition-and-representation"></span></p>
+<h3 id="发动机定义与表示">发动机定义与表示</h3>
+<p>发动机模型的设置分为两个步骤，均在堆叠几何体的“设计”选项卡上进行，详见
+<a href="EngineModel.html">发动机模型</a>。</p>
+<p>首先，<a
+href="EngineModel.html#engine-definition">发动机定义</a>指定截面如何描述发动机。流道可以隐式建模，
+即作为 FLOWTHROUGH（贯通）短舱壁的内侧；也可以显式建模为
+FLOWPATH（流道），即截面本身 描述流道的管道。随后，<a
+href="EngineModel.html#stations">站位</a>在截面上标记入口唇口、入口端面、
+出口端面和出口唇口；只启用定义所需的站位。预设按截面索引放置站位。预设不会改变站位是按
+<em>Indx</em> 还是按 <em>U</em> 指定：已经切换为 <em>U</em>
+的站位会保留旧的 <em>U</em> 值，因此在单击“设置”后应将其切回
+<em>Indx</em>。</p>
+<p>其次，<a
+href="EngineModel.html#engine-representation">发动机表示</a>指定依据这些截面为分析构建何种几何体。
+短舱壁可以保留为正体积，也可以通过 NEGATIVE
+ONLY（仅负体积）模式舍弃，此类模式只保留流道。
+流道可以保持开放，作为未建模的体积；也可以构建为负体积，由 CompGeom、CFD
+Mesh 及其他支持负体积的
+分析从与其重叠的几何体中切除。每一端也可以在完整定义范围以内提前封闭：从完整流道退回到端面，
+或从端面退回到唇口；还可以延伸至 CFD 域边界（EXTEND）。 <a
+href="EngineModel.html#engine-representation">发动机模型</a>中的图 4
+和图 5 展示了贯通短舱的所有表示方式。</p>
+<p><span id="section-order-and-normals"></span></p>
+<h3 id="截面顺序与法向">截面顺序与法向</h3>
+<p>曲面的外法向由截面顺序决定：当截面沿外侧从前向后排列时，法向指向材料外部。贯通短舱的截面
+沿内壁从后向前、沿外壁从前向后排列，形成闭环（图
+4–6），因此内壁法向指向管道内部，外壁法向
+则背离轴线。添加或移动截面时应保持这一顺序。要检查法向，可将“几何类型”（Geom
+Type）设置为
+NONE，以显示截面自身的曲面；添加一个空白（Blank）子几何体，以 UW
+平移和旋转方式附着 （参见<a
+href="XFormTab.html#attach-to-parent">附着到父级</a>），然后在曲面上移动它：其
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Z</mi><annotation encoding="application/x-tex">Z</annotation></semantics></math>
-axis is the outward normal.</p>
-<h3 id="nacelle-flowthrough-outlet-origin">Nacelle Flowthrough Outlet
-Origin</h3>
-<p>The three Flowthrough presets model the whole nacelle wall in one
-loop of sections: the outside, both lips and the flowpath inside. Their
-XSec Order is LOOP, so the last section is a copy of the first, placed
-on it. They come with <em>Inlet Mode</em> FLOWTHROUGH, which keeps the
-loop as it is: an open nacelle, the flow passing through it. FLOWTHROUGH
-NEGATIVE closes the nacelle at both lips and adds a negative flowpath
-from lip to lip, which cuts through any other component the nacelle is
-buried in; FLOWTHROUGH NEGATIVE ONLY keeps only the negative flowpath.
-The ends can also be closed at their faces or lips, or extended, each on
-its own: choose that mode as the <em>Inlet Mode</em>, and the outlet
-then takes the <em>Outlet Mode</em>, which these presets set to TO
-LIP.</p>
-<p>The three differ only in where the loop starts, which is where the
-Stack's origin is. This one starts at the outlet lip (Figure 4), so the
-nacelle lies ahead of its origin.</p>
+轴即为外法向。</p>
+<p><span id="nacelle-flowthru-outlet-origin"></span>
+<span id="nacelle-flowthrough-outlet-origin"></span></p>
+<h3 id="出口为原点的贯通短舱">出口为原点的贯通短舱</h3>
+<p>三个贯通预设都用一个截面闭环建立整个短舱壁，包括外侧、两端唇口以及内部流道。
+其截面顺序（XSec Order）为
+LOOP，因此最后一个截面是第一个截面的副本，并与其重合。
+初始“入口模式”（Inlet Mode）为
+FLOWTHROUGH，保持闭环原样，即气流可以穿过的开放短舱。 FLOWTHROUGH
+NEGATIVE
+会在两端唇口处封闭短舱，并添加从唇口到唇口的负流道，用于贯穿切除
+短舱所埋入的其他组件；FLOWTHROUGH NEGATIVE ONLY
+则只保留负流道。两端也可以各自独立地
+在端面或唇口处封闭，或向外延伸：在“入口模式”中选择相应模式后，出口便采用“出口模式”（Outlet
+Mode）， 这些预设将其设为 TO LIP。</p>
+<p>这三个预设仅在闭环起点的位置上不同，该位置也就是堆叠几何体的原点。本预设从出口唇口开始（图
+4）， 因此短舱位于其原点前方。</p>
 <p><img src="images/StackPresets_flowthru_outlip_orig.png"
-title="Figure 4. Nacelle Flowthrough Outlet Origin"
-alt="Figure 4. Nacelle Flowthrough Outlet Origin" /></p>
-<p><em>Figure 4. The Nacelle Flowthrough Outlet Origin preset: an open
-nacelle.</em></p>
-<h3 id="nacelle-flowthrough-inlet-origin">Nacelle Flowthrough Inlet
-Origin</h3>
-<p>The flow-through nacelle, starting at the inlet lip (Figure 5), so
-the nacelle lies behind its origin.</p>
+title="图 4. 出口为原点的贯通短舱"
+alt="图 4. 出口为原点的贯通短舱" /></p>
+<p><em>图 4. 出口为原点的贯通短舱预设：开放短舱。</em></p>
+<p><span id="nacelle-flowthru-inlet-origin"></span>
+<span id="nacelle-flowthrough-inlet-origin"></span></p>
+<h3 id="入口为原点的贯通短舱">入口为原点的贯通短舱</h3>
+<p>从入口唇口开始的贯通短舱（图 5），因此短舱位于其原点后方。</p>
 <p><img src="images/StackPresets_flowthru_inlip_orig.png"
-title="Figure 5. Nacelle Flowthrough Inlet Origin"
-alt="Figure 5. Nacelle Flowthrough Inlet Origin" /></p>
-<p><em>Figure 5. The Nacelle Flowthrough Inlet Origin preset.</em></p>
-<h3 id="nacelle-flowthrough-mid-origin">Nacelle Flowthrough Mid
-Origin</h3>
-<p>The flow-through nacelle, starting in the middle of the flowpath
-(Figure 6), halfway between the faces, so the origin is inside the
-nacelle.</p>
+title="图 5. 入口为原点的贯通短舱"
+alt="图 5. 入口为原点的贯通短舱" /></p>
+<p><em>图 5. 入口为原点的贯通短舱预设。</em></p>
+<p><span id="nacelle-flowthru-mid-origin"></span>
+<span id="nacelle-flowthrough-mid-origin"></span></p>
+<h3 id="中部为原点的贯通短舱">中部为原点的贯通短舱</h3>
+<p>从流道中部、两端面之间的中点开始的贯通短舱（图
+6），因此原点位于短舱内部。</p>
 <p><img src="images/StackPresets_flowthru_mid_orig.png"
-title="Figure 6. Nacelle Flowthrough Mid Origin"
-alt="Figure 6. Nacelle Flowthrough Mid Origin" /></p>
-<p><em>Figure 6. The Nacelle Flowthrough Mid Origin preset.</em></p>
-<h3 id="nacelle-inlet--outlet-to-face">Nacelle Inlet + Outlet to
-Face</h3>
-<p>The next four presets model the outside of the nacelle and stop each
-end at its lip or its face, closing it with a point section on the axis.
-They do not model the flowpath between the faces. This one runs from the
-inlet face, around the inlet lip and the outside, to the outlet face
-(Figure 7). It comes with both ends TO FACE, open as recesses; TO FACE
-NEGATIVE closes an end at its lip and makes the recess a negative
-volume, and EXTEND closes it at the lip and extends it.</p>
+title="图 6. 中部为原点的贯通短舱"
+alt="图 6. 中部为原点的贯通短舱" /></p>
+<p><em>图 6. 中部为原点的贯通短舱预设。</em></p>
+<p><span id="nacelle-inlet-outlet-to-face"></span>
+<span id="nacelle-inlet--outlet-to-face"></span></p>
+<h3 id="入口和出口到端面">入口和出口到端面</h3>
+<p>接下来的四个预设建立短舱外侧，并使每一端止于唇口或端面，再用轴线上的点截面将其封闭。
+它们不建立两端面之间的流道。本预设从入口端面开始，绕过入口唇口、沿外侧到达出口端面（图
+7）。 初始两端均为 TO FACE，呈开放凹腔；TO FACE NEGATIVE
+会在该端唇口处封闭，并将凹腔构建为 负体积；EXTEND
+则在唇口处封闭并将其延伸。</p>
 <p><img src="images/StackPresets_bothfaceface.png"
-title="Figure 7. Nacelle Inlet + Outlet to Face"
-alt="Figure 7. Nacelle Inlet + Outlet to Face" /></p>
-<p><em>Figure 7. The Nacelle Inlet + Outlet to Face preset. The origin
-is at the center of the inlet face.</em></p>
-<h3 id="nacelle-inlet-lip--outlet-face">Nacelle Inlet Lip + Outlet
-Face</h3>
-<p>From the inlet lip, closed there, around the outside to the outlet
-face (Figure 8). The outlet can be left as a recess, made a negative
-volume, or extended; the inlet can be closed at its lip or extended.</p>
+title="图 7. 入口和出口到端面" alt="图 7. 入口和出口到端面" /></p>
+<p><em>图 7. 入口和出口到端面预设。原点位于入口端面中心。</em></p>
+<p><span id="nacelle-inlet-lip--outlet-face"></span></p>
+<h3 id="入口唇口到出口端面">入口唇口到出口端面</h3>
+<p>从已封闭的入口唇口开始，沿外侧到达出口端面（图
+8）。出口可以保留为凹腔、构建为负体积或延伸；
+入口可以在唇口处封闭或延伸。</p>
 <p><img src="images/StackPresets_bothlipface.png"
-title="Figure 8. Nacelle Inlet Lip + Outlet Face"
-alt="Figure 8. Nacelle Inlet Lip + Outlet Face" /></p>
-<p><em>Figure 8. The Nacelle Inlet Lip + Outlet Face preset.</em></p>
-<h3 id="nacelle-inlet-face--outlet-lip">Nacelle Inlet Face + Outlet
-Lip</h3>
-<p>From the inlet face around the outside to the outlet lip, closed
-there (Figure 9). The inlet can be left as a recess, made a negative
-volume, or extended; the outlet can be closed at its lip or
-extended.</p>
+title="图 8. 入口唇口到出口端面" alt="图 8. 入口唇口到出口端面" /></p>
+<p><em>图 8. 入口唇口到出口端面预设。</em></p>
+<p><span id="nacelle-inlet-face--outlet-lip"></span></p>
+<h3 id="入口端面到出口唇口">入口端面到出口唇口</h3>
+<p>从入口端面开始，沿外侧到达出口唇口并在此封闭（图
+9）。入口可以保留为凹腔、构建为负体积或延伸；
+出口可以在唇口处封闭或延伸。</p>
 <p><img src="images/StackPresets_bothfacelip.png"
-title="Figure 9. Nacelle Inlet Face + Outlet Lip"
-alt="Figure 9. Nacelle Inlet Face + Outlet Lip" /></p>
-<p><em>Figure 9. The Nacelle Inlet Face + Outlet Lip preset.</em></p>
-<h3 id="nacelle-inlet--outlet-to-lip">Nacelle Inlet + Outlet to Lip</h3>
-<p>The outside alone, from the inlet lip to the outlet lip, closed at
-both (Figure 10). Either end can be extended.</p>
+title="图 9. 入口端面到出口唇口" alt="图 9. 入口端面到出口唇口" /></p>
+<p><em>图 9. 入口端面到出口唇口预设。</em></p>
+<p><span id="nacelle-inlet-outlet-to-lip"></span>
+<span id="nacelle-inlet--outlet-to-lip"></span></p>
+<h3 id="入口和出口到唇口">入口和出口到唇口</h3>
+<p>只建立从入口唇口到出口唇口的外侧，并在两端封闭（图
+10）。任一端均可延伸。</p>
 <p><img src="images/StackPresets_bothliplip.png"
-title="Figure 10. Nacelle Inlet + Outlet to Lip"
-alt="Figure 10. Nacelle Inlet + Outlet to Lip" /></p>
-<p><em>Figure 10. The Nacelle Inlet + Outlet to Lip preset.</em></p>
-<h3 id="nacelle-outlet-to-face">Nacelle Outlet to Face</h3>
-<p>The next four presets describe one end only, for an exhaust or an
-inlet built into another body. This one is an outlet alone: a closed,
-rounded nose, the outside, and the outlet to its face (Figure 11). The
-outlet can be left as a recess, made a negative volume, or extended.</p>
-<p><img src="images/StackPresets_outface.png"
-title="Figure 11. Nacelle Outlet to Face"
-alt="Figure 11. Nacelle Outlet to Face" /></p>
-<p><em>Figure 11. The Nacelle Outlet to Face preset. The origin is at
-the nose.</em></p>
-<h3 id="nacelle-outlet-to-lip">Nacelle Outlet to Lip</h3>
-<p>An outlet alone, closed at its lip, behind a closed nose (Figure 12).
-The outlet can be extended.</p>
-<p><img src="images/StackPresets_outlip.png"
-title="Figure 12. Nacelle Outlet to Lip"
-alt="Figure 12. Nacelle Outlet to Lip" /></p>
-<p><em>Figure 12. The Nacelle Outlet to Lip preset.</em></p>
-<h3 id="nacelle-inlet-to-face">Nacelle Inlet to Face</h3>
-<p>An inlet alone: the inlet from its face, around the lip, and the
-outside to a closed, rounded tail (Figure 13). The inlet can be left as
-a recess, made a negative volume, or extended.</p>
-<p><img src="images/StackPresets_inface.png"
-title="Figure 13. Nacelle Inlet to Face"
-alt="Figure 13. Nacelle Inlet to Face" /></p>
-<p><em>Figure 13. The Nacelle Inlet to Face preset. The origin is at the
-center of the inlet face.</em></p>
-<h3 id="nacelle-inlet-to-lip">Nacelle Inlet to Lip</h3>
-<p>An inlet alone, closed at its lip, ahead of a closed tail (Figure
-14). The inlet can be extended.</p>
-<p><img src="images/StackPresets_inlip.png"
-title="Figure 14. Nacelle Inlet to Lip"
-alt="Figure 14. Nacelle Inlet to Lip" /></p>
-<p><em>Figure 14. The Nacelle Inlet to Lip preset.</em></p>
-<h3 id="nacelle-flowpath-inlet--outlet">Nacelle Flowpath Inlet +
-Outlet</h3>
-<p>The last three presets model the flowpath explicitly, as a duct, with
-nothing of the nacelle around it. Their sections run with the flow, from
-the inlet to the outlet, the reverse of the order around the inside of a
-flow-through nacelle; each end of the duct is closed by a point section
-at its lip. Use them to cut a duct out of a fuselage or a wing it is
-buried in, or to model the duct itself.</p>
-<p>This one is the whole duct (Figure 15): from the inlet lip, through
-the inlet face and the duct to the outlet face and the outlet lip. It
-comes with both modes TO LIP, which build the duct as its sections draw
-it, a positive volume. <em>Inlet Mode</em> FLOWTHROUGH NEGATIVE or
-FLOWTHROUGH NEGATIVE ONLY builds the whole duct as a negative volume,
-and TO FACE NEGATIVE makes only the part from the inlet lip to the inlet
-face negative; the <em>Outlet Mode</em> then closes the outlet at its
-lip, extends it, or with TO FACE NEGATIVE makes the part from the outlet
-face to the outlet lip negative. See <a
-href="EngineModel.html#representing-a-flowpath">Representing a
-Flowpath</a>.</p>
+title="图 10. 入口和出口到唇口" alt="图 10. 入口和出口到唇口" /></p>
+<p><em>图 10. 入口和出口到唇口预设。</em></p>
+<p><span id="nacelle-outlet-to-face"></span></p>
+<h3 id="出口到端面">出口到端面</h3>
+<p>接下来的四个预设只描述一端，适用于嵌入其他几何体的排气口或进气口。本预设仅建立出口：
+封闭且圆滑的头部、外侧，以及延伸到端面的出口（图
+11）。出口可以保留为凹腔、构建为负体积或延伸。</p>
+<p><img src="images/StackPresets_outface.png" title="图 11. 出口到端面"
+alt="图 11. 出口到端面" /></p>
+<p><em>图 11. 出口到端面预设。原点位于头部。</em></p>
+<p><span id="nacelle-outlet-to-lip"></span></p>
+<h3 id="出口到唇口">出口到唇口</h3>
+<p>只建立出口，在唇口处封闭，前方为封闭头部（图 12）。出口可以延伸。</p>
+<p><img src="images/StackPresets_outlip.png" title="图 12. 出口到唇口"
+alt="图 12. 出口到唇口" /></p>
+<p><em>图 12. 出口到唇口预设。</em></p>
+<p><span id="nacelle-inlet-to-face"></span></p>
+<h3 id="入口到端面">入口到端面</h3>
+<p>只建立入口：从入口端面开始，绕过唇口，再沿外侧到达封闭且圆滑的尾部（图
+13）。 入口可以保留为凹腔、构建为负体积或延伸。</p>
+<p><img src="images/StackPresets_inface.png" title="图 13. 入口到端面"
+alt="图 13. 入口到端面" /></p>
+<p><em>图 13. 入口到端面预设。原点位于入口端面中心。</em></p>
+<p><span id="nacelle-inlet-to-lip"></span></p>
+<h3 id="入口到唇口">入口到唇口</h3>
+<p>只建立入口，在唇口处封闭，后方为封闭尾部（图 14）。入口可以延伸。</p>
+<p><img src="images/StackPresets_inlip.png" title="图 14. 入口到唇口"
+alt="图 14. 入口到唇口" /></p>
+<p><em>图 14. 入口到唇口预设。</em></p>
+<p><span id="nacelle-flowpath-inlet-outlet"></span>
+<span id="nacelle-flowpath-inlet--outlet"></span></p>
+<h3 id="入口和出口流道">入口和出口流道</h3>
+<p>最后三个预设将流道显式建模为管道，不建立周围的任何短舱结构。其截面顺着气流从入口向出口排列，
+与贯通短舱内侧的截面顺序相反；管道每一端均由唇口处的点截面封闭。可用它们从所埋入的机身或机翼中
+切出管道，也可以建立管道本身的模型。</p>
+<p>本预设建立完整管道（图
+15）：从入口唇口开始，经过入口端面和管道，到达出口端面及出口唇口。
+初始两种模式均为 TO
+LIP，按截面所描述的形状将管道构建为正体积。“入口模式”（Inlet Mode） 为
+FLOWTHROUGH NEGATIVE 或 FLOWTHROUGH NEGATIVE ONLY
+时，会将整个管道构建为负体积； TO FACE NEGATIVE
+则只将入口唇口到入口端面的部分构建为负体积。此时，“出口模式”（Outlet
+Mode） 可以使出口在唇口处封闭、将其延伸，或采用 TO FACE NEGATIVE
+将出口端面到出口唇口的部分构建为 负体积。参见<a
+href="EngineModel.html#representing-a-flowpath">流道的表示</a>。</p>
 <p><img src="images/StackPresets_flowpath_both.png"
-title="Figure 15. Nacelle Flowpath Inlet + Outlet"
-alt="Figure 15. Nacelle Flowpath Inlet + Outlet" /></p>
-<p><em>Figure 15. The Nacelle Flowpath Inlet + Outlet preset: one duct.
-The origin is at the center of the inlet lip.</em></p>
-<h3 id="nacelle-flowpath-inlet">Nacelle Flowpath Inlet</h3>
-<p>The inlet duct alone, from the inlet lip to the inlet face (Figure
-16). It comes with <em>Inlet Mode</em> TO LIP, which builds the duct as
-a positive volume. TO FACE NEGATIVE builds it negative, and EXTEND
-positive and carried upstream.</p>
+title="图 15. 入口和出口流道" alt="图 15. 入口和出口流道" /></p>
+<p><em>图 15.
+入口和出口流道预设：一条管道。原点位于入口唇口中心。</em></p>
+<p><span id="nacelle-flowpath-inlet"></span></p>
+<h3 id="入口流道">入口流道</h3>
+<p>只建立从入口唇口到入口端面的入口管道（图 16）。初始“入口模式”（Inlet
+Mode）为 TO LIP， 将管道构建为正体积。TO FACE NEGATIVE
+将其构建为负体积，EXTEND 则将其构建为正体积并向上游延伸。</p>
 <p><img src="images/StackPresets_flowpath_in.png"
-title="Figure 16. Nacelle Flowpath Inlet"
-alt="Figure 16. Nacelle Flowpath Inlet" /></p>
-<p><em>Figure 16. The Nacelle Flowpath Inlet preset: one duct.</em></p>
-<h3 id="nacelle-flowpath-outlet">Nacelle Flowpath Outlet</h3>
-<p>The outlet duct alone, from the outlet face to the outlet lip (Figure
-17). It comes with <em>Outlet Mode</em> TO LIP, which builds the duct as
-a positive volume. TO FACE NEGATIVE builds it negative, and EXTEND
-positive and carried downstream.</p>
+title="图 16. 入口流道" alt="图 16. 入口流道" /></p>
+<p><em>图 16. 入口流道预设：一条管道。</em></p>
+<p><span id="nacelle-flowpath-outlet"></span></p>
+<h3 id="出口流道">出口流道</h3>
+<p>只建立从出口端面到出口唇口的出口管道（图 17）。初始“出口模式”（Outlet
+Mode）为 TO LIP， 将管道构建为正体积。TO FACE NEGATIVE
+将其构建为负体积，EXTEND 则将其构建为正体积并向下游延伸。</p>
 <p><img src="images/StackPresets_flowpath_out.png"
-title="Figure 17. Nacelle Flowpath Outlet"
-alt="Figure 17. Nacelle Flowpath Outlet" /></p>
-<p><em>Figure 17. The Nacelle Flowpath Outlet preset: one duct. The
-origin is at the center of the outlet face.</em></p>
-<h2 id="scripting">Scripting</h2>
-<p><code>InitStackPreset( stack_id, preset )</code> applies a preset to
-a Stack, as <em>Set</em> does, without asking; call
-<code>Update()</code> after it.</p>
+title="图 17. 出口流道" alt="图 17. 出口流道" /></p>
+<p><em>图 17. 出口流道预设：一条管道。原点位于出口端面中心。</em></p>
+<p><span id="scripting"></span></p>
+<h2 id="脚本">脚本</h2>
+<p><code>InitStackPreset( stack_id, preset )</code>
+会像“设置”（Set）一样将预设应用于堆叠几何体，但不会请求确认；
+调用后需执行 <code>Update()</code>。</p>
 <table>
 <thead>
 <tr>
-<th style="text-align: left;">Preset</th>
+<th style="text-align: left;">预设</th>
 <th style="text-align: left;"><code>preset</code></th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;">Default</td>
+<td style="text-align: left;">默认</td>
 <td style="text-align: left;"><code>STACK_PRESET_DEFAULT</code></td>
 </tr>
 <tr>
-<td style="text-align: left;">Cylinder with EndPoints</td>
+<td style="text-align: left;">带端点的圆柱</td>
 <td
 style="text-align: left;"><code>STACK_PRESET_CYLINDER_ENDPTS</code></td>
 </tr>
 <tr>
-<td style="text-align: left;">Cylinder with EndCaps</td>
+<td style="text-align: left;">带端盖的圆柱</td>
 <td
 style="text-align: left;"><code>STACK_PRESET_CYLINDER_ENDCAPS</code></td>
 </tr>
 <tr>
-<td style="text-align: left;">Nacelle Flowthrough Outlet Origin</td>
+<td style="text-align: left;">出口为原点的贯通短舱</td>
 <td
 style="text-align: left;"><code>STACK_PRESET_FLOWTHRU_OUTLIP_ORIG</code></td>
 </tr>
 <tr>
-<td style="text-align: left;">Nacelle Flowthrough Inlet Origin</td>
+<td style="text-align: left;">入口为原点的贯通短舱</td>
 <td
 style="text-align: left;"><code>STACK_PRESET_FLOWTHRU_INLIP_ORIG</code></td>
 </tr>
 <tr>
-<td style="text-align: left;">Nacelle Flowthrough Mid Origin</td>
+<td style="text-align: left;">中部为原点的贯通短舱</td>
 <td
 style="text-align: left;"><code>STACK_PRESET_FLOWTHRU_MID_ORIG</code></td>
 </tr>
 <tr>
-<td style="text-align: left;">Nacelle Inlet + Outlet to Face</td>
+<td style="text-align: left;">入口和出口到端面</td>
 <td
 style="text-align: left;"><code>STACK_PRESET_BOTHFACEFACE</code></td>
 </tr>
 <tr>
-<td style="text-align: left;">Nacelle Inlet Lip + Outlet Face</td>
+<td style="text-align: left;">入口唇口到出口端面</td>
 <td style="text-align: left;"><code>STACK_PRESET_BOTHLIPFACE</code></td>
 </tr>
 <tr>
-<td style="text-align: left;">Nacelle Inlet Face + Outlet Lip</td>
+<td style="text-align: left;">入口端面到出口唇口</td>
 <td style="text-align: left;"><code>STACK_PRESET_BOTHFACELIP</code></td>
 </tr>
 <tr>
-<td style="text-align: left;">Nacelle Inlet + Outlet to Lip</td>
+<td style="text-align: left;">入口和出口到唇口</td>
 <td style="text-align: left;"><code>STACK_PRESET_BOTHLIPLIP</code></td>
 </tr>
 <tr>
-<td style="text-align: left;">Nacelle Outlet to Face</td>
+<td style="text-align: left;">出口到端面</td>
 <td style="text-align: left;"><code>STACK_PRESET_OUTFACE</code></td>
 </tr>
 <tr>
-<td style="text-align: left;">Nacelle Outlet to Lip</td>
+<td style="text-align: left;">出口到唇口</td>
 <td style="text-align: left;"><code>STACK_PRESET_OUTLIP</code></td>
 </tr>
 <tr>
-<td style="text-align: left;">Nacelle Inlet to Face</td>
+<td style="text-align: left;">入口到端面</td>
 <td style="text-align: left;"><code>STACK_PRESET_INFACE</code></td>
 </tr>
 <tr>
-<td style="text-align: left;">Nacelle Inlet to Lip</td>
+<td style="text-align: left;">入口到唇口</td>
 <td style="text-align: left;"><code>STACK_PRESET_INLIP</code></td>
 </tr>
 <tr>
-<td style="text-align: left;">Nacelle Flowpath Inlet + Outlet</td>
+<td style="text-align: left;">入口和出口流道</td>
 <td
 style="text-align: left;"><code>STACK_PRESET_FLOWPATH_BOTH</code></td>
 </tr>
 <tr>
-<td style="text-align: left;">Nacelle Flowpath Inlet</td>
+<td style="text-align: left;">入口流道</td>
 <td style="text-align: left;"><code>STACK_PRESET_FLOWPATH_IN</code></td>
 </tr>
 <tr>
-<td style="text-align: left;">Nacelle Flowpath Outlet</td>
+<td style="text-align: left;">出口流道</td>
 <td
 style="text-align: left;"><code>STACK_PRESET_FLOWPATH_OUT</code></td>
 </tr>
