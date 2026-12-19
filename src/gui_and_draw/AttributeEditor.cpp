@@ -9,6 +9,7 @@
 //////////////////////////////////////////////////////////////////////
 
 #include "AttributeEditor.h"
+#include "VSPChinese.h"
 #include "AttributeScreen.h"
 #include "ParmMgr.h"
 #include "ScreenMgr.h"
@@ -126,7 +127,7 @@ void AttributeTree::RebuildTree()
         m_AttrTree->clear();   //GUI element
     }
 
-    string header_row = "AttrTree\tData\tType";
+    const string header_row = VSPTranslate( "AttrTree" ) + '\t' + VSPTranslate( "Data" ) + '\t' + VSPTranslate( "Type" );
     root = m_AttrTree->AddRow( header_row.c_str() );
 
     root->labelbgcolor( FL_WHITE );

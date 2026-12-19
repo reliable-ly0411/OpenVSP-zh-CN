@@ -97,6 +97,12 @@ ScreenMgr::ScreenMgr( Vehicle* vPtr )
     m_UpdateFlag = true;
     MessageBase::Register( string( "ScreenMgr" ) );
 
+    // FLTK 对话框保存这些指针，使用进程期有效的字符串。
+    fl_close = "关闭";
+    fl_ok = "确定";
+    fl_cancel = "取消";
+    fl_yes = "是";
+    fl_no = "否";
     Fl::scheme( "GTK+" );
     Fl::add_timeout( UPDATE_TIME, StaticTimerCB, this );
     Fl::add_handler( GlobalHandler );
@@ -276,8 +282,7 @@ void ScreenMgr::MessageCallback( const MessageBase* from, const MessageData& dat
             message.append( data.m_StringVec[i] );
         }
 
-        const char* msg = message.c_str();
-        fl_message( "%s", VSPTranslateMessage( ( char* )msg ).c_str() );
+        fl_message( "%s", VSPTranslateMessage( message ).c_str() );
     }
     else if ( data.m_String == string( "CheckCollisionKey" ) )
     {
