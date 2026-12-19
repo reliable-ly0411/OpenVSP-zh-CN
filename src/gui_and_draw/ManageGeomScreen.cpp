@@ -5,6 +5,7 @@
 //
 //////////////////////////////////////////////////////////////////////
 
+#include "VSPChinese.h"
 #include "ManageGeomScreen.h"
 #include "CloneDeleteDialog.h"
 #include "CloneGeom.h"
@@ -306,7 +307,7 @@ void ManageGeomScreen::LoadBrowser()
             if ( vPtr )
             {
                 string vstr = vPtr->GetName();
-                geom_tree_item->label( vstr.c_str() );
+                geom_tree_item->label( vstr == "Vehicle" ? VSPTranslate( vstr ).c_str() : vstr.c_str() );
                 if ( vPtr->GetAttrCollection()->GetAttrDataFlag() )
                 {
                     geom_tree_item->labelcolor( FL_DARK_MAGENTA );
@@ -428,7 +429,9 @@ void ManageGeomScreen::LoadBrowser()
                 geom_tree_item->SetIndetSurfState( indet_surf );
 
                 // Set label to geom name
-                label_str.append( gPtr->GetName() );
+                // 仅在树上翻译默认名称，编辑框和模型仍使用原值。
+                const string name = gPtr->GetName();
+                label_str.append( name == gPtr->GetType().m_Name + "Geom" ? VSPTranslate( name ) : name );
 
                 // Set icons of tree based on geom's show/surf state (to be shown if not indeterminate)
                 geom_tree_item->SetShowState( gPtr->GetSetFlag( vsp::SET_SHOWN ) );
@@ -561,7 +564,7 @@ void ManageGeomScreen::LoadTypeChoice()
     {
         GeomType type = veh->GetGeomType( i );
 
-        string item = type.m_Name.c_str();
+        string item = type.m_FixedFlag ? VSPTranslate( type.m_Name ) : type.m_Name;
 
         if ( !type.m_FixedFlag )
         {

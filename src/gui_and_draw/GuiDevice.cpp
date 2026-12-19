@@ -5,6 +5,8 @@
 //
 //////////////////////////////////////////////////////////////////////
 
+#include "VSPChinese.h"
+
 #ifndef NOREGEXP
 #include "exprparse/exprparse.h"
 #endif
@@ -1251,7 +1253,7 @@ void ParmButton::Update( const string& parm_id )
         Parm* parm_ptr = SetParmID( parm_id );
         if ( parm_ptr )
         {
-            m_Button->copy_label( parm_ptr->GetName().c_str() );
+            m_Button->copy_label( VSPTranslate( parm_ptr->GetName() ).c_str() );
             DebugLabelSize( m_Button );
         }
     }
@@ -1272,7 +1274,7 @@ void ParmButton::Update( const string& parm_id )
 //==== Update Name ====//
 void ParmButton::UpdateButtonName( const string & name )
 {
-    m_Button->copy_label( name.c_str() );
+    m_Button->copy_label( VSPTranslate( name ).c_str() );
     DebugLabelSize( m_Button );
 }
 
@@ -1771,7 +1773,7 @@ void TriggerButton::SetLabel( const char* label )
 {
     if ( m_Button )
     {
-        m_Button->copy_label( label );
+        m_Button->copy_label( VSPTranslate( label ).c_str() );
     }
 }
 
@@ -2043,6 +2045,10 @@ void Choice::UpdateItems( bool keepsetting )
             // short circuits that.
             m_Choice->add( dummymenuentry.c_str(), 0, 0, 0, m_Flags[i] );
             m_Choice->replace( i, m_Items[i].c_str() );
+        }
+        for ( size_t i : m_LabelIndices )
+        {
+            m_Choice->replace( i, VSPTranslate( m_Items[i] ).c_str() );
         }
 
         if( keepsetting )
@@ -3105,7 +3111,7 @@ void ParmTreePicker::AddParmEntry( const string &ParmID, ContainerTreeData &cont
     td.m_Flag = false;
 
     td.m_Button = new Fl_Check_Button( 1, 1, 100, 20 );
-    td.m_Button->copy_label( p->GetName().c_str() );
+    td.m_Button->copy_label( VSPTranslate( p->GetName() ).c_str() );
     td.m_Button->callback( StaticDeviceCB, this );
     td.m_TreeItemPtr->widget( td.m_Button );
 
@@ -4482,7 +4488,7 @@ void PCurveEditor::Update()
 
             m_canvas->m_Ysecondary->minimum( 0.0 );
             m_canvas->m_Ysecondary->maximum( magroundup( maxy ) );
-            m_canvas->m_Ysecondary->copy_label( m_LabelB.c_str() );
+            m_canvas->m_Ysecondary->copy_label( VSPTranslate( m_LabelB ).c_str() );
 
             m_canvas->SetMainY();
         }
@@ -4507,8 +4513,8 @@ void PCurveEditor::Update()
 
             UpdateAxisLimits( all_x_data, all_y_data );
 
-            m_canvas->current_x()->copy_label( m_Curve->GetXDsipName().c_str() );
-            m_canvas->current_y()->copy_label( m_Curve->GetYDsipName().c_str() );
+            m_canvas->current_x()->copy_label( VSPTranslate( m_Curve->GetXDsipName() ).c_str() );
+            m_canvas->current_y()->copy_label( VSPTranslate( m_Curve->GetYDsipName() ).c_str() );
         }
 
         unsigned int n = m_Curve->GetNumPts();

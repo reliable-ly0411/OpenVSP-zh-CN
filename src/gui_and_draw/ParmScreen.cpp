@@ -7,6 +7,7 @@
 //
 //////////////////////////////////////////////////////////////////////
 
+#include "VSPChinese.h"
 #include "ParmScreen.h"
 #include "ParmMgr.h"
 #include "LinkMgr.h"
@@ -96,7 +97,7 @@ bool ParmScreen::Update()
     if ( parm_ptr ){
         std::string parm_name = parm_ptr->GetName();
         std::string header_str = "Parm: " + parm_name; //QUESTION: use Dash or Hyphen?
-        SetTitle(header_str);
+        SetTitle( header_str, VSPTranslateLabelAndValue( "Parm: ", parm_name ) );
     }
 
 
@@ -141,8 +142,7 @@ bool ParmScreen::Update()
     m_LinkFromBrowser->column_char( ':' );        // use : as the column character
 
     char str[256];
-    snprintf( str, sizeof( str ),  "@b@.COMP:@b@.GROUP:@b@.PARM:" );
-    m_LinkToBrowser->add( str );
+    m_LinkToBrowser->add( VSPTranslateBrowserHeader( "@b@.COMP:@b@.GROUP:@b@.PARM:" ).c_str() );
     m_LinkFromBrowser->add( str );
 
     for ( int i = 0 ; i < (int)b_link_vec.size() ; i++ )

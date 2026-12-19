@@ -7,6 +7,8 @@
 //
 //////////////////////////////////////////////////////////////////////
 
+#include "VSPChinese.h"
+
 #ifdef WIN32
 #undef _HAS_STD_BYTE
 #define _HAS_STD_BYTE 0
@@ -961,8 +963,7 @@ void ParasiteDragScreen::UpdateExcresTab()
     m_ExcresBrowser->clear();
     m_ExcresBrowser->column_char( ':' );
 
-    snprintf( str, sizeof( str ),  "@b@.NAME:@b@.TYPE:@b@.VALUE" );
-    m_ExcresBrowser->add( str );
+    m_ExcresBrowser->add( VSPTranslateBrowserHeader( "@b@.NAME:@b@.TYPE:@b@.VALUE" ).c_str() );
 
     string excres_name, excres_type, formatString;
     double excres_val;
@@ -2132,7 +2133,7 @@ void ParasiteDragScreen::SetupRowLabel( int subsurfFlag, const string &lastID, i
 {
     m_TableCompNamesLayout.SetButtonWidth( TYPICAL_INPUT_WIDTH * 2 + 20 );
     string label = GetComponentTableLabel( subsurfFlag, lastID, index );
-    m_TableCompNamesLayout.AddButton( m_labels[index], label.c_str() );
+    m_TableCompNamesLayout.AddButtonRaw( m_labels[index], label.c_str() );
     m_labels[index].GetFlButton()->align( Fl_Align( FL_ALIGN_LEFT | FL_ALIGN_INSIDE | FL_ALIGN_WRAP ) );
 }
 
@@ -2407,7 +2408,7 @@ void ParasiteDragScreen::AddSimpleExcresToTable()
             m_TableLayout.SetSameLineFlag( true );
             m_ConstantViewLayout.SetSameLineFlag( true );
 
-            m_TableCompNamesLayout.AddLabel( excresRowVec[i].Label.c_str(), TYPICAL_INPUT_WIDTH * 2 - 15 );
+            m_TableCompNamesLayout.AddLabelRaw( excresRowVec[i].Label.c_str(), TYPICAL_INPUT_WIDTH * 2 - 15 );
         }
 
         SetupExcresType( i, excresRowVec[i].TypeString );

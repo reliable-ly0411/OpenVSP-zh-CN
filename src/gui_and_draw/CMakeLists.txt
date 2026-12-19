@@ -59,6 +59,7 @@ FuselageScreen.cpp
 GearScreen.cpp
 GeometryAnalysisScreen.cpp
 GroupLayout.cpp
+VSPChinese.cpp
 GuiDevice.cpp
 HingeScreen.cpp
 HumanGeomScreen.cpp
@@ -159,6 +160,7 @@ FuselageScreen.h
 GearScreen.h
 GeometryAnalysisScreen.h
 GroupLayout.h
+VSPChinese.h
 GuiDevice.h
 HingeScreen.h
 HumanGeomScreen.h

@@ -5,6 +5,7 @@
 //
 //////////////////////////////////////////////////////////////////////
 
+#include "VSPChinese.h"
 #include "VectorScreenshotScreen.h"
 #include "ScreenMgr.h"
 #include "MainVSPScreen.h"
@@ -155,7 +156,7 @@ void VectorScreenshotScreen::GuiDeviceCallBack( GuiDevice* device )
             if ( !main->VectorScreenGrab( fname, type, veh->m_VecAutoCropFlag(), veh->m_VecScaleToPageFlag(),
                                           veh->m_VecPageWidth(), veh->m_VecPageHeight(), veh->m_VecPageUnits() ) )
             {
-                m_ScreenMgr->Alert( "Could not write the vector file " + fname );
+                m_ScreenMgr->Alert( VSPTranslateLabelAndValue( "Could not write the vector file ", fname ) );
             }
         }
     }

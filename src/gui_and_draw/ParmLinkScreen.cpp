@@ -7,6 +7,7 @@
 //
 //////////////////////////////////////////////////////////////////////
 
+#include "VSPChinese.h"
 #include "ParmLinkScreen.h"
 #include "ParmMgr.h"
 #include "LinkMgr.h"
@@ -228,8 +229,7 @@ bool ParmLinkScreen::Update()
     m_LinkBrowser->clear();
     m_LinkBrowser->column_char( ':' );        // use : as the column character
 
-    snprintf( str, sizeof( str ),  "@b@.COMP_A:@b@.GROUP:@b@.PARM:->:@b@.COMP_B:@b@.GROUP:@b@.PARM" );
-    m_LinkBrowser->add( str );
+    m_LinkBrowser->add( VSPTranslateBrowserHeader( "@b@.COMP_A:@b@.GROUP:@b@.PARM:->:@b@.COMP_B:@b@.GROUP:@b@.PARM" ).c_str() );
 
     int num_links = LinkMgr.GetNumLinks();
     for ( i = 0 ; i < num_links ; i++ )
@@ -349,7 +349,7 @@ void ParmLinkScreen::GuiDeviceCallBack( GuiDevice* device )
         bool success = LinkMgr.AddCurrLink();
         if ( !success )
         {
-            fl_alert( "Error: Identical Parms or Already Linked" );
+            fl_alert( "%s", VSPTranslate( "Error: Identical Parms or Already Linked" ).c_str() );
         }
         m_SelectedLinks.clear();
     }
@@ -375,7 +375,7 @@ void ParmLinkScreen::GuiDeviceCallBack( GuiDevice* device )
         bool success = LinkMgr.LinkAllComp();
         if ( !success )
         {
-            fl_alert( "Error: Identical Comps" );
+            fl_alert( "%s", VSPTranslate( "Error: Identical Comps" ).c_str() );
         }
         m_SelectedLinks.clear();
     }
@@ -384,7 +384,7 @@ void ParmLinkScreen::GuiDeviceCallBack( GuiDevice* device )
         bool success = LinkMgr.LinkAllGroup();
         if ( !success )
         {
-            fl_alert( "Error: Identical Group" );
+            fl_alert( "%s", VSPTranslate( "Error: Identical Group" ).c_str() );
         }
         m_SelectedLinks.clear();
     }

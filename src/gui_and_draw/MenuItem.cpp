@@ -1,4 +1,5 @@
 
+#include "VSPChinese.h"
 #include <MenuItem.h>
 #include "ScreenMgr.h"
 
@@ -55,7 +56,7 @@ void ScreenMenuItem::Init( ScreenMgr *mgr, Fl_Sys_Menu_Bar *mbar, const std::str
 {
     m_ScreenMgr = mgr;
     m_MenuBar = mbar;
-    m_MenuPath = mpath;
+    m_MenuPath = VSPTranslateMenuPath( mpath );
     m_ScreenID = sid;
     m_SecondaryScreenID = secondary_sid;
 
@@ -82,7 +83,7 @@ void ActionMenuItem::Init( ActionScreen *ascreen, Fl_Sys_Menu_Bar *mbar, const s
 {
     m_ActionScreen = ascreen;
     m_MenuBar = mbar;
-    m_MenuPath = mpath;
+    m_MenuPath = VSPTranslateMenuPath( mpath );
 
     m_MenuBar->add( m_MenuPath.c_str(), scut, staticActionCB, this );
 
@@ -97,7 +98,7 @@ void VSPCheckMenuItem::Init( ActionScreen *ascreen, Fl_Sys_Menu_Bar *mbar, const
 {
     m_ActionScreen = ascreen;
     m_MenuBar = mbar;
-    m_MenuPath = mpath;
+    m_MenuPath = VSPTranslateMenuPath( mpath );
 
     m_MenuBar->add( m_MenuPath.c_str(), scut, staticActionCB, this, FL_MENU_TOGGLE );
 }

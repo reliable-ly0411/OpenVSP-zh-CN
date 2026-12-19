@@ -114,11 +114,14 @@ class Vsp_Group : public Fl_Group
 {
 public:
     Vsp_Group( int x, int y, int w, int h );
+    void SetTabTitle( const string& title, bool translate = true );
+    const string& GetTabTitle() const { return m_TabTitle; }
     int handle( int event );
 
     void SetAllowDrop( bool d )     { m_AllowDrop = d; }
 protected:
     bool m_AllowDrop;
+    string m_TabTitle;
 };
 
 class Vsp_Canvas : public Ca_Canvas
@@ -542,8 +545,23 @@ public:
     virtual void ClearItems()
     {
         m_Items.clear();
+        m_LabelIndices.clear();
         m_Vals.clear();
     }
+    // 只翻译界面定义的固定选项；模型、集合和脚本传入的动态名称保持原样。
+    template<size_t N>
+    void AddItem( const char (&label)[N], int val )
+    {
+        m_LabelIndices.push_back( m_Items.size() );
+        AddItem( string( label ), val );
+    }
+
+    template<size_t N>
+    void AddItem( const char (&label)[N] )
+    {
+        AddItem( label, m_Vals.size() );
+    }
+
     virtual void AddItem( const string& item )
     {
         m_Items.push_back( item );
@@ -591,6 +609,7 @@ protected:
     ParmButton m_ParmButton;
 
     vector< string > m_Items;
+    vector< size_t > m_LabelIndices;
     vector< int > m_Flags;
     vector< int > m_Vals;
 };

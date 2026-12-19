@@ -5,6 +5,7 @@
 //
 //////////////////////////////////////////////////////////////////////
 
+#include "VSPChinese.h"
 #include "ExportScreen.h"
 #include "ScreenMgr.h"
 #include "STEPOptionsScreen.h"
@@ -323,7 +324,7 @@ void ExportScreen::ExportFile( string &newfile, int write_set, int degen_set, in
                                                                      useMode, modeID );
             if ( !err.empty() )
             {
-                fl_alert( "%s, %s not written", err.c_str(), newfile.c_str() );
+                fl_alert( VSPTranslateMessage( "%s, %s not written" ).c_str(), err.c_str(), newfile.c_str() );
             }
         }
         else
