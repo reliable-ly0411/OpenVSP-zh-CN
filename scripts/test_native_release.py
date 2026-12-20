@@ -82,7 +82,7 @@ class NativePlanTests(unittest.TestCase):
 
     def test_old_tags_dev_snapshots_and_shell_input_rejected(self):
         for tag in ('3.55.0-Codex-AI-zh-CN', '3.55.0-zh-CN.rc.0', '3.55.0-zh-CN.rc.01',
-                    '3.56.0-zh-CN.rc.1', '3.55.0-zh-CN.dev.aaaaaaaaaaaa', TAG + '; echo injected'):
+                    '3.56.0-zh-CN.rc.1', '3.56.0-zh-CN.rc.41', '3.55.0-zh-CN.dev.aaaaaaaaaaaa', TAG + '; echo injected'):
             with self.subTest(tag=tag), self.assertRaises(ValueError):
                 validate_inputs(SOURCE, tag)
         for source in ('main', 'a' * 39, 'A' * 40, SOURCE + '\n'):

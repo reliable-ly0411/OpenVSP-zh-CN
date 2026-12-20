@@ -9,9 +9,8 @@ import subprocess
 from urllib.parse import quote
 import zipfile
 
-from backfill_plan import RELEASES
 from backfill_verify import digest
-from native_plan import PLATFORMS, asset_name, family_revision, validate_inputs
+from native_plan import RELEASES, asset_name, family_revision, platforms_for, validate_inputs
 from native_release import GitHub, publish, validate_gui_review, validate_report, verify_manifest
 
 
@@ -72,7 +71,8 @@ def validate_promotion_source(api, source_sha, tag):
     published = [(family_revision(release['tag_name'], version), release['tag_name'])
                  for release in releases if not release['draft']]
     published = [(number, name) for number, name in published if number is not None]
-    ancestors = {next(sha for v, _, sha in RELEASES if v == version)}
+    _, baseline_tag, baseline_sha = next(row for row in RELEASES if row[0] == version)
+    ancestors = {baseline_sha}
     if published:
         latest_revision, latest_tag = max(published)
         if revision <= latest_revision:
@@ -81,6 +81,8 @@ def validate_promotion_source(api, source_sha, tag):
         sha = commit.get('sha') if isinstance(commit, dict) else None
         if not isinstance(sha, str) or not re.fullmatch(r'[0-9a-f]{40}', sha):
             raise ValueError('Latest family release has no valid source commit')
+        if latest_tag == baseline_tag and sha != baseline_sha:
+            raise ValueError('Published family tag differs from its pinned commit')
         ancestors.add(sha)
     for ancestor in sorted(ancestors):
         require_api_ancestor(api, ancestor, source_sha)
@@ -157,7 +159,7 @@ def latest_jobs(jobs, run_id, workflow_sha, run_attempt):
 
 
 def validate_jobs(jobs, version):
-    expected = {f'{version} / {p["platform"]}' for p in PLATFORMS} | {'regression', 'plan', 'assemble'}
+    expected = {f'{version} / {p["platform"]}' for p in platforms_for(version)} | {'regression', 'plan', 'assemble'}
     for name in expected:
         matching = [job for job in jobs if job.get('name') == name]
         if (len(matching) != 1 or matching[0].get('status') != 'completed'
@@ -195,7 +197,7 @@ def validate_evidence(evidence, directory, source_sha, tag, run_id, workflow_sha
     if any(evidence.get(k) != value for k, value in exact.items()):
         raise ValueError('Original build evidence identity or manifest mismatch')
     reports = evidence.get('reports', [])
-    if len(reports) != len(PLATFORMS):
+    if len(reports) != len(platforms_for(version)):
         raise ValueError('Evidence must include all five native reports')
     seen = set()
     for report in reports:
@@ -233,7 +235,7 @@ def main():
     artifacts = paginated(client.api, f'actions/runs/{run_id}/artifacts', 'artifacts')
     workspace = Path('promotion-work'); workspace.mkdir()
     directory = workspace / 'public-assets'
-    expected = {asset_name(version, p['platform']) for p in PLATFORMS} | {'SHA256SUMS.txt'}
+    expected = {asset_name(version, p['platform']) for p in platforms_for(version)} | {'SHA256SUMS.txt'}
     for name, destination, names in (
         ('native-release-assets', directory, expected),
         ('native-release-evidence', workspace / 'evidence', {'release-evidence.json'}),

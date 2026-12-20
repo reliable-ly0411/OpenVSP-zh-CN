@@ -1,5 +1,7 @@
 * text=auto
 *.vsp3 -text -whitespace
+# 本地化守卫逐字节核对上游窗口构建清单，Windows 检出也要保留原始行尾。
+src/vsp/CMakeLists.txt text eol=lf
 .github/workflows/build.yml -text
 
 # Preserve the SHA-256-bound diagnostic patch on Windows checkouts.

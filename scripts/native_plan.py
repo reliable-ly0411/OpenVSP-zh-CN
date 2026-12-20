@@ -7,7 +7,12 @@ from pathlib import Path
 import re
 import subprocess
 
-from backfill_plan import RELEASES
+from backfill_plan import RELEASES as HISTORICAL_RELEASES
+
+# 原生预发布单独增加 3.56.0 的已发布基线，历史回填仍只处理原五族。
+RELEASES = HISTORICAL_RELEASES + (
+    ('3.56.0', '3.56.0-zh-CN.rc.41', '1bdee8d612f790f82fe41f8326fad1f79b3856ef'),
+)
 
 TAG_RE = re.compile(r'^(?P<version>[0-9]+\.[0-9]+\.[0-9]+)-zh-CN\.rc\.(?P<revision>[1-9][0-9]*)$')
 PLATFORMS = (
@@ -25,6 +30,7 @@ ARCHIVE_PLATFORMS = {
     'Ubuntu-24.04_arm64-Python3.12': 'Ubuntu-24.04_arm64-Python3.12',
     'win64': 'win64-Python3.11',
     'macOS-14-arm64-Python3.11': 'macos-14-ARM64-Python3.11',
+    'macOS-15-arm64-Python3.11': 'macos-15-ARM64-Python3.11',
     'macOS-15-x86_64-Python3.11': 'macos-15-intel-X64-Python3.11',
 }
 REQUIRED_CHECKS = {
@@ -38,24 +44,35 @@ REQUIRED_CHECKS = {
 }
 
 
+def platforms_for(version):
+    # 3.56.0 的两种 Mac 都用 macOS 15。旧版本保留原有平台 ID 和下载名。
+    if version == '3.56.0':
+        return tuple(dict(p, platform='macOS-15-arm64-Python3.11', runner='macos-15')
+                     if p['arch'] == 'arm64' else p for p in PLATFORMS)
+    return PLATFORMS
+
+
 def validate_inputs(source_sha, new_tag):
     if not re.fullmatch('[0-9a-f]{40}', source_sha):
         raise ValueError('source_sha must be an exact lowercase 40-character commit')
     match = TAG_RE.fullmatch(new_tag)
     if not match or match['version'] not in {v for v, _, _ in RELEASES}:
         raise ValueError('new_tag must be a supported <version>-zh-CN.rc.<positive integer>')
+    baseline = next(tag for v, tag, _ in RELEASES if v == match['version'])
+    if int(match['revision']) <= (family_revision(baseline, match['version']) or 0):
+        raise ValueError('new_tag must increment the pinned family revision')
     return match['version']
 
 
 def asset_name(version, platform):
-    if version not in {v for v, _, _ in RELEASES} or platform not in {p['platform'] for p in PLATFORMS}:
+    if version not in {v for v, _, _ in RELEASES} or platform not in {p['platform'] for p in platforms_for(version)}:
         raise ValueError('Unsupported version family or native platform')
     return f'OpenVSP-{version}-{ARCHIVE_PLATFORMS[platform]}-zh-CN.zip'
 
 
 def matrix(source_sha, new_tag):
     version = validate_inputs(source_sha, new_tag)
-    return {'include': [dict(version=version, tag=new_tag, sha=source_sha, **p) for p in PLATFORMS]}
+    return {'include': [dict(version=version, tag=new_tag, sha=source_sha, **p) for p in platforms_for(version)]}
 
 
 def family_revision(tag, version):
@@ -78,7 +95,9 @@ def validate_source(source, source_sha, new_tag):
         raise ValueError('Checked-out source does not match source_sha')
     if git('rev-parse', '--is-shallow-repository') != 'false':
         raise ValueError('Family ancestry requires a full-history checkout with all tags')
-    baseline = next(sha for v, _, sha in RELEASES if v == version)
+    _, base_tag, baseline = next(row for row in RELEASES if row[0] == version)
+    if family_revision(base_tag, version) and git('rev-parse', f'refs/tags/{base_tag}^{{commit}}') != baseline:
+        raise ValueError('Published family tag differs from its pinned commit')
     subprocess.run(['git', '-C', str(source), 'merge-base', '--is-ancestor', baseline, source_sha], check=True)
     revision = family_revision(new_tag, version)
     previous = []

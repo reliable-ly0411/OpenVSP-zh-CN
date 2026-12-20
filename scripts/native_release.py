@@ -16,15 +16,16 @@ from urllib.parse import quote
 import zipfile
 
 from backfill_verify import digest
+from check_localization_release import check_archive_models
 from native_functional import validate_functional_summary
-from native_plan import PLATFORMS, REQUIRED_CHECKS, asset_name, validate_inputs
+from native_plan import REQUIRED_CHECKS, asset_name, platforms_for, validate_inputs
 from upstream_release_notes import upstream_release_notes
 
 
 def validate_report(report, package, source_sha, tag, run_id, workflow_sha):
     version = validate_inputs(source_sha, tag)
     native_platform = report.get('platform')
-    target = next((p for p in PLATFORMS if p['platform'] == native_platform), None)
+    target = next((p for p in platforms_for(version) if p['platform'] == native_platform), None)
     if target is None:
         raise ValueError('Unknown native platform report')
     exact = dict(schema=2, tag=tag, source_sha=source_sha, version=version,
@@ -43,13 +44,15 @@ def validate_report(report, package, source_sha, tag, run_id, workflow_sha):
     with zipfile.ZipFile(package) as archive:
         if archive.testzip():
             raise ValueError('Package ZIP integrity failed')
+        if version == '3.56.0':
+            check_archive_models(archive)
     return native_platform
 
 
 def prepare_assets(artifacts, output, source_sha, tag, run_id, workflow_sha):
     version = validate_inputs(source_sha, tag)
     reports = list(artifacts.rglob('verification.json'))
-    if len(reports) != len(PLATFORMS):
+    if len(reports) != len(platforms_for(version)):
         raise ValueError('All five native verification reports are required')
     selected = {}
     for path in reports:
@@ -74,7 +77,7 @@ def prepare_assets(artifacts, output, source_sha, tag, run_id, workflow_sha):
 
 
 def verify_manifest(directory, version):
-    expected = {asset_name(version, p['platform']) for p in PLATFORMS}
+    expected = {asset_name(version, p['platform']) for p in platforms_for(version)}
     if {p.name for p in directory.iterdir()} != expected | {'SHA256SUMS.txt'}:
         raise ValueError('Public assets must be exactly five ZIPs and SHA256SUMS.txt')
     sums = {}
@@ -104,13 +107,17 @@ def find_release(api, tag):
     return matches[0] if matches else None
 
 
-def release_body(tag, source_sha, repository, linux_gui_reviewed=False):
-    version = validate_inputs(source_sha, tag)
-    if not re.fullmatch(r'[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+', repository):
-        raise ValueError('Invalid repository')
-    upstream, original = upstream_release_notes(version)
-    revision = int(tag.rsplit('.', 1)[1])
-    source_url = f'https://github.com/{repository}/blob/{source_sha}'
+def localized_changes(version, revision):
+    # 同一序号在各版本族有不同含义，3.56.0 不沿用旧族的 rc.2 / rc.3 说明。
+    if version == '3.56.0':
+        changes = [
+            '基于 OpenVSP 3.56.0 的简体中文界面与离线帮助，部分帮助页仍为英文。',
+            '附带五份 VSP Airshow 整机模型，保留上游示例与运行资源。',
+        ]
+        if revision >= 43:
+            changes.append('“窗口”菜单直接列出“显示坐标轴”和“显示边框”，勾选表示可见。补译“矢量截图...”及颜色标签。')
+            changes.append('修正参数链接的上下限、铰链限位取值和转向架纵向轮距。按构建解释器生成 Python 环境版本。')
+        return changes
     changes = [
         '界面显示本地化、模型名称持久化边界、中文帮助和运行资源布局修复。',
         '固定 Python/NumPy ABI；Windows 中文 STL 导出和 VSPAERO 路径扫描修复。',
@@ -127,6 +134,17 @@ def release_body(tag, source_sha, repository, linux_gui_reviewed=False):
             'rc.3 新增：寄生阻力组件表、附加阻力汇总及用户参数 Adjust 分组标题保留用户原始名称；固定界面标题仍正常汉化。',
             'rc.3 新增：三条实际布局方法的轻量 C++ 回归，覆盖词典碰撞、中文、空白及特殊字符；不修改模型数据、参数 ID 或接口。',
         ]
+    return changes
+
+
+def release_body(tag, source_sha, repository, linux_gui_reviewed=False):
+    version = validate_inputs(source_sha, tag)
+    if not re.fullmatch(r'[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+', repository):
+        raise ValueError('Invalid repository')
+    upstream, original = upstream_release_notes(version)
+    revision = int(tag.rsplit('.', 1)[1])
+    source_url = f'https://github.com/{repository}/blob/{source_sha}'
+    changes = localized_changes(version, revision)
     gui = ('五个平台均经原生构建和包内 CLI、模型读写、分析、Python 导入、依赖与校验检查。'
            'Linux AMD64 原始 ZIP 的主界面、机翼页及模型名称/路径回归已人工抽查；'
            'Windows、macOS 和 Linux ARM64 GUI 未作同范围人工验收。'
@@ -137,7 +155,22 @@ def release_body(tag, source_sha, repository, linux_gui_reviewed=False):
     mac_difference = ('官方此版本 ARM64 下载名使用 macOS 15；本仓按实际 macOS 14 原生目标命名，'
                       '不把二者视为相同二进制。' if version in ('3.54.0', '3.55.0') else
                       'macOS 下载名沿用对应官方版本的平台拼写。')
-    rows = '\n'.join(f'| {p["platform"]} | `{asset_name(version, p["platform"])}` |' for p in PLATFORMS)
+    models = ('- 八个整机示例全部保留。其中三个社区模型的来源标注为 CC BY-SA，具体许可版本尚未查明；'
+              '再分发或商用前须另行核对，不能据本说明推断已补齐授权。')
+    issues = ''
+    python_install = '使用 Python API 前按随包 requirements 配置独立环境。'
+    if version == '3.56.0':
+        python_install = '进入 `python/` 后在独立环境运行 `python -m pip install -r requirements.txt`。'
+        mac_difference = '本版 macOS ARM64 与 Intel 构建目标均为 macOS 15。'
+        models = ('- 五份社区整机模型的来源记录均标注 CC0，作者、链接和校验值见 '
+                  '`Official_Examples/Complete_Aircraft/SOURCES_AND_LICENSES.md`。')
+        issues = ('## 已知问题\n\n'
+                  '- 3.56.0 早期 Linux 对照中，长路径显示不全、机翼数值框裁切在两版表现一致。'
+                  '相交立方体、Capsule、VSPAERO 和 DLB/TRI 参考值等共同问题详见随包记录。\n'
+                  '- 已核对的共同问题通过对应汉化回归。原始错误、验证平台与未验范围按各次构建分别记录。\n\n')
+        # GUI 抽查和修订号递增均不能消除 Python 连续运行的独立阻塞。
+        issues += '**待确认，阻塞发布**　Linux 汉化候选额外发生过一次未解释的崩溃，未归入上游共同问题。\n\n'
+    rows = '\n'.join(f'| {p["platform"]} | `{asset_name(version, p["platform"])}` |' for p in platforms_for(version))
     return (
         f'OpenVSP {version} 非官方简体中文预发布，汉化修订 `{tag}`。'
         'OpenVSP 原软件版权、作者归属及 NOSA 1.3 许可不变。\n\n'
@@ -154,10 +187,10 @@ def release_body(tag, source_sha, repository, linux_gui_reviewed=False):
         + mac_difference + '\n\n'
         '## 安装、兼容性与限制\n\n'
         '- 校验后完整解压，保留运行资源目录。Linux 需要中文字体；3.51.x 使用随包 `vsp-zh-CN` 启动器。\n'
-        '- Linux Python 3.12，Windows/macOS Python 3.11；NumPy 1.26.4，依赖约束 `<2`。使用 Python API 前按随包 requirements 配置独立环境。\n'
+        '- Linux Python 3.12，Windows/macOS Python 3.11；NumPy 1.26.4，依赖约束 `<2`。' + python_install + '\n'
         '- macOS 使用本地 ad-hoc 签名，尚未公证。平台名描述实际构建目标，不额外宣称未测试的旧系统兼容性。\n'
-        '- 八个整机示例全部保留。其中三个社区模型的来源标注为 CC BY-SA，具体许可版本尚未查明；再分发或商用前须另行核对，不能据本说明推断已补齐授权。\n\n'
-        '## 验证范围\n\n' + gui + '\n\n'
+        + models + '\n\n'
+        + issues + '## 验证范围\n\n' + gui + '\n\n'
         f'[使用说明与技术验证]({source_url}/README_zh-CN.md)。'
         + (f'[第三方内容与社区模型来源]({source_url}/THIRD_PARTY_NOTICES.md)。' if revision >= 2 else
            f'[社区模型来源记录]({source_url}/examples/Complete_Aircraft/SOURCES_AND_LICENSES.md)。')

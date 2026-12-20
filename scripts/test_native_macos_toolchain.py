@@ -13,7 +13,7 @@ class NativeMacToolchainTests(unittest.TestCase):
         self.formula = dict(name='llvm@16', tap='homebrew/core', disabled=False,
                             versions={'stable': '16.0.6'}, revision=1,
                             bottle={'stable': {'files': {}}})
-        for key in ('arm64_sonoma', 'sequoia'):
+        for key in ('arm64_sonoma', 'arm64_sequoia', 'sequoia'):
             self.formula['bottle']['stable']['files'][key] = dict(
                 sha256='a' * 64, url='https://ghcr.io/v2/homebrew/core/llvm/16/blobs/sha256:' + 'a' * 64)
 
@@ -33,6 +33,8 @@ class NativeMacToolchainTests(unittest.TestCase):
 
     def test_exact_arm_and_intel_bottles(self):
         self.assertEqual(self.contract()['bottle_tag'], 'arm64_sonoma')
+        self.assertEqual(self.contract(target='macOS-15-arm64-Python3.11',
+                                       host_version='15.7.1')['bottle_tag'], 'arm64_sequoia')
         self.assertEqual(self.contract(target='macOS-15-x86_64-Python3.11', architecture='x86_64',
                                        host_version='15.7.1')['bottle_tag'], 'sequoia')
 

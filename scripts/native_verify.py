@@ -323,6 +323,10 @@ def main():
     if len(roots) != 1 or not roots[0].is_dir():
         raise ValueError('Expected one extracted package root')
     root = roots[0]
+    # 3.56.0 起，CPack 解压目录和帮助正文均含完整汉化修订号。
+    expected_tag = tag if version == '3.56.0' else None
+    if expected_tag and not root.name.startswith(f'OpenVSP-{expected_tag}-'):
+        raise ValueError('Package root differs from the requested tag')
     mac, windows = sys.platform == 'darwin', os.name == 'nt'
     native_platform, arch = os.environ['BACKFILL_PLATFORM'], os.environ['BACKFILL_ARCH']
     expected_python = os.environ['BACKFILL_PYTHON']
@@ -350,7 +354,8 @@ def main():
         clean_home = scratch / 'home'; clean_home.mkdir()
         env.update(HOME=str(clean_home), USERPROFILE=str(clean_home))
         suffix = '.exe' if windows else ''
-        cli = cli_help(root / ('vsp' + suffix), version, scratch, env, diagnostics, not (mac or windows))
+        cli = cli_help(root / ('vsp' + suffix), version, scratch, env, diagnostics, not (mac or windows),
+                       expected_tag=expected_tag)
         for name in SMOKE_SCRIPTS:
             if name == FUNCTIONAL_SCRIPT:
                 continue

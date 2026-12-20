@@ -307,6 +307,21 @@ class NativeFamilyPromotionTests(unittest.TestCase):
     def validate(self, client, tag=None):
         return native_promote.validate_promotion_source(client.api, self.source, tag or self.tag)
 
+    def test_356_requires_pinned_rc41_and_any_later_release(self):
+        pinned = '1bdee8d612f790f82fe41f8326fad1f79b3856ef'
+        tag = '3.56.0-zh-CN.rc.43'
+        client = self.client([self.release(41, tag_name='3.56.0-zh-CN.rc.41')])
+        with self.assertRaisesRegex(ValueError, 'pinned commit'):
+            self.validate(client, tag)
+        client.latest_sha = pinned
+        self.validate(client, tag)
+        client.catalog.append(self.release(42, tag_name='3.56.0-zh-CN.rc.42'))
+        client.latest_sha = 'c' * 40
+        for ancestor in (pinned, client.latest_sha):
+            client.comparisons = {ancestor: {'status': 'diverged'}}
+            with self.subTest(ancestor=ancestor), self.assertRaisesRegex(ValueError, 'descend'):
+                self.validate(client, tag)
+
     def test_valid_successor_ignores_other_families_and_unpublished_drafts(self):
         client = self.client([self.release(2), self.release(30, draft=True),
                               self.release(999, tag_name='3.51.2-zh-CN.rc.999')])

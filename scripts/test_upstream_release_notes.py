@@ -16,12 +16,21 @@ VERSIONS = ('3.51.2', '3.51.3', '3.53.0', '3.54.0', '3.55.0')
 
 class UpstreamReleaseNotesTests(unittest.TestCase):
     def test_356_notes_match_the_tagged_changelog(self):
-        # 3.56.0 随官方源码保留章节末尾的空行，独立于旧版本族的发布正文生成器。
+        # 3.56.0 随官方源码保留章节末尾的空行。
         _, original = upstream_release_notes('3.56.0')
         changelog = (NOTES.parents[1] / 'CHANGELOG.md').read_text(encoding='utf-8')
         start = changelog.index('# [OpenVSP 3.56.0]')
         end = changelog.index('# [OpenVSP ', start + 1)
         self.assertEqual(original, changelog[start:end])
+        body = release_body('3.56.0-zh-CN.rc.43', 'a' * 40, 'example/repo')
+        self.assertIn(original, body)
+        summary = body.split('## 上游版本说明')[0]
+        self.assertIn('待确认，阻塞发布', summary)
+        self.assertIn('待确认，阻塞发布', release_body('3.56.0-zh-CN.rc.43', 'a' * 40, 'example/repo', True))
+        for needle in ('五份', 'CC0', '显示坐标轴', 'macos-15-ARM64', 'macos-15-intel-X64', '待目视'):
+            self.assertIn(needle, summary)
+        for needle in ('八个整机', 'CC BY-SA', 'Windows 中文 STL', 'rc.2 新增', 'rc.3 新增', 'macos-14-'):
+            self.assertNotIn(needle, summary)
 
     def test_every_family_keeps_the_exact_complete_section(self):
         for version in VERSIONS:
