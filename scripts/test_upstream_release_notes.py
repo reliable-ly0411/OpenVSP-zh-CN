@@ -6,7 +6,7 @@ import shutil
 import tempfile
 import unittest
 
-from native_plan import PLATFORMS, asset_name
+from native_plan import PLATFORMS, asset_name, next_public_tag
 from native_release import release_body
 from upstream_release_notes import NOTES, upstream_release_notes
 
@@ -22,18 +22,21 @@ class UpstreamReleaseNotesTests(unittest.TestCase):
         start = changelog.index('# [OpenVSP 3.56.0]')
         end = changelog.index('# [OpenVSP ', start + 1)
         self.assertEqual(original, changelog[start:end])
-        body = release_body('3.56.0-zh-CN.rc.42', 'a' * 40, 'example/repo')
+        tag = next_public_tag('3.56.0')
+        body = release_body(tag, 'a' * 40, 'example/repo')
         self.assertIn(original, body)
         summary = body.split('## 上游版本说明')[0]
         self.assertIn('待确认，阻塞发布', summary)
-        self.assertIn('待确认，阻塞发布', release_body('3.56.0-zh-CN.rc.42', 'a' * 40, 'example/repo', True))
+        self.assertIn('待确认，阻塞发布', release_body(tag, 'a' * 40, 'example/repo', True))
+        self.assertIn(tag, summary)
+        self.assertNotIn('rc.', summary.replace(tag, ''))
         for needle in ('五份', 'CC0', '显示坐标轴', '显示边框', '矢量截图', '铰链限位',
                        '内置属性根集合', '起落架收放', '辅助几何', '三维向量 (VECTOR3D)', '吊舱长度说明',
                        'CompGeom 固定说明', '实际结果行仍待 GUI 复核', 'example/repo/commit/' + 'a' * 40,
                        'macos-15-ARM64', 'macos-15-intel-X64', '待目视'):
             self.assertIn(needle, summary)
         for needle in ('八个整机', 'CC BY-SA', 'Windows 中文 STL', 'rc.2 新增', 'rc.3 新增', 'macos-14-',
-                       '相同 ZIP 基名', 'rc.43', '3.51.x', 'vsp-zh-CN'):
+                       '相同 ZIP 基名', '3.51.x', 'vsp-zh-CN'):
             self.assertNotIn(needle, summary)
 
     def test_every_family_keeps_the_exact_complete_section(self):

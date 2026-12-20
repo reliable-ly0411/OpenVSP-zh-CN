@@ -16,6 +16,12 @@ SOURCE = 'a' * 40
 WORKFLOW = 'b' * 40
 TAG = '3.55.0-zh-CN.rc.1'
 
+# 独立于生产清单固定已公开事实。仅在离线测试中推导相邻序号，不预留候选标签。
+PUBLISHED_356_REVISION = 42
+PUBLISHED_356_TAG = f'3.56.0-zh-CN.rc.{PUBLISHED_356_REVISION}'
+PUBLISHED_356_SHA = '07b91d75d98cd5a900e4d76389894553dcf566ea'
+TEST_356_TAG = f'3.56.0-zh-CN.rc.{PUBLISHED_356_REVISION + 1}'
+
 
 def review_for(directory):
     return dict(manifest_sha256=digest(directory / 'SHA256SUMS.txt'),
@@ -72,6 +78,16 @@ class FakeGitHub:
 
 
 class NativePlanTests(unittest.TestCase):
+    def test_356_published_baseline_and_exact_successor(self):
+        from native_plan import RELEASES, next_public_tag
+        self.assertEqual([row for row in RELEASES if row[0] == '3.56.0'],
+                         [('3.56.0', PUBLISHED_356_TAG, PUBLISHED_356_SHA)])
+        self.assertEqual(next_public_tag('3.56.0'), TEST_356_TAG)
+        self.assertEqual(validate_inputs(SOURCE, TEST_356_TAG), '3.56.0')
+        for revision in (PUBLISHED_356_REVISION, PUBLISHED_356_REVISION + 2):
+            with self.subTest(revision=revision), self.assertRaisesRegex(ValueError, 'increment'):
+                validate_inputs(SOURCE, f'3.56.0-zh-CN.rc.{revision}')
+
     def test_exact_five_targets_and_supported_families(self):
         for version in ('3.51.2', '3.51.3', '3.53.0', '3.54.0', '3.55.0'):
             jobs = matrix(SOURCE, version + '-zh-CN.rc.1')['include']

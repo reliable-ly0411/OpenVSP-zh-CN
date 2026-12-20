@@ -15,7 +15,8 @@ import native_verify
 import release_asset_names
 from backfill_verify import digest
 from test_native_functional import functional_summary
-from test_native_release import FakeGitHub
+from test_native_release import (FakeGitHub, PUBLISHED_356_REVISION, PUBLISHED_356_SHA,
+                                 PUBLISHED_356_TAG, TEST_356_TAG)
 
 
 # Independent literal expectations: six supported families, five targets each.
@@ -56,11 +57,11 @@ EXPECTED_NAMES = {
         'OpenVSP-3.55.0-macos-15-intel-X64-Python3.11-zh-CN.zip',
     ),
     '3.56.0': (
-        'OpenVSP-3.56.0-zh-CN.rc.42-Ubuntu-24.04_amd64.zip',
-        'OpenVSP-3.56.0-zh-CN.rc.42-Ubuntu-24.04_arm64-Python3.12.zip',
-        'OpenVSP-3.56.0-zh-CN.rc.42-win64-Python3.11.zip',
-        'OpenVSP-3.56.0-zh-CN.rc.42-macos-15-ARM64-Python3.11.zip',
-        'OpenVSP-3.56.0-zh-CN.rc.42-macos-15-intel-X64-Python3.11.zip',
+        f'OpenVSP-{TEST_356_TAG}-Ubuntu-24.04_amd64.zip',
+        f'OpenVSP-{TEST_356_TAG}-Ubuntu-24.04_arm64-Python3.12.zip',
+        f'OpenVSP-{TEST_356_TAG}-win64-Python3.11.zip',
+        f'OpenVSP-{TEST_356_TAG}-macos-15-ARM64-Python3.11.zip',
+        f'OpenVSP-{TEST_356_TAG}-macos-15-intel-X64-Python3.11.zip',
     ),
 }
 TARGETS = (
@@ -81,19 +82,19 @@ def targets(version):
 
 
 def family_tag(version):
-    return version + ('-zh-CN.rc.42' if version == '3.56.0' else '-zh-CN.rc.1')
+    return TEST_356_TAG if version == '3.56.0' else version + '-zh-CN.rc.1'
 
 
 class NativeAssetNameTests(unittest.TestCase):
     def test_356_unpublished_tags_do_not_select_the_revision(self):
         tag = family_tag('3.56.0')
-        pinned = '1bdee8d612f790f82fe41f8326fad1f79b3856ef'
+        pinned = PUBLISHED_356_SHA
         # 只模拟 Git 返回值，不创建标签或切换工作树。
         replies = {
             ('rev-parse', 'HEAD'): SOURCE,
             ('rev-parse', '--is-shallow-repository'): 'false',
-            ('rev-parse', 'refs/tags/3.56.0-zh-CN.rc.41^{commit}'): pinned,
-            ('tag', '--list'): '3.56.0-zh-CN.rc.43',
+            ('rev-parse', f'refs/tags/{PUBLISHED_356_TAG}^{{commit}}'): pinned,
+            ('tag', '--list'): f'3.56.0-zh-CN.rc.{PUBLISHED_356_REVISION + 2}',
             ('tag', '--list', tag): '',
             ('status', '--porcelain', '--untracked-files=no'): '',
         }
@@ -184,7 +185,7 @@ class NativeAssetGateTests(unittest.TestCase):
         for target, name in zip(targets('3.56.0'), EXPECTED_NAMES['3.56.0']):
             with self.subTest(name=name), tempfile.TemporaryDirectory() as temp:
                 stage = Path(temp)
-                root = stage / 'OpenVSP-3.56.0-zh-CN.rc.43-Linux-x86_64'
+                root = stage / f'OpenVSP-{PUBLISHED_356_TAG}-Linux-x86_64'
                 root.mkdir()
                 with self.assertRaisesRegex(ValueError, 'requested tag'):
                     native_verify.staged_root(stage, '3.56.0', tag, target['platform'])
@@ -258,7 +259,7 @@ class NativeAssetGateTests(unittest.TestCase):
             report = reports[0]
             package = artifacts / report['platform'] / report['archive']
             with zipfile.ZipFile(package, 'a') as z:
-                z.writestr(package.stem.replace('rc.42', 'rc.43') + '/other.txt', b'wrong revision')
+                z.writestr(package.stem.replace(tag, PUBLISHED_356_TAG) + '/other.txt', b'wrong revision')
             report.update(bytes=package.stat().st_size, sha256=digest(package))
             with self.assertRaisesRegex(ValueError, 'extracted root'):
                 native_release.validate_report(report, package, SOURCE, tag, RUN, WORKFLOW)
@@ -287,7 +288,7 @@ class NativeAssetGateTests(unittest.TestCase):
             self.assertEqual(result['tag_name'], tag)
             for name in EXPECTED_NAMES['3.56.0']:
                 self.assertIn(name, result['body'])
-            self.assertNotIn('rc.43', result['body'])
+            self.assertNotIn('rc.', result['body'].split('## 上游版本说明')[0].replace(tag, ''))
 
     def test_old_windows_and_mac_report_names_are_rejected_without_fallback(self):
         with tempfile.TemporaryDirectory() as temp:

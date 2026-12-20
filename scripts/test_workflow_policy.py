@@ -307,18 +307,23 @@ class NativeFamilyPromotionTests(unittest.TestCase):
     def validate(self, client, tag=None):
         return native_promote.validate_promotion_source(client.api, self.source, tag or self.tag)
 
-    def test_356_requires_published_rc41_and_exact_successor(self):
-        pinned = '1bdee8d612f790f82fe41f8326fad1f79b3856ef'
-        tag = '3.56.0-zh-CN.rc.42'
-        with self.assertRaisesRegex(ValueError, 'public catalog'):
-            self.validate(self.client(), tag)
+    def test_356_requires_current_public_baseline_and_exact_successor(self):
+        published = release_fixtures.PUBLISHED_356_REVISION
+        pinned = release_fixtures.PUBLISHED_356_SHA
+        tag = release_fixtures.TEST_356_TAG
+        # 只有旧版公开记录不够，必须能核实最新公开标签及其实际提交。
         client = self.client([self.release(41, tag_name='3.56.0-zh-CN.rc.41')])
+        with self.assertRaisesRegex(ValueError, 'public catalog'):
+            self.validate(client, tag)
+        client.catalog.append(self.release(published, tag_name=release_fixtures.PUBLISHED_356_TAG))
         with self.assertRaisesRegex(ValueError, 'pinned commit'):
             self.validate(client, tag)
         client.latest_sha = pinned
-        client.catalog.append(self.release(43, tag_name='3.56.0-zh-CN.rc.43', draft=True))
+        later = published + 2
+        client.catalog.append(self.release(later, tag_name=f'3.56.0-zh-CN.rc.{later}', draft=True))
         self.validate(client, tag)
-        for revision in (41, 43, 44):
+        self.assertIn(('commits/refs%2Ftags%2F' + release_fixtures.PUBLISHED_356_TAG, 'GET'), client.calls)
+        for revision in (41, published, later, later + 1):
             with self.subTest(revision=revision), self.assertRaisesRegex(ValueError, 'increment'):
                 self.validate(client, f'3.56.0-zh-CN.rc.{revision}')
         client.comparisons[pinned] = {'status': 'diverged'}
@@ -330,17 +335,18 @@ class NativeFamilyPromotionTests(unittest.TestCase):
         self.assertEqual(client.writes, [])
 
     def test_356_conflicting_unpublished_placeholder_cannot_force_a_skip(self):
-        tag = '3.56.0-zh-CN.rc.42'
-        client = self.client([self.release(41, tag_name='3.56.0-zh-CN.rc.41')])
-        client.latest_sha = '1bdee8d612f790f82fe41f8326fad1f79b3856ef'
+        published = release_fixtures.PUBLISHED_356_REVISION
+        tag = release_fixtures.TEST_356_TAG
+        client = self.client([self.release(published, tag_name=release_fixtures.PUBLISHED_356_TAG)])
+        client.latest_sha = release_fixtures.PUBLISHED_356_SHA
         client.ref = {'object': {'type': 'commit', 'sha': 'c' * 40}}
         with self.assertRaisesRegex(ValueError, 'exact source'):
             self.validate(client, tag)
-        client.catalog.append(self.release(42, tag_name=tag, draft=True, target_commitish='c' * 40))
+        client.catalog.append(self.release(published + 1, tag_name=tag, draft=True, target_commitish='c' * 40))
         with self.assertRaisesRegex(ValueError, 'same-source'):
             self.validate(client, tag)
         with self.assertRaisesRegex(ValueError, 'increment'):
-            self.validate(client, '3.56.0-zh-CN.rc.43')
+            self.validate(client, f'3.56.0-zh-CN.rc.{published + 2}')
         self.assertEqual(client.writes, [])
 
     def test_valid_successor_ignores_other_families_and_unpublished_drafts(self):

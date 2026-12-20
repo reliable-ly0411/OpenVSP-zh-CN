@@ -9,9 +9,9 @@ import subprocess
 
 from backfill_plan import RELEASES as HISTORICAL_RELEASES
 
-# 原生预发布单独增加 3.56.0 的已发布基线，历史回填仍只处理原五族。
+# 即使只公开了一个平台，预发布也已占用该序号。这里固定实际标签提交，不按附件数或试编次数推算。
 RELEASES = HISTORICAL_RELEASES + (
-    ('3.56.0', '3.56.0-zh-CN.rc.41', '1bdee8d612f790f82fe41f8326fad1f79b3856ef'),
+    ('3.56.0', '3.56.0-zh-CN.rc.42', '07b91d75d98cd5a900e4d76389894553dcf566ea'),
 )
 
 TAG_RE = re.compile(r'^(?P<version>[0-9]+\.[0-9]+\.[0-9]+)-zh-CN\.rc\.(?P<revision>[1-9][0-9]*)$')
