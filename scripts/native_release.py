@@ -120,6 +120,8 @@ def localized_changes(version, revision):
         if revision >= 42:
             changes.append('“窗口”菜单直接列出“显示坐标轴”和“显示边框”，勾选表示可见。补译“矢量截图...”及颜色标签。')
             changes.append('修正参数链接的上下限、铰链限位取值和转向架纵向轮距。按构建解释器生成 Python 环境版本。')
+            changes.append('参数链接的内置属性根集合显示“属性”。补译起落架收放选项、辅助几何提示和 CompGeom 固定说明。'
+                           '铰链方向类型显示“三维向量 (VECTOR3D)”。保留用户名称和结果标识。')
         return changes
     changes = [
         '界面显示本地化、模型名称持久化边界、中文帮助和运行资源布局修复。',
@@ -147,6 +149,7 @@ def release_body(tag, source_sha, repository, linux_gui_reviewed=False):
     upstream, original = upstream_release_notes(version)
     revision = int(tag.rsplit('.', 1)[1])
     source_url = f'https://github.com/{repository}/blob/{source_sha}'
+    commit_url = f'https://github.com/{repository}/commit/{source_sha}'
     changes = localized_changes(version, revision)
     gui = ('五个平台均经原生构建和包内 CLI、模型读写、分析、Python 导入、依赖与校验检查。'
            'Linux AMD64 原始 ZIP 的主界面、机翼页及模型名称/路径回归已人工抽查；'
@@ -162,6 +165,7 @@ def release_body(tag, source_sha, repository, linux_gui_reviewed=False):
               '再分发或商用前须另行核对，不能据本说明推断已补齐授权。')
     issues = ''
     python_install = '使用 Python API 前按随包 requirements 配置独立环境。'
+    launcher = '3.51.x 使用随包 `vsp-zh-CN` 启动器。' if version.startswith('3.51.') else ''
     download_note = ('同一软件版本的不同 rc 可能使用相同 ZIP 基名，'
                      '请按标签分目录保存，只与同一 Release 的清单配对。')
     platform_note = ('对照[官方旧版下载页](https://openvsp.org/download_old.php)：'
@@ -179,11 +183,13 @@ def release_body(tag, source_sha, repository, linux_gui_reviewed=False):
                   '- 已核对的共同问题通过对应汉化回归。原始错误、验证平台与未验范围按各次构建分别记录。\n\n')
         # GUI 抽查和修订号递增均不能消除 Python 连续运行的独立阻塞。
         issues += '**待确认，阻塞发布**　Linux 汉化候选额外发生过一次未解释的崩溃，未归入上游共同问题。\n\n'
+        if not linux_gui_reviewed:
+            gui += 'CompGeom 固定说明已核对词典，实际结果行仍待 GUI 复核。'
     rows = '\n'.join(f'| {p["platform"]} | `{asset_name(version, p["platform"])}` |' for p in platforms_for(version))
     return (
         f'OpenVSP {version} 非官方简体中文预发布，汉化修订 `{tag}`。'
         'OpenVSP 原软件版权、作者归属及 NOSA 1.3 许可不变。\n\n'
-        f'源码：[`{source_sha}`]({source_url})；官方版本参考：'
+        f'源码 [`{source_sha}`]({commit_url}) · 官方版本 '
         f'[`{upstream["upstream_tag"]}`](https://github.com/OpenVSP/OpenVSP/commit/{upstream["upstream_sha"]})。\n\n'
         + family_note + '## 本地变化\n\n' + ''.join('- ' + change + '\n' for change in changes)
         + '\n## 下载与校验\n\n| 实际目标 | 文件名 |\n|---|---|\n' + rows + '\n\n'
@@ -193,7 +199,7 @@ def release_body(tag, source_sha, repository, linux_gui_reviewed=False):
         + platform_note + '官方 Ubuntu AMD64 为 `.deb`，本仓提供便携 ZIP；Ubuntu ARM64 是本仓新增目标。'
         + mac_difference + '\n\n'
         '## 安装、兼容性与限制\n\n'
-        '- 校验后完整解压，保留运行资源目录。Linux 需要中文字体；3.51.x 使用随包 `vsp-zh-CN` 启动器。\n'
+        f'- 校验后完整解压，保留运行资源目录。Linux 需要中文字体。{launcher}\n'
         '- Linux Python 3.12，Windows/macOS Python 3.11；NumPy 1.26.4，依赖约束 `<2`。' + python_install + '\n'
         '- macOS 使用本地 ad-hoc 签名，尚未公证。平台名描述实际构建目标，不额外宣称未测试的旧系统兼容性。\n'
         + models + '\n\n'
