@@ -181,6 +181,12 @@ void AttributeTree::RebuildTree()
                     }
                     else
                     {
+                        // 仅翻译普通参数链接的内置根集合，保留同名用户属性和嵌套集合。
+                        if ( ac && id == coll_id && id == m_AttrRootCollID &&
+                             ac->GetAttachType() == vsp::ATTROBJ_LINK && row_str == "Attributes" )
+                        {
+                            row_str = VSPTranslateMessage( row_str );
+                        }
                         row_str += "\t-\t-";
                     }
 

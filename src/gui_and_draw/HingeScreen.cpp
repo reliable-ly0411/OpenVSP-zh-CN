@@ -75,7 +75,7 @@ HingeScreen::HingeScreen( ScreenMgr* mgr ) : GeomScreen( mgr, 400, 800, "Hinge",
     m_VectorLayout.AddYGap();
     m_VectorLayout.AddDividerBox( "Axis" );
 
-    m_PrimTypeChoice.AddItem( "VECTOR3D" );
+    m_PrimTypeChoice.AddItem( "3D vector (VECTOR3D)" );
     m_PrimTypeChoice.AddItem( "POINT3D" );
     m_PrimTypeChoice.AddItem( "SURFPT" );
     m_PrimTypeChoice.AddItem( "UDIR" );

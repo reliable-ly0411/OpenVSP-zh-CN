@@ -54,10 +54,10 @@ GearScreen::GearScreen( ScreenMgr* mgr ) : GeomScreen( mgr, 450, 800, "Gear", "G
     m_DesignLayout.AddYGap();
     m_DesignLayout.AddDividerBox( "Gear Configuration" );
 
-    m_GearConfigurationChoice.AddItem( "Down", vsp::GEAR_CONFIGURATION_DOWN );
-    m_GearConfigurationChoice.AddItem( "Up", vsp::GEAR_CONFIGURATION_UP );
-    m_GearConfigurationChoice.AddItem( "Up and Down", vsp::GEAR_CONFIGURATION_UP_AND_DOWN );
-    m_GearConfigurationChoice.AddItem( "Intermediate", vsp::GEAR_CONFIGURATION_INTERMEDIATE );
+    m_GearConfigurationChoice.AddItem( "Gear Down", vsp::GEAR_CONFIGURATION_DOWN );
+    m_GearConfigurationChoice.AddItem( "Gear Up", vsp::GEAR_CONFIGURATION_UP );
+    m_GearConfigurationChoice.AddItem( "Gear Up and Down", vsp::GEAR_CONFIGURATION_UP_AND_DOWN );
+    m_GearConfigurationChoice.AddItem( "Intermediate Position", vsp::GEAR_CONFIGURATION_INTERMEDIATE );
     m_GearConfigurationChoice.AddItem( "All", vsp::GEAR_CONFIGURATION_ALL );
 
     m_DesignLayout.AddChoice( m_GearConfigurationChoice, "Draw Gear" );

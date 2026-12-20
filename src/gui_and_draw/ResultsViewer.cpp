@@ -251,6 +251,11 @@ void ResultsViewer::UpdateResultsChoice()
         {
             string r_name = res->GetName();
             string r_doc = res->GetDoc();
+            // 只匹配内置结果的固定说明，结果名、时间和其他来源的描述保持原样。
+            if ( r_name == "Comp_Geom" && r_doc == "CompGeom CSG mesh generation results." )
+            {
+                r_doc = VSPTranslateMessage( r_doc );
+            }
             time_t r_time = res->GetTimestamp();
             struct tm *r_tp = localtime( &r_time );
 

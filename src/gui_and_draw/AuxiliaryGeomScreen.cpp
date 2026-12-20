@@ -6,6 +6,7 @@
 //////////////////////////////////////////////////////////////////////
 
 #include "AuxiliaryGeomScreen.h"
+#include "VSPChinese.h"
 #include "ScreenMgr.h"
 #include "AuxiliaryGeom.h"
 #include "APIDefines.h"
@@ -1098,9 +1099,11 @@ bool AuxiliaryGeomScreen::Update()
     {
         m_AuxiliaryGeomModeChoice.Update( auxiliary_ptr->m_AuxuliaryGeomMode.GetID() );
 
-        m_AuxiliaryGeomModeNotesOutput.Update( auxiliary_ptr->GetNotes() );
+        const string notes = auxiliary_ptr->GetNotes();
+        const bool rotor_tip_path = auxiliary_ptr->m_AuxuliaryGeomMode() == vsp::AUX_GEOM_ROTOR_TIP_PATH;
+        m_AuxiliaryGeomModeNotesOutput.Update( rotor_tip_path ? VSPTranslateMessage( notes ) : notes );
 
-        if ( auxiliary_ptr->m_AuxuliaryGeomMode() == vsp::AUX_GEOM_ROTOR_TIP_PATH )
+        if ( rotor_tip_path )
         {
             DisplayGroup( &m_RotorTipPathLayput );
 
