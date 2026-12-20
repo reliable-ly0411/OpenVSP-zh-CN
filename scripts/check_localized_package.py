@@ -5,6 +5,10 @@ from pathlib import Path
 import subprocess
 import zipfile
 
+from backfill_package import RUNTIME_DIRS, check_packaged_models
+from check_localization_release import read_version
+
+
 parser = argparse.ArgumentParser()
 parser.add_argument('archive', type=Path)
 parser.add_argument('--windows-checkout', action='store_true',
@@ -30,6 +34,8 @@ with zipfile.ZipFile(args.archive) as archive:
     if bad:
         raise SystemExit(f'Corrupt archive entry: {bad}')
     names = archive.namelist()
+    if len(names) != len(set(names)):
+        raise SystemExit('Duplicate archive entries')
     roots = {n.split('/')[0] for n in names if '/' in n}
     if len(roots) != 1:
         raise SystemExit('Expected one package root')
@@ -50,12 +56,18 @@ with zipfile.ZipFile(args.archive) as archive:
             if archive.read(prefix + name) != source_bytes(source):
                 raise SystemExit(f'Packaged document differs: {name}')
     examples = [p for p in (root / 'examples').rglob('*') if p.is_file()]
+    python_models = (root / 'src/python_api/packages').rglob('*.vsp3')
+    source_names = (path.relative_to(root).as_posix() for path in [*examples, *python_models])
+    try:
+        check_packaged_models(archive, read_version(), source_names)
+    except ValueError as error:
+        raise SystemExit(str(error)) from error
     for source in examples:
         name = prefix + 'Official_Examples/' + source.relative_to(root / 'examples').as_posix()
         if archive.read(name) != source_bytes(source):
             raise SystemExit(f'Packaged example differs: {name}')
         relative = source.relative_to(root / 'examples')
-        if relative.parts[0] in ('airfoil', 'CustomScripts', 'scripts', 'textures', 'vspaero_ex', 'CCE', 'matlab'):
+        if relative.parts[0] in RUNTIME_DIRS:
             runtime_name = prefix + relative.as_posix()
             if runtime_name not in names or archive.read(runtime_name) != source_bytes(source):
                 raise SystemExit(f'Missing or changed runtime resource: {runtime_name}')

@@ -108,9 +108,15 @@ class PackagedDocumentationTests(unittest.TestCase):
         return target
 
     def test_all_documents_and_eight_models_are_verified(self):
+        # 历史五族有自己的上游元数据，仍以原提交的八份模型为准。
+        (self.source / '.github').mkdir()
+        (self.source / '.github/upstream.json').write_text('{"version":"3.55.0"}\n')
+        self.git('add', '.github/upstream.json')
+        self.git('commit', '-m', 'legacy source identity')
         for windows in (False, True):
             with self.subTest(windows=windows):
-                self.assertGreater(verify(self.archive(windows), self.source, runtime_resources=True), 20)
+                archive = self.archive(windows, omit=('.github/upstream.json',))
+                self.assertGreater(verify(archive, self.source, runtime_resources=True), 20)
 
     def test_missing_notice_or_nested_document_is_rejected(self):
         for name in ('THIRD_PARTY_NOTICES.md', 'docs/status.md',

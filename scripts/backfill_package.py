@@ -1,13 +1,45 @@
 #!/usr/bin/env python3
 """Check a native ZIP against Git bytes at the historical source checkout."""
+import json
 from pathlib import Path, PurePosixPath
 import subprocess
 import sys
 import zipfile
 
+from check_localization_release import AIRSHOW_356_MODELS, check_archive_models
+
+
+RUNTIME_DIRS = ('airfoil', 'CustomScripts', 'scripts', 'textures', 'vspaero_ex', 'CCE', 'matlab')
+
+
+def check_packaged_models(archive, version, source_names):
+    # 旧标签继续按各自提交核对八份模型，不能套用新版清单。
+    if version not in ('3.56.0', '3.57.1'):
+        return
+    check_archive_models(archive)
+    # 附加整机只能安装一次。其余 .vsp3 必须对应上游示例、运行资源或 Python 包。
+    allowed = set()
+    reviewed = {name.casefold() for name in AIRSHOW_356_MODELS}
+    for name in source_names:
+        if not name.lower().endswith('.vsp3'):
+            continue
+        if PurePosixPath(name).name.casefold() in reviewed and not name.startswith('examples/Complete_Aircraft/'):
+            continue
+        if name.startswith('examples/'):
+            relative = name.removeprefix('examples/')
+            allowed.add('Official_Examples/' + relative)
+            if relative.split('/')[0] in RUNTIME_DIRS:
+                allowed.add(relative)
+        elif name.startswith('src/python_api/packages/'):
+            allowed.add('python/' + name.removeprefix('src/python_api/packages/'))
+    for entry in archive.namelist():
+        if entry.lower().endswith('.vsp3') and entry.partition('/')[2] not in allowed:
+            raise ValueError('Unexpected packaged model: ' + entry)
+
 
 def verify(archive_path, source, runtime_resources=False):
-    tracked = subprocess.check_output(['git', '-C', str(source), 'ls-files', '-z']).decode().split('\0')
+    tracked = subprocess.check_output(
+        ['git', '-C', str(source), 'ls-tree', '-rz', '--name-only', 'HEAD']).decode().split('\0')
     expected = {}
     for name in ('README.md', 'README_zh-CN.md', 'AGENTS.md', 'LICENSE', 'CHANGELOG.md', 'vspIcon.png'):
         expected[name] = name
@@ -24,7 +56,7 @@ def verify(archive_path, source, runtime_resources=False):
         if name.startswith('examples/'):
             expected['Official_Examples/' + name.removeprefix('examples/')] = name
             relative = name.removeprefix('examples/')
-            if runtime_resources and relative.split('/')[0] in ('airfoil', 'CustomScripts', 'scripts', 'textures', 'vspaero_ex', 'CCE', 'matlab'):
+            if runtime_resources and relative.split('/')[0] in RUNTIME_DIRS:
                 expected[relative] = name
         if name.startswith('src/help/images/'):
             expected[name.removeprefix('src/')] = name
@@ -44,6 +76,10 @@ def verify(archive_path, source, runtime_resources=False):
         if len(roots) != 1:
             raise ValueError('Expected one package root')
         prefix = roots.pop() + '/'
+        # 工具检出与待核对标签可属于不同版本，按标签提交中的基线选取清单。
+        if '.github/upstream.json' in tracked:
+            metadata = subprocess.check_output(['git', '-C', str(source), 'show', 'HEAD:.github/upstream.json'])
+            check_packaged_models(archive, json.loads(metadata)['version'], tracked)
         windows = prefix + 'vsp.exe' in names
         for program in ('vsp', 'vspscript', 'vspaero', 'vspviewer', 'vsploads'):
             if prefix + program + ('.exe' if windows else '') not in names:
