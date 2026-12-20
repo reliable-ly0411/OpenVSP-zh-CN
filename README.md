@@ -1,5 +1,5 @@
 > 本仓库基于 OpenVSP 3.56.0，提供非官方简体中文界面，原作者与 NOSA 1.3 许可不变。
-> 当前工作树为未发布候选。请先阅读[中文安装说明与验收范围](README_zh-CN.md) · [上游仓库](https://github.com/OpenVSP/OpenVSP) · [维护规则](AGENTS.md)
+> 3.56.0-zh-CN.rc.42 为 Ubuntu 24.04 AMD64 测试预发布，存在尚未排除的崩溃风险。请先阅读[中文安装说明与验收范围](README_zh-CN.md) · [上游仓库](https://github.com/OpenVSP/OpenVSP) · [维护规则](AGENTS.md)
 
 # Build and Installation Instructions for OpenVSP
 
