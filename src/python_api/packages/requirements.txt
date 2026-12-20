@@ -1,3 +1,5 @@
+# 与发布包的 Python 扩展使用相同的 NumPy ABI。
+numpy==1.26.4
 vsp_airfoils/.
 utilities/.
 degen_geom/.

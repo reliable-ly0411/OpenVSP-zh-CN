@@ -3,7 +3,7 @@ channels:
   - conda-forge
   - defaults
 dependencies:
-  - python=@PYTHON_VERSION_SHORT@
-  - numpy!=1.19.4
+  - python=@Python3_VERSION_MAJOR@.@Python3_VERSION_MINOR@
+  - numpy=1.26.4
   - matplotlib
   - pathlib

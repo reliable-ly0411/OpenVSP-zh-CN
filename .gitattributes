@@ -1,1 +1,12 @@
 * text=auto
+*.vsp3 -text -whitespace
+# 本地化守卫逐字节核对上游窗口构建清单，Windows 检出也要保留原始行尾。
+src/vsp/CMakeLists.txt text eol=lf
+.github/workflows/build.yml -text
+
+# Preserve the SHA-256-bound diagnostic patch on Windows checkouts.
+scripts/windows_unicode_stl.patch text eol=lf whitespace=-trailing-space
+
+# 官方原文的 SHA-256 包含行尾空格和章节分隔空行，Windows 检出也保留 LF。
+docs/upstream-release-notes/3.56.0.md text eol=lf whitespace=-trailing-space
+docs/upstream-release-notes/3.57.0.md text eol=lf whitespace=-trailing-space

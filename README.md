@@ -1,3 +1,6 @@
+> 本仓库基于 OpenVSP 3.57.0，提供非官方简体中文界面，保留原作者和 NOSA 1.3 许可。
+> 当前为本地测试候选，详见[中文安装说明与验收范围](README_zh-CN.md) · [官方源码](https://github.com/OpenVSP/OpenVSP/tree/OpenVSP_3.57.0) · [维护规则](AGENTS.md)
+
 # Build and Installation Instructions for OpenVSP
 
 

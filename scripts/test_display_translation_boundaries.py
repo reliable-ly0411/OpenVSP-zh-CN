@@ -1,0 +1,184 @@
+#!/usr/bin/env python3
+"""Check GUI call sites as well as catalog strings for display/data boundaries.
+
+These source contracts complement the real VSPChinese C++ tests. They are not
+native GUI execution or visual acceptance tests.
+"""
+from pathlib import Path
+import re
+import unittest
+
+from check_translation_catalog import has_unconditional_translation_include, strip_comments
+
+ROOT = Path(__file__).resolve().parents[1]
+GUI = ROOT / 'src/gui_and_draw'
+
+
+def export_alert_is_safe(source):
+    """The format is translated before opaque values reach FLTK's formatter."""
+    return bool(re.search(
+        r'\bfl_alert\s*\(\s*VSPTranslateMessage\s*\(\s*"%s, %s not written"\s*\)'
+        r'\s*\.c_str\(\s*\)\s*,\s*err\.c_str\(\s*\)\s*,\s*newfile\.c_str\(\s*\)\s*\)',
+        strip_comments(source)))
+
+
+def parm_title_is_safe(source):
+    # 标题第一项用于内部查找，第二项才是显示文本；两者都必须保留用户命名。
+    code = strip_comments(source)
+    return all(re.search(pattern, code) for pattern in (
+        r'parm_name\s*=\s*parm_ptr->GetName\(\s*\)\s*;',
+        r'header_str\s*=\s*"Parm: "\s*\+\s*parm_name\s*;',
+        r'\bSetTitle\(\s*header_str\s*,\s*VSPTranslateLabelAndValue\(\s*"Parm: "\s*,\s*parm_name\s*\)\s*\)',
+    ))
+
+
+def file_chooser_title_is_safe(source):
+    return bool(re.search(
+        r'\bSetTitle\(\s*title\s*\+\s*filter_str\s*,\s*'
+        r'VSPTranslateLabelAndValue\(\s*title\s*,\s*filter_str\s*\)\s*\)',
+        strip_comments(source)))
+
+
+def attribute_title_is_safe(source):
+    code = strip_comments(source)
+    return all(re.search(pattern, code) for pattern in (
+        r'header_str\s*=\s*"Attribute Explorer"\s*;',
+        r'name\s*=\s*AttributeMgr\.GetName\(\s*ac_ptr->GetAttachID\(\s*\)\s*\)\s*;',
+        r'\bSetTitle\(\s*header_str\s*\+\s*" : "\s*\+\s*name\s*,\s*'
+        r'VSPTranslateLabelAndValue\(\s*"Attribute Explorer: "\s*,\s*name\s*\)\s*\)',
+        r'\bSetTitle\(\s*header_str\s*\)',
+    ))
+
+
+def parm_description_is_safe(source):
+    code = strip_comments(source)
+    # 3.51.x already displays every description raw. Do not require it to add
+    # translation or a newer distinction just to satisfy this regression test.
+    if re.search(r'm_DescString\.Update\(\s*parm_ptr->GetDescript\(\s*\)\s*\)', code):
+        return True
+    return bool(re.search(
+        r'const string description\s*=\s*LinkMgr\.GetUserParmIndex\(\s*pid\s*\)\s*>=\s*0\s*\?\s*'
+        r'parm_ptr->GetDescript\(\s*\)\s*:\s*VSPTranslate\(\s*parm_ptr->GetDescript\(\s*\)\s*\)\s*;\s*'
+        r'm_DescString\.Update\(\s*description\s*\)', code))
+
+
+def vector_alert_is_safe(source):
+    return bool(re.search(
+        r'\bAlert\s*\(\s*VSPTranslateLabelAndValue\s*\(\s*"Could not write the vector file "'
+        r'\s*,\s*fname\s*\)\s*\)', strip_comments(source)))
+
+
+def prop_preset_prompt_is_safe(source):
+    return bool(re.search(
+        r'\bfl_choice\s*\(\s*"%s"\s*,\s*VSPTranslate\(\s*"Cancel"\s*\)\.c_str\(\s*\)\s*,\s*'
+        r'VSPTranslate\(\s*"Ok"\s*\)\.c_str\(\s*\)\s*,\s*0\s*,\s*'
+        r'VSPTranslateMessage\(\s*"Replace the sections, blade curves, pitch and rotation with the preset\?"'
+        r'\s*\)\.c_str\(\s*\)\s*\)\s*==\s*1', strip_comments(source)))
+
+
+class DisplayTranslationBoundaryTests(unittest.TestCase):
+    def test_vector_export_alert_preserves_the_filename(self):
+        source = (GUI / 'VectorScreenshotScreen.cpp').read_text(encoding='utf-8')
+        self.assertTrue(vector_alert_is_safe(source))
+        self.assertTrue(has_unconditional_translation_include(source))
+        safe = 'Alert(VSPTranslateLabelAndValue("Could not write the vector file ", fname));'
+        self.assertTrue(vector_alert_is_safe(safe))
+        self.assertFalse(vector_alert_is_safe('Alert("Could not write the vector file " + fname);'))
+        self.assertFalse(vector_alert_is_safe(safe.replace('fname', 'VSPTranslate(fname)')))
+        self.assertFalse(vector_alert_is_safe('// ' + safe))
+
+    def test_propeller_preset_prompt_translates_before_fltk_formatting(self):
+        source = (GUI / 'PropScreen.cpp').read_text(encoding='utf-8')
+        self.assertTrue(prop_preset_prompt_is_safe(source))
+        self.assertTrue(has_unconditional_translation_include(source))
+        self.assertFalse(prop_preset_prompt_is_safe(source.replace('VSPTranslateMessage', 'Untranslated')))
+        self.assertFalse(prop_preset_prompt_is_safe(source.replace('VSPTranslate( "Cancel" ).c_str()', '"Cancel"')))
+        self.assertFalse(prop_preset_prompt_is_safe(source.replace(') == 1', ') == 0')))
+
+    def test_export_alert_translates_template_before_formatting(self):
+        source = (GUI / 'ExportScreen.cpp').read_text(encoding='utf-8')
+        self.assertIn('SplitStitchSurfaces', strip_comments(source))
+        self.assertTrue(export_alert_is_safe(source))
+        self.assertTrue(has_unconditional_translation_include(source))
+
+    def test_export_alert_guard_rejects_dead_catalog_entry(self):
+        unsafe = 'fl_alert("%s, %s not written", err.c_str(), newfile.c_str());'
+        self.assertFalse(export_alert_is_safe(unsafe))
+        safe = ('fl_alert(VSPTranslateMessage("%s, %s not written").c_str(), '
+                'err.c_str(), newfile.c_str());')
+        self.assertTrue(export_alert_is_safe(safe))
+        self.assertFalse(export_alert_is_safe('// ' + safe))
+        self.assertFalse(export_alert_is_safe(safe.replace('VSPTranslateMessage', 'VSPTranslate')))
+
+    def test_parameter_title_preserves_names_without_a_second_translation(self):
+        source = (GUI / 'ParmScreen.cpp').read_text(encoding='utf-8')
+        self.assertTrue(parm_title_is_safe(source))
+        screen = (GUI / 'ScreenBase.cpp').read_text(encoding='utf-8')
+        default, raw = strip_comments(screen).split('void BasicScreen::SetTitle(')[1:3]
+        self.assertRegex(default, r'SetTitle\(\s*title,\s*VSPTranslate\(\s*title\s*\)\s*\)')
+        raw = raw.split('\n}', 1)[0]
+        self.assertRegex(raw, r'm_Title\s*=\s*title\s*;')
+        self.assertRegex(raw, r'copy_label\(\s*display\.c_str\(\s*\)\s*\)')
+        self.assertNotRegex(raw, r'\bVSPTranslate\w*\s*\(')
+
+    def test_parameter_title_guard_rejects_translating_user_names(self):
+        safe = ('parm_name = parm_ptr->GetName(); header_str = "Parm: " + parm_name; '
+                'SetTitle(header_str, VSPTranslateLabelAndValue("Parm: ", parm_name));')
+        self.assertTrue(parm_title_is_safe(safe))
+        self.assertFalse(parm_title_is_safe(safe.replace('header_str, ', '')))
+        self.assertFalse(parm_title_is_safe(safe.replace('parm_ptr->GetName()', 'VSPTranslate(parm_ptr->GetName())')))
+        self.assertFalse(parm_title_is_safe('SetTitle("Parm: " + parm_ptr->GetName());'))
+        self.assertFalse(parm_title_is_safe('/* ' + safe + ' */'))
+
+    def test_file_chooser_composes_title_and_filter_without_retranslation(self):
+        source = (GUI / 'SelectFileScreen.cpp').read_text(encoding='utf-8')
+        self.assertTrue(file_chooser_title_is_safe(source))
+        self.assertRegex(source, r'snprintf\(\s*filter_str,\s*sizeof\(\s*filter_str\s*\),\s*'
+                                r'"   \(%s\)",\s*filter\.c_str\(\s*\)\s*\)')
+
+    def test_file_chooser_title_guard_rejects_merged_or_double_translation(self):
+        safe = 'SetTitle(title + filter_str, VSPTranslateLabelAndValue(title, filter_str));'
+        self.assertTrue(file_chooser_title_is_safe(safe))
+        self.assertFalse(file_chooser_title_is_safe(safe.replace('title + filter_str, ', '')))
+        self.assertFalse(file_chooser_title_is_safe('SetTitle(title + filter_str);'))
+        self.assertFalse(file_chooser_title_is_safe('SetTitle(title + filter_str, VSPTranslate(title + filter_str));'))
+        self.assertFalse(file_chooser_title_is_safe('/* ' + safe + ' */'))
+
+    def test_native_chooser_translates_only_title_and_preserves_filesystem_values(self):
+        source = (GUI / 'ScreenMgr.cpp').read_text(encoding='utf-8')
+        self.assertIn('string ScreenMgr::NativeFileChooser(', strip_comments(source))
+        native = strip_comments(source).split('string ScreenMgr::NativeFileChooser(', 1)[1].split('\n}', 1)[0]
+        # FLTK 回退对话框借用指针，译文的存储期必须持续到 show() 返回。
+        self.assertRegex(native, r'translated_title\s*=\s*VSPTranslate\(\s*title\s*\)\s*;'
+                                 r'[^{}]*?->title\(\s*translated_title\.c_str\(\s*\)\s*\)'
+                                 r'[^{}]*?->show\(\s*\)')
+        for method, value in [('filter', 'filter'), ('directory', 'dir'), ('preset_file', 'preset_fname')]:
+            self.assertRegex(native, rf'->{method}\(\s*{value}\.c_str\(\s*\)\s*\)')
+        translated = re.findall(r'\bVSPTranslate\w*\(([^)]*)\)', native)
+        self.assertEqual([value.strip() for value in translated], ['title'])
+
+    def test_attribute_title_preserves_attached_geometry_or_collection_name(self):
+        source = (GUI / 'AttributeScreen.cpp').read_text(encoding='utf-8')
+        body = source.split('void AttributeExplorer::AttrTypeDispGroup(', 1)[1]
+        self.assertTrue(attribute_title_is_safe(body))
+        self.assertTrue(has_unconditional_translation_include(source))
+        self.assertFalse(attribute_title_is_safe(body.replace('header_str + " : " + name, ', '')))
+        self.assertFalse(attribute_title_is_safe(body.replace('VSPTranslateLabelAndValue', 'VSPTranslate')))
+
+    def test_user_description_is_opaque_and_builtin_description_remains_translatable(self):
+        source = (GUI / 'ParmScreen.cpp').read_text(encoding='utf-8')
+        self.assertTrue(parm_description_is_safe(source))
+        self.assertFalse(parm_description_is_safe('m_DescString.Update(VSPTranslate(parm_ptr->GetDescript()));'))
+        self.assertTrue(parm_description_is_safe('m_DescString.Update(parm_ptr->GetDescript());'))
+        unsafe = source.replace('GetUserParmIndex( pid ) >= 0', 'GetUserParmIndex( pid ) < 0')
+        if 'const string description' in source:
+            self.assertFalse(parm_description_is_safe(unsafe))
+        device = (GUI / 'GuiDevice.cpp').read_text(encoding='utf-8')
+        raw = device.split('void StringOutput::Update(', 1)[1].split('\n}', 1)[0]
+        self.assertRegex(raw, r'm_String\s*=\s*val\s*;')
+        self.assertRegex(raw, r'm_Output->value\(\s*m_String\.c_str\(\s*\)\s*\)')
+        self.assertNotRegex(strip_comments(raw), r'\bVSPTranslate\w*\s*\(')
+
+
+if __name__ == '__main__':
+    unittest.main()

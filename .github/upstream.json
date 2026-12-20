@@ -1,0 +1,9 @@
+{
+  "repository": "OpenVSP/OpenVSP",
+  "branch": "main",
+  "base_commit": "fc634bd2a78fecacca834448ce028add1caad7ee",
+  "version": "3.57.0",
+  "source_ref": "refs/tags/OpenVSP_3.57.0",
+  "source_kind": "version-tag",
+  "upstream_publication_verified": false
+}
