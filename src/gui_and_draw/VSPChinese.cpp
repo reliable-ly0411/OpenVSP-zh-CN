@@ -1530,7 +1530,7 @@ const Catalog &ExactTranslations()
         { "WIREFRAME", "线框" },
         { "WingGeom", "机翼几何体" },
         { "FuselageGeom", "机身几何体" },
-        { "PodGeom", "短舱几何体" },
+        { "PodGeom", "吊舱几何体" },
         { "StackGeom", "堆叠几何体" },
         { "BlankGeom", "空白几何体" },
         { "EllipsoidGeom", "椭球几何体" },

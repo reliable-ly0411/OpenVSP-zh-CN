@@ -8,6 +8,10 @@
 int main()
 {
     const std::vector<std::pair<std::string, std::string>> labels = {
+        { "PodGeom", "吊舱几何体" },
+        { "Shown", "已显示" },
+        { "Not_Shown", "未显示" },
+        { "None", "无" },
         { "Average reference chord (Cave)", "平均弦长" },
         { "Load design variables file", "加载" },
         { "Manual", "手动" },
