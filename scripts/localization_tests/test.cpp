@@ -19,6 +19,7 @@ int main()
         {"Symmetry and Flip", "对称与翻转"},
         {"Set Membership", "集合归属"},
         {"Color and Material", "颜色与材质"},
+        {"Color:", "颜色："},
         {"Joint Deflection", "关节偏转"},
         {"Leave Empty", "保留空克隆体"},
         {"Delete Too", "一并删除"},
@@ -49,7 +50,20 @@ int main()
             return 1;
         }
     }
-    if (VSPTranslateMenuPath("File/Open...") != "文件/打开...") return 2;
+    // FLTK 将斜杠解析为子菜单。核对完整路径，勾选项用正向文字表示可见状态。
+    const std::vector<std::pair<std::string, std::string>> menus = {
+        {"File/Open...", "文件/打开..."},
+        {"Window/Vector Screenshot...", "窗口/矢量截图..."},
+        {"Window/Axis Toggle", "窗口/显示坐标轴"},
+        {"Window/Border Toggle", "窗口/显示边框"}
+    };
+    for (const auto &c : menus) {
+        const std::string actual = VSPTranslateMenuPath(c.first);
+        if (actual != c.second) {
+            std::cerr << c.first << " -> " << actual << "; expected " << c.second << '\n';
+            return 2;
+        }
+    }
     if (!VSPTranslate(static_cast<const char *>(nullptr)).empty()) return 3;
     if (VSPTranslateMessage("On") != "开" || VSPTranslateMessage("Off") != "关") return 4;
     if (VSPTranslateBrowserHeader("@b@.NAME:@b@.NORMAL SET:@b@.DEGEN SET:@b@.SETTINGS") !=

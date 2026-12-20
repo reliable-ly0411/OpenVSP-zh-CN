@@ -1312,7 +1312,8 @@ void GroupLayout::AddColorPicker( ColorPicker& picker )
     assert( m_Group && m_Screen );
 
     //==== Button ====//
-    Fl_Button* colorButton = new Fl_Button( m_X, m_Y, m_ButtonWidth, m_StdHeight * 2, "Color:" );
+    Fl_Button* colorButton = new Fl_Button( m_X, m_Y, m_ButtonWidth, m_StdHeight * 2 );
+    colorButton->copy_label( DisplayLabel( "Color:" ).c_str() );
     colorButton->box( FL_THIN_UP_BOX );
     colorButton->labelfont( FL_HELVETICA_BOLD );
     colorButton->labelsize( 12 );

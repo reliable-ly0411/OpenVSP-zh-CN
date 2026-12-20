@@ -12,7 +12,7 @@ INCLUDE( VSP_Version )
 
 # 汉化候选编号只用于显示和 ZIP 包名，可用无前导零的正整数覆盖，如 -DVSP_ZH_RC=43。
 IF( NOT DEFINED VSP_ZH_RC )
-  SET( VSP_ZH_RC 42 )
+  SET( VSP_ZH_RC 43 )
 ENDIF()
 SET( VSP_ZH_VERSION "${VSPVER_MAJOR}.${VSPVER_MINOR}.${VSPVER_PATCH}-zh-CN.rc.${VSP_ZH_RC}" )
 
