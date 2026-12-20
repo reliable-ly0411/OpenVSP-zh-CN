@@ -8,6 +8,14 @@
 int main()
 {
     const std::vector<std::pair<std::string, std::string>> labels = {
+        { "Average reference chord (Cave)", "平均弦长" },
+        { "Load design variables file", "加载" },
+        { "Manual", "手动" },
+        { "Skin constraint set action", "设定" },
+        { "Set", "集合" },
+        { "Load", "载荷" },
+        { "fix", "固定" },
+        { "free", "自由" },
         { "Covert", "Covert" },
         { "DegenGeom...", "退化几何..." },
         { "Degen Geom - Compute Models, File IO", "退化几何——计算模型与文件输入输出" },
@@ -79,6 +87,19 @@ int main()
          "@b@.常规集合:@b@.退化几何集合" ) return 5;
     if ( VSPTranslate( "@b@.DEGEN SET" ) != "@b@.DEGEN SET" ) return 6;
     if ( VSPTranslateBrowserHeader( "User:DEGEN SET" ) != "User:DEGEN SET" ) return 7;
+    // 固定说明需和字段对应。用户文本、同名不同义字段和参数标识不翻译。
+    if ( VSPTranslateCompGeomDescription( "Comp_Name", "Component names." ) != "部件名称。" ||
+         VSPTranslateCompGeomDescription( "Num_Meshes", "Number of components." ) != "部件数。" ||
+         VSPTranslateCompGeomDescription( "Total_Num_Meshes", "Number of starting meshes." ) != "初始网格数。" ||
+         VSPTranslateCompGeomDescription( "Total_Wet_Area", "Trimmed combined wetted surface area." ) != "裁剪后的总湿表面积。" ||
+         VSPTranslateCompGeomDescription( "Num_Meshes", "Number of starting meshes." ) != "Number of starting meshes." ||
+         VSPTranslateCompGeomDescription( "Custom", "Component names." ) != "Component names." ||
+         VSPTranslateCompGeomDescription( "Comp_Name", "free" ) != "free" ||
+         VSPTranslateCompGeomDescription( "Comp_Name", "PodGeom" ) != "PodGeom" )
+    {
+        std::cerr << "CompGeom description boundary failed.\n";
+        return 8;
+    }
     std::cout << "Engineering terminology passed: " << labels.size() << " labels, "
               << identifiers.size() << " identifiers, " << values.size()
               << " opaque values, 4 menu/header boundaries.\n";

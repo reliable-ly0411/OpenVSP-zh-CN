@@ -15,6 +15,11 @@
 
 #include <ctime>
 
+static bool IsCompGeomResult( const Results &res )
+{
+    return res.GetName() == "Comp_Geom" && res.GetDoc() == "CompGeom CSG mesh generation results.";
+}
+
 ResultsViewer::ResultsViewer( ScreenMgr* mgr ) : BasicScreen( mgr, 800, 700, "Results" )
 {
     m_CurrDisplayGroup = NULL;
@@ -252,7 +257,7 @@ void ResultsViewer::UpdateResultsChoice()
             string r_name = res->GetName();
             string r_doc = res->GetDoc();
             // 只匹配内置结果的固定说明，结果名、时间和其他来源的描述保持原样。
-            if ( r_name == "Comp_Geom" && r_doc == "CompGeom CSG mesh generation results." )
+            if ( IsCompGeomResult( *res ) )
             {
                 r_doc = VSPTranslateMessage( r_doc );
             }
@@ -300,6 +305,7 @@ void ResultsViewer::UpdateDataBrowser()
             m_DataBrowser->add( VSPTranslateBrowserHeader( "@b@.NAME|@b@.TYPE|@b@.DESCRIPTION" ).c_str() );
 
 
+            const bool comp_geom = IsCompGeomResult( *res );
             vector< string > names = res->GetAllDataNames();
 
             for ( int i = 0; i < names.size(); i++ )
@@ -320,6 +326,10 @@ void ResultsViewer::UpdateDataBrowser()
                         string d_type = nvd->GetTypeName();
                         // string d_val = nvd->GetAsString();
                         string d_doc = nvd->GetDoc();
+                        if ( comp_geom )
+                        {
+                            d_doc = VSPTranslateCompGeomDescription( d_name, d_doc );
+                        }
 
                         snprintf( str, sizeof( str ), "%s|%s|%s\n", d_name.c_str(), d_type.c_str(), d_doc.c_str() ); // |%s  d_val.c_str(),
                         m_DataBrowser->add( str );

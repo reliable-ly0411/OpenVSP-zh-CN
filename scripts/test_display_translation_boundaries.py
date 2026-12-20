@@ -56,6 +56,14 @@ def parm_description_is_safe(source):
     # translation or a newer distinction just to satisfy this regression test.
     if re.search(r'm_DescString\.Update\(\s*parm_ptr->GetDescript\(\s*\)\s*\)', code):
         return True
+    # 当前界面按对象、参数和原始文案三者识别内置吊舱长度。任一条件缺失都不能翻译。
+    if re.search(
+        r'string description\s*=\s*parm_ptr->GetDescript\(\s*\)\s*;\s*'
+        r'const auto \*pod\s*=\s*dynamic_cast<const PodGeom \*>\(\s*parm_ptr->GetContainer\(\s*\)\s*\);\s*'
+        r'if\s*\(\s*pod\s*&&\s*parm_ptr\s*==\s*&pod->m_Length\s*&&\s*description\s*==\s*"Length of pod"\s*\)\s*'
+        r'\{\s*description\s*=\s*VSPTranslate\(\s*description\s*\);\s*\}\s*'
+        r'm_DescString\.Update\(\s*description\s*\)', code):
+        return True
     return bool(re.search(
         r'const string description\s*=\s*LinkMgr\.GetUserParmIndex\(\s*pid\s*\)\s*>=\s*0\s*\?\s*'
         r'parm_ptr->GetDescript\(\s*\)\s*:\s*VSPTranslate\(\s*parm_ptr->GetDescript\(\s*\)\s*\)\s*;\s*'
@@ -173,6 +181,10 @@ class DisplayTranslationBoundaryTests(unittest.TestCase):
         unsafe = source.replace('GetUserParmIndex( pid ) >= 0', 'GetUserParmIndex( pid ) < 0')
         if 'const string description' in source:
             self.assertFalse(parm_description_is_safe(unsafe))
+        if 'pod->m_Length' in source:
+            for condition in ('pod && ', 'parm_ptr == &pod->m_Length && ', ' && description == "Length of pod"'):
+                with self.subTest(missing=condition):
+                    self.assertFalse(parm_description_is_safe(source.replace(condition, '')))
         device = (GUI / 'GuiDevice.cpp').read_text(encoding='utf-8')
         raw = device.split('void StringOutput::Update(', 1)[1].split('\n}', 1)[0]
         self.assertRegex(raw, r'm_String\s*=\s*val\s*;')

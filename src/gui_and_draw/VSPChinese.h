@@ -9,6 +9,9 @@ std::string VSPTranslate( const char *text );
 std::string VSPTranslateMenuPath( const std::string &path );
 std::string VSPTranslateBrowserHeader( const std::string &header );
 
+// CompGeom 结果仅翻译内置字段的说明，保留名称和数值。
+std::string VSPTranslateCompGeomDescription( const std::string &field, const std::string &doc );
+
 // 消息按整句匹配。名称、路径和筛选条件由调用者作为原始值单独传入。
 std::string VSPTranslateMessage( const std::string &text );
 std::string VSPTranslateLabelAndValue( const std::string &label, const std::string &value );
