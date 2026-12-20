@@ -6,6 +6,7 @@
 //////////////////////////////////////////////////////////////////////
 
 #include "MdcInletScreen.h"
+#include "VSPChinese.h"
 #include "ScreenMgr.h"
 
 //==== Constructor ====//
@@ -60,7 +61,7 @@ MdcInletScreen::MdcInletScreen( ScreenMgr* mgr ) : GeomScreen( mgr, 400, 800, "M
     for ( int i = 1; i <= MdcInletGeom::NUM_STN; i++ )
     {
         m_DesignLayout.AddYGap();
-        m_DesignLayout.AddDividerBox( "Station " + to_string( i ) );
+        m_DesignLayout.AddDividerBox( VSPTranslateMessage( "Station " ) + to_string( i ) );
         if ( i > 1 )
         {
             m_DesignLayout.AddSlider( m_XSlider[i - 2], ( "X(" + to_string( i ) + ")" ).c_str(), 10, "%7.3f" );

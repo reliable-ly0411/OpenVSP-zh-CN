@@ -1,91 +1,88 @@
 ---
-title:  'Attribute Explorer'
+lang: zh-CN
+title: '属性浏览器'
 ---
 
-The Attribute Explorer allows the user to view and manipulate Attributes.
+属性浏览器用于查看和编辑“属性”（Attribute）。
 
-Attributes allow the user to read and write additional model information. Attributes are process-agnostic in
-OpenVSP, and are free to represent virtually any kind of information, ranging from user notes on design intent
-to input parameters for downstream engineering analysis tools.
+属性可为模型保存附加信息。OpenVSP 不限定属性服务于哪一种工作流程，因此它几乎可以
+表达任何信息，从设计意图备注，到下游工程分析工具需要的输入参数都可以。
 
-Attributes are stored in Attribute Collections or Attribute Groups; most OpenVSP objects have an Attribute
-Collection, such that a user may store Attributes in the Vehicle, its Geoms, Subsurface, Links, Advanced Links,
-Measures, Parms, Cross sections, Wing Sections, and even in other Attributes. Any OpenVSP object supporting
-Attributes will have a minimized attribute explorer at the bottom of its GUI window. These attributes are
-accessible both in GUI and API commands, allowing for user edits and scripted operations of integrated design
-toolchains.
+属性保存在“属性集合”或“属性组”中。OpenVSP 的大多数对象都有属性集合，例如飞行器、
+几何体、子曲面、链接、高级链接、测量、参数、截面、机翼截面，甚至属性本身。
+支持属性的对象会在其界面底部显示一个折叠的属性浏览器。属性既可在图形界面中操作，
+也可通过 API 访问，因此适合用户手动编辑和集成设计工具链的脚本化处理。
 
-## Attribute Types
+<a id="attribute-types"></a>
 
-Attributes can store a variety of datatypes.
+## 属性类型
 
-| Attribute Types |
-|:----------------|
-| Boolean         |
-| Integer         |
-| Double          |
-| String          |
-| Parms           |
-| Vec3D           |
-| Integer Matrix  |
-| Double Matrix   |
-| Attribute Group |
+属性可以保存多种数据类型：
 
-Vec3D and Matrix type Attributes support copy/paste with standard spreadsheet software for ease of use. They also
-support renamable column and row headers by creating a string attribute of the name "row_{name of matrix attribute}"
-and entering a comma-delimited series of header names. This name attribute must be within the same collection/group
-as the matrix/Vec3D attribute for this to work.
+| 属性类型 |
+|:---------|
+| 布尔值 |
+| 整数 |
+| 双精度浮点数 |
+| 字符串 |
+| 参数 |
+| 三维向量（Vec3D） |
+| 整数矩阵 |
+| 双精度矩阵 |
+| 属性组 |
 
-The Parm type and Attribute Group type also have some eccentricities.
+Vec3D 和矩阵属性支持与常用电子表格软件之间复制、粘贴。还可创建名为
+`row_{矩阵属性名称}` 的字符串属性，并输入用逗号分隔的标题，为行列设置可重命名的
+表头。该名称属性必须与矩阵或 Vec3D 属性位于同一集合或属性组中。
 
-To ensure consistency in user workflow and API access methods, the Parm type attribute can be used to reference
-the value of any Parm in the OpenVSP vehicle. In the Explorer GUI, it has a Parm Picker with dropdown menus, and
-the user may simply drag and drop a ParmID onto the GUI space to copy it easily. Once referencing a valid Parm, the
-GUI mirrors the slider used by that Parm, permitting the user to drive the parm from the Attribute Explorer. Linking
-a user-defined parm with several parm-type attributes can powerfully drive metadata such as material properties or
-design variables for downstream analysis tools.
+“参数”和“属性组”类型还有一些专门行为。
 
-To encourage clean organization of user Attributes, Attribute Groups permit hierarhicial nesting of attributes.
-A user may use attribute groups to organize the attributes by intended downstream analysis tool, or enable multiple
-attributes of the same name (attributes must have a unique name within each collection or group).
+为了统一图形界面与 API 的工作方式，参数类型属性可以引用 OpenVSP 飞行器中的任意参数值。
+属性浏览器提供带下拉菜单的参数选择器，也可将 ParmID 直接拖放到界面中快速复制。
+引用有效参数后，界面会显示与原参数相同的滑块，并可从属性浏览器直接驱动该参数。
+一个用户参数还可以链接多个参数类型属性，用来控制材料特性、设计变量等下游分析元数据。
 
-## Attributable Objects
+属性组支持层级嵌套，便于整洁地组织用户属性。可以按下游分析工具分类，也可借助不同
+属性组创建多个同名属性；同一集合或同一属性组中的属性名称必须唯一。
 
-Attributes can be added to many OpenVSP objects.
+<a id="attributable-objects"></a>
 
-| Attributable Objects |
-|:---------------------|
-| Vehicle              |
-| Geom                 |
-| SubSurface           |
-| Xsec                 |
-| Wing Section         |
-| Airfoil Section      |
-| Parm                 |
-| Measure              |
-| Link                 |
-| AdvLink              |
-| Mode                 |
-| GeomSet              |
-| VarPreset            |
-| Attribute            |
+## 可添加属性的对象
 
-## GUI Operations
+| 对象 |
+|:-----|
+| 飞行器（Vehicle） |
+| 几何体（Geom） |
+| 子曲面（SubSurface） |
+| 截面（XSec） |
+| 机翼截面 |
+| 翼型截面 |
+| 参数（Parm） |
+| 测量对象 |
+| 链接（Link） |
+| 高级链接（AdvLink） |
+| 模式（Mode） |
+| 几何体集合（GeomSet） |
+| 变量预设（VarPreset） |
+| 属性（Attribute） |
 
-The GUI has been designed to enable clean, easy Attributes work. Copy/Cut/Paste commands exist for moving attributes
-in and out of different collections and groups. Cut/Copy/Paste/Delete all have hotkeys available for ease of use.
-Most GUI operations available for Attributes work for multiple selections of attributes and collections at once- e.g.,
-a user can copy a single attribute and paste into multiple collections/groups.
+<a id="gui-operations"></a>
 
-Due to the vast quantity of attributable objects in an OpenVSP vehicle, the explorer only shows attribute collections
-either if they are populated with attributes or if their objects' associated GUI window has been opened. For example,
-a user would add a Geom, and then select that Geom to open its GUI window- once that window is opened the explorer shows
-the empty attribute collection for user access. Multiple geoms may be selected at once for expediency.
+## 图形界面操作
 
-The Attribut Explorer also has search functions available for sorting through complicated models. A user may search by
-name string, with or without case sensitivity
+界面提供复制、剪切和粘贴命令，可在不同集合与属性组之间移动属性；复制、剪切、粘贴和
+删除都有快捷键。大多数操作支持同时选择多个属性或集合，例如复制一个属性后，可一次
+粘贴到多个集合或属性组。
 
-## API Usage
+一个飞行器可能包含大量可添加属性的对象，因此浏览器只显示已经包含属性的集合，或其对象
+对应的界面窗口已经打开的集合。例如添加几何体后，需要选中该几何体以打开它的窗口；窗口
+打开后，浏览器才会显示其空属性集合。为提高效率，可以一次选择多个几何体。
 
-Attributes support data transfer into and out of OpenVSP via the API. This supports use of attribute data for upstream
-scripted model generation and for downstream analysis toolchains. The API is fully documented in the docs.
+属性浏览器还提供搜索功能，可按名称查找复杂模型中的对象，并可选择是否区分大小写。
+
+<a id="api-usage"></a>
+
+## API 用法
+
+属性支持通过 OpenVSP API 导入和导出数据，可用于上游脚本化建模及下游分析工具链。
+完整接口说明请参阅 API 文档。

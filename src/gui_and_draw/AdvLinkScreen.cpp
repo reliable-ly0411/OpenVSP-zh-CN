@@ -5,6 +5,7 @@
 //
 //////////////////////////////////////////////////////////////////////
 
+#include "VSPChinese.h"
 #include "AdvLinkScreen.h"
 #include "AdvLinkVarRenameScreen.h"
 #include "AdvLinkMgr.h"
@@ -455,8 +456,7 @@ bool AdvLinkScreen::Update()
     {
         m_InputBrowser->column_char( ':' );
 
-        snprintf( str, sizeof( str ),  "@b@.VAR_NAME:@b@.PARM:@b@.GROUP:@b@.CONTAINER" );
-        m_InputBrowser->add( str );
+        m_InputBrowser->add( VSPTranslateBrowserHeader( "@b@.VAR_NAME:@b@.PARM:@b@.GROUP:@b@.CONTAINER" ).c_str() );
         m_InputBrowser->addCopyText( "header" );
 
         vector< VarDef > input_vars = edit_link->GetInputVars();
@@ -475,8 +475,7 @@ bool AdvLinkScreen::Update()
 
         m_OutputBrowser->column_char( ':' );
 
-        snprintf( str, sizeof( str ),  "@b@.VAR_NAME:@b@.PARM:@b@.GROUP:@b@.CONTAINER" );
-        m_OutputBrowser->add( str );
+        m_OutputBrowser->add( VSPTranslateBrowserHeader( "@b@.VAR_NAME:@b@.PARM:@b@.GROUP:@b@.CONTAINER" ).c_str() );
         m_OutputBrowser->addCopyText( "header" );
 
         vector< VarDef > output_vars = edit_link->GetOutputVars();
@@ -742,7 +741,7 @@ void AdvLinkScreen::CallBack( Fl_Widget *w )
                         {
                             string new_name = edit_link->MakeVarNameUnique( name );
 
-                            if ( 0 == fl_choice( "%s is not unique, use %s instead?", "Cancel", "Use Suggestion",  0, name.c_str(), new_name.c_str() ) )
+                            if ( 0 == fl_choice( VSPTranslate( "%s is not unique, use %s instead?" ).c_str(), VSPTranslate( "Cancel" ).c_str(), VSPTranslate( "Use Suggestion" ).c_str(),  0, name.c_str(), new_name.c_str() ) )
                             {
                                 cancel = true;
                             }
@@ -778,7 +777,7 @@ void AdvLinkScreen::CallBack( Fl_Widget *w )
                         {
                             string new_name = edit_link->MakeVarNameUnique( name );
 
-                            if ( 0 == fl_choice( "%s is not unique, use %s instead?", "Cancel", "Use Suggestion",  0, name.c_str(), new_name.c_str() ) )
+                            if ( 0 == fl_choice( VSPTranslate( "%s is not unique, use %s instead?" ).c_str(), VSPTranslate( "Cancel" ).c_str(), VSPTranslate( "Use Suggestion" ).c_str(),  0, name.c_str(), new_name.c_str() ) )
                             {
                                 cancel = true;
                             }
@@ -850,7 +849,7 @@ void AdvLinkScreen::GuiDeviceCallBack( GuiDevice* gui_device )
                     {
                         string new_name = edit_link->MakeVarNameUnique( name );
 
-                        if ( 0 == fl_choice( "%s is not unique, use %s instead?", "Cancel", "Use Suggestion",  0, name.c_str(), new_name.c_str() ) )
+                        if ( 0 == fl_choice( VSPTranslate( "%s is not unique, use %s instead?" ).c_str(), VSPTranslate( "Cancel" ).c_str(), VSPTranslate( "Use Suggestion" ).c_str(),  0, name.c_str(), new_name.c_str() ) )
                         {
                             cancel = true;
                         }
@@ -885,7 +884,7 @@ void AdvLinkScreen::GuiDeviceCallBack( GuiDevice* gui_device )
                     {
                         string new_name = edit_link->MakeVarNameUnique( name );
 
-                        if ( 0 == fl_choice( "%s is not unique, use %s instead?", "Cancel", "Use Suggestion",  0, name.c_str(), new_name.c_str() ) )
+                        if ( 0 == fl_choice( VSPTranslate( "%s is not unique, use %s instead?" ).c_str(), VSPTranslate( "Cancel" ).c_str(), VSPTranslate( "Use Suggestion" ).c_str(),  0, name.c_str(), new_name.c_str() ) )
                         {
                             cancel = true;
                         }

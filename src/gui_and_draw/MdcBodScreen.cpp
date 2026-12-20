@@ -6,6 +6,7 @@
 //////////////////////////////////////////////////////////////////////
 
 #include "MdcBodScreen.h"
+#include "VSPChinese.h"
 #include "ScreenMgr.h"
 #include "MdcBodGeom.h"
 #include "ManageGeomScreen.h"
@@ -270,7 +271,7 @@ void MdcBodScreen::GuiDeviceCallBack( GuiDevice* device )
             string stack_id = veh->ConvertMdcBodToStack( geom_ptr->GetID(), replace_flag );
             if ( stack_id.empty() )
             {
-                fl_alert( "The MDC_BOD could not be converted." );
+                fl_alert( "%s", VSPTranslateMessage( "The MDC_BOD could not be converted." ).c_str() );
                 return;
             }
 

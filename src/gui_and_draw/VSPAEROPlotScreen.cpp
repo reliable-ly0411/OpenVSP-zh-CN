@@ -14,6 +14,7 @@
 
 #include "VSPAEROPlotScreen.h"
 #include "ResultsViewer.h"
+#include "VSPChinese.h"
 #include <cfloat>
 
 #include "VspUtil.h"
@@ -357,6 +358,8 @@ VSPAEROPlotScreen::VSPAEROPlotScreen( ScreenMgr* mgr ) : TabScreen( mgr, VSPAERO
 
     //==== Sweep Tab ====//
     m_SweepTab = AddTab( "Sweep" );
+    // 保留页签原名。此处扫描流动工况，与机翼后掠角无关。
+    m_SweepTab->copy_label( VSPTranslate( "Condition Sweep" ).c_str() );
     Fl_Group* sweepPlotGroup = AddSubGroup( m_SweepTab, 5 );
     m_SweepLayout.SetGroupAndScreen( sweepPlotGroup, this );
 

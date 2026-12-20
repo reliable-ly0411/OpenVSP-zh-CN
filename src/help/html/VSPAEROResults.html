@@ -1,27 +1,18 @@
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="zh-CN" xml:lang="zh-CN">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.14" />
+  <meta name="generator" content="pandoc" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
-  <title>VSPAERO Results</title>
+  <title>VSPAERO 结果（VSPAERO Results）</title>
   <style>
     /* Default styles provided by pandoc.
     ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
     */
+    code{white-space: pre-wrap;}
     span.smallcaps{font-variant: small-caps;}
-    em, em em em, em em em em em {
-      font-style: italic;
-    }
-    em em, em em em em {
-      font-style: normal;
-    }
-    div.columns{display: flex; gap: 1.5em;}
-    div.column{flex: auto;}
-    @media screen {
-    div.columns{gap: min(4vw, 1.5em);}
-    div.column{overflow-x: auto;}
-    }
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
     div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
     /* The extra [class] is a hack that increases specificity enough to
        override a similar rule in reveal.js */
@@ -32,306 +23,249 @@
       margin: 0 0.8em 0.2em -1.6em;
       vertical-align: middle;
     }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
-      }
-    }  </style>
+  </style>
   <link rel="stylesheet" href="github-pandoc.css" />
 </head>
 <body>
 <header id="title-block-header">
-<h1 class="title">VSPAERO Results</h1>
+<h1 class="title">VSPAERO 结果（VSPAERO Results）</h1>
 </header>
-<p><a href="index.html">Contents</a></p>
-<p>The VSPAERO Results Manager plots the results of VSPAERO runs: how
-each case converged, the span load, polars across a sweep of flow
-conditions, pressure along slices through the surface, and the time
-history of unsteady and rotor runs. It keeps every run made in the
-session, so a run can be plotted alone or laid over others to compare a
-change in the model or the settings.</p>
+<p><a href="index.html">目录</a></p>
+<p>VSPAERO 结果管理器（Results Manager -
+VSPAERO）可以绘制各算例的收敛过程、展向载荷、不同流动条件下的极曲线、沿物面切片的压力分布，以及非定常计算和旋翼计算的时间历程。管理器会保留本次会话中的每次运行结果。你可以单独查看一次运行，也可以叠加多次运行的曲线，比较修改模型或设置前后的差异。</p>
 <table>
 <thead>
 <tr>
-<th style="text-align: left;">Tab</th>
-<th style="text-align: left;">Plots</th>
-<th style="text-align: left;">Active when</th>
+<th style="text-align: left;">选项卡</th>
+<th style="text-align: left;">绘图内容</th>
+<th style="text-align: left;">可用条件</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td style="text-align: left;"><a
-href="#convergence">Convergence</a></td>
-<td style="text-align: left;">A variable, or its change, against wake
-iteration</td>
-<td style="text-align: left;">The run is steady</td>
+href="#convergence">收敛（Convergence）</a></td>
+<td style="text-align: left;">变量或其变化量随尾迹迭代次数的变化</td>
+<td style="text-align: left;">定常计算</td>
 </tr>
 <tr>
-<td style="text-align: left;"><a href="#load-dist">Load Dist.</a></td>
-<td style="text-align: left;">Span load of each wing, or blade results
-by station</td>
-<td style="text-align: left;">The run has load results</td>
+<td style="text-align: left;"><a href="#load-dist">载荷分布（Load
+Dist.）</a></td>
+<td
+style="text-align: left;">各机翼的展向载荷，或各桨叶站位的计算结果</td>
+<td style="text-align: left;">有载荷结果</td>
 </tr>
 <tr>
-<td style="text-align: left;"><a href="#sweep">Sweep</a></td>
-<td style="text-align: left;">One result against another across flow
-conditions</td>
-<td style="text-align: left;">Always</td>
+<td style="text-align: left;"><a
+href="#sweep">工况扫描（Sweep）</a></td>
+<td style="text-align: left;">不同流动条件下两个结果变量之间的关系</td>
+<td style="text-align: left;">始终可用</td>
 </tr>
 <tr>
-<td style="text-align: left;"><a href="#cp-slice">Cp Slice</a></td>
-<td style="text-align: left;">Pressure coefficient along each slice</td>
-<td style="text-align: left;">A run or set with slices</td>
+<td style="text-align: left;"><a href="#cp-slice">压力系数切片（Cp
+Slice）</a></td>
+<td style="text-align: left;">沿各切片的压力系数分布</td>
+<td style="text-align: left;">运行记录或独立切片集中有切片</td>
 </tr>
 <tr>
-<td style="text-align: left;"><a href="#unsteady">Unsteady</a></td>
-<td style="text-align: left;">Histories, group and rotor results against
-time</td>
-<td style="text-align: left;">The run is unsteady</td>
+<td style="text-align: left;"><a
+href="#unsteady">非定常（Unsteady）</a></td>
+<td
+style="text-align: left;">总体、各组及各旋翼的计算结果随时间的变化</td>
+<td style="text-align: left;">非定常计算</td>
 </tr>
 <tr>
-<td style="text-align: left;"><a href="#runs">Runs</a></td>
-<td style="text-align: left;">Nothing; chooses what the other tabs
-plot</td>
-<td style="text-align: left;">Always</td>
+<td style="text-align: left;"><a href="#runs">运行记录（Runs）</a></td>
+<td
+style="text-align: left;">选择其他选项卡要绘制的记录，本页不绘图</td>
+<td style="text-align: left;">始终可用</td>
 </tr>
 </tbody>
 </table>
-<h2 id="opening-the-screen">Opening the Screen</h2>
-<p>The screen opens by itself when a VSPAERO run finishes. A steady run
-opens on the Load Dist. tab, an unsteady run on the Unsteady tab. Show
-Results Mgr on the VSPAERO screen opens it again at any time.</p>
-<p>Load Previous Results on the VSPAERO screen reads the results of the
-last run from its files and adds them to the list as a new run, beside
-the runs already held.</p>
-<h2 id="runs">Runs</h2>
-<p>Every VSPAERO run is kept until it is deleted. Launching a new run,
-or slicing the latest results with Slice Latest *.adb File, adds to the
-list and leaves earlier runs and slices in place.</p>
-<p>The Runs tab lists each VSPAERO run, and each Cp slice set made apart
-from a run, in the order they were made. The columns give the check box,
-the run's number, its name, its kind (VSPAERO or Cp Slice) and when it
-was made. Cp slices made during a run belong to that run and are not
-listed separately.</p>
-<p>The check boxes choose what the other tabs plot. Click a box, or
-select a row and press Space, to check or uncheck it. With nothing
-checked, nothing is plotted.</p>
-<p>A new run is checked alone, so each run is shown by itself when it
-finishes, as it would be with only one run kept. This works within each
-kind: a new VSPAERO run unchecks the other VSPAERO runs, and a new slice
-set unchecks the other slice sets, but neither unchecks the other kind.
-If every checked run is deleted, the newest run is checked in its
-place.</p>
-<p>Newest Only checks just the newest run and the newest separate slice
-set; use it to return to a single run after comparing. All checks
-everything.</p>
-<p>Export to *.csv on the VSPAERO screen writes the newest run,
-whichever runs are checked here.</p>
-<h3 id="names">Names</h3>
-<p>A run is named by its number until it is given a name. Double click a
-row, or select it and press Enter, to edit the name in place; Enter, or
-a click elsewhere, keeps the new name. The name is the run's nickname,
-shown also in the <a href="ResultsViewer.html">Results Viewer</a>.</p>
-<p>The numbers count every row of the list, so deleting a run renumbers
-the runs after it. Name the runs before comparing them: a name says what
-changed between them, and it does not change when the list does.</p>
-<h3 id="deleting-runs">Deleting Runs</h3>
-<p>Runs are deleted in the Results viewer (Analysis &gt; Results...),
-where each run is a VSPAERO_Wrapper and each separate slice set a
-CpSlice_Wrapper, listed with its nickname. A deleted run leaves this
-list.</p>
-<h2 id="flow-conditions">Flow Conditions</h2>
-<p>Each plot tab has a Flow Condition list. It lists each flow condition
-(angle of attack a, sideslip b, Mach M and, where the run has one,
-Reynolds number Re) once, whichever of the checked runs computed it.
-Selecting a condition plots it from every checked run that has it, so
-two runs over the same sweep are compared condition by condition.
-Several conditions may be selected at once: a click selects one,
-Ctrl-click (Cmd-click on macOS) adds or removes a condition, and
-Shift-click selects a range.</p>
-<p>The list shows each value to two significant digits, but conditions
-are told apart by their exact values. Two conditions that differ only
-past the second digit (an angle of attack of 12 and 12.4, say) get two
-rows that read the same.</p>
-<p>When the checked runs change, or a new run arrives, every condition
-is selected again, and each tab selects its default variable.</p>
-<p>The variables a tab offers are those of the newest checked run.</p>
-<h2 id="comparing-runs">Comparing Runs</h2>
-<p>With one run plotted, each line has its own color. With several,
-color shows the flow condition and variable, and marker and dash show
-the run: the same condition from two runs is drawn in one color with two
-markers and dashes. When only the runs differ (one condition and one
-variable from each), each run gets its own color as well.</p>
-<p>Five markers and five dashes are used, so marker or dash alone tells
-five runs apart. Past the last of the ten colors, colors repeat with the
-next markers and dashes.</p>
-<p>The legend, in a corner of the plot, names each line. With two or
-more runs plotted it begins each entry with the run's name, and on the
-Cp Slice tab with the name of the run, or of the slice set, the slices
-came from. Each tab's Legend choice, below its Lines and Points toggles,
-places the legend as in the <a
-href="ResultsViewer.html#style-and-legend">Results Viewer</a>: Best, the
-default, puts it in the corner that covers the fewest points and lines
-and moves it as the view changes; Upper Right, Upper Left, Lower Left
-and Lower Right fix the corner; Off hides it. The choice is saved with
-the model.</p>
-<p>Keep the number of checked runs small. Two or three runs read well;
-each further run multiplies the lines and the legend entries, and the
-markers and dashes become hard to tell apart.</p>
-<h2 id="convergence">Convergence</h2>
-<p>The Convergence tab plots the selected Y-Data against wake iteration
-for each selected flow condition. CLtot is selected by default.</p>
-<p>Residual, on by default, plots the base 10 logarithm of the change in
-the variable from one wake iteration to the next, rather than the
-variable itself. Iterations where the value did not change are left out,
-as is the first, which has no change. A steadily falling residual shows
-the wake converging; turn Residual off to see the value the case
-converged to.</p>
-<p>The tab is inactive for unsteady runs, whose histories are plotted on
-the Unsteady tab.</p>
-<h2 id="load-dist">Load Dist.</h2>
-<p>Load plots the spanwise load of each wing against span location Y,
-one line for each wing, for each selected flow condition. The section
-lift times chord over reference chord, cl*c/cref, is selected by
-default.</p>
-<p>Blade plots blade-averaged results against blade station for the
-blades selected in the Group/Rotor Selection list; CT_H is selected by
-default. Blade is available only when the run has rotors. These results
-are written for the first flow condition only, so the Flow Condition
-list then shows just that one, inactive.</p>
-<p>For an unsteady run, the Time Step selector picks which time step's
-loads are plotted, and Time shows its time.</p>
-<h2 id="sweep">Sweep</h2>
-<p>The Sweep tab plots one result against another across the selected
-flow conditions: the final value of each condition is one point, and the
-conditions of each run make one line, in the order they were computed.
-CLtot against CDtot, the drag polar, is selected by default.</p>
-<p>Several variables may be selected in one of the X-Data and Y-Data
-lists, but then only one in the other.</p>
-<p>Select Alpha as X-Data to plot lift or moment against angle of
-attack. All the selected conditions of a run are joined into one line,
-so a sweep over both angle of attack and Mach draws one zig-zag line
-through every point. Select only the conditions at one Mach number to
-draw that Mach number's curve.</p>
-<h2 id="cp-slice">Cp Slice</h2>
-<p>The Cp Slice tab plots the pressure coefficient along the selected
-slices for the selected flow conditions. Slices come from the checked
-runs that were made with Activate Slicer on, and from the checked slice
-sets.</p>
-<p>The Slice list names each cut by its axis and position (Y= 1.50 is a
-cut at Y = 1.5) once, and the Flow Condition list each condition once,
-across all the plotted runs and slice sets. A line is drawn for every
-slice that has a selected position and a selected condition. With two
-runs sliced at the same positions, selecting one cut and one condition
-plots that cut from both, for a direct comparison of the pressures.</p>
-<p>X-Axis Plotting chooses the coordinate each kind of cut is plotted
-against. Each choice is active when slices of that kind are present, and
-each starts at X. That suits a cut at constant Y or Z, plotted along the
-chord; a cut at constant X, across a fuselage for instance, lies at one
-X, so set X Cut Position Axis to Y or Z.</p>
-<p>Flip Y Axis turns the Cp axis over so negative Cp, suction, is drawn
-upward, as pressure distributions usually are.</p>
-<h2 id="unsteady">Unsteady</h2>
-<p>The Unsteady tab plots time histories of unsteady runs. Data Type
-Selection chooses what is plotted:</p>
+<p><a id="opening-the-screen"></a></p>
+<h2 id="打开结果管理器">打开结果管理器</h2>
+<p>VSPAERO
+运行结束后会自动打开结果管理器。定常计算默认显示“载荷分布”（Load
+Dist.），非定常计算默认显示“非定常”（Unsteady）。随时可以在 VSPAERO
+窗口中点击“显示结果管理器”（Show Results Mgr）重新打开此窗口。</p>
+<p>在 VSPAERO 窗口中点击“载入先前结果”（Load Previous
+Results），程序会从文件中读取上一次运行的结果，作为一条新记录添加到列表中，并保留已有记录。</p>
+<p><a id="runs"></a></p>
+<h2 id="运行记录runs">运行记录（Runs）</h2>
+<p>每次 VSPAERO
+运行的结果都会保留，直到手动删除。启动新计算，或用“对最新 *.adb
+文件切片”（Slice Latest *.adb
+File）处理最新结果，都会向列表中添加记录。已有的运行记录和切片仍会保留。</p>
+<p>“运行记录”选项卡按生成顺序列出每次 VSPAERO
+运行和每个单独生成的压力系数切片集。各列依次为复选框、运行编号（Run）、名称（Name）、类型（Kind，取值为
+VSPAERO 或 Cp
+Slice）和生成时间（Made）。运行过程中生成的压力系数切片归入该次运行，不单独列出。</p>
+<p>用复选框选择其他选项卡要绘制的记录。点击复选框，或选中一行后按空格键，即可勾选或取消勾选。若未勾选任何记录，图中就没有曲线。</p>
+<p>新记录生成后，同一类型中只勾选最新一条，这样每次计算完成后都能单独查看本次结果。两类记录分别处理。新的
+VSPAERO 运行会取消勾选其他 VSPAERO
+运行，新的独立切片集会取消勾选其他独立切片集，彼此互不影响。如果已勾选的记录全部被删除，程序会自动勾选最新记录。</p>
+<p>比较结束后，点击“仅最新”（Newest
+Only）即可回到单次运行视图。此时只勾选最新一次运行和最新一个独立切片集。点击“全部”（All）则勾选所有记录。</p>
+<p>无论这里勾选了哪些记录，VSPAERO 窗口中的“导出为 *.csv”（Export to
+*.csv）始终导出最新一次运行的结果。</p>
+<p><a id="names"></a></p>
+<h3 id="命名">命名</h3>
+<p>运行记录在命名前以编号标识。双击某一行，或选中后按 Enter
+键，即可直接编辑名称。再次按 Enter
+键或点击其他位置即可保留新名称。这个名称也是运行记录的昵称，在<a
+href="ResultsViewer.html">结果查看器（Results
+Viewer）</a>中同样可见。</p>
+<p>列表中的每一行都参与编号。删除某条记录后，后面的记录会重新编号。建议在比较前给运行记录取名，便于看出每次改动了什么。列表变化时，名称会保持不变。</p>
+<p><a id="deleting-runs"></a></p>
+<h3 id="删除运行记录">删除运行记录</h3>
+<p>在“分析 &gt; 结果...”（Analysis &gt;
+Results...）中打开结果查看器并删除记录。每次 VSPAERO 运行对应一项
+<code>VSPAERO_Wrapper</code>，每个独立切片集对应一项
+<code>CpSlice_Wrapper</code>，并列出各自的昵称。删除后，相应记录也会从本页列表中移除。</p>
+<p><a id="flow-conditions"></a></p>
+<h2 id="流动条件flow-condition">流动条件（Flow Condition）</h2>
+<p>每个绘图选项卡都有“流动条件”列表。流动条件包括迎角
+<code>a</code>、侧滑角 <code>b</code>、马赫数 <code>M</code>，以及雷诺数
+<code>Re</code>（若该次计算提供此值）。无论多少条已勾选的记录计算过同一工况，该工况都只列一次。选中某个工况后，程序会绘制所有已勾选且含有该工况的运行结果。如果两次运行扫描了相同的工况，就能逐个工况比较两次运行的结果。</p>
+<p>列表支持多选。单击可选中一个工况，按住 Ctrl
+单击可添加或移除一个工况（macOS 上使用 Cmd），按住 Shift
+单击可选中一段连续的工况。</p>
+<p>列表中的数值只显示两位有效数字，程序则按精确数值区分工况。例如，迎角
+12 和 12.4 分属两个工况，但列表中这两行显示的迎角相同。</p>
+<p>更改勾选的运行记录或加入新记录时，程序会重新选中所有工况，各选项卡也会恢复默认变量。</p>
+<p>每个选项卡可选的变量取自已勾选记录中最新的一次运行。</p>
+<p><a id="comparing-runs"></a></p>
+<h2 id="比较多次运行">比较多次运行</h2>
+<p>只绘制一次运行时，每条曲线都有自己的颜色。绘制多次运行时，颜色用于区分工况和变量，数据点标记和线型用于区分运行。例如，两次运行在同一工况下的同一变量用相同颜色绘制，但标记和线型不同。如果各次运行都只绘制同一工况下的同一个变量，程序还会给每次运行分配不同的颜色。</p>
+<p>程序提供 5 种标记和 5 种线型，单看标记或线型就能区分 5 次运行。10
+种颜色用完后会循环使用，并配合下一组标记和线型。</p>
+<p>图例位于绘图区一角，列出各条曲线的名称。同时绘制两次或更多次运行时，每个图例项都以运行名称开头。在“压力系数切片”选项卡中，开头显示切片所属的运行名称或独立切片集名称。</p>
+<p>每个选项卡的“线条”（Lines）和“点”（Points）开关下方都有“图例”（Legend）选项，位置设置与<a
+href="ResultsViewer.html#style-and-legend">结果查看器</a>相同。</p>
 <ul>
-<li>History plots the run's overall results against time for each
-selected flow condition. For a P, Q or R stability run the default is
-the matching moment coefficient (CMx, CMy or CMz); otherwise CLtot.</li>
-<li>Group plots the results of each group selected in the Group/Rotor
-Selection list; CLtot by default.</li>
-<li>Rotor plots the results of each rotor selected there; Thrust by
-default.</li>
+<li>“自动选择”（Best）为默认值。程序会选择遮挡数据点和曲线最少的角落，并随视图变化调整位置。</li>
+<li>“右上”（Upper Right）、“左上”（Upper Left）、“左下”（Lower
+Left）和“右下”（Lower Right）可将图例固定在指定角落。</li>
+<li>“关”（Off）可隐藏图例。</li>
 </ul>
-<p>Group and Rotor are available only when the run has groups. Their
-results are written for the first flow condition only, so the Flow
-Condition list then shows just that one, inactive. A new unsteady run
-with groups opens on Rotor.</p>
-<p>The tab is active only for unsteady runs. Whether the plotted runs
-are steady or unsteady is taken from the oldest checked run, so check
-steady and unsteady runs separately.</p>
-<h2 id="lines-points-and-axis-limits">Lines, Points and Axis Limits</h2>
-<p>Each plot tab has its own Lines and Points toggles (Plot Lines and
-Plot Points on the Cp Slice tab), both on by default. Points alone suit
-a sweep of scattered conditions; lines alone suit long convergence
-histories, where markers crowd together. The legend samples show what is
-drawn.</p>
-<p>Each tab also keeps its own axis limits. Xmin, Xmax, Ymin and Ymax
-each have a toggle that makes the limit manual; while it is off the
-limit is automatic, set from the data and rounded outward, and its
-slider shows the value.</p>
-<h2 id="using-the-mouse-in-a-plot">Using the Mouse in a Plot</h2>
-<p>Each plot zooms, pans and reads out points with the mouse, as the
-other plots in OpenVSP do. Zooming or panning sets all four limits of
-that tab to manual at the values shown; a double click makes them
-automatic again.</p>
+<p>图例设置会随模型保存。</p>
+<p>建议一次只勾选两三条运行记录，便于阅读。每多选一次运行，曲线和图例项都会成组增加，标记和线型也更难分辨。</p>
+<p><a id="convergence"></a></p>
+<h2 id="收敛convergence">收敛（Convergence）</h2>
+<p>“收敛”选项卡按所选工况绘制“Y
+轴数据”（Y-Data）中的变量随尾迹迭代次数的变化。默认变量为
+<code>CLtot</code>。</p>
+<p>“残差”（Residual）默认开启。此时纵轴显示相邻两次尾迹迭代中变量差值的绝对值取以
+10 为底的对数，即
+<code>log10(|Y(i)-Y(i-1)|)</code>。第一次迭代没有前值可供比较，变量没有变化的迭代也会略去。残差持续下降表明尾迹正在收敛。关闭“残差”即可查看变量本身及其收敛值。</p>
+<p>非定常计算时此选项卡不可用。请在“非定常”选项卡中查看时间历程。</p>
+<p><a id="load-dist"></a></p>
+<h2 id="载荷分布load-dist">载荷分布（Load Dist.）</h2>
+<p>选择“载荷”（Load）后，横轴为展向位置
+<code>Y</code>，纵轴为机翼的展向载荷。对于每个选中的工况，每个机翼各绘制一条曲线。默认变量
+<code>cl*c/cref</code> 为截面升力系数乘以局部弦长再除以参考弦长。</p>
+<p>选择“桨叶”（Blade）后，程序会根据“组/旋翼选择”（Group/Rotor
+Selection）列表中的选择，绘制桨叶平均结果随桨叶站位的变化。默认变量为
+<code>CT_H</code>。只有计算中包含旋翼时才能选择“桨叶”。这些结果只为第一个工况写出，因此“流动条件”列表只显示该工况，且不可更改。</p>
+<p>对于非定常计算，可通过“时间步长”（Time
+Step）选择要绘制哪个时间步的载荷。“时间”（Time）显示该时间步对应的时刻。</p>
+<p><a id="sweep"></a></p>
+<h2 id="工况扫描sweep">工况扫描（Sweep）</h2>
+<p>“工况扫描”（Sweep）选项卡用于比较扫描不同流动条件时两个结果变量之间的关系。每个选中工况的最终结果对应一个点，每次运行的各个点按计算顺序连成一条曲线。默认显示阻力极曲线，横轴为
+<code>CDtot</code>，纵轴为 <code>CLtot</code>。</p>
+<p>“X 轴数据”（X-Data）和“Y
+轴数据”（Y-Data）两个列表中，一个列表可以多选变量，此时另一个列表只能选择一个变量。</p>
+<p>将“X 轴数据”设为
+<code>Alpha</code>，即可绘制升力或力矩随迎角的变化。一次运行中所有选中工况的点都会连成一条曲线。如果同时扫描迎角和马赫数，曲线会在各点之间来回折返。要绘制某个马赫数下的曲线，只需选中该马赫数对应的工况。</p>
+<p><a id="cp-slice"></a></p>
+<h2 id="压力系数切片cp-slice">压力系数切片（Cp Slice）</h2>
+<p>“压力系数切片”选项卡绘制所选工况下沿各个选中切片的压力系数分布。切片有两个来源。一是计算时打开了“启用切片器”（Activate
+Slicer）的已勾选运行记录，二是已勾选的独立切片集。</p>
+<p>“切片”（Slice）列表用坐标轴和位置标识各个截面。例如，<code>Y= 1.50</code>
+表示位于 <code>Y = 1.5</code>
+的截面。对于参与绘图的所有运行记录和切片集，同一截面在“切片”列表中只列一次，同一工况在“流动条件”列表中也只列一次。凡是位置和工况都被选中的切片，都会绘制一条曲线。如果两次运行在相同位置切片，只需选择一个截面和一个工况，就能在同一张图中直接比较两次运行在该处的压力分布。</p>
+<p>“X 轴绘图”（X-Axis
+Plotting）用于指定各类截面以哪个坐标为横轴。只有存在相应类型的切片时，该项才可用。各项初始值均为
+<code>X</code>。对于 <code>Y</code> 或 <code>Z</code> 为常数的截面，选用
+<code>X</code> 适合沿弦向绘图。对于 <code>X</code>
+为常数的截面（例如机身横截面），所有点的 <code>X</code> 值都相同，应将“X
+向截切位置轴”（X Cut Position Axis）设为 <code>Y</code> 或
+<code>Z</code>。</p>
+<p>开启“翻转 Y 轴”（Flip Y Axis）可反转压力系数轴，使负
+<code>Cp</code>（吸力）朝上，符合压力分布图的常用画法。</p>
+<p><a id="unsteady"></a></p>
+<h2 id="非定常unsteady">非定常（Unsteady）</h2>
+<p>“非定常”选项卡绘制非定常计算的时间历程。通过“数据类型选择”（Data Type
+Selection）指定绘图内容。</p>
+<ul>
+<li>“历史”（History）绘制各选中工况的总体结果随时间的变化。对于
+<code>P</code>、<code>Q</code> 或 <code>R</code>
+稳定性计算，默认变量分别为对应的力矩系数
+<code>CMx</code>、<code>CMy</code> 或 <code>CMz</code>。其他情况下默认为
+<code>CLtot</code>。</li>
+<li>“组”（Group）绘制“组/旋翼选择”（Group/Rotor
+Selection）列表中各个选中组的结果，默认变量为 <code>CLtot</code>。</li>
+<li>“旋翼”（Rotor）绘制该列表中各个选中旋翼的结果，默认变量为推力
+<code>Thrust</code>。</li>
+</ul>
+<p>只有计算中包含组时，“组”和“旋翼”才可用。两者的结果都只为第一个工况写出，因此“流动条件”列表只显示该工况，且不可更改。包含组的新非定常计算完成后，默认显示“旋翼”。</p>
+<p>此选项卡仅在非定常计算时可用。程序根据已勾选记录中最早的一次运行判断当前绘制的是定常还是非定常结果，因此请分别勾选定常和非定常运行记录。</p>
+<p><a id="lines-points-and-axis-limits"></a></p>
+<h2 id="线条数据点与坐标轴范围">线条、数据点与坐标轴范围</h2>
+<p>每个绘图选项卡都有各自的“线条”（Lines）和“点”（Points）开关。在“压力系数切片”选项卡中，这两个开关称为“绘制曲线”（Plot
+Lines）和“绘制数据点”（Plot
+Points）。两个开关默认均开启。扫描的工况较为分散时，适合只显示数据点。收敛历程较长时，数据点标记容易挤在一起，适合只显示线条。图例中的示例会随显示方式更新。</p>
+<p>各选项卡分别保存坐标轴范围。“X 最小值”（Xmin）、“X
+最大值”（Xmax）、“Y 最小值”（Ymin）和“Y
+最大值”（Ymax）各有一个开关。开启后可手动设置相应边界。关闭时，程序会根据数据自动确定该边界，向范围外侧取整，并在相应的滑块上显示取值。</p>
+<p><a id="using-the-mouse-in-a-plot"></a></p>
+<h2 id="在绘图区使用鼠标">在绘图区使用鼠标</h2>
+<p>与 OpenVSP
+的其他图表一样，可以用鼠标缩放、平移和读取数据点。缩放或平移后，当前选项卡的四个坐标轴边界都会变为手动设置，取值为当前显示的范围。双击可恢复自动设置。</p>
 <table>
 <thead>
 <tr>
-<th style="text-align: left;">Press, in OpenVSP's own scheme</th>
-<th style="text-align: left;">In a plot</th>
+<th style="text-align: left;">鼠标操作（OpenVSP 自带方案）</th>
+<th style="text-align: left;">在绘图区中的作用</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;">Left drag, or Shift + left drag</td>
-<td style="text-align: left;">Zoom to the box drawn</td>
+<td style="text-align: left;">按住左键拖动，或按住 Shift 和左键拖动</td>
+<td style="text-align: left;">放大框选区域</td>
 </tr>
 <tr>
-<td style="text-align: left;">Wheel</td>
-<td style="text-align: left;">Zoom about the pointer; scrolling up zooms
-in</td>
+<td style="text-align: left;">滚动滚轮</td>
+<td style="text-align: left;">以指针为中心缩放，向上滚动时放大</td>
 </tr>
 <tr>
-<td style="text-align: left;">Middle drag, or Ctrl or Cmd + left
-drag</td>
-<td style="text-align: left;">Zoom about the middle of the plot;
-dragging down zooms in</td>
+<td style="text-align: left;">中键拖动，或 Ctrl + 左键拖动，或 Cmd +
+左键拖动</td>
+<td style="text-align: left;">以绘图区中心缩放，向下拖动时放大</td>
 </tr>
 <tr>
-<td style="text-align: left;">Right drag, or Alt + left drag</td>
-<td style="text-align: left;">Pan</td>
+<td style="text-align: left;">按住右键拖动，或按住 Alt 和左键拖动</td>
+<td style="text-align: left;">平移</td>
 </tr>
 <tr>
-<td style="text-align: left;">Double click</td>
-<td style="text-align: left;">Restore automatic limits</td>
+<td style="text-align: left;">双击</td>
+<td style="text-align: left;">恢复自动坐标轴范围</td>
 </tr>
 <tr>
-<td style="text-align: left;">Hover</td>
-<td style="text-align: left;">Read out the point under the pointer</td>
+<td style="text-align: left;">悬停</td>
+<td style="text-align: left;">读取指针下方的数据点</td>
 </tr>
 </tbody>
 </table>
-<p>These are the presses of OpenVSP's own scheme; each plot follows the
-scheme and 3D View settings chosen in the preferences, as <a
-href="MouseKeyboard.html#plots">Mouse and Keyboard</a> describes.</p>
-<p>A box smaller than a few pixels across does not zoom, so a click does
-not change the limits.</p>
-<p>When the pointer is within a few pixels of a drawn point, the point
-is highlighted and the readout in the top right corner of the plot gives
-its legend entry, its index in the line (counted from zero) and its x
-and y. Elsewhere the readout gives the coordinates of the pointer. A
-line hidden by turning both Lines and Points off is not read out.</p>
-<h2 id="window-size">Window Size</h2>
-<p>The window can be resized. A wider window widens the plots; a taller
-one lengthens the plots and the Flow Condition lists beside them, which
-helps with long sweeps of conditions, and the list of runs on the Runs
-tab. The other lists and controls keep their size.</p>
+<p>表中列出的是 OpenVSP
+自带方案的操作。各图表遵循“首选项”（Preferences）中选择的操作方案和“三维视图”（3D
+View）设置，详见<a href="MouseKeyboard.html#plots">鼠标与键盘</a>。</p>
+<p>框选区域的宽度不足几个像素时不会触发缩放，因此单击不会改变坐标轴范围。</p>
+<p>指针移到距图中某个数据点几像素以内时，该点会高亮显示。绘图区右上角会显示该点所属曲线的图例项、该点在曲线上的序号（从
+0 开始）以及 <code>x</code>、<code>y</code>
+坐标。指针位于其他位置时，右上角显示指针的坐标。同时关闭“线条”和“点”后，被隐藏的曲线不再提供读数。</p>
+<p><a id="window-size"></a></p>
+<h2 id="窗口大小">窗口大小</h2>
+<p>结果管理器的窗口大小可以调整。加宽窗口会加宽绘图区。增大窗口高度会增加绘图区及其旁边“流动条件”列表的高度，方便查看包含大量工况的扫描结果。“运行记录”选项卡中的列表也会随窗口增高。其他列表和控件的尺寸保持不变。</p>
 </body>
 </html>

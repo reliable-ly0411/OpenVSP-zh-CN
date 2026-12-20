@@ -14,6 +14,7 @@
 #define _HAS_STD_BYTE 0
 #endif
 
+#include "VSPChinese.h"
 #include <cmath>
 
 #include "main.h"
@@ -145,9 +146,10 @@ MainVSPScreen::MainVSPScreen( ScreenMgr* mgr ) : ActionScreen( mgr )
     // Ctrl as well as Cmd.  The system menu bar matches its shortcuts against the key itself, so
     // these are hidden items, which FLTK takes instead.  They cover the main menu; VSP_Window::handle
     // covers the Cmd shortcuts of a window's own widgets.
-    m_MenuBar->add( "Edit/Cut (Ctrl)", FL_CTRL + 'x', CtrlCutCB, &m_CutMenuItem, FL_MENU_INVISIBLE );
-    m_MenuBar->add( "Edit/Copy (Ctrl)", FL_CTRL + 'c', CtrlCopyCB, &m_CopyMenuItem, FL_MENU_INVISIBLE );
-    m_MenuBar->add( "Edit/Paste (Ctrl)", FL_CTRL + 'v', CtrlPasteCB, &m_PasteMenuItem, FL_MENU_INVISIBLE );
+    const string edit_path = VSPTranslate( "Edit" ) + "/";
+    m_MenuBar->add( ( edit_path + VSPTranslate( "Cut (Ctrl)" ) ).c_str(), FL_CTRL + 'x', CtrlCutCB, &m_CutMenuItem, FL_MENU_INVISIBLE );
+    m_MenuBar->add( ( edit_path + VSPTranslate( "Copy (Ctrl)" ) ).c_str(), FL_CTRL + 'c', CtrlCopyCB, &m_CopyMenuItem, FL_MENU_INVISIBLE );
+    m_MenuBar->add( ( edit_path + VSPTranslate( "Paste (Ctrl)" ) ).c_str(), FL_CTRL + 'v', CtrlPasteCB, &m_PasteMenuItem, FL_MENU_INVISIBLE );
 #endif
     m_DeleteMenuItem.Init( this, m_MenuBar, "Edit/Delete" );
     m_SelAllMenuItem.Init( this, m_MenuBar, "Edit/Select All", FL_COMMAND + 'a' );
@@ -165,7 +167,7 @@ MainVSPScreen::MainVSPScreen( ScreenMgr* mgr ) : ActionScreen( mgr )
     m_AxisMenuItem.Update( m_ShowXYZArrow );
     m_BorderMenuItem.Init( this, m_MenuBar, "Window/Border Toggle" );
     m_BorderMenuItem.Update( m_ShowBorder );
-    m_ToolbarMenuItem.Init( this, m_MenuBar, "Window/Toolbar" );
+    m_ToolbarMenuItem.Init( this, m_MenuBar, "Window/Show toolbar" );
 
     m_TopMenuItem.Init( this, m_MenuBar, "View/Top", FL_F + 5 );
     m_FrontMenuItem.Init( this, m_MenuBar, "View/Front", FL_F + 6 );
@@ -231,7 +233,11 @@ MainVSPScreen::MainVSPScreen( ScreenMgr* mgr ) : ActionScreen( mgr )
     m_ParasiteDragMenuItem.Init( mgr, m_MenuBar, "Analysis/Aero/Parasite Drag...", vsp::VSP_PARASITE_DRAG_SCREEN );
 
 
-    // m_AboutMenuItem.Init( mgr, m_MenuBar, "Help/About...", ScreenMgr:: );
+    m_MenuBar->add( VSPTranslateMenuPath( "Help/关于简体中文汉化..." ).c_str(), 0,
+        []( Fl_Widget*, void* ) {
+            fl_message( "%s\n简体中文汉化 %s\nhttps://github.com/reliable-ly0411/OpenVSP-zh-CN",
+                        VSPVERSION4, VSP_ZH_VERSION );
+        } );
     m_OnlineHelpMenuItem.Init( this, m_MenuBar, "Help/Help..." );
     // m_VersionMenuItem.Init( mgr, m_MenuBar, "Help/Check Latest Version...", ScreenMgr:: );
 
@@ -329,7 +335,7 @@ MainVSPScreen::MainVSPScreen( ScreenMgr* mgr ) : ActionScreen( mgr )
     m_FileNameBox->labelsize(15);
     m_FileNameBox->align( Fl_Align( FL_ALIGN_CLIP | FL_ALIGN_RIGHT | FL_ALIGN_INSIDE ) );
 
-    m_TitleBox = new Fl_Box( textx + filew, stripy, restw - filew, 20, VSPVERSION3 );
+    m_TitleBox = new Fl_Box( textx + filew, stripy, restw - filew, 20, "OpenVSP " VSP_ZH_VERSION );
     m_TitleBox->box(FL_EMBOSSED_BOX);
     m_TitleBox->labeltype(FL_EMBOSSED_LABEL);
     m_TitleBox->labelsize(15);
@@ -548,7 +554,7 @@ void MainVSPScreen::AddToolButton( int & x, int y, int h, int action, const char
     grey->color_average( FL_BACKGROUND_COLOR, 0.5 );
     b->deimage( grey );
 
-    b->copy_tooltip( tip.c_str() );
+    b->copy_tooltip( VSPTranslate( tip ).c_str() );
     b->callback( staticToolCB, this );
 
     m_ToolButtons.push_back( b );
@@ -674,6 +680,13 @@ void MainVSPScreen::ToolCB( Fl_Widget * w )
             { "Right Iso", FL_F + 12, nullptr, &m_RightIsoMenuItem },
             { nullptr }
         };
+        // 弹出菜单保留 F5 至 F12 的原始回调，视图名称与主菜单一致。
+        std::string labels[ sizeof( views ) / sizeof( views[0] ) ];
+        for ( int i = 0; views[i].label(); ++i )
+        {
+            labels[i] = VSPTranslateViewLabel( views[i].label() );
+            views[i].label( labels[i].c_str() );
+        }
         const Fl_Menu_Item * picked = views->popup( w->x(), w->y() + w->h() );
         if ( picked )
         {
@@ -815,7 +828,7 @@ void MainVSPScreen::UpdateDeviceButton()
         return;
     }
 
-    m_DeviceTip = "Rotatrix 3D trackball: " + m_NavDevice->GetStatus() + ".  Click for its preferences.";
+    m_DeviceTip = "Rotatrix 三维轨迹球：" + m_NavDevice->GetStatus() + "。单击设置首选项。";
     m_DeviceButton->tooltip( m_DeviceTip.c_str() );
     if ( m_NavDevice->IsAvailable() )
     {
@@ -960,7 +973,7 @@ void MainVSPScreen::ResizeWindow( int pixel_w, int pixel_h )
 void MainVSPScreen::BoldEntries( const string &mpath )
 {
     Fl_Menu_Item* item = nullptr;
-    item = (Fl_Menu_Item*) m_MenuBar->find_item( mpath.c_str() );
+    item = (Fl_Menu_Item*) m_MenuBar->find_item( VSPTranslateMenuPath( mpath ).c_str() );
     if ( item )
     {
         item->labelfont( FL_HELVETICA_BOLD );
@@ -1055,18 +1068,19 @@ void MainVSPScreen::CloseCallBack( Fl_Widget *w )
 void MainVSPScreen::SetFileLabel( const string &fname )
 {
     // In status bar at bottom of screen, full path to file.
-    string label = "File Name: ";
+    string label = "文件名：";
     label.append( fname );
     m_FileNameBox->copy_label( label.c_str() );
 
     // In menu bar, file name only.
-    string title = string( VSPVERSION2 ) + "     " + GetFilename( fname );
+    string title = string( "OpenVSP " VSP_ZH_VERSION ) + "     " + GetFilename( fname );
     m_FLTK_Window->copy_label( title.c_str() );
 }
 
 void MainVSPScreen::NewModel()
 {
-    switch( fl_choice("New will lose any changes.  Do you want to proceed (discarding changes) or save?", "Cancel", "Discard", "Save") )
+    switch( fl_choice( "%s", VSPTranslate( "Cancel" ).c_str(), VSPTranslate( "Discard" ).c_str(),
+                       VSPTranslate( "Save" ).c_str(), VSPTranslateMessage( "New will lose any changes.  Do you want to proceed (discarding changes) or save?" ).c_str() ) )
     {
         case(0):  // Cancel
             return;
@@ -1097,7 +1111,8 @@ void MainVSPScreen::NewModel()
 
 void MainVSPScreen::ExitVSP()
 {
-    switch( fl_choice("VSP is exiting. Save or discard your changes.", "Cancel", "Discard", "Save") )
+    switch( fl_choice( "%s", VSPTranslate( "Cancel" ).c_str(), VSPTranslate( "Discard" ).c_str(),
+                       VSPTranslate( "Save" ).c_str(), VSPTranslateMessage( "VSP is exiting. Save or discard your changes." ).c_str() ) )
     {
         case(0):
             return;
@@ -1138,7 +1153,8 @@ void MainVSPScreen::ActionCB( void * data )
         {
             if ( VehicleMgr.GetVehicle()->ReadXMLFile( openfile, true ) != 0 )
             {
-                m_ScreenMgr->Alert( "Could not open " + openfile + ".  It is not an OpenVSP model; the current model is unchanged." );
+                m_ScreenMgr->Alert( VSPTranslateLabelAndValue( "Could not open ", openfile ) +
+                                    VSPTranslateMessage( ".  It is not an OpenVSP model; the current model is unchanged." ) );
                 return;
             }
             m_NavDevice->DocumentChanged();

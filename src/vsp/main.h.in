@@ -10,6 +10,7 @@
 #ifndef main_h
 #define main_h
 
+#define VSP_ZH_VERSION "@VSP_ZH_VERSION@"
 #define VSP_VERSION_MAJOR @VSPVER_MAJOR@
 #define VSP_VERSION_MINOR @VSPVER_MINOR@
 #define VSP_VERSION_CHANGE @VSPVER_PATCH@

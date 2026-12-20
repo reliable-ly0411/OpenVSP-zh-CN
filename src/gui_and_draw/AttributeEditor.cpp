@@ -9,6 +9,7 @@
 //////////////////////////////////////////////////////////////////////
 
 #include "AttributeEditor.h"
+#include "VSPChinese.h"
 #include "AttributeScreen.h"
 #include "ParmMgr.h"
 #include "ScreenMgr.h"
@@ -126,7 +127,7 @@ void AttributeTree::RebuildTree()
         m_AttrTree->clear();   //GUI element
     }
 
-    string header_row = "AttrTree\tData\tType";
+    const string header_row = VSPTranslate( "AttrTree" ) + '\t' + VSPTranslate( "Data" ) + '\t' + VSPTranslate( "Type" );
     root = m_AttrTree->AddRow( header_row.c_str() );
 
     root->labelbgcolor( FL_WHITE );
@@ -180,6 +181,19 @@ void AttributeTree::RebuildTree()
                     }
                     else
                     {
+                        // 仅翻译当前编辑器的内置根集合，保留同名用户属性和嵌套集合。
+                        if ( ac && id == coll_id && id == m_AttrRootCollID && row_str == "Attributes" &&
+                             ( ac->GetAttachType() == vsp::ATTROBJ_LINK || ac->GetAttachType() == vsp::ATTROBJ_GEOM ||
+                               ac->GetAttachType() == vsp::ATTROBJ_PARM ) )
+                        {
+                            row_str = VSPTranslateMessage( row_str );
+                        }
+                        // AttributeManager 在参数及其根集合前插入固定分组，参数本名不翻译。
+                        else if ( id == "Parms" && j + 2 < tree_id_vecs[i].size() &&
+                                  tree_id_vecs[i][j + 2] == m_AttrRootCollID && ParmMgr.FindParm( tree_id_vecs[i][j + 1] ) )
+                        {
+                            row_str = VSPTranslate( "Parm" );
+                        }
                         row_str += "\t-\t-";
                     }
 
