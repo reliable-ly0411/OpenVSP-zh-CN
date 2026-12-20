@@ -3,21 +3,20 @@
 > 非官方简体中文本地化，保留 OpenVSP 原作者、版权和 [NOSA 1.3](LICENSE) 许可。第三方库、字体和整机模型的来源见[第三方说明](THIRD_PARTY_NOTICES.md)。
 
 - 当前软件版本：OpenVSP 3.57.0
-- 当前汉化版本：`3.57.0-zh-CN.rc.1`（拟用编号，未发布）
+- 当前汉化版本：`3.57.0-zh-CN.rc.1`（[GitHub 预发布](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.57.0-zh-CN.rc.1)）
 - 官方基线为 [OpenVSP_3.57.0](https://github.com/OpenVSP/OpenVSP/tree/OpenVSP_3.57.0)，提交 [fc634bd2a78fecacca834448ce028add1caad7ee](https://github.com/OpenVSP/OpenVSP/commit/fc634bd2a78fecacca834448ce028add1caad7ee)。
 - [汉化仓库](https://github.com/reliable-ly0411/OpenVSP-zh-CN) · [上游 3.57.0 版本说明全文](docs/upstream-release-notes/3.57.0.md) · [官方公告](https://openvsp.org/blogs/announcements/2026/11/22/openvsp-3-57-0-released)
 
-## 未发布
+## 3.57.0-zh-CN.rc.1
 
-### 3.57.0-zh-CN.rc.1
-
-2026-12-20 · 本地测试候选 · 尚未通过完整验收
+2026-12-20 · 仅限 Ubuntu 24.04 AMD64 的测试预发布 · 尚未通过完整验收
 
 本版由 reliable-ly0411/OpenVSP-zh-CN 维护者在官方 3.57.0 源码上修改（Modification）。本版本族从首个公开候选号起算，内部试编不占用公开号。
 
 **界面与兼容性**
 
 - 在新版工具栏、停靠标题、共用端盖、参数信息和结果列表中接入中文显示。菜单按路径逐段处理，文件对话框的固定标题与用户文件名分开显示。
+- VSPAERO 结果中的 Sweep 显示为“工况扫描”，机翼的 Sweep 保留“后掠”。载荷分布页的“时间步”表示序号。补译绘图提示和固定轴标题。
 - 沿用航空工程术语，保留公式、物理单位、参数 ID 和 DATCOM 关键字。未修改官方几何、求解器及 XML 读写实现。
 - 离线帮助共 45 页，其中 32 页为中文（含目录），其余 13 页保留上游英文。兼容新版帮助压缩包，保留上游标题锚点和图片尺寸。
 - 保留上游示例文件、DATCOM 数据、Python 转换脚本和 VnV 新目录。125 份示例目录文件包含 118 份官方文件、5 份额外整机和 2 份说明。
@@ -25,23 +24,25 @@
 
 **验证范围**
 
-- 已在独立目录核对三份补丁的适用性。45 页帮助的 1,328 处本地引用及 726 处锚点引用已通过静态检查。五份整机与已审核的来源记录逐字节相符。
-- 两版的 Ubuntu 24.04 AMD64 本地构建采用相同依赖与编译选项。历史版本的成绩只用于追溯，不能替代本标签验收。
+- Ubuntu 24.04 AMD64 原版与汉化版采用相同编译选项。对照主窗口、菜单、坐标轴勾选与显示、机翼页、打开和另存为、结果及绘图提示。两版均通过 GUI 另存并重开 TR1208，重开后的模型画布抽查区域一致。
+- 两版用 `vspscript` 分别打开、另存并重开 TR1208、prop 和五份整机，七份模型的几何体数量、名称及顺序一致。此项只核对模型树。
+- 核对 Ubuntu ZIP、示例、帮助和文档在内的 611 项资源，验证中文 `vsp -help` 及包内 `_vsp`、`_vsp_g` 在既有 Python 3.12 与 NumPy 1.26.4 环境中的导入和版本。单独核对 45 页帮助的 1,328 处本地引用和 726 处锚点引用。公开包保留实测程序及权限，更新顶层目录与两份 README。
 
 **已知问题与限制**
 
 - 本地 CMake 3.28.3 配置可选 OpenAxis 时提示无法识别 `pkg_check_modules`。原版和汉化版均按官方选项关闭该组件，未验证 Rotatrix 轨迹球。需要此功能时请使用启用 OpenAxis 的构建。
-- 部分专业文案和动态组合仍待实图核对。未完成同一候选的 Windows、Ubuntu ARM64 和 macOS 原包验收。
+- 文件对话框的长路径只显示末段，机翼数值框右侧可见裁切。两版在相同环境与操作下均可见，列为已知上游显示问题。
+- 未完成全套功能验收、非空结果曲线和部分动态组合实图核对，未完成同一候选的 Windows、Ubuntu ARM64 和 macOS 原包验收。
 - 3.56.0 早期汉化候选另有一次未排除的崩溃，见 [3.56.0-zh-CN.rc.42 的风险说明](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.56.0-zh-CN.rc.42)。本版没有沿用该故障的判定。
 
 ## 安装与使用
 
-### Ubuntu 24.04 AMD64 本地包
+### Ubuntu 24.04 AMD64 预发布包
 
 准备可用的图形会话、`unzip` 和中文字体，例如 `fonts-noto-cjk`。将同一批次 ZIP 和 `SHA256SUMS.txt` 放在独立目录。校验通过后完整解压，保留全部资源的相对路径。
 
 ```bash
-pkg=OpenVSP-3.57.0-zh-CN.rc.1-Linux-x86_64
+pkg=OpenVSP-3.57.0-zh-CN.rc.1-Ubuntu-24.04_amd64
 sha256sum -c SHA256SUMS.txt && unzip "$pkg.zip"
 cd "$pkg"
 ./vsp -help
@@ -83,4 +84,4 @@ cmake -G Ninja -S src -B build -DCMAKE_BUILD_TYPE=Release \
 cmake --build build --target package --parallel 4
 ```
 
-本地构建的哈希取决于工具链及构建配置，请单独记录校验值。
+本地 CPack 的目录名以 `Linux-x86_64` 结尾，公开包以 `Ubuntu-24.04_amd64` 结尾。本地构建的哈希取决于工具链及构建配置，请单独记录校验值。
