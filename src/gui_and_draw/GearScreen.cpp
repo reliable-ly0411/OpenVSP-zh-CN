@@ -170,7 +170,7 @@ GearScreen::GearScreen( ScreenMgr* mgr ) : GeomScreen( mgr, 450, 800, "Gear", "G
     m_PitchTypeChoice.AddItem( "Gap Fraction", vsp::BOGIE_GAP_FRAC );
     m_PitchTypeChoice.UpdateItems();
 
-    m_BogieLayout.AddSlider( m_PitchSlider, "Pitch", 10, "%6.5f" );
+    m_BogieLayout.AddSlider( m_PitchSlider, "Bogie longitudinal wheel spacing", 10, "%6.5f" );
     m_BogieLayout.AddSlider( m_PitchGapSlider, "Pitch Gap", 10, "%6.5f" );
 
     m_BogieLayout.AddYGap();

@@ -77,12 +77,15 @@ ParmLinkScreen::ParmLinkScreen( ScreenMgr* mgr ) : BasicScreen( mgr, 600, 615 + 
     m_GenLayout.AddY( 10 );
     m_GenLayout.AddDividerBox( "Constraints" );
 
+    const char* lower_label = "Parameter link lower value bound";
+    const char* upper_label = "Parameter link upper value bound";
+
     // Set 'Lower' On/Off toggle button and slider
     m_GenLayout.SetFitWidthFlag( false );
     m_GenLayout.SetSameLineFlag( true );
-    m_GenLayout.AddButton( m_LowerTog, "Lower" );
+    m_GenLayout.AddButton( m_LowerTog, lower_label );
     m_GenLayout.SetFitWidthFlag( true );
-    m_GenLayout.AddSlider( m_LowerLimitSlider, "Lower", 10.0, "%7.6f" );
+    m_GenLayout.AddSlider( m_LowerLimitSlider, lower_label, 10.0, "%7.6f" );
     m_GenLayout.ForceNewLine();
     m_GenLayout.SetSameLineFlag( false );
 
@@ -91,9 +94,9 @@ ParmLinkScreen::ParmLinkScreen( ScreenMgr* mgr ) : BasicScreen( mgr, 600, 615 + 
     // Set 'Upper' On/Off toggle button and slider
     m_GenLayout.SetFitWidthFlag( false );
     m_GenLayout.SetSameLineFlag( true );
-    m_GenLayout.AddButton( m_UpperTog, "Upper" );
+    m_GenLayout.AddButton( m_UpperTog, upper_label );
     m_GenLayout.SetFitWidthFlag( true );
-    m_GenLayout.AddSlider( m_UpperLimitSlider, "Upper", 10.0, "%7.6f" );
+    m_GenLayout.AddSlider( m_UpperLimitSlider, upper_label, 10.0, "%7.6f" );
     m_GenLayout.ForceNewLine();
     m_GenLayout.SetSameLineFlag( false );
 

@@ -361,6 +361,11 @@ const Catalog &ExactTranslations()
         { "Pan X:", "X 向平移视图：" },
         { "Pan Y:", "Y 向平移视图：" },
         { "Parent Part", "父级部件" },
+        // 对同形异义词使用完整语境，只改固定控件，保留通用的 Upper、Lower、Set 和 Pitch。
+        { "Parameter link lower value bound", "下限" },
+        { "Parameter link upper value bound", "上限" },
+        { "Copy Current to Limit", "取值" },
+        { "Bogie longitudinal wheel spacing", "纵向轮距" },
         { "Parm A", "参数 A" },
         { "Parm B", "参数 B" },
         { "Parm ID", "参数 ID" },

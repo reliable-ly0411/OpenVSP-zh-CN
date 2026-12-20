@@ -1486,7 +1486,8 @@ void GroupLayout::AddParmPicker( ParmPicker & parm_picker )
     assert( m_Group && m_Screen );
 
     //==== Container Button ====//
-    Fl_Button* button = new Fl_Button( m_X, m_Y, m_ChoiceButtonWidth, m_StdHeight, "Container" );
+    Fl_Button* button = new Fl_Button( m_X, m_Y, m_ChoiceButtonWidth, m_StdHeight );
+    button->copy_label( DisplayLabel( "Container" ).c_str() );
     button->box( FL_THIN_UP_BOX );
     button->labelfont( FL_HELVETICA_BOLD );
     button->labelsize( 12 );
@@ -1508,7 +1509,8 @@ void GroupLayout::AddParmPicker( ParmPicker & parm_picker )
     NewLineX();
 
     //==== Group Button ====//
-    button = new Fl_Button( m_X, m_Y, m_ChoiceButtonWidth, m_StdHeight, "Group" );
+    button = new Fl_Button( m_X, m_Y, m_ChoiceButtonWidth, m_StdHeight );
+    button->copy_label( DisplayLabel( "Group" ).c_str() );
     button->box( FL_THIN_UP_BOX );
     button->labelfont( FL_HELVETICA_BOLD );
     button->labelsize( 12 );
@@ -1530,7 +1532,8 @@ void GroupLayout::AddParmPicker( ParmPicker & parm_picker )
     NewLineX();
 
     //==== Parm Button ====//
-    button = new Fl_Button( m_X, m_Y, m_ChoiceButtonWidth, m_StdHeight, "Parm" );
+    button = new Fl_Button( m_X, m_Y, m_ChoiceButtonWidth, m_StdHeight );
+    button->copy_label( DisplayLabel( "Parm" ).c_str() );
     button->box( FL_THIN_UP_BOX );
     button->labelfont( FL_HELVETICA_BOLD );
     button->labelsize( 12 );
