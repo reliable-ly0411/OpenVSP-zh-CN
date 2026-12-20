@@ -122,6 +122,7 @@ def localized_changes(version, revision):
             changes.append('修正参数链接的上下限、铰链限位取值和转向架纵向轮距。按构建解释器生成 Python 环境版本。')
             changes.append('参数链接的内置属性根集合显示“属性”。补译起落架收放选项、辅助几何提示和 CompGeom 固定说明。'
                            '铰链方向类型显示“三维向量 (VECTOR3D)”。保留用户名称和结果标识。')
+            changes.append('补译几何体和参数页的内置属性集合及参数分组。吊舱长度说明使用中文，保留参数名和组名。')
         return changes
     changes = [
         '界面显示本地化、模型名称持久化边界、中文帮助和运行资源布局修复。',

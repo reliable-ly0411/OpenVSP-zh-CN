@@ -12,6 +12,7 @@
 #include "ParmMgr.h"
 #include "LinkMgr.h"
 #include "AdvLinkMgr.h"
+#include "PodGeom.h"
 
 #include <FL/Fl_File_Chooser.H>
 
@@ -105,7 +106,14 @@ bool ParmScreen::Update()
 
     m_NameString.Update( parm_ptr->GetName() );
     m_GroupString.Update( parm_ptr->GetDisplayGroupName() );
-    m_DescString.Update( parm_ptr->GetDescript() );
+    // 说明可含用户文本，只翻译吊舱内置长度参数的原始说明。
+    string description = parm_ptr->GetDescript();
+    const auto *pod = dynamic_cast<const PodGeom *>( parm_ptr->GetContainer() );
+    if ( pod && parm_ptr == &pod->m_Length && description == "Length of pod" )
+    {
+        description = VSPTranslate( description );
+    }
+    m_DescString.Update( description );
 
     m_MinValString.Update( StringUtil::double_to_string(parm_ptr->GetLowerLimit(), "%6.5f") );
     m_CurrValString.Update( StringUtil::double_to_string(parm_ptr->Get(), "%6.5f") );

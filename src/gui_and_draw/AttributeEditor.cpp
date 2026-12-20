@@ -181,11 +181,18 @@ void AttributeTree::RebuildTree()
                     }
                     else
                     {
-                        // 仅翻译普通参数链接的内置根集合，保留同名用户属性和嵌套集合。
-                        if ( ac && id == coll_id && id == m_AttrRootCollID &&
-                             ac->GetAttachType() == vsp::ATTROBJ_LINK && row_str == "Attributes" )
+                        // 仅翻译当前编辑器的内置根集合，保留同名用户属性和嵌套集合。
+                        if ( ac && id == coll_id && id == m_AttrRootCollID && row_str == "Attributes" &&
+                             ( ac->GetAttachType() == vsp::ATTROBJ_LINK || ac->GetAttachType() == vsp::ATTROBJ_GEOM ||
+                               ac->GetAttachType() == vsp::ATTROBJ_PARM ) )
                         {
                             row_str = VSPTranslateMessage( row_str );
+                        }
+                        // AttributeManager 在参数及其根集合前插入固定分组，参数本名不翻译。
+                        else if ( id == "Parms" && j + 2 < tree_id_vecs[i].size() &&
+                                  tree_id_vecs[i][j + 2] == m_AttrRootCollID && ParmMgr.FindParm( tree_id_vecs[i][j + 1] ) )
+                        {
+                            row_str = VSPTranslate( "Parm" );
                         }
                         row_str += "\t-\t-";
                     }

@@ -27,6 +27,7 @@ int main()
         {"Intermediate Position", "中间位置"}, {"Down", "下"}, {"Up", "上"}, {"Up and Down", "上下"},
         {"3D vector (VECTOR3D)", "三维向量 (VECTOR3D)"}, {"VECTOR3D", "VECTOR3D"},
         {"Attributes", "属性"}, {"Comp_Geom", "Comp_Geom"},
+        {"Length of pod", "吊舱长度"}, {"Length of pod 2", "Length of pod 2"},
         {"CompGeom CSG mesh generation results.", "CompGeom CSG 网格生成结果。"},
         {"Rotor Tip Path and Thrown Blade Auxiliary Geoms must be children of a Prop Geom.",
          "桨尖轨迹和桨叶抛离辅助几何体\n必须附属于螺旋桨几何体。"},

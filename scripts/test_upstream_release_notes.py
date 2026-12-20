@@ -28,7 +28,7 @@ class UpstreamReleaseNotesTests(unittest.TestCase):
         self.assertIn('待确认，阻塞发布', summary)
         self.assertIn('待确认，阻塞发布', release_body('3.56.0-zh-CN.rc.42', 'a' * 40, 'example/repo', True))
         for needle in ('五份', 'CC0', '显示坐标轴', '显示边框', '矢量截图', '铰链限位',
-                       '内置属性根集合', '起落架收放', '辅助几何', '三维向量 (VECTOR3D)',
+                       '内置属性根集合', '起落架收放', '辅助几何', '三维向量 (VECTOR3D)', '吊舱长度说明',
                        'CompGeom 固定说明', '实际结果行仍待 GUI 复核', 'example/repo/commit/' + 'a' * 40,
                        'macos-15-ARM64', 'macos-15-intel-X64', '待目视'):
             self.assertIn(needle, summary)

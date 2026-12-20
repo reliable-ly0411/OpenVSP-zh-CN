@@ -1264,6 +1264,7 @@ const Catalog &ExactTranslations()
         { "More", "更多" },
         { "Project", "工程" },
         { "Attributes", "属性" },
+        { "Length of pod", "吊舱长度" },
         { "Mass", "质量" },
         { "Sub", "子项" },
         { "Skinning", "蒙皮" },
