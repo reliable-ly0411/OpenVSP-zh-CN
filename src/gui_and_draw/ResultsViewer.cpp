@@ -77,6 +77,12 @@ bool PickRuns( const vector < string > & all, vector < string > & known, vector 
     return changed;
 }
 
+// 只识别上游内置切片结果，避免对其他分析或脚本返回的说明套用词表。
+static bool IsPlanarSliceResult( Results* res )
+{
+    return res->GetName() == "Slice" && res->GetDoc() == "Planar slicing results.";
+}
+
 string GetResultsListText( Results* res )
 {
     if ( !res )
@@ -95,7 +101,7 @@ string GetResultsListText( Results* res )
     }
     // 昵称、算例名、结果名和时间保持原样，只处理已确认的内置说明。
     string doc = res->GetDoc();
-    if ( res->GetName() == "Comp_Geom" && doc == "CompGeom CSG mesh generation results." )
+    if ( IsPlanarSliceResult( res ) || ( res->GetName() == "Comp_Geom" && doc == "CompGeom CSG mesh generation results." ) )
     {
         doc = VSPTranslateMessage( doc );
     }
@@ -408,6 +414,7 @@ void ResultsViewer::UpdateDataBrowser()
 
 
             vector< string > names = res->GetAllDataNames();
+            const bool slice = IsPlanarSliceResult( res );
 
             for ( int i = 0; i < names.size(); i++ )
             {
@@ -426,7 +433,7 @@ void ResultsViewer::UpdateDataBrowser()
                         string d_name = nvd->GetName();
                         string d_type = nvd->GetTypeName();
                         // string d_val = nvd->GetAsString();
-                        string d_doc = nvd->GetDoc();
+                        string d_doc = slice ? VSPTranslateSliceDescription( d_name, nvd->GetDoc() ) : nvd->GetDoc();
 
                         snprintf( str, sizeof( str ), "%s|%s|%s\n", d_name.c_str(), d_type.c_str(), d_doc.c_str() ); // |%s  d_val.c_str(),
                         m_DataBrowser->add( str );
@@ -1096,6 +1103,44 @@ void ResultsViewer::UpdatePlotChoice()
     }
 }
 
+// 分别拼接界面文字和原始变量、工况名，不解析或替换用户字符串里的 vs、all 等片段。
+static string CurveDisplayText( const ResultsCurve &curve )
+{
+    const bool across = curve.m_Mode() == vsp::RESULTS_PLOT_ACROSS_RESULTS;
+    const string x = curve.m_XLabel.empty() ? VSPTranslate( across ? "Result Order" : "Index" ) : curve.m_XLabel;
+    string y, source;
+    for ( const auto &label : curve.m_YLabels )
+    {
+        y += ( y.empty() ? "" : ", " ) + label;
+    }
+    for ( const auto &item : curve.m_Sources )
+    {
+        source += ( source.empty() ? "" : ", " ) + item.GetText();
+    }
+
+    const int run = curve.m_Run();
+    string selection = VSPTranslate( run == vsp::RESULTS_RUN_ALL ? "All" :
+                                     run == vsp::RESULTS_RUN_CHOSEN ? "Chosen" : "Newest" );
+    if ( run > vsp::RESULTS_RUN_NEWEST )
+    {
+        selection += " - " + std::to_string( run - 1 );
+    }
+    if ( across )
+    {
+        selection = VSPTranslate( "Across Results" ) + " · " + selection;
+        if ( curve.m_Element() == vsp::RESULTS_PLOT_LAST )
+        {
+            selection += " · " + VSPTranslate( "Last" );
+        }
+    }
+    if ( curve.m_MatrixRows() )
+    {
+        selection += " · " + VSPTranslate( "Rows" );
+    }
+    return "Y: " + ( y.empty() ? VSPTranslate( "(no Y)" ) : y ) + "  X: " + x + " - " +
+           ( source.empty() ? VSPTranslate( "(no Results)" ) : source ) + " (" + selection + ")";
+}
+
 void ResultsViewer::UpdateCurveBrowser( ResultsPlot* plot )
 {
     int vpos = m_CurveBrowser->vposition();
@@ -1104,7 +1149,7 @@ void ResultsViewer::UpdateCurveBrowser( ResultsPlot* plot )
     int ncurve = plot->GetNumCurves();
     for ( int i = 0; i < ncurve; i++ )
     {
-        string line = "@." + plot->GetCurve( i )->GetText();
+        string line = "@." + CurveDisplayText( *plot->GetCurve( i ) );
         m_CurveBrowser->add( line.c_str() );
     }
 

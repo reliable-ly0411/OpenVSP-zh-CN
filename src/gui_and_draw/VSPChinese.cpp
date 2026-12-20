@@ -1,6 +1,7 @@
 #include "VSPChinese.h"
 
 #include <unordered_map>
+#include <utility>
 
 namespace
 {
@@ -153,6 +154,9 @@ const Catalog &ExactTranslations()
         { "Tool picks only", "仅工具拾取" },
         { "%s %s.  No preferences were changed.", "%s %s。未更改首选项。" },
         // 结果选择、绘图及图例
+        { "Planar slicing results.", "平面切片结果。" },
+        { "(no Y)", "未选 Y" },
+        { "(no Results)", "未选结果" },
         { "Check All", "全部勾选" },
         { "Check None", "取消全部勾选" },
         { "Best", "自动选择" },
@@ -2773,6 +2777,29 @@ std::string TranslateFields( const std::string &text, const char *separators, Tr
     }
     return result + translate( text.substr( start ) );
 }
+}
+
+// 内置字段名和说明原文都相符时才翻译，避免把同名扩展字段的自定义说明当成普通标签。
+std::string VSPTranslateSliceDescription( const std::string &field, const std::string &doc )
+{
+    static const std::unordered_map<std::string, std::pair<std::string, std::string>> fields = {
+        { "Axis_Vector", { "Normal vector for slice generation.", "切片平面的法向量。" } },
+        { "Mesh_GeomID", { "GeomID of MeshGeom created.", "所生成网格几何体的 GeomID。" } },
+        { "Meshes_Merged_Names", { "Names of merged meshes.", "已合并的网格名称。" } },
+        { "Meshes_Removed_Names", { "Names of removed meshes.", "已移除的网格名称。" } },
+        { "Num_Comps", { "Number of starting components.", "初始部件数。" } },
+        { "Num_Degen_Triangles_Removed", { "Number of degenerate triangles removed during process.", "处理时移除的退化三角形数。" } },
+        { "Num_Meshes", { "Number of starting meshes.", "初始网格数。" } },
+        { "Num_Open_Meshes_Merged", { "Number of open meshes merged at start of process.", "开始处理时合并的开放网格数。" } },
+        { "Num_Open_Meshes_Removed", { "Number of open meshes removed at start of process.", "开始处理时移除的开放网格数。" } },
+        { "Num_Slices", { "Number of slices.", "切片数。" } },
+        { "Num_Tris", { "Number of starting tris.", "初始三角形数。" } },
+        { "Slice_Area_Center", { "Slice center of area.", "切片形心。" } },
+        { "Slice_Loc", { "Position along slice axis.", "沿切片轴的位置。" } },
+        { "Slice_Area", { "Area of slice.", "切片面积。" } },
+    };
+    const auto it = fields.find( field );
+    return it != fields.end() && it->second.first == doc ? it->second.second : doc;
 }
 
 std::string VSPTranslateMessage( const std::string &text )
