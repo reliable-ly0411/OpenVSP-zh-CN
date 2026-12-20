@@ -4,3 +4,6 @@
 
 # Preserve the SHA-256-bound diagnostic patch on Windows checkouts.
 scripts/windows_unicode_stl.patch text eol=lf
+
+# 官方原文的 SHA-256 包含行尾空格和章节分隔空行，Windows 检出也保留 LF。
+docs/upstream-release-notes/3.56.0.md text eol=lf whitespace=-trailing-space

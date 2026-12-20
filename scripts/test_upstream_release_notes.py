@@ -15,6 +15,14 @@ VERSIONS = ('3.51.2', '3.51.3', '3.53.0', '3.54.0', '3.55.0')
 
 
 class UpstreamReleaseNotesTests(unittest.TestCase):
+    def test_356_notes_match_the_tagged_changelog(self):
+        # 3.56.0 随官方源码保留章节末尾的空行，独立于旧版本族的发布正文生成器。
+        _, original = upstream_release_notes('3.56.0')
+        changelog = (NOTES.parents[1] / 'CHANGELOG.md').read_text(encoding='utf-8')
+        start = changelog.index('# [OpenVSP 3.56.0]')
+        end = changelog.index('# [OpenVSP ', start + 1)
+        self.assertEqual(original, changelog[start:end])
+
     def test_every_family_keeps_the_exact_complete_section(self):
         for version in VERSIONS:
             with self.subTest(version=version):
@@ -42,7 +50,7 @@ class UpstreamReleaseNotesTests(unittest.TestCase):
                 path.write_bytes(raw)
                 with self.assertRaises(ValueError):
                     upstream_release_notes('3.55.0', copied)
-            for version in ('3.56.0', '../3.55.0', '3.55.0/other', '3.55.0\n'):
+            for version in ('3.56.1', '../3.55.0', '3.55.0/other', '3.55.0\n'):
                 with self.assertRaises(ValueError):
                     upstream_release_notes(version, copied)
 

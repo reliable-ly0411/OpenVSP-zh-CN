@@ -5,23 +5,138 @@
 > 随包第三方库与社区模型另按各自许可处理，见 [第三方内容说明](THIRD_PARTY_NOTICES.md)。
 
 - 当前软件版本：OpenVSP 3.56.0
-- 汉化仓库：<https://github.com/reliable-ly0411/OpenVSP-zh-CN>
-- 官方上游：<https://github.com/OpenVSP/OpenVSP>
-- 官方网站：<https://openvsp.org/>
-
 - 当前汉化版本：`3.56.0-zh-CN.rc.42`（本地候选，尚未发布）
-- 上游标签：[OpenVSP_3.56.0](https://github.com/OpenVSP/OpenVSP/tree/OpenVSP_3.56.0)，提交 `ca4958f2cf98d5e787a2a3fa37efb497e4903902`。
-- [上一预发布 rc.41](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.56.0-zh-CN.rc.41) 保持原样。
+- 官方基线：[OpenVSP_3.56.0](https://github.com/OpenVSP/OpenVSP/tree/OpenVSP_3.56.0)，提交 [`ca4958f2cf98d5e787a2a3fa37efb497e4903902`](https://github.com/OpenVSP/OpenVSP/commit/ca4958f2cf98d5e787a2a3fa37efb497e4903902)
+- [汉化仓库](https://github.com/reliable-ly0411/OpenVSP-zh-CN) · [上一预发布 rc.41](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.56.0-zh-CN.rc.41) · [官方上游](https://github.com/OpenVSP/OpenVSP) · [官方网站](https://openvsp.org/)
+
+> **发布阻塞**　Linux 汉化候选在连续运行 Python 用例时额外发生过一次未解释的崩溃。
+> 原版同顺序前 232 项通过。两版单项运行均通过，仍不能排除这次崩溃。当前候选尚未通过验收。
 
 ## 未发布
 
-- **汉化改动**　以官方标签重新接入显示层，复用航空术语、中文帮助和词表。区分旋翼挥舞、襟翼、端盖与轮胎接地方式。保留用户名称、参数 ID、脚本和文件格式，截图文件名使用原始页签名。Windows 界面保持上游宏与标准库的包含顺序，避免 MSVC 将 byte 解析为多个类型。
-- **版本标识**　窗口、关于、命令行帮助和 ZIP 使用同一汉化修订号。沿用上游软件版本，递增已发布的 rc.41 候选编号。
-- **构建平台**　Ubuntu 24.04 x86_64，GCC 13，CMake 3.28，内置静态 cminpack。发布构建与随包 Python 依赖统一为 NumPy 1.26.4。Linux 中文显示使用 Noto Sans CJK SC。
-- **测试结果**　Ubuntu 英汉 C++ 与 AngelScript 各 19/19，汉化回归 14/14。两版各生成 237 对 PNG/EPS，文件清单一致。建模、分析、读写等 10 组对照中汉化版通过 10 组，英文版通过 9 组。Python 全套和 Windows 仍在验收。
-- **已知限制**　上游 dba_test 的 DLB 和 TRI 参考值与实测不符，两版输出相同。英文版保存 Wing&Body_1 后重读丢失名称，本候选使用 XML 文本节点保存。中文帮助覆盖 30/35 篇，Wing、Propeller、XSecCurves、Auxiliary、Custom 仍为英文。下文旧版记录仅适用于对应版本。
+### OpenVSP 3.56.0 简体中文版（RC 42）
 
-## 先选版本（rc.2 历史记录）
+**本地变化**
+
+- 以官方标签重新接入显示层。区分旋翼挥舞与襟翼，补充端盖、轮胎接地方式、翼段驱动参数及属性表头等译文。截图文件名沿用原始页签名。
+- 保持 OpenVSP API、脚本、参数 ID、用户名称及文件格式。修正含 `&` 的模型名称保存重读问题。Windows 界面按上游顺序引入标准库和翻译声明，避免 MSVC 的 `byte` 名称冲突。
+- 保留上游软件和 Python 包版本 `3.56.0`。本地化修订沿用本族预发布序列，从已发布的 rc.41 递增至 rc.42。主窗口、“关于”、中文命令行帮助和本地 ZIP 均使用该修订号。
+- 35 页离线帮助中有 30 页为中文（含目录）。Wing、Propeller、XSecCurves、Auxiliary、Custom 仍为英文。补齐[上游 3.56.0 说明全文](docs/upstream-release-notes/3.56.0.md)及[来源索引](docs/upstream-release-notes/README.md)，更新本候选的安装路径、模型清单和验收范围。
+
+**验证范围**
+
+| 对象 | 已核对的结果 |
+|---|---|
+| 早期 Linux 对照构建 | 原版与汉化版的 C++ 和 AngelScript 各 19/19，汉化回归 14/14。各生成 237 对 PNG/EPS，截图清单一致。10 组脚本对照中原版通过 9 组，汉化版早期包通过 10 组。原版重读时丢失 `Wing&Body_1`。 |
+| Linux Python 分批记录 | 每版各有 1,753 项记录。原版通过 1,744 项，汉化版通过 1,743 项。两版各有 4 项失败、3 项跳过、2 项预期失败。汉化版另有 1 次崩溃。下方单项补测不改写首次结果。 |
+| 本次 Linux x86_64 候选包 | 比对基准为汉化提交 `580051c78a6e27b29da71dc177423762eef52893`。核对了程序、运行资源、文档、123 个示例目录文件及本机动态依赖。全新 Python 3.12 虚拟环境按包内依赖安装后，两个扩展均报告 NumPy 1.26.4 和 OpenVSP 3.56.0。 |
+| 本次 GUI 抽查 | Ubuntu 24.04、X11 虚拟显示、1920 × 1200。核对主窗口、几何体树、七个主菜单、首选项、机翼、螺旋桨、矢量截图及汉化“关于”。默认选择器已打开、另存并重开机翼和旋翼示例，系统原生选择器已完成机翼示例往返。 |
+| 尚未完成 | 早期构建的成绩仅属对应构建。此次未完成五平台同一候选的原包验收，不据 Linux 抽查推断 Windows、macOS、ARM64、原生 Wayland 或其他缩放设置的 GUI 表现。 |
+
+**已知问题**
+
+- **汉化回归待处理**　Linux 汉化候选的额外崩溃仍为发布阻塞。“窗口”菜单的 `Vector Screenshot...` 仍为英文，打开后标题为“矢量截图”。坐标轴与边框开关比原版多一层“显示”子菜单，勾选时文字为“隐藏坐标轴”“隐藏边框”。机翼与螺旋桨“常规”页的 `Color:` 仍为英文。
+- **已知上游问题，相关项通过汉化回归**　相交立方体两种排列均得到约 0.25，测试期望 0.3125。读取几何树时均找不到 Capsule。VSPAERO 反对称操纵面测试均得到 ΔCMxtot 0.010186，参考值为 0.010860。两版 `dba_test` 的 DLB、TRI 参考值均不匹配。原始失败仍按实际结果记录。
+- **两版共同的显示限制，相关项通过汉化回归**　默认文件选择器和状态栏仅显示长路径的一部分。机翼“平面形”页的展长和面积数值框会裁掉左侧数字。在本机中文环境下，两版原生文件对话框的按钮仍显示 `Open`、`Save`、`Cancel`。这些现象未见汉化版加重。
+- **环境与选项**　两版在补齐随附的 Cone 资源、提供逗号小数语言环境、启用可选整网格测试后，对应单项均通过。macOS 专用检查在 Linux 上跳过。
+
+## 本地候选的安装与使用
+
+### Ubuntu 24.04 x86_64
+
+以下步骤只适用于已持有本次本地 ZIP 的验收者。解压前确认有中文字体（`fonts-noto-cjk`）、`unzip` 和可用的图形会话。
+同名的早期构建使用不同的 Python 依赖。请在独立空目录中放入 ZIP，核对 **本次构建** 的 SHA-256 后再解压。
+
+```bash
+pkg=OpenVSP-3.56.0-zh-CN.rc.42-Linux-x86_64
+sha256sum "$pkg.zip"
+```
+
+预期为 `b6efe5b921a00f9f04989a2b096642563be823bd99fc3178596f1f24b99f622b`（ZIP 大小为 100,478,275 字节）。
+不一致时请停止，检查所用的构建。此哈希仅供识别已验的本地包，包内 README 早于这次文档修订。
+
+```bash
+unzip "$pkg.zip"
+cd "$pkg"
+./vsp -help
+./vsp
+```
+
+保留完整目录。用“文件 → 打开”选择 `Official_Examples/vspaero_ex/Swept_Wing_API/TR1208.vsp3`
+或 `Official_Examples/vspaero_ex/Isolated_Rotor/prop.vsp3`。用“文件 → 另存为”写入新文件，重开核对模型。
+视图未显示完整模型时，按 `f` 使模型适合当前视图。
+
+**界面语言**　此版本没有程序内语言切换入口。在 `zh_CN.UTF-8` 和 `en_US.UTF-8` 下原版主菜单均为英文，汉化版均为中文。
+需要英文界面时请单独启动同版本原版。“文件 → 首选项 → 文件选择器”仅在“OpenVSP 默认”和“系统原生”之间切换。
+“帮助 → 关于简体中文汉化...”可查看软件版本、汉化版本与仓库地址。
+
+### 可选的 Python API
+
+仅运行 GUI 可跳过此步。使用 Python 3.12 及其 `venv` 模块，在可写的解压根目录执行下列命令。
+`requirements.txt` 包含相对路径，安装前须进入 `python/`。两次导入分别在独立进程中执行。
+
+```bash
+python3.12 -m venv .venv
+source .venv/bin/activate
+cd python
+python -m pip install -r requirements.txt
+python -c 'import numpy; from openvsp import _vsp; print(numpy.__version__, _vsp.GetVSPVersion())'
+python -c 'import numpy; from openvsp import _vsp_g; print(numpy.__version__, _vsp_g.GetVSPVersion())'
+```
+
+两次预期均为 `1.26.4 OpenVSP 3.56.0`。随包依赖锁定 NumPy 1.26.4，相关子包限制为 `<2`。
+两版生成的 `python/environment.yml` 均含未填值的 `python=`，请使用上面的虚拟环境步骤。
+
+## 示例与随包文档
+
+`Official_Examples/` 包含 116 个上游文件、5 份 VSP Airshow 整机模型和 2 份说明。
+上游示例也按原相对路径安装在程序目录，供脚本和模型查找资源。中文索引为 `Official_Examples/README_zh-CN.md`。
+附加模型的来源记录标注为 CC0，作者、原始链接和逐文件哈希见
+`Official_Examples/Complete_Aircraft/SOURCES_AND_LICENSES.md`（源码中位于 `examples/Complete_Aircraft/`）。
+本候选未收录旧包中的 F/A-18C、Joby S4 和 Kitty Hawk Heaviside，详见[第三方内容说明](THIRD_PARTY_NOTICES.md)。
+
+## 汉化范围与兼容性
+
+已有主菜单、窗口、标签、按钮、参数页、动态列表、提示信息和中文命令行帮助的本地化工作。
+CFD 网格、FEA、VSPAERO、寄生阻力等专业界面有静态标签
+回归，但不能据此宣称全部页面、动态文本、第三方控件或布局都已验收。
+
+文件格式、参数 ID、脚本变量、AngelScript/OpenVSP API、物理单位及通用行业缩写保持
+原有接口。显示翻译不应改写用户名称；名称往返检查以官方 API 接受后的值为准，例如
+上游 `SetGeomName` 本身会移除 `/`。本候选的抽查范围见“未发布”。
+
+## 从源码构建
+
+构建前请在独立 Python 环境中运行 `python -m pip install numpy==1.26.4`。随包 requirements 锁定同一版本，子包限制 NumPy 主版本小于 2。
+
+完整依赖和通用构建说明以根目录 [`README.md`](README.md) 中保留的官方英文文档为准。
+本汉化版使用 CMake 两阶段构建，并关闭不随 ZIP 分发的 Python API 文档生成；Python API
+扩展仍参与构建。以下示例用于本地构建，生成的 ZIP 不适用上文的候选包哈希。
+Ubuntu 示例使用系统 libxml2、GLM 和 GLEW 的开发包，CMINPACK 使用内置静态库。
+
+### Ubuntu 24.04
+
+```bash
+cmake -S Libraries -B buildlibs -DCMAKE_BUILD_TYPE=Release \
+  -DVSP_USE_SYSTEM_LIBXML2=ON -DVSP_USE_SYSTEM_GLM=ON -DVSP_USE_SYSTEM_GLEW=ON
+cmake --build buildlibs --parallel 2
+cmake -S src -B build -DCMAKE_BUILD_TYPE=Release \
+  -DVSP_CPACK_GEN=ZIP -DVSP_NO_PYDOC=ON \
+  -DVSP_LIBRARY_PATH="$PWD/buildlibs"
+cmake --build build --target package --parallel 2
+```
+
+### Windows（Visual Studio 2022 x64，构建示例）
+
+```powershell
+cmake -S Libraries -B buildlibs -A x64 -DCMAKE_BUILD_TYPE=Release
+cmake --build buildlibs --config Release --parallel 2
+cmake -S src -B build -A x64 -DCMAKE_BUILD_TYPE=Release `
+  -DVSP_NO_PYDOC=ON "-DVSP_LIBRARY_PATH=$PWD\buildlibs"
+cmake --build build --target package --config Release --parallel 2
+```
+
+## 历史下载与验收（五个版本族的 rc.2）
 
 以下发布状态核对于 **2026-10-20**；`main`、开发分支和公开 Release 分别追踪，不能把
 分支上的文档或测试结果当成某个已下载包的验收结果。
@@ -30,52 +145,19 @@
 25 个公开 ZIP 与 5 份清单已在发布后完整下载并逐个校验。Linux x86_64 有限 GUI 验收
 使用 Debian 13 云桌面运行 Ubuntu 24.04 构建包；Windows、macOS、ARM64 GUI 仍未作同范围验收。
 
-
-下列历史下载入口与验收记录不代表本快照已通过原生构建或 GUI 验收。
+下表仅记录当时的发布情况。Latest 为动态链接，选择历史包时请核对标签。
 
 | 使用目的 | 下载入口 | 已知范围 |
 |---|---|---|
-| 需要保留既有稳定发布线 | [Latest：3.53.0 历史稳定版](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/latest) | Latest 仍指向 `3.53.0-Codex-AI-zh-CN`，未包含新 rc 的全部修复。其历史清单、资源布局和 Python 依赖限制仍适用，不能据 Latest 标记推导新门禁已通过。 |
+| 需要保留既有稳定发布线 | [Latest：3.53.0 历史稳定版](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/latest) | 当时 Latest 指向 `3.53.0-Codex-AI-zh-CN`，未包含新 rc 的全部修复。其历史清单、资源布局和 Python 依赖限制仍适用，不能据 Latest 标记推导新门禁已通过。 |
 | 需要新修复并接受预发布性质 | [3.55.0-zh-CN.rc.2](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.55.0-zh-CN.rc.2) | 五个平台均完成原生包检查；Linux AMD64 主界面、机翼页和名称/路径有有限 GUI 抽查。仍为预发布，其他平台 GUI 未作同范围验收。 |
 | 需要旧软件版本的新本地化修复 | [3.54.0 rc.2](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.54.0-zh-CN.rc.2)、[3.53.0 rc.2](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.53.0-zh-CN.rc.2)、[3.51.3 rc.2](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.51.3-zh-CN.rc.2)、[3.51.2 rc.2](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.51.2-zh-CN.rc.2) | 各族分别构建、核验和发布；不要在不同标签之间混用 ZIP 与校验清单。 |
 
-选择当前公开预发布请使用上面的 rc.3 索引，并查阅对应 Release 的验收范围。下方 rc.2 验收报告仅供历史参考。建议先用模型副本验证自己的工作流。
-需要稳定发布策略的用户可保留 Latest，但应先阅读其已知限制。
+其他修订请在[发布列表](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases)按精确标签查阅。以下历史报告只适用于对应构建。
 [五版本族验收报告](docs/five-family-rc2-acceptance-20261020.md)列出精确源码、25 个原生包、
 清单哈希和 GUI 边界；[逐页汉化状态](docs/localization-status.md)列出尚未目视验收的页面。
 
-## 上游提交差异
-
-[![领先上游提交](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fapi.github.com%2Frepos%2Freliable-ly0411%2FOpenVSP-zh-CN%2Fcompare%2Fupstream-main...main&query=%24.ahead_by&label=%E9%A2%86%E5%85%88%E4%B8%8A%E6%B8%B8&color=blue&cacheSeconds=300)](https://github.com/reliable-ly0411/OpenVSP-zh-CN/compare/upstream-main...main)
-[![落后上游提交](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fapi.github.com%2Frepos%2Freliable-ly0411%2FOpenVSP-zh-CN%2Fcompare%2Fupstream-main...main&query=%24.behind_by&label=%E8%90%BD%E5%90%8E%E4%B8%8A%E6%B8%B8&color=orange&cacheSeconds=300)](https://github.com/reliable-ly0411/OpenVSP-zh-CN/compare/main...upstream-main)
-
-以纯上游镜像 `upstream-main` 为基准比较汉化 `main`：**领先**是仅汉化主线拥有的提交数
-（含汉化、维护与合并提交），**落后**是仅上游拥有、尚未合入汉化主线的提交数；分叉时
-两者可同时大于 0。这是 Git 历史差异，不代表功能数量、汉化完成度或已发布版本；不用于
-衡量 `develop/<版本>-zh-CN` 等历史维护线是否应追随最新上游。
-
-[每日维护任务](https://github.com/reliable-ly0411/OpenVSP-zh-CN/actions/workflows/upstream-watch.yml)
-计划于 **03:17 UTC** 更新镜像（Actions 可能延迟，也可从 `main` 手动运行）。镜像精确指向
-最近一次成功获取的官方 `OpenVSP/OpenVSP:main` 提交，仅允许快进；每次运行摘要记录
-更新前后 SHA、核对时间和比较计数。上游历史重写或镜像分叉时停止，不强推。
-此步骤独立于同步候选验证，不推进汉化分支，也不构建或发布安装包。
-
-徽章直接读取 GitHub compare API 的 `ahead_by` / `behind_by`，请求 Shields 缓存 **300 秒**；
-实际显示还可能受 GitHub 图片代理缓存影响。汉化 `main` 更新后按缓存刷新，上游变化在
-镜像下一次成功同步后才计入；任务失败或停用时可能保留旧镜像，应核对上述运行记录。
-
-## 汉化范围与兼容性
-
-已有主菜单、窗口、标签、按钮、参数页、动态列表、提示信息和中文命令行帮助的本地化工作。
-当前 `main` 开发源码包含 29 篇简体中文离线帮助主题和一个中文目录，不代表已有发行包包含本轮更新。
-CFD 网格、FEA、VSPAERO、寄生阻力等专业界面有静态标签
-回归，但不能据此宣称全部页面、动态文本、第三方控件或布局都已验收。
-
-文件格式、参数 ID、脚本变量、AngelScript/OpenVSP API、物理单位及通用行业缩写保持
-原有接口。显示翻译不应改写用户名称；名称往返检查以官方 API 接受后的值为准，例如
-上游 `SetGeomName` 本身会移除 `/`。已测模型与平台及尚未完成的检查见上述验收报告。
-
-## 下载与运行
+## 历史安装示例（3.55.0-zh-CN.rc.2）
 
 以下示例针对 **3.55.0-zh-CN.rc.2**，不是旧 auto 包。先从同一个 Release 下载所需 ZIP
 和 `SHA256SUMS.txt`；同一软件版本不同 rc 的 ZIP 名可能相同，建议每个标签使用独立目录。
@@ -130,46 +212,30 @@ ARM64 使用上表对应 ZIP。3.51.2/3.51.3 的 Linux 新 rc 包应使用随包
 包仅使用 ad-hoc 签名，未做 Developer ID 签名或 notarization；不保证 Gatekeeper
 直接接受。macOS 包已有公开下载和原生运行检查，但尚无同范围实际 GUI 操作验收。
 
-## 示例与随包文档
+## 上游提交差异
 
-官方示例在 `Official_Examples`，脚本、纹理和模型间相对路径保留；其中文索引便于查找。
-`Complete_Aircraft` 是额外汇集的整机模型，不表示全部由 OpenVSP 官方创作或适用 NOSA。
-包内来源清单位于 `Official_Examples/Complete_Aircraft/SOURCES_AND_LICENSES.md`；
-来源、作者、字节哈希和逐文件许可也可查阅以下固定源码记录：
-[`examples/Complete_Aircraft/SOURCES_AND_LICENSES.md`](https://github.com/reliable-ly0411/OpenVSP-zh-CN/blob/87905bc6c0ef61ac3991154e7f80ae86fc32b714/examples/Complete_Aircraft/SOURCES_AND_LICENSES.md)。
-其中 F/A-18C、Joby S4 和 Kitty Hawk Heaviside 的 CC BY-SA 具体版本尚未确认，不能以
-本项目 NOSA 许可或现有包中的文件替代该授权证据。详见[第三方内容说明](THIRD_PARTY_NOTICES.md)。
+[![领先上游提交](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fapi.github.com%2Frepos%2Freliable-ly0411%2FOpenVSP-zh-CN%2Fcompare%2Fupstream-main...main&query=%24.ahead_by&label=%E9%A2%86%E5%85%88%E4%B8%8A%E6%B8%B8&color=blue&cacheSeconds=300)](https://github.com/reliable-ly0411/OpenVSP-zh-CN/compare/upstream-main...main)
+[![落后上游提交](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fapi.github.com%2Frepos%2Freliable-ly0411%2FOpenVSP-zh-CN%2Fcompare%2Fupstream-main...main&query=%24.behind_by&label=%E8%90%BD%E5%90%8E%E4%B8%8A%E6%B8%B8&color=orange&cacheSeconds=300)](https://github.com/reliable-ly0411/OpenVSP-zh-CN/compare/main...upstream-main)
 
-## 从源码构建
+以纯上游镜像 `upstream-main` 为基准比较汉化 `main`：**领先**是仅汉化主线拥有的提交数
+（含汉化、维护与合并提交），**落后**是仅上游拥有、尚未合入汉化主线的提交数；分叉时
+两者可同时大于 0。这是 Git 历史差异，不代表功能数量、汉化完成度或已发布版本；不用于
+衡量 `develop/<版本>-zh-CN` 等历史维护线是否应追随最新上游。
 
-构建前请在独立 Python 环境中运行 `python -m pip install numpy==1.26.4`。随包 requirements 锁定同一版本，子包限制 NumPy 主版本小于 2。
+[每日维护任务](https://github.com/reliable-ly0411/OpenVSP-zh-CN/actions/workflows/upstream-watch.yml)
+计划于 **03:17 UTC** 更新镜像（Actions 可能延迟，也可从 `main` 手动运行）。镜像精确指向
+最近一次成功获取的官方 `OpenVSP/OpenVSP:main` 提交，仅允许快进；每次运行摘要记录
+更新前后 SHA、核对时间和比较计数。上游历史重写或镜像分叉时停止，不强推。
+此步骤独立于同步候选验证，不推进汉化分支，也不构建或发布安装包。
 
-完整依赖和通用构建说明以根目录 [`README.md`](README.md) 中保留的官方英文文档为准。
-本汉化版使用 CMake 两阶段构建，并关闭不随 ZIP 分发的 Python API 文档生成；Python API
-扩展本身不受影响。
+徽章直接读取 GitHub compare API 的 `ahead_by` / `behind_by`，请求 Shields 缓存 **300 秒**；
+实际显示还可能受 GitHub 图片代理缓存影响。汉化 `main` 更新后按缓存刷新，上游变化在
+镜像下一次成功同步后才计入；任务失败或停用时可能保留旧镜像，应核对上述运行记录。
 
-Ubuntu 24.04：
+## 上游更新与发布（历史流程）
 
-```bash
-cmake -S Libraries -B buildlibs -DCMAKE_BUILD_TYPE=Release
-cmake --build buildlibs --parallel 2
-cmake -S src -B build -DCMAKE_BUILD_TYPE=Release \
-  -DVSP_CPACK_GEN=ZIP -DVSP_NO_PYDOC=ON \
-  -DVSP_LIBRARY_PATH="$PWD/buildlibs"
-cmake --build build --target package --parallel 2
-```
-
-Windows（Visual Studio 2022 x64）：
-
-```powershell
-cmake -S Libraries -B buildlibs -A x64 -DCMAKE_BUILD_TYPE=Release
-cmake --build buildlibs --config Release --parallel 2
-cmake -S src -B build -A x64 -DCMAKE_BUILD_TYPE=Release `
-  -DVSP_NO_PYDOC=ON "-DVSP_LIBRARY_PATH=$PWD\buildlibs"
-cmake --build build --target package --config Release --parallel 2
-```
-
-## 上游更新与发布
+以下流程沿用旧五个版本族的维护记录。本工作树的五平台发布工具尚未纳入 3.56.0，
+旧版正文模板也仍按八个整机模型撰写。请勿用此模板说明本候选或把本地 ZIP 当成公开附件。
 
 1. `Prepare and validate OpenVSP upstream candidates` 每日北京时间 11:17（03:17 UTC）
    同步上游 `main` 开发快照（GitHub 定时任务可能延迟），保留双父历史并生成独立候选。
