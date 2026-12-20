@@ -72,11 +72,15 @@ def validate_promotion_source(api, source_sha, tag):
                  for release in releases if not release['draft']]
     published = [(number, name) for number, name in published if number is not None]
     _, baseline_tag, baseline_sha = next(row for row in RELEASES if row[0] == version)
+    # 草稿和孤立标签都不占用公开序号。公开基线必须仍在目录中。
+    baseline_revision = family_revision(baseline_tag, version)
+    if baseline_revision and (baseline_revision, baseline_tag) not in published:
+        raise ValueError('Pinned family release is missing from the public catalog')
     ancestors = {baseline_sha}
-    if published:
-        latest_revision, latest_tag = max(published)
-        if revision <= latest_revision:
-            raise ValueError('new_tag must increment the latest published family revision')
+    latest_revision, latest_tag = max(published, default=(0, None))
+    if revision != latest_revision + 1:
+        raise ValueError('new_tag must increment the latest published family revision by one')
+    if latest_tag:
         commit = api('commits/' + quote('refs/tags/' + latest_tag, safe=''))
         sha = commit.get('sha') if isinstance(commit, dict) else None
         if not isinstance(sha, str) or not re.fullmatch(r'[0-9a-f]{40}', sha):

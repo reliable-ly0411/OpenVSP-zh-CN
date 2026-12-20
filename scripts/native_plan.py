@@ -52,21 +52,32 @@ def platforms_for(version):
     return PLATFORMS
 
 
+def next_public_tag(version):
+    # 只从已核实的公开 RC 推进。旧五族的基线早于 RC 命名，按原规则处理。
+    baseline = next(tag for v, tag, _ in RELEASES if v == version)
+    revision = family_revision(baseline, version)
+    if revision is not None:
+        return f'{version}-zh-CN.rc.{revision + 1}'
+
+
 def validate_inputs(source_sha, new_tag):
     if not re.fullmatch('[0-9a-f]{40}', source_sha):
         raise ValueError('source_sha must be an exact lowercase 40-character commit')
     match = TAG_RE.fullmatch(new_tag)
     if not match or match['version'] not in {v for v, _, _ in RELEASES}:
         raise ValueError('new_tag must be a supported <version>-zh-CN.rc.<positive integer>')
-    baseline = next(tag for v, tag, _ in RELEASES if v == match['version'])
-    if int(match['revision']) <= (family_revision(baseline, match['version']) or 0):
-        raise ValueError('new_tag must increment the pinned family revision')
+    expected = next_public_tag(match['version'])
+    if expected and new_tag != expected:
+        raise ValueError('new_tag must increment the published revision by one: ' + expected)
     return match['version']
 
 
 def asset_name(version, platform):
     if version not in {v for v, _, _ in RELEASES} or platform not in {p['platform'] for p in platforms_for(version)}:
         raise ValueError('Unsupported version family or native platform')
+    tag = next_public_tag(version)
+    if tag:
+        return f'OpenVSP-{tag}-{ARCHIVE_PLATFORMS[platform]}.zip'
     return f'OpenVSP-{version}-{ARCHIVE_PLATFORMS[platform]}-zh-CN.zip'
 
 
@@ -101,10 +112,10 @@ def validate_source(source, source_sha, new_tag):
     subprocess.run(['git', '-C', str(source), 'merge-base', '--is-ancestor', baseline, source_sha], check=True)
     revision = family_revision(new_tag, version)
     previous = []
-    # fetch-depth: 0 supplies all remote tags. Git cannot distinguish an unpublished
-    # draft's tag, so conservatively include other RC tags in this build-time gate.
-    # Promotion independently checks the currently published Release catalog.
-    for tag in git('tag', '--list').splitlines():
+    # 已固定公开基线时，其他 Git 标签可能只是内部占位。这里只复核目标
+    # 是否冲突，公开前再按 Release 目录核对最新公开序号和祖先。
+    tags = git('tag', '--list', new_tag) if next_public_tag(version) else git('tag', '--list')
+    for tag in tags.splitlines():
         current = family_revision(tag, version)
         if current is None:
             continue

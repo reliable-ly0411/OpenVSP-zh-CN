@@ -315,20 +315,29 @@ def make_archive(root, archive):
         run('zip', '-q', '-r', '-y', archive, root.name, cwd=root.parent)
 
 
-def main():
-    stage, source, output = map(lambda x: Path(x).resolve(), sys.argv[1:])
-    source_sha, tag = os.environ['BACKFILL_SHA'], os.environ['BACKFILL_TAG']
-    version = validate_source(source, source_sha, tag)
+def staged_root(stage, version, tag, platform_id):
     roots = list(stage.iterdir())
     if len(roots) != 1 or not roots[0].is_dir():
         raise ValueError('Expected one extracted package root')
     root = roots[0]
-    # 3.56.0 起，CPack 解压目录和帮助正文均含完整汉化修订号。
+    if version == '3.56.0':
+        # CPack 使用系统默认平台名。先核对版本，只调整解压副本的目录名。
+        if not root.name.startswith(f'OpenVSP-{tag}-'):
+            raise ValueError('Package root differs from the requested tag')
+        name = Path(asset_name(version, platform_id)).stem
+        if root.name != name:
+            root = root.rename(stage / name)
+    return root
+
+
+def main():
+    stage, source, output = map(lambda x: Path(x).resolve(), sys.argv[1:])
+    source_sha, tag = os.environ['BACKFILL_SHA'], os.environ['BACKFILL_TAG']
+    version = validate_source(source, source_sha, tag)
     expected_tag = tag if version == '3.56.0' else None
-    if expected_tag and not root.name.startswith(f'OpenVSP-{expected_tag}-'):
-        raise ValueError('Package root differs from the requested tag')
     mac, windows = sys.platform == 'darwin', os.name == 'nt'
     native_platform, arch = os.environ['BACKFILL_PLATFORM'], os.environ['BACKFILL_ARCH']
+    root = staged_root(stage, version, tag, native_platform)
     expected_python = os.environ['BACKFILL_PYTHON']
     if '.'.join(map(str, sys.version_info[:2])) != expected_python:
         raise ValueError('Build interpreter does not match package contract')

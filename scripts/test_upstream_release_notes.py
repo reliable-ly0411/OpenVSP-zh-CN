@@ -22,14 +22,16 @@ class UpstreamReleaseNotesTests(unittest.TestCase):
         start = changelog.index('# [OpenVSP 3.56.0]')
         end = changelog.index('# [OpenVSP ', start + 1)
         self.assertEqual(original, changelog[start:end])
-        body = release_body('3.56.0-zh-CN.rc.43', 'a' * 40, 'example/repo')
+        body = release_body('3.56.0-zh-CN.rc.42', 'a' * 40, 'example/repo')
         self.assertIn(original, body)
         summary = body.split('## 上游版本说明')[0]
         self.assertIn('待确认，阻塞发布', summary)
-        self.assertIn('待确认，阻塞发布', release_body('3.56.0-zh-CN.rc.43', 'a' * 40, 'example/repo', True))
-        for needle in ('五份', 'CC0', '显示坐标轴', 'macos-15-ARM64', 'macos-15-intel-X64', '待目视'):
+        self.assertIn('待确认，阻塞发布', release_body('3.56.0-zh-CN.rc.42', 'a' * 40, 'example/repo', True))
+        for needle in ('五份', 'CC0', '显示坐标轴', '显示边框', '矢量截图', '铰链限位',
+                       'macos-15-ARM64', 'macos-15-intel-X64', '待目视'):
             self.assertIn(needle, summary)
-        for needle in ('八个整机', 'CC BY-SA', 'Windows 中文 STL', 'rc.2 新增', 'rc.3 新增', 'macos-14-'):
+        for needle in ('八个整机', 'CC BY-SA', 'Windows 中文 STL', 'rc.2 新增', 'rc.3 新增', 'macos-14-',
+                       '相同 ZIP 基名', 'rc.43'):
             self.assertNotIn(needle, summary)
 
     def test_every_family_keeps_the_exact_complete_section(self):

@@ -45,6 +45,9 @@ def validate_report(report, package, source_sha, tag, run_id, workflow_sha):
         if archive.testzip():
             raise ValueError('Package ZIP integrity failed')
         if version == '3.56.0':
+            if package.name != exact['archive'] or any(not name.startswith(package.stem + '/')
+                                                       for name in archive.namelist()):
+                raise ValueError('Release ZIP name and extracted root must match the tag and platform')
             check_archive_models(archive)
     return native_platform
 
@@ -114,7 +117,7 @@ def localized_changes(version, revision):
             '基于 OpenVSP 3.56.0 的简体中文界面与离线帮助，部分帮助页仍为英文。',
             '附带五份 VSP Airshow 整机模型，保留上游示例与运行资源。',
         ]
-        if revision >= 43:
+        if revision >= 42:
             changes.append('“窗口”菜单直接列出“显示坐标轴”和“显示边框”，勾选表示可见。补译“矢量截图...”及颜色标签。')
             changes.append('修正参数链接的上下限、铰链限位取值和转向架纵向轮距。按构建解释器生成 Python 环境版本。')
         return changes
@@ -159,7 +162,13 @@ def release_body(tag, source_sha, repository, linux_gui_reviewed=False):
               '再分发或商用前须另行核对，不能据本说明推断已补齐授权。')
     issues = ''
     python_install = '使用 Python API 前按随包 requirements 配置独立环境。'
+    download_note = ('同一软件版本的不同 rc 可能使用相同 ZIP 基名，'
+                     '请按标签分目录保存，只与同一 Release 的清单配对。')
+    platform_note = ('对照[官方旧版下载页](https://openvsp.org/download_old.php)：'
+                     'Windows 与 Intel Mac 沿用上游文件名结构并加 `-zh-CN`；')
     if version == '3.56.0':
+        download_note = '文件名包含完整汉化版本和平台，解压目录与去掉 `.zip` 的文件名相同。请使用本次发布的清单核对。'
+        platform_note = '平台名称参照[官方旧版下载页](https://openvsp.org/download_old.php)。'
         python_install = '进入 `python/` 后在独立环境运行 `python -m pip install -r requirements.txt`。'
         mac_difference = '本版 macOS ARM64 与 Intel 构建目标均为 macOS 15。'
         models = ('- 五份社区整机模型的来源记录均标注 CC0，作者、链接和校验值见 '
@@ -178,12 +187,10 @@ def release_body(tag, source_sha, repository, linux_gui_reviewed=False):
         f'[`{upstream["upstream_tag"]}`](https://github.com/OpenVSP/OpenVSP/commit/{upstream["upstream_sha"]})。\n\n'
         + family_note + '## 本地变化\n\n' + ''.join('- ' + change + '\n' for change in changes)
         + '\n## 下载与校验\n\n| 实际目标 | 文件名 |\n|---|---|\n' + rows + '\n\n'
-        '附件仅五个 ZIP 和 `SHA256SUMS.txt`。同一软件版本的不同 rc 可能使用相同 ZIP 基名，'
-        '请按标签分目录保存，只与同一 Release 的清单配对。下载全部五包可运行 '
+        '附件仅五个 ZIP 和 `SHA256SUMS.txt`。' + download_note + '下载全部五包可运行 '
         '`sha256sum -c SHA256SUMS.txt`；只下载一包时计算该文件 SHA-256 并与清单同名行逐字核对。'
         'macOS 可用 `shasum -a 256`，Windows 可用 `Get-FileHash -Algorithm SHA256`。\n\n'
-        '对照[官方旧版下载页](https://openvsp.org/download_old.php)：Windows 与 Intel Mac 沿用上游文件名结构并加 `-zh-CN`；'
-        '官方 Ubuntu AMD64 为 `.deb`，本仓提供便携 ZIP；Ubuntu ARM64 是本仓新增目标。'
+        + platform_note + '官方 Ubuntu AMD64 为 `.deb`，本仓提供便携 ZIP；Ubuntu ARM64 是本仓新增目标。'
         + mac_difference + '\n\n'
         '## 安装、兼容性与限制\n\n'
         '- 校验后完整解压，保留运行资源目录。Linux 需要中文字体；3.51.x 使用随包 `vsp-zh-CN` 启动器。\n'
@@ -268,6 +275,8 @@ def publish(client, directory, source_sha, tag, review=None):
             raise ValueError('Existing draft has lost its source tag')
         client.api('git/refs', 'POST', {'ref': 'refs/tags/' + tag, 'sha': source_sha})
     title = f'OpenVSP {version} 简体中文版（RC {tag.rsplit(".", 1)[1]}）'
+    if version == '3.56.0':
+        title = f'OpenVSP {tag} 简体中文版（预发布）'
     body = release_body(tag, source_sha, client.repository, linux_gui_reviewed=True)
     if release is None:
         release = client.api('releases', 'POST', dict(tag_name=tag, target_commitish=source_sha,
@@ -281,6 +290,8 @@ def publish(client, directory, source_sha, tag, review=None):
                 or ref_now.get('object', {}).get('type') != 'commit'
                 or ref_now.get('object', {}).get('sha') != source_sha):
             raise ValueError('Draft/source identity changed; refusing further mutations')
+        if version == '3.56.0' and (current.get('name') != title or current.get('body') != body):
+            raise ValueError('Conflicting draft title or notes; refusing to replace the reserved revision')
         return current
     with tempfile.TemporaryDirectory(prefix='native-release-readback-') as temp:
         checked = Path(temp)
@@ -293,7 +304,7 @@ def publish(client, directory, source_sha, tag, review=None):
             path = checked / asset['name']
             client.download(asset, path)
             if digest(path) != digest(files[asset['name']]):
-                raise ValueError('Draft bytes differ; resume original run or choose a new rc tag')
+                raise ValueError('Draft bytes differ; refusing to overwrite or skip the reserved revision')
         for name in sorted(files.keys() - set(names)):
             guarded()
             client.upload(release, files[name])

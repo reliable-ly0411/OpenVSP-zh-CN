@@ -307,20 +307,41 @@ class NativeFamilyPromotionTests(unittest.TestCase):
     def validate(self, client, tag=None):
         return native_promote.validate_promotion_source(client.api, self.source, tag or self.tag)
 
-    def test_356_requires_pinned_rc41_and_any_later_release(self):
+    def test_356_requires_published_rc41_and_exact_successor(self):
         pinned = '1bdee8d612f790f82fe41f8326fad1f79b3856ef'
-        tag = '3.56.0-zh-CN.rc.43'
+        tag = '3.56.0-zh-CN.rc.42'
+        with self.assertRaisesRegex(ValueError, 'public catalog'):
+            self.validate(self.client(), tag)
         client = self.client([self.release(41, tag_name='3.56.0-zh-CN.rc.41')])
         with self.assertRaisesRegex(ValueError, 'pinned commit'):
             self.validate(client, tag)
         client.latest_sha = pinned
+        client.catalog.append(self.release(43, tag_name='3.56.0-zh-CN.rc.43', draft=True))
         self.validate(client, tag)
-        client.catalog.append(self.release(42, tag_name='3.56.0-zh-CN.rc.42'))
-        client.latest_sha = 'c' * 40
-        for ancestor in (pinned, client.latest_sha):
-            client.comparisons = {ancestor: {'status': 'diverged'}}
-            with self.subTest(ancestor=ancestor), self.assertRaisesRegex(ValueError, 'descend'):
-                self.validate(client, tag)
+        for revision in (41, 43, 44):
+            with self.subTest(revision=revision), self.assertRaisesRegex(ValueError, 'increment'):
+                self.validate(client, f'3.56.0-zh-CN.rc.{revision}')
+        client.comparisons[pinned] = {'status': 'diverged'}
+        with self.assertRaisesRegex(ValueError, 'descend'):
+            self.validate(client, tag)
+        client.catalog[-1]['draft'] = False
+        with self.assertRaisesRegex(ValueError, 'increment'):
+            self.validate(client, tag)
+        self.assertEqual(client.writes, [])
+
+    def test_356_conflicting_unpublished_placeholder_cannot_force_a_skip(self):
+        tag = '3.56.0-zh-CN.rc.42'
+        client = self.client([self.release(41, tag_name='3.56.0-zh-CN.rc.41')])
+        client.latest_sha = '1bdee8d612f790f82fe41f8326fad1f79b3856ef'
+        client.ref = {'object': {'type': 'commit', 'sha': 'c' * 40}}
+        with self.assertRaisesRegex(ValueError, 'exact source'):
+            self.validate(client, tag)
+        client.catalog.append(self.release(42, tag_name=tag, draft=True, target_commitish='c' * 40))
+        with self.assertRaisesRegex(ValueError, 'same-source'):
+            self.validate(client, tag)
+        with self.assertRaisesRegex(ValueError, 'increment'):
+            self.validate(client, '3.56.0-zh-CN.rc.43')
+        self.assertEqual(client.writes, [])
 
     def test_valid_successor_ignores_other_families_and_unpublished_drafts(self):
         client = self.client([self.release(2), self.release(30, draft=True),
@@ -389,10 +410,13 @@ class NativeFamilyPromotionTests(unittest.TestCase):
 
     def test_historical_baseline_is_still_required_without_modern_releases(self):
         client = self.client()
+        with self.assertRaisesRegex(ValueError, 'increment'):
+            self.validate(client)
+        self.validate(client, '3.55.0-zh-CN.rc.1')
         baseline = next(sha for version, _, sha in native_promote.RELEASES if version == '3.55.0')
         client.comparisons[baseline] = {'status': 'diverged'}
-        with self.assertRaises(ValueError):
-            self.validate(client)
+        with self.assertRaisesRegex(ValueError, 'descend'):
+            self.validate(client, '3.55.0-zh-CN.rc.1')
 
     def test_latest_release_is_found_after_the_first_hundred(self):
         old = [dict(id=1000 + i, tag_name=f'unrelated-{i}', draft=False, prerelease=False) for i in range(100)]
@@ -461,11 +485,10 @@ class NativeFamilyPromotionTests(unittest.TestCase):
         self.assertFalse(any(write[1] == 'PATCH' for write in client.writes))
         self.assertGreaterEqual(client.calls.count(('releases?per_page=100&page=1', 'GET')), 3)
 
-    def test_new_ancestor_during_readback_requires_inheritance_even_with_higher_rc(self):
+    def test_changed_ancestor_during_readback_requires_inheritance(self):
         directory = self.assets()
-        client = self.client([self.release(1)])
+        client = self.client([self.release(2)])
         def new_release(current):
-            current.catalog = [self.release(1), self.release(2)]
             current.latest_sha = 'c' * 40
             current.comparisons[current.latest_sha] = {'status': 'diverged'}
         client.on_download = new_release
