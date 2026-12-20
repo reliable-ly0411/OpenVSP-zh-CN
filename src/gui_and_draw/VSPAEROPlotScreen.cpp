@@ -279,7 +279,8 @@ VSPAEROPlotScreen::VSPAEROPlotScreen( ScreenMgr* mgr ) : TabScreen( mgr, VSPAERO
 
     m_LoadDistControlLayout.AddY( flowConditionLayout.GetH() + 2 * groupBorderWidth );
 
-    m_LoadDistControlLayout.AddDividerBox( "Time Step" );
+    // 此处选择记录序号，不改变求解器的时间步长。
+    m_LoadDistControlLayout.AddDividerBox( "Time Step Index" );
     m_LoadDistControlLayout.SetButtonWidth( 30 ); // multiplied by 5/6 inside AddIndexSelector.
     m_LoadDistControlLayout.AddIndexSelector( m_LoadDistTimeIndexSelector );
     m_LoadDistControlLayout.SetButtonWidth( 100 );
@@ -2447,7 +2448,7 @@ void VSPAEROPlotScreen::RedrawSweepPlot()
         }
         else
         {
-            m_SweepPlotCanvas->current_x()->copy_label( "[multiple]" );
+            m_SweepPlotCanvas->current_x()->copy_label( VSPTranslate( "[multiple]" ).c_str() );
         }
         if( yDataSetNames.size() == 1 )
         {
@@ -2455,7 +2456,7 @@ void VSPAEROPlotScreen::RedrawSweepPlot()
         }
         else
         {
-            m_SweepPlotCanvas->current_y()->copy_label( "[multiple]" );
+            m_SweepPlotCanvas->current_y()->copy_label( VSPTranslate( "[multiple]" ).c_str() );
         }
 
     }
@@ -2564,18 +2565,18 @@ void VSPAEROPlotScreen::RedrawCpSlicePlot()
         // Check for all same CpSlice cut type
         if ( pos_type_vec.empty() )
         {
-            m_CpSlicePlotCanvas->current_x()->copy_label( "Position" );
+            m_CpSlicePlotCanvas->current_x()->copy_label( VSPTranslate( "Position" ).c_str() );
         }
         else if ( std::adjacent_find( pos_type_vec.begin(), pos_type_vec.end(), std::not_equal_to<int>() ) == pos_type_vec.end() )
         {
             char strbuf[1024];
-            snprintf( strbuf, sizeof( strbuf ),  "Position: %c", ( 88 + pos_type_vec[0] ) ); // ASCII X: 88; Y: 89; Z: 90
+            snprintf( strbuf, sizeof( strbuf ),  "%s: %c", VSPTranslate( "Position" ).c_str(), ( 88 + pos_type_vec[0] ) ); // ASCII X: 88; Y: 89; Z: 90
 
             m_CpSlicePlotCanvas->current_x()->copy_label( strbuf );
         }
         else
         {
-            m_CpSlicePlotCanvas->current_x()->copy_label( "Position [multiple]" );
+            m_CpSlicePlotCanvas->current_x()->copy_label( VSPTranslate( "Position [multiple]" ).c_str() );
         }
 
         string y_label = "CP";
@@ -2797,19 +2798,19 @@ void VSPAEROPlotScreen::PlotConvergence( const string &resultID, vector <string>
         }
         else
         {
-            labelStr = "[multiple]";
+            labelStr = VSPTranslate( "[multiple]" );
         }
         if ( m_ConvergenceYDataResidualToggle.GetFlButton()->value() == 1 )
         {
             labelStr = "log10(|" + labelStr + "|)";
         }
         m_ConvergencePlotCanvas->current_y()->copy_label( labelStr.c_str() );
-        m_ConvergencePlotCanvas->current_x()->label( "Wake Iteration #" );
+        m_ConvergencePlotCanvas->current_x()->copy_label( VSPTranslate( "Wake Iteration #" ).c_str() );
 
     }
     else
     {
-        m_ConvergencePlotCanvas->label( "PLOT ERROR - INVALID RESULT TYPE" );
+        m_ConvergencePlotCanvas->copy_label( VSPTranslate( "PLOT ERROR - INVALID RESULT TYPE" ).c_str() );
     }
 
 }
@@ -2835,12 +2836,12 @@ void VSPAEROPlotScreen::PlotLoadDistribution( const string &resultID, vector <st
         {
             spanLoadSetResultDataPtr = res->FindPtr( "VortexSheet" );
             xResultDataPtr = res->FindPtr( "Yavg" );
-            y_label = "Span Location: Y";
+            y_label = VSPTranslate( "Span Location: Y" );
         }
         else if ( VSPAEROMgr.m_LoadDistSelectType.Get() == VSPAEROMgrSingleton::BLADE_SELECT_TYPE )
         {
             xResultDataPtr = res->FindPtr( "Station" );
-            y_label = "Station";
+            y_label = VSPTranslate( "Station" );
 
             if ( ( xResultDataPtr != nullptr ) )
             {
@@ -2987,14 +2988,14 @@ void VSPAEROPlotScreen::PlotLoadDistribution( const string &resultID, vector <st
         }
         else
         {
-            x_label = "[multiple]";
+            x_label = VSPTranslate( "[multiple]" );
         }
         m_LoadDistPlotCanvas->current_y()->copy_label( x_label.c_str() );
         m_LoadDistPlotCanvas->current_x()->copy_label( y_label.c_str() );
     }
     else
     {
-        m_LoadDistPlotCanvas->label( "PLOT ERROR - INVALID RESULT TYPE" );
+        m_LoadDistPlotCanvas->copy_label( VSPTranslate( "PLOT ERROR - INVALID RESULT TYPE" ).c_str() );
     }
 }
 
@@ -3127,15 +3128,15 @@ void VSPAEROPlotScreen::PlotUnsteady( const string &resultID, vector <string> yD
         }
         else
         {
-            labelStr = "[multiple]";
+            labelStr = VSPTranslate( "[multiple]" );
         }
 
         m_UnsteadyPlotCanvas->current_y()->copy_label( labelStr.c_str() );
-        m_UnsteadyPlotCanvas->current_x()->label( "Time (sec)" );
+        m_UnsteadyPlotCanvas->current_x()->copy_label( VSPTranslate( "Time (sec)" ).c_str() );
     }
     else
     {
-        m_UnsteadyPlotCanvas->label( "PLOT ERROR - INVALID RESULT TYPE" );
+        m_UnsteadyPlotCanvas->copy_label( VSPTranslate( "PLOT ERROR - INVALID RESULT TYPE" ).c_str() );
     }
 
 }
@@ -3318,9 +3319,9 @@ void VSPAEROPlotScreen::UpdateRuns()
         string kind = "VSPAERO";
         if ( run->GetName() == "CpSlice_Wrapper" )
         {
-            kind = "Cp Slice";
+            kind = VSPTranslate( "Cp Slice" );
         }
-        string text = "Run " + std::to_string( i + 1 ) + "\t@." + run->GetNickname() + "\t" + kind + "\t" + GetResultsTimeText( run );
+        string text = VSPTranslate( "Run" ) + " " + std::to_string( i + 1 ) + "\t@." + run->GetNickname() + "\t" + kind + "\t" + GetResultsTimeText( run );
         m_RunsBrowser->AddLine( text, checked );
     }
     if ( sel > 0 && sel <= m_RunsBrowser->size() )
@@ -3424,7 +3425,7 @@ string VSPAEROPlotScreen::RunLabel( const string & run_id )
     }
 
     vector < string >::const_iterator it = std::find( m_ListedRunIDs.begin(), m_ListedRunIDs.end(), run_id );
-    return "Run " + std::to_string( ( int ) ( it - m_ListedRunIDs.begin() ) + 1 );
+    return VSPTranslate( "Run" ) + " " + std::to_string( ( int ) ( it - m_ListedRunIDs.begin() ) + 1 );
 }
 
 string VSPAEROPlotScreen::RunPrefix( Results* res )

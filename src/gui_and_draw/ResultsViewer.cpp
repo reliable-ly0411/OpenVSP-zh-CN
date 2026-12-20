@@ -1189,9 +1189,7 @@ void ResultsViewer::UpdatePlotRunChoice( ResultsCurve* curve )
     m_PlotRunChoice.AddItem( "Newest", vsp::RESULTS_RUN_NEWEST );
     for ( int k = 2; k <= nrun; k++ )
     {
-        char buf[64];
-        snprintf( buf, sizeof( buf ), "Newest - %d", k - 1 );
-        m_PlotRunChoice.AddItem( buf, k );
+        m_PlotRunChoice.AddItem( VSPTranslate( "Newest" ) + " - " + std::to_string( k - 1 ), k );
     }
     m_PlotRunChoice.UpdateItems();
     m_PlotRunChoice.Update( curve->m_Run.GetID() );
@@ -1692,15 +1690,15 @@ void ResultsViewer::RedrawPlot( ResultsPlot* plot )
     }
     else if ( !plot )
     {
-        warn = "Add a plot to start.";
+        warn = VSPTranslate( "Add a plot to start." );
     }
     else if ( plot->GetNumCurves() == 0 )
     {
-        warn = "Add a curve to start.";
+        warn = VSPTranslate( "Add a curve to start." );
     }
     else if ( m_Series.empty() )
     {
-        warn = "Pick Results and Y data to plot.";
+        warn = VSPTranslate( "Pick Results and Y data to plot." );
     }
     m_WarningBox->copy_label( PlainLabel( warn ).c_str() );
 
