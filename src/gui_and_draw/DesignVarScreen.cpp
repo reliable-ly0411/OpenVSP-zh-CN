@@ -7,6 +7,7 @@
 //
 //////////////////////////////////////////////////////////////////////
 
+#include "VSPChinese.h"
 #include "DesignVarScreen.h"
 #include "ParmMgr.h"
 
@@ -99,7 +100,7 @@ DesignVarScreen::DesignVarScreen( ScreenMgr* mgr ) : TabScreen( mgr, 450, 463 + 
     m_PickLayout.SetSameLineFlag( true );
 
     m_PickLayout.AddButton( m_SaveButton, "Save" );
-    m_PickLayout.AddButton( m_LoadButton, "Load" );
+    m_PickLayout.AddButton( m_LoadButton, "Load design variables file" );
     m_PickLayout.ForceNewLine();
 
     pick_tab->show();
@@ -153,8 +154,7 @@ bool DesignVarScreen::Update()
 
     m_VarBrowser->column_char( ':' );         // use : as the column character
 
-    snprintf( str, sizeof( str ),  "@b@.COMP_A:@b@.GROUP:@b@.PARM:@b@.MIN:@b@.MAX:@b@.V/C" );
-    m_VarBrowser->add( str );
+    m_VarBrowser->add( VSPTranslateBrowserHeader( "@b@.COMP_A:@b@.GROUP:@b@.PARM:@b@.MIN:@b@.MAX:@b@.V/C" ).c_str() );
 
     int num_vars = DesignVarMgr.GetNumVars();
     for ( i = 0 ; i < num_vars ; i++ )

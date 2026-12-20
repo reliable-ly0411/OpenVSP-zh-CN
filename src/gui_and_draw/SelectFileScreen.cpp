@@ -7,6 +7,7 @@
 //
 //////////////////////////////////////////////////////////////////////
 
+#include "VSPChinese.h"
 #include "SelectFileScreen.h"
 #include "FileUtil.h"
 
@@ -52,7 +53,8 @@ SelectFileScreen::SelectFileScreen( ScreenMgr* mgr ) : BasicScreen( mgr, 440, 34
     //Create GUI
     m_FL_TitleBox->resize( 2, 2, 355 , 20 );
 
-    m_FavsMenuButton = new Fl_Menu_Button(370, 2, 65, 20, "Favs");
+    m_FavsMenuButton = new Fl_Menu_Button(370, 2, 65, 20);
+    m_FavsMenuButton->copy_label( VSPTranslate( "Favs" ).c_str() );
     m_FavsMenuButton->labelfont(1);
 
     m_DirInput = new Fl_File_Input(5, 30, 430, 30);
@@ -285,10 +287,10 @@ void SelectFileScreen::LoadFavsMenu()
     static string dummymenuentry = GenerateRandomID( 14 );
 
     m_FavDirVec.clear();
-    m_FavsMenuButton->add( "Add to Favorites" );
-    m_FavsMenuButton->add( "Delete All Favorites", 0, nullptr, ( void* )0, FL_MENU_DIVIDER );
-    m_FavsMenuButton->add( "Home" );
-    m_FavsMenuButton->add( "VSP Path", 0, nullptr, ( void* )0, FL_MENU_DIVIDER );
+    m_FavsMenuButton->add( VSPTranslate( "Add to Favorites" ).c_str() );
+    m_FavsMenuButton->add( VSPTranslate( "Delete All Favorites" ).c_str(), 0, nullptr, ( void* )0, FL_MENU_DIVIDER );
+    m_FavsMenuButton->add( VSPTranslate( "Home" ).c_str() );
+    m_FavsMenuButton->add( VSPTranslate( "VSP Path" ).c_str(), 0, nullptr, ( void* )0, FL_MENU_DIVIDER );
 
     //==== Preferences ====//
     Fl_Preferences prefs( Fl_Preferences::USER, "openvsp.org", "VSP" );
@@ -337,7 +339,7 @@ string SelectFileScreen::FileChooser( const string &title, const string &filter,
     char filter_str[256];
     snprintf( filter_str, sizeof( filter_str ), "   (%s)", filter.c_str() );
 
-    SetTitle( title + filter_str );
+    SetTitle( title + filter_str, VSPTranslateLabelAndValue( title, filter_str ) );
 
     m_FilterString = filter;
 

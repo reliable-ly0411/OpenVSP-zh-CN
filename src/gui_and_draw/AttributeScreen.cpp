@@ -8,6 +8,7 @@
 //
 //////////////////////////////////////////////////////////////////////
 
+#include "VSPChinese.h"
 #include "AttributeScreen.h"
 #include "AttributeEditor.h"
 #include "AttributeManager.h"
@@ -953,10 +954,13 @@ void AttributeExplorer::AttrTypeDispGroup( int attr_type, GroupLayout * group )
     // set name of explorer to current attr collection
     if ( ac_ptr )
     {
-        header_str += " : ";
-        header_str += AttributeMgr.GetName( ac_ptr->GetAttachID() );
+        const string name = AttributeMgr.GetName( ac_ptr->GetAttachID() );
+        SetTitle( header_str + " : " + name, VSPTranslateLabelAndValue( "Attribute Explorer: ", name ) );
     }
-    SetTitle(header_str);
+    else
+    {
+        SetTitle( header_str );
+    }
 
     // select active GUI group by datatype
     if ( m_CurAttrGroup == group && group )

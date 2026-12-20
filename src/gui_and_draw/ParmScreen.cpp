@@ -7,10 +7,12 @@
 //
 //////////////////////////////////////////////////////////////////////
 
+#include "VSPChinese.h"
 #include "ParmScreen.h"
 #include "ParmMgr.h"
 #include "LinkMgr.h"
 #include "AdvLinkMgr.h"
+#include "PodGeom.h"
 
 #include <FL/Fl_File_Chooser.H>
 
@@ -96,7 +98,7 @@ bool ParmScreen::Update()
     if ( parm_ptr ){
         std::string parm_name = parm_ptr->GetName();
         std::string header_str = "Parm: " + parm_name; //QUESTION: use Dash or Hyphen?
-        SetTitle(header_str);
+        SetTitle( header_str, VSPTranslateLabelAndValue( "Parm: ", parm_name ) );
     }
 
 
@@ -104,7 +106,14 @@ bool ParmScreen::Update()
 
     m_NameString.Update( parm_ptr->GetName() );
     m_GroupString.Update( parm_ptr->GetDisplayGroupName() );
-    m_DescString.Update( parm_ptr->GetDescript() );
+    // 说明可含用户文本，只翻译吊舱内置长度参数的原始说明。
+    string description = parm_ptr->GetDescript();
+    const auto *pod = dynamic_cast<const PodGeom *>( parm_ptr->GetContainer() );
+    if ( pod && parm_ptr == &pod->m_Length && description == "Length of pod" )
+    {
+        description = VSPTranslate( description );
+    }
+    m_DescString.Update( description );
 
     m_MinValString.Update( StringUtil::double_to_string(parm_ptr->GetLowerLimit(), "%6.5f") );
     m_CurrValString.Update( StringUtil::double_to_string(parm_ptr->Get(), "%6.5f") );
@@ -141,8 +150,7 @@ bool ParmScreen::Update()
     m_LinkFromBrowser->column_char( ':' );        // use : as the column character
 
     char str[256];
-    snprintf( str, sizeof( str ),  "@b@.COMP:@b@.GROUP:@b@.PARM:" );
-    m_LinkToBrowser->add( str );
+    m_LinkToBrowser->add( VSPTranslateBrowserHeader( "@b@.COMP:@b@.GROUP:@b@.PARM:" ).c_str() );
     m_LinkFromBrowser->add( str );
 
     for ( int i = 0 ; i < (int)b_link_vec.size() ; i++ )

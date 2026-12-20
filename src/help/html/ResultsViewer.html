@@ -1,27 +1,18 @@
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="zh-CN" xml:lang="zh-CN">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.14" />
+  <meta name="generator" content="pandoc" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
-  <title>Results Viewer</title>
+  <title>结果查看器（Results Viewer）</title>
   <style>
     /* Default styles provided by pandoc.
     ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
     */
+    code{white-space: pre-wrap;}
     span.smallcaps{font-variant: small-caps;}
-    em, em em em, em em em em em {
-      font-style: italic;
-    }
-    em em, em em em em {
-      font-style: normal;
-    }
-    div.columns{display: flex; gap: 1.5em;}
-    div.column{flex: auto;}
-    @media screen {
-    div.columns{gap: min(4vw, 1.5em);}
-    div.column{overflow-x: auto;}
-    }
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
     div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
     /* The extra [class] is a hack that increases specificity enough to
        override a similar rule in reveal.js */
@@ -32,547 +23,500 @@
       margin: 0 0.8em 0.2em -1.6em;
       vertical-align: middle;
     }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
-      }
-    }  </style>
+  </style>
   <link rel="stylesheet" href="github-pandoc.css" />
 </head>
 <body>
 <header id="title-block-header">
-<h1 class="title">Results Viewer</h1>
+<h1 class="title">结果查看器（Results Viewer）</h1>
 </header>
-<p><a href="index.html">Contents</a></p>
-<p>Most analyses in OpenVSP store what they compute as a Result:
-Geometry Analysis cases, CompGeom, Planar Slice, Mass Properties,
-Projected Area, DegenGeom, VSPAERO, Wave Drag and Parasite Drag among
-them. The Results viewer is where those Results can be inspected and
-compared. The Data tab shows every value a Result holds; the Plot tab
-draws Results data against each other, across several runs at once. The
-viewer is opened by <em>Results...</em> at the top of the Analysis menu,
-or by <em>Show Results</em> on the Geometry Analysis screen.</p>
+<p><a href="index.html">目录</a></p>
+<p>OpenVSP
+的大多数分析都会将计算所得的数据保存为一条结果（Result），例如几何分析（Geometry
+Analysis）的各个工况、
+CompGeom、平面切片、质量特性、投影面积、DegenGeom、VSPAERO、波阻和寄生阻力分析。</p>
+<p>结果查看器用于查看和比较这些结果。“数据”（Data）选项卡列出一条结果中的全部数据。
+“绘图”（Plot）选项卡可将不同变量分别用作横、纵坐标，在同一张图中比较多次运行的数据。
+选择“分析”（Analysis）菜单顶部的“结果...”（Results...），或点击“几何分析”窗口的
+“显示结果”（Show Results），即可打开查看器。</p>
 <table>
 <thead>
 <tr>
-<th style="text-align: left;">Topic</th>
-<th style="text-align: left;">Tab</th>
+<th style="text-align: left;">主题</th>
+<th style="text-align: left;">选项卡</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;"><a href="#quick-start">Quick
-Start</a></td>
-<td style="text-align: left;">Plot</td>
+<td style="text-align: left;"><a href="#quick-start">快速入门</a></td>
+<td style="text-align: left;">绘图（Plot）</td>
 </tr>
 <tr>
-<td style="text-align: left;"><a href="#data-tab">Data Tab</a></td>
-<td style="text-align: left;">Data</td>
-</tr>
-<tr>
-<td style="text-align: left;"><a href="#plots-and-curves">Plots and
-Curves</a></td>
-<td style="text-align: left;">Plot</td>
-</tr>
-<tr>
-<td style="text-align: left;"><a href="#results-and-runs">Results and
-Runs</a></td>
-<td style="text-align: left;">Plot</td>
-</tr>
-<tr>
-<td style="text-align: left;"><a href="#x-and-y-variables">X and Y
-Variables</a></td>
-<td style="text-align: left;">Plot</td>
+<td style="text-align: left;"><a href="#data-tab">数据选项卡</a></td>
+<td style="text-align: left;">数据（Data）</td>
 </tr>
 <tr>
 <td style="text-align: left;"><a
-href="#vectors-or-across-results">Vectors or Across Results</a></td>
-<td style="text-align: left;">Plot</td>
+href="#plots-and-curves">图与曲线</a></td>
+<td style="text-align: left;">绘图（Plot）</td>
 </tr>
 <tr>
-<td style="text-align: left;"><a href="#axes">Axes</a></td>
-<td style="text-align: left;">Plot</td>
+<td style="text-align: left;"><a
+href="#results-and-runs">结果类型与运行记录</a></td>
+<td style="text-align: left;">绘图（Plot）</td>
 </tr>
 <tr>
-<td style="text-align: left;"><a href="#style-and-legend">Style and
-Legend</a></td>
-<td style="text-align: left;">Plot</td>
+<td style="text-align: left;"><a href="#x-and-y-variables">X 和 Y
+变量</a></td>
+<td style="text-align: left;">绘图（Plot）</td>
 </tr>
 <tr>
-<td style="text-align: left;"><a href="#mouse-in-the-plot">Mouse in the
-Plot</a></td>
-<td style="text-align: left;">Plot</td>
+<td style="text-align: left;"><a
+href="#vectors-or-across-results">向量与跨结果绘图</a></td>
+<td style="text-align: left;">绘图（Plot）</td>
 </tr>
 <tr>
-<td style="text-align: left;"><a href="#export">Export</a></td>
-<td style="text-align: left;">Data, Plot</td>
+<td style="text-align: left;"><a href="#axes">坐标轴</a></td>
+<td style="text-align: left;">绘图（Plot）</td>
 </tr>
 <tr>
-<td style="text-align: left;"><a href="#plots-in-the-model-file">Plots
-in the Model File</a></td>
+<td style="text-align: left;"><a
+href="#style-and-legend">样式与图例</a></td>
+<td style="text-align: left;">绘图（Plot）</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a
+href="#mouse-in-the-plot">绘图区的鼠标操作</a></td>
+<td style="text-align: left;">绘图（Plot）</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="#export">导出</a></td>
+<td style="text-align: left;">数据（Data）、绘图（Plot）</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a
+href="#plots-in-the-model-file">模型文件中的图</a></td>
 <td style="text-align: left;"></td>
 </tr>
 <tr>
-<td style="text-align: left;"><a href="#plot-files">Plot Files</a></td>
-<td style="text-align: left;">Plot</td>
+<td style="text-align: left;"><a href="#plot-files">绘图文件</a></td>
+<td style="text-align: left;">绘图（Plot）</td>
 </tr>
 <tr>
-<td style="text-align: left;"><a href="#scripting">Scripting</a></td>
+<td style="text-align: left;"><a href="#scripting">脚本</a></td>
 <td style="text-align: left;"></td>
 </tr>
 </tbody>
 </table>
-<h2 id="quick-start">Quick Start</h2>
-<p>To plot one value against another from an analysis:</p>
+<p><a id="quick-start"></a></p>
+<h2 id="快速入门">快速入门</h2>
+<p>要绘制一次分析中两个变量之间的关系，可按以下步骤操作。</p>
 <ol type="1">
-<li>Run the analysis at least once, so its Results exist.</li>
-<li>On the Plot tab, press <em>Add</em> beside the Plot choice. The new
-plot starts with one empty curve.</li>
-<li>In the Results list, pick the kind of Result to plot.</li>
-<li>Pick the X variable, and one or more Y variables in the Y list.</li>
-<li>Set Runs to Newest to follow the latest run, or leave it at All to
-see every run together.</li>
+<li>至少运行一次分析，生成结果。</li>
+<li>切换到“绘图”（Plot）选项卡，点击图上方“绘图”（Plot）下拉框旁的“添加”（Add）。新图初始包含一条空曲线。</li>
+<li>在“结果”（Results）列表中选择要绘制的结果类型。</li>
+<li>选择 X 变量，然后在 Y 列表中选择一个或多个 Y 变量。</li>
+<li>将“运行记录”（Runs）设为“最新”（Newest），让图随最新一次运行更新。也可保留默认的“全部”（All），同时查看历次运行。</li>
 </ol>
-<p>To compare runs as a design changes, run the analysis again after
-each change; the plot draws each new run as it is made.</p>
-<h2 id="data-tab">Data Tab</h2>
-<p>The Result choice lists every Result in the order they were made, the
-newest last, and shows the newest when nothing else has been picked.
-Each entry reads nickname, case name, Results name, time and
-description; the nickname and case name lead only when the Result has
-them. A case name is the name of the Geometry Analysis case that made
-the Result, so two cases of the same analysis type can be told
-apart.</p>
-<p>A Nickname is a note for telling Results apart, such as "Baseline" or
-"Long tail". It leads the Result's entry here, in the Choose Results
-list, and in plot legends. Results are not saved with the model, and
-neither are their nicknames.</p>
-<p>The Data list shows each value's name, type and description. Picking
-one shows its contents below the list: a column for a vector of
-integers, doubles or strings, X, Y and Z columns for a vector of 3D
-points, and a table for a matrix of doubles.</p>
-<p><em>Delete</em> removes the Result shown and <em>Delete All</em>
-removes every Result. Plots that drew them draw what remains.</p>
-<h2 id="plots-and-curves">Plots and Curves</h2>
-<p>A plot is a set of axes with one or more curves on it. The Plot
-choice above the plot picks which plot is shown and edited,
-<em>Name</em> renames it, and <em>Add</em>, <em>Copy</em> and
-<em>Delete</em> make a new plot, copy the current one with all its
-curves, or remove it. A model can hold as many plots as are useful, for
-example one for lift, one for drag and one for mass. <em>Save...</em>
-writes the current plot to a plot file of its own, and <em>Load...</em>
-adds the plot a plot file holds, so a plot set up in one model can be
-used in another (see <a href="#plot-files">Plot Files</a>).</p>
-<p>A curve says what to plot: which kinds of Result, which of their
-runs, and which variables. One curve can draw several series, one for
-each Y variable and, in Vectors mode, for each run. Each line of the
-Curves list summarizes a curve as "Y vs X - kinds of Result (runs)".
-Picking a line puts that curve in the controls below. <em>Add</em> adds
-a curve that starts as a copy of the curve being edited, so a variation,
-such as the same variables from another kind of Result, takes one or two
-changes. <em>Delete</em> removes the curve being edited and <em>Delete
-All</em> removes every curve.</p>
-<p>Use more than one curve when series need different settings, such as
-different runs or different X variables on the same axes; when they
-share them, one curve with several Y variables is simpler.</p>
-<h2 id="results-and-runs">Results and Runs</h2>
-<p>The Results list shows each kind of Result that exists, with the
-number of runs of it. A kind is a Results name, such as Mass_Properties
-or VSPAERO_Polar, together with its Geometry Analysis case name when it
-has one. Several kinds can be picked at once; their variables are then
-listed together. A kind the curve plots stays listed, marked "(none)",
-while no Result of it exists, as after a model is opened.</p>
-<p>Runs picks which runs of each kind the curve plots:</p>
+<p>要比较设计变更前后的结果，每次修改设计后重新运行分析即可。每次运行产生的新数据都会随即绘入图中。</p>
+<p><a id="data-tab"></a></p>
+<h2 id="数据选项卡">数据选项卡</h2>
+<p>“结果”（Result）下拉框按生成顺序列出所有结果，最新结果排在末尾。未另行选择时，默认显示最新结果。
+每项依次显示别名、工况名、结果名、时间和说明。只有设置了别名或具有工况名时，条目开头才会出现相应字段。
+工况名取自生成该结果的几何分析工况，可用来区分分析类型相同的不同工况。</p>
+<p>“别名”（Nickname）用于给结果添加便于识别的备注，例如“基准方案”（Baseline）或“加长尾部”（Long
+tail）。 别名会出现在这里的结果条目、“选择结果”（Choose
+Results）列表条目和图例条目的开头。 结果及其别名均不会随模型保存。</p>
+<p>“数据”（Data）列表显示每个数据项的名称、类型和说明。选中一项后，列表下方会显示其内容。
+整数、双精度浮点数或字符串向量显示为一列，三维点向量按 X、Y、Z
+分为三列，双精度浮点数矩阵则显示为表格。</p>
+<p>“删除”（Delete）移除当前显示的结果，“全部删除”（Delete
+All）移除所有结果。引用这些结果的图会按剩余数据重新绘制。</p>
+<p><a id="plots-and-curves"></a></p>
+<h2 id="图与曲线">图与曲线</h2>
+<p>一张图由一组坐标轴和一条或多条曲线组成。在图上方的“绘图”（Plot）下拉框中选择要显示和编辑的图。
+用“名称”（Name）重命名当前图。“添加”（Add）新建一张图，“复制”（Copy）复制当前图及其所有曲线，
+“删除”（Delete）移除当前图。一个模型可按需保留多张图，例如分别绘制升力、阻力和质量。</p>
+<p>“保存...”（Save...）将当前图单独写入绘图文件。“加载...”（Load...）将文件中的图添加到当前模型，
+方便在不同模型间复用绘图设置，详见<a
+href="#plot-files">绘图文件</a>。</p>
+<p>一条曲线定义了要绘制的结果类型、运行记录和变量。一条曲线可生成多个数据系列，每个
+Y 变量对应一个系列。 在“向量”（Vectors）模式下，每次运行的每个 Y
+变量各自对应一个系列。</p>
+<p>“曲线”（Curves）列表的每行按“Y vs X -
+结果类型（运行记录）”概括一条曲线。选中一行后，
+下方控件会显示该曲线的设置。此处的“添加”（Add）以当前曲线的副本为起点，因此只需改动一两项即可得到新曲线，
+例如保留变量，改用另一种结果类型。“删除”（Delete）移除正在编辑的曲线，“全部删除”（Delete
+All）移除所有曲线。</p>
+<p>如果在同一组坐标轴上绘制的各系列需要不同设置，例如使用不同的运行记录或
+X 变量，可添加多条曲线。 如果设置相同，在一条曲线中选择多个 Y
+变量更简便。</p>
+<p><a id="results-and-runs"></a></p>
+<h2 id="结果类型与运行记录">结果类型与运行记录</h2>
+<p>“结果”（Results）列表显示现有的每种结果类型及其运行次数。结果类型由结果名（如
+<code>Mass_Properties</code> 或
+<code>VSPAERO_Polar</code>）及其对应的几何分析工况名（如有）共同确定。可以同时选择多种类型，选中类型的变量会合并列出。
+即使当前没有某种结果，例如刚打开模型时，只要曲线引用了该类型，它就会保留在列表中并标为
+<code>(none)</code>。</p>
+<p>“运行记录”（Runs）决定曲线要绘制每种结果类型中的哪些记录。</p>
 <table>
 <thead>
 <tr>
-<th style="text-align: left;">Runs</th>
-<th style="text-align: left;">Plots</th>
+<th style="text-align: left;">运行记录（Runs）</th>
+<th style="text-align: left;">绘制内容</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;">All</td>
-<td style="text-align: left;">Every run of each kind</td>
+<td style="text-align: left;">全部（All）</td>
+<td style="text-align: left;">每种类型的全部运行记录</td>
 </tr>
 <tr>
-<td style="text-align: left;">Chosen</td>
-<td style="text-align: left;">The runs checked on the Choose Results
-screen</td>
+<td style="text-align: left;">已选（Chosen）</td>
+<td style="text-align: left;">在“选择结果”（Choose
+Results）窗口中勾选的记录</td>
 </tr>
 <tr>
-<td style="text-align: left;">Newest</td>
-<td style="text-align: left;">Only the latest run of each kind</td>
+<td style="text-align: left;">最新（Newest）</td>
+<td style="text-align: left;">每种类型最近一次运行的记录</td>
 </tr>
 <tr>
-<td style="text-align: left;">Newest - 1</td>
-<td style="text-align: left;">The run before the latest; Newest - 2 the
-one before that, and so on</td>
+<td style="text-align: left;">最新 - 1</td>
+<td style="text-align: left;">最近一次运行的前一次记录。最新 - 2
+再往前一次，依此类推</td>
 </tr>
 </tbody>
 </table>
-<p>The Newest - n entries go as far back as the curve's most-run kind
-allows. A kind with fewer runs than that draws nothing for that
-setting.</p>
-<p>Newest is the setting to follow a design as it changes: each new run
-replaces the last on the plot. All suits a short series of runs that
-belong together. A pair of curves, one at Newest and one at Newest - 1,
-shows the latest change against the run before it. Chosen picks out a
-few runs to compare from many.</p>
-<h3 id="choose-results">Choose Results</h3>
-<p>Picking Chosen, or pressing <em>Choose...</em>, opens the Choose
-Results screen for the curve being edited. It lists every Result of the
-curve's kinds, each by its nickname, case name, name, time and
-description, with a check box. Every run starts checked; unchecking one
-leaves it out of the plot, and <em>Check All</em> and <em>Check
-None</em> act on the whole list. Only the unchecked runs are remembered,
-so a Result made later is plotted until it is unchecked too. Nicknames
-make the list easier to read when many runs look alike.</p>
-<p>The choice is kept with the curve while OpenVSP runs, but it is not
-saved with the model, since the Results it names are not.</p>
-<h2 id="x-and-y-variables">X and Y Variables</h2>
-<p>The X choice and the Y list offer every numeric variable in the
-curve's runs, in the order first met. The number after each is its
-length, or "(none)" for a variable the curve plots that no current
-Result has. Variables take their labels from the Result's data
-names:</p>
+<p><em>最新 - n</em>
+能回溯的最大次数由这条曲线所选类型中运行次数最多的一种决定。某种类型的记录不足时，
+该设置下不会绘制这种类型的数据。</p>
+<p>要跟踪设计变化，可选
+<em>Newest</em>，每次运行后图中的旧数据都会被最新数据替换。 <em>All</em>
+适合同时查看一组次数不多的相关运行。将两条曲线分别设为 <em>Newest</em>
+和 <em>最新 - 1</em>，
+即可比较最近两次运行的变化。要从大量记录中挑出几次进行比较，可选
+<em>Chosen</em>。</p>
+<p><a id="choose-results"></a></p>
+<h3 id="选择结果">选择结果</h3>
+<p>选择“已选”（Chosen）或点击“选择...”（Choose...），即可打开当前曲线的“选择结果”（Choose
+Results）窗口。
+窗口列出该曲线所选各类型的全部结果，每条结果都有一个复选框，并列出别名、工况名、结果名、时间和说明。</p>
+<p>起初所有记录都已勾选。取消勾选某条记录即可将其从图中排除。“全部勾选”（Check
+All）和“取消全部勾选”（Check None）
+作用于整个列表。程序只记住未勾选的记录，因此以后生成的新结果也会绘入图中，除非再取消勾选。
+许多记录看起来相似时，给它们设置别名会更容易辨认。</p>
+<p>在本次 OpenVSP
+运行期间，每条曲线都会保留自己的选择。由于模型文件不保存具体结果，这些勾选状态也不会随模型保存。</p>
+<p><a id="x-and-y-variables"></a></p>
+<h2 id="x-和-y-变量">X 和 Y 变量</h2>
+<p>X 下拉框和 Y
+列表按首次出现的顺序列出曲线所选运行记录中的全部数值变量。每个变量后面的数字表示其长度。
+如果曲线引用的变量在当前所有结果中都不存在，变量后面会显示
+<code>(none)</code>。变量标签由结果中的数据名称生成。</p>
 <table>
 <thead>
 <tr>
-<th style="text-align: left;">Data</th>
-<th style="text-align: left;">Labels</th>
+<th style="text-align: left;">数据</th>
+<th style="text-align: left;">变量标签</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;">Vector of doubles, integers or
-booleans</td>
+<td style="text-align: left;">双精度浮点数、整数或布尔值向量</td>
 <td style="text-align: left;">name</td>
 </tr>
 <tr>
-<td style="text-align: left;">Second or later entry with the same
-name</td>
-<td style="text-align: left;">name#1, name#2, ...</td>
+<td style="text-align: left;">第二个及后续同名数据项</td>
+<td style="text-align: left;">name#1、name#2、…</td>
 </tr>
 <tr>
-<td style="text-align: left;">Vector of 3D points</td>
-<td style="text-align: left;">name.x, name.y, name.z, and its magnitude
-|name|</td>
+<td style="text-align: left;">三维点向量</td>
+<td style="text-align: left;">name.x、name.y、name.z 和模长 |name|</td>
 </tr>
 <tr>
-<td style="text-align: left;">Matrix</td>
-<td style="text-align: left;">each column, name[:,j], or each row,
-name[i,:]</td>
+<td style="text-align: left;">矩阵</td>
+<td style="text-align: left;">按列为 name[:,j]，按行为 name[i,:]</td>
 </tr>
 </tbody>
 </table>
-<p>Strings cannot be plotted. The Matrix choice decides whether a matrix
-offers its columns or its rows.</p>
-<p>Each Y variable picked makes its own series. X is shared by the
-curve's series. The first X entry, Index, plots each value against its
-place in the vector, counted from 0. When X and Y have different
-lengths, the shorter sets how many points are drawn and a note under the
-plot says so.</p>
-<h2 id="vectors-or-across-results">Vectors or Across Results</h2>
-<p>The Plot choice sets how a curve turns Results into series.</p>
-<p>Vectors plots each run's vectors: one series for each run and each Y
-variable, with X and Y taken from the same run. It is the mode for data
-that is already a curve in each Result, such as a planar slice's area
-distribution. A run that lacks the Y variable makes no series.</p>
-<p>Across Results plots one point per run: one series for each Y
-variable, through all the curve's runs in the order they were made. Each
-point takes one element of each run's vector, the first or the last as
-Element chooses. With the first X entry, Result Order, the points are
-numbered 0, 1, 2, ... by run; with an X variable, X takes the same
-element of that variable. This is the mode for a value against a design
-change, such as total mass across a series of Mass Properties runs, or a
-quantity against a value that was varied between runs. Last suits
-Results whose vectors build toward a final value, such as a VSPAERO
-convergence history, whose last entry is the converged coefficient. Runs
-that lack the data are skipped, and a note under the plot counts
-them.</p>
-<h2 id="axes">Axes</h2>
-<p>Each axis limit has a check box and a value. Unchecked, the limit is
-automatic: it holds all the data, rounded to a tidy value, and the box
-shows that value. Checked, the value typed is used. Zooming or panning
-with the mouse checks all four and sets them to the new view.
-<em>Auto</em>, or a double click in the plot, makes all four automatic
-again. Limits that cannot be drawn, such as a minimum above the maximum,
-fall back to the automatic ones.</p>
-<p><em>Log X</em> and <em>Log Y</em> make an axis logarithmic. Automatic
-limits on a log axis are whole decades. Points at zero or below cannot
-be drawn on a log axis and are left out, as are points that are not
-finite on any axis; a note under the plot counts them, and lines break
-where they were.</p>
-<h2 id="style-and-legend">Style and Legend</h2>
-<p><em>Lines</em> draws lines through each series' points and
-<em>Points</em> draws a marker at each point. A series with only one
-point that can be drawn always shows its marker.</p>
-<p>Series are styled so that what changes between them is visible. When
-only one thing varies, either the runs or the Y variables, each series
-takes the next color in turn, and past the tenth color the colors repeat
-with a new dash; the markers cycle through five shapes. When both vary,
-the color shows the Y variable and the dash and marker show the run, so
-every series of one run shares a dash and marker, and every series of
-one variable shares a color.</p>
-<p>The legend names only what tells the series apart: the run when the
-runs differ, the Y variable when the variables differ, and the X
-variable when the curves use different ones; a lone series is named by
-both its run and its variable. A run is named by its nickname and its
-case name, or its Results name when it has no case name. Runs whose
-names repeat add the time they were made, and runs made in the same
-second are numbered. Across Results, a series is named by its runs'
-names and the number of runs. Giving runs nicknames is the simplest way
-to a legend that reads well.</p>
-<p>Legend places the legend in a corner of the plot or turns it off.
-Best puts it in the corner that covers the fewest points and lines, and
-moves it as the view changes.</p>
-<h2 id="mouse-in-the-plot">Mouse in the Plot</h2>
+<p>字符串不能绘图。“矩阵”（Matrix）下拉框决定按“列”（Columns）还是按“行”（Rows）提供矩阵中的变量。</p>
+<p>每个选中的 Y 变量都生成独立的数据系列。同一条曲线的各系列共用 X
+变量。 X 下拉框的第一项“索引”（Index）用各值在向量中的位置作横坐标，从 0
+开始计数。 当 X 和 Y
+的长度不同时，绘制点数取两者中的较小值，图下方会显示相应提示。</p>
+<p><a id="vectors-or-across-results"></a></p>
+<h2 id="向量与跨结果绘图">向量与跨结果绘图</h2>
+<p>曲线设置中的“绘图”（Plot）下拉框决定如何从结果生成数据系列。</p>
+<p>“向量”（Vectors）按每次运行各自的向量绘图。每次运行的每个 Y
+变量生成一个系列，X 和 Y 取自同一次运行。
+当每条结果本身就包含一条曲线时，例如平面切片的面积分布，适合使用此模式。
+某次运行缺少所选 Y 变量时，该次运行不会为这个变量生成系列。</p>
+<p>“跨结果”（Across Results）为每次运行绘制一个点。每个 Y
+变量形成一个系列，按生成顺序串起这条曲线选中的历次运行。
+每个点从对应运行的向量中取一个元素，由“单元”（Element）选择“首个”（First）或“末个”（Last）。
+将 X 设为第一项“结果顺序”（Result Order）时，各点按运行顺序编号为
+0、1、2、…。 如果指定 X 变量，则从该变量的向量中取相同位置的元素。</p>
+<p>这种模式适合观察某个量随设计变化的趋势，例如比较多次质量特性分析得到的总质量，
+或以每次运行时改变的参数值为横坐标，绘制另一个量的变化。
+当向量逐步趋向最终值时，适合选择 <em>Last</em>。例如在 VSPAERO
+收敛历程中，最后一项是收敛后的系数。
+程序会跳过缺少数据的运行记录，并在图下方提示跳过的次数。</p>
+<p><a id="axes"></a></p>
+<h2 id="坐标轴">坐标轴</h2>
+<p>每个坐标轴的上下限各有一个复选框和一个数值框。未勾选时，程序会自动选择覆盖全部数据且便于读数的界限值，
+并在数值框中显示。勾选后使用手动输入的值。用鼠标缩放或平移时，四个复选框都会自动勾选，界限值随新视图更新。
+点击“自动”（Auto）或双击绘图区，四个界限值都会恢复为自动设置。
+若指定的界限无法用于绘图，例如最小值大于最大值，则改用自动界限。</p>
+<p>“X 轴对数”（Log X）和“Y 轴对数”（Log
+Y）分别将对应的坐标轴切换为对数刻度。 对数轴的自动上下限取 10
+的整数次幂。对数轴上取值为零或负数的点无法绘制。
+无论坐标轴采用何种刻度，只要任一坐标为非有限值，该点也会被略去。
+图下方会提示略去的点数，连线在这些位置断开。</p>
+<p><a id="style-and-legend"></a></p>
+<h2 id="样式与图例">样式与图例</h2>
+<p>“线条”（Lines）连接每个系列中的各点，“点”（Points）在每个点上绘制标记。
+若某个系列只有一个可绘制的点，该点始终显示标记。</p>
+<p>各系列通过样式区分变化的因素。</p>
+<ul>
+<li>只有运行记录或 Y
+变量其中一项不同时，各系列依次使用不同颜色。用完十种颜色后，从第一种颜色重新开始，同时更换线型。点标记在五种形状之间循环。</li>
+<li>运行记录和 Y 变量都不同时，颜色表示 Y
+变量，线型和点标记表示运行记录。同一次运行的所有系列共用线型和点标记，同一个
+Y 变量的所有系列共用颜色。</li>
+</ul>
+<p>图例只列出区分各系列所需的信息。运行记录不同时显示运行记录，Y
+变量不同时显示 Y 变量，各曲线使用不同 X 变量时还会显示 X 变量。
+只有一个系列时，同时显示其运行记录和变量。</p>
+<p>运行记录以别名和工况名标识。没有工况名时，改用结果名代替工况名。重名的记录会附上生成时间，
+同一秒内生成的记录还会加上编号。在“跨结果”（Across
+Results）模式下，系列名称由所含运行记录的名称及运行次数组成。
+为各次运行设置别名，是让图例清晰易读的简便方法。</p>
+<p>“图例”（Legend）可以把图例放在图的某个角落，也可以关闭图例。
+“自动选择”（Best）会选取遮挡数据点和线条最少的角落，并在视图改变时调整位置。</p>
+<p><a id="mouse-in-the-plot"></a></p>
+<h2 id="绘图区的鼠标操作">绘图区的鼠标操作</h2>
 <table>
 <thead>
 <tr>
-<th style="text-align: left;">Press, in OpenVSP's own scheme</th>
-<th style="text-align: left;">In a plot</th>
+<th style="text-align: left;">OpenVSP 自带方案中的操作</th>
+<th style="text-align: left;">绘图区内的效果</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;">Left drag, or Shift + left drag</td>
-<td style="text-align: left;">Zoom to the box drawn</td>
+<td style="text-align: left;">左键拖动，或 Shift + 左键拖动</td>
+<td style="text-align: left;">缩放到框选区域</td>
 </tr>
 <tr>
-<td style="text-align: left;">Wheel</td>
-<td style="text-align: left;">Zoom about the pointer; scrolling up zooms
-in</td>
+<td style="text-align: left;">滚动滚轮</td>
+<td style="text-align: left;">以指针位置为中心缩放，向上滚动放大</td>
 </tr>
 <tr>
-<td style="text-align: left;">Middle drag, or Ctrl or Cmd + left
-drag</td>
-<td style="text-align: left;">Zoom about the middle of the plot;
-dragging down zooms in</td>
+<td style="text-align: left;">中键拖动，或按住 Ctrl 或 Cmd
+并用左键拖动</td>
+<td style="text-align: left;">以绘图区中心缩放，向下拖动放大</td>
 </tr>
 <tr>
-<td style="text-align: left;">Right drag, or Alt + left drag</td>
-<td style="text-align: left;">Pan</td>
+<td style="text-align: left;">右键拖动，或 Alt + 左键拖动</td>
+<td style="text-align: left;">平移</td>
 </tr>
 <tr>
-<td style="text-align: left;">Double click</td>
-<td style="text-align: left;">Return to the whole plot</td>
+<td style="text-align: left;">双击</td>
+<td style="text-align: left;">恢复显示整张图</td>
 </tr>
 <tr>
-<td style="text-align: left;">Hover</td>
-<td style="text-align: left;">Read out the nearest point</td>
+<td style="text-align: left;">悬停</td>
+<td style="text-align: left;">读取最近的数据点</td>
 </tr>
 </tbody>
 </table>
-<p>These are the presses of OpenVSP's own scheme; the plot follows the
-scheme and 3D View settings chosen in the preferences, as <a
-href="MouseKeyboard.html#plots">Mouse and Keyboard</a> describes. The
-keys give a mouse of one or two buttons every action, on Windows, Linux
-and macOS alike. Hovering within a few pixels of a drawn point circles
-it and reads out, under the plot, its series, its index in the data, and
-its x and y; a series hidden by turning both Lines and Points off is not
-read out. Away from any point, the readout gives the x and y under the
-cursor. A larger window gives the plot the extra room, and a taller one
-lengthens the Results list too.</p>
-<h2 id="export">Export</h2>
-<p>On the Data tab, <em>Export CSV</em> writes the Result shown to a CSV
-file.</p>
-<p>On the Plot tab, <em>Export CSV</em> writes the data as plotted: two
-columns, X and Y, for each series, headed with the series' legend name
-and the variable, with values written in full precision. <em>Save
-Image</em> writes the plot as it is shown, as a PNG file, or as an SVG
-file when the file name ends in .svg.</p>
-<h2 id="plots-in-the-model-file">Plots in the Model File</h2>
-<p>Plots and their curves are saved with the model; Results are not. A
-curve names kinds of Result and variables, not particular Results, so
-after a model is opened its plots stay empty, with a note that there are
-no Results for each curve, until the analyses are run again. Then they
-fill from the new runs. A plot set up once can be used for every later
-study of the same model.</p>
-<p>Inserting a file brings its plots too, after the plots already in the
-model; a plot whose name is taken gets a number added. A new model
-starts with no plots.</p>
-<h2 id="plot-files">Plot Files</h2>
-<p>A plot that took a while to set up can be kept in a file of its own
-and loaded into any model. <em>Save...</em> beside the Plot choice
-writes the current plot to a plot file (*.vspplot): its name, axes,
-style and every curve, with each curve's kinds of Result, runs and
-variables. No Results are written. <em>Load...</em> reads a plot file
-and adds its plot after the plots already in the model, as the current
-plot; a plot whose name is taken gets a number added. A file can be
-loaded more than once, and each load adds another plot.</p>
-<p>A plot file names its data the same way the model file does: each
-kind of Result by its Results name and case name, and each variable by
-its label. It holds no Result IDs, so it does not depend on the model it
-was saved from. Loaded into a model whose Results match, the plot draws
-them at once. Loaded into a model without them, it behaves as a plot
-does after a model is opened: the Results list keeps each kind the curve
-names, marked (none), the X and Y lists keep its variables, the plot is
-empty with a note that there are no Results for the curve, and it fills
-when the analyses are run. A case name is the name of a Geometry
-Analysis case, so in another model the case must have the same name for
-its Results to match. Manual axis limits are kept as they were saved. A
-curve that plots chosen runs (Choose...) plots every run after a load,
-since which runs were left out names particular Results.</p>
-<h2 id="scripting">Scripting</h2>
-<p>The API can build the same plots a user builds on the Plot tab, so a
-script that runs a study can leave its plots ready to look at in the
-GUI, or saved in the model for later. Plots and curves are identified by
-ID. A plot's axes and style, and a curve's mode, element, matrix choice
-and runs, are Parms: group "ResultsPlot" for a plot (XMin, XMax, YMin,
-YMax, XMinManual, XMaxManual, YMinManual, YMaxManual, XLog, YLog,
-ShowLines, ShowPoints, Legend) and group "ResultsCurve" for a curve
-(Mode, Element, MatrixRows, Run). They are set with SetParmVal, and a
-plot is renamed with SetContainerName. The enums RESULTS_PLOT_MODE,
-RESULTS_PLOT_ELEMENT, RESULTS_PLOT_LEGEND and RESULTS_PLOT_RUN give
-their values; Run is RESULTS_RUN_CHOSEN (-1), RESULTS_RUN_ALL (0),
-RESULTS_RUN_NEWEST (1), or n for the nth newest.</p>
-<p>Unlike <em>Add</em> on the Plot tab, AddResultsCurve adds an empty
-curve.</p>
+<p>上表采用 OpenVSP
+自带的操作方案。实际操作取决于首选项中选择的方案和“三维视图”（3D
+View）设置， 详见<a href="MouseKeyboard.html#plots">鼠标与键盘</a>。在
+Windows、Linux 和 macOS
+上，配合键盘使用单键或双键鼠标也能完成全部操作。</p>
+<p>指针悬停在已绘制的数据点附近几像素以内时，程序会圈出该点，并在图下方显示所属系列、在数据中的索引以及
+x、y 坐标。 若同时关闭 Lines 和 Points
+使系列隐藏，则不会显示该系列的读数。指针远离所有数据点时，读数显示指针所在处的
+x、y 坐标。
+放大窗口会给绘图区留出更多空间。增加窗口高度还会加长“结果”（Results）列表。</p>
+<p><a id="export"></a></p>
+<h2 id="导出">导出</h2>
+<p>在“数据”（Data）选项卡中，“导出 CSV”（Export
+CSV）将当前显示的结果写入 CSV 文件。</p>
+<p>在“绘图”（Plot）选项卡中，“导出 CSV”（Export
+CSV）按图中实际绘制的数据导出。 每个系列对应 X、Y
+两列，列标题包含该系列的图例名称和变量名，数值以完整精度写入。
+“保存图像”（Save Image）会按当前显示效果将图保存为 PNG 文件。若文件名以
+<code>.svg</code> 结尾，则保存为 SVG 文件。</p>
+<p><a id="plots-in-the-model-file"></a></p>
+<h2 id="模型文件中的图">模型文件中的图</h2>
+<p>图及其曲线随模型一起保存，计算结果不随模型保存。曲线记录的是结果类型和变量名，不绑定某次运行的具体结果。
+因此重新打开模型后，图会暂时留空，每条曲线都会提示没有可用结果。
+重新运行分析后，新生成的数据就会填入图中。只需设置一次，即可在以后对同一模型的各次研究中复用这些图。</p>
+<p>插入其他模型文件时，其中的图会追加到当前模型已有的图之后。遇到重名时，程序会在图名后添加编号。新建模型初始没有图。</p>
+<p><a id="plot-files"></a></p>
+<h2 id="绘图文件">绘图文件</h2>
+<p>配置好的图可单独保存为文件，供任意模型加载。点击图上方“绘图”（Plot）下拉框旁的“保存...”（Save...），
+将当前图写入绘图文件（*.vspplot）。文件包含图名、坐标轴、样式和所有曲线，以及每条曲线的结果类型、
+运行记录设置和变量。文件不包含计算结果。</p>
+<p>“加载...”（Load...）读取绘图文件，将其中的图追加到当前模型已有的图之后，并切换到新加载的图。
+若名称已被占用，程序会在图名后添加编号。同一个文件可以多次加载，每次都会添加一张图。</p>
+<p>绘图文件与模型文件采用相同的数据标识方式，用结果名和工况名标识每种结果类型，用标签标识每个变量。
+绘图文件不包含结果 ID，因此不依赖保存它的原模型。</p>
+<ul>
+<li>若当前模型已有匹配的结果，加载后立即绘图。</li>
+<li>若当前模型没有匹配的结果，加载后的状态与刚打开模型时相同。“结果”列表保留曲线引用的各个类型并标为
+<code>(none)</code>， X 和 Y
+列表保留已选变量。图暂时为空，并提示曲线没有可用结果。运行分析后，图中就会显示相应数据。</li>
+</ul>
+<p>工况名取自几何分析工况，因此另一个模型中的工况必须同名，其结果才能匹配。
+手动设置的坐标轴上下限按保存时的数值恢复。
+使用“选择...”（Choose...）指定运行记录的曲线在加载后会绘制所有记录，因为先前排除的记录对应原模型中特定的结果。</p>
+<p><a id="scripting"></a></p>
+<h2 id="脚本">脚本</h2>
+<p>通过 API
+可以创建与“绘图”（Plot）选项卡相同的图。运行一项研究的脚本可同时准备好相应的图，
+供用户在图形界面查看，或随模型保存以备后用。图和曲线均通过 ID 标识。</p>
+<p>图的坐标轴和样式，以及曲线的绘图模式、元素选择、矩阵方向和运行记录设置，都由参数（Parm）控制。</p>
+<ul>
+<li>图的 <code>ResultsPlot</code> 组包含
+<code>XMin</code>、<code>XMax</code>、<code>YMin</code>、<code>YMax</code>、<code>XMinManual</code>、<code>XMaxManual</code>、<code>YMinManual</code>、<code>YMaxManual</code>、<code>XLog</code>、<code>YLog</code>、<code>ShowLines</code>、<code>ShowPoints</code>、<code>Legend</code>。</li>
+<li>曲线的 <code>ResultsCurve</code> 组包含
+<code>Mode</code>、<code>Element</code>、<code>MatrixRows</code>、<code>Run</code>。</li>
+</ul>
+<p>使用 <code>SetParmVal</code> 设置这些参数，使用
+<code>SetContainerName</code> 重命名图。相应的枚举为
+<code>RESULTS_PLOT_MODE</code>、<code>RESULTS_PLOT_ELEMENT</code>、<code>RESULTS_PLOT_LEGEND</code>
+和 <code>RESULTS_PLOT_RUN</code>。 <code>Run</code> 可取
+<code>RESULTS_RUN_CHOSEN</code>（-1，已选）、<code>RESULTS_RUN_ALL</code>（0，全部）、<code>RESULTS_RUN_NEWEST</code>（1，最新）。
+正整数 n 表示从最新一次开始倒数第 n 次运行。</p>
+<p><code>AddResultsCurve</code>
+会添加一条空曲线。界面上“曲线”（Curves）区域的“添加”（Add）则复制当前曲线的设置。</p>
 <table>
 <thead>
 <tr>
-<th style="text-align: left;">Function</th>
-<th style="text-align: left;">Purpose</th>
+<th style="text-align: left;">函数</th>
+<th style="text-align: left;">用途</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;">AddResultsPlot</td>
-<td style="text-align: left;">Add a plot, with one empty curve, and make
-it active</td>
+<td style="text-align: left;"><code>AddResultsPlot</code></td>
+<td
+style="text-align: left;">新建一张含一条空曲线的图，并将其设为当前图。</td>
 </tr>
 <tr>
-<td style="text-align: left;">CopyResultsPlot</td>
-<td style="text-align: left;">Copy a plot and its curves, and make the
-copy active</td>
+<td style="text-align: left;"><code>CopyResultsPlot</code></td>
+<td
+style="text-align: left;">复制图及其所有曲线，并将副本设为当前图。</td>
 </tr>
 <tr>
-<td style="text-align: left;">DeleteResultsPlot</td>
-<td style="text-align: left;">Delete a plot and its curves</td>
+<td style="text-align: left;"><code>DeleteResultsPlot</code></td>
+<td style="text-align: left;">删除指定图及其曲线。</td>
 </tr>
 <tr>
-<td style="text-align: left;">DeleteAllResultsPlots</td>
-<td style="text-align: left;">Delete every plot</td>
+<td style="text-align: left;"><code>DeleteAllResultsPlots</code></td>
+<td style="text-align: left;">删除所有图。</td>
 </tr>
 <tr>
-<td style="text-align: left;">WriteResultsPlotFile</td>
-<td style="text-align: left;">Write a plot to a plot file, without
-Results</td>
+<td style="text-align: left;"><code>WriteResultsPlotFile</code></td>
+<td style="text-align: left;">将图写入绘图文件，不写入计算结果。</td>
 </tr>
 <tr>
-<td style="text-align: left;">ReadResultsPlotFile</td>
-<td style="text-align: left;">Add the plot a plot file holds, and make
-it active</td>
+<td style="text-align: left;"><code>ReadResultsPlotFile</code></td>
+<td style="text-align: left;">从绘图文件添加图，并将其设为当前图。</td>
 </tr>
 <tr>
-<td style="text-align: left;">GetAllResultsPlotIDs</td>
-<td style="text-align: left;">IDs of every plot, in the order the viewer
-lists them</td>
+<td style="text-align: left;"><code>GetAllResultsPlotIDs</code></td>
+<td style="text-align: left;">按查看器中的排列顺序返回所有图的 ID。</td>
 </tr>
 <tr>
-<td style="text-align: left;">SetActiveResultsPlot</td>
-<td style="text-align: left;">Make a plot the one the viewer shows</td>
+<td style="text-align: left;"><code>SetActiveResultsPlot</code></td>
+<td style="text-align: left;">指定查看器显示哪一张图。</td>
 </tr>
 <tr>
-<td style="text-align: left;">GetActiveResultsPlot</td>
-<td style="text-align: left;">ID of the plot the viewer shows</td>
+<td style="text-align: left;"><code>GetActiveResultsPlot</code></td>
+<td style="text-align: left;">返回查看器当前显示的图的 ID。</td>
 </tr>
 <tr>
-<td style="text-align: left;">AddResultsCurve</td>
-<td style="text-align: left;">Add an empty curve to a plot</td>
+<td style="text-align: left;"><code>AddResultsCurve</code></td>
+<td style="text-align: left;">为图添加一条空曲线。</td>
 </tr>
 <tr>
-<td style="text-align: left;">DeleteResultsCurve</td>
-<td style="text-align: left;">Delete a curve</td>
+<td style="text-align: left;"><code>DeleteResultsCurve</code></td>
+<td style="text-align: left;">删除一条曲线。</td>
 </tr>
 <tr>
-<td style="text-align: left;">GetResultsCurveIDs</td>
-<td style="text-align: left;">IDs of a plot's curves, in order</td>
+<td style="text-align: left;"><code>GetResultsCurveIDs</code></td>
+<td style="text-align: left;">按顺序返回指定图中各条曲线的 ID。</td>
 </tr>
 <tr>
-<td style="text-align: left;">SetResultsCurveSources</td>
-<td style="text-align: left;">Set a curve's kinds of Result, as Results
-names and case names</td>
+<td style="text-align: left;"><code>SetResultsCurveSources</code></td>
+<td style="text-align: left;">用结果名和工况名设置曲线的结果类型。</td>
 </tr>
 <tr>
-<td style="text-align: left;">GetResultsCurveSourceNames</td>
-<td style="text-align: left;">Results names of a curve's kinds of
-Result</td>
+<td
+style="text-align: left;"><code>GetResultsCurveSourceNames</code></td>
+<td style="text-align: left;">返回曲线所用各结果类型的结果名。</td>
 </tr>
 <tr>
-<td style="text-align: left;">GetResultsCurveSourceCaseNames</td>
-<td style="text-align: left;">Case names of a curve's kinds of Result,
-empty where there is none</td>
+<td
+style="text-align: left;"><code>GetResultsCurveSourceCaseNames</code></td>
+<td
+style="text-align: left;">返回曲线所用各结果类型的工况名，没有工况名时相应项为空。</td>
 </tr>
 <tr>
-<td style="text-align: left;">SetResultsCurveXVar</td>
-<td style="text-align: left;">Set a curve's X variable by label; empty
-for the index or Result order</td>
+<td style="text-align: left;"><code>SetResultsCurveXVar</code></td>
+<td style="text-align: left;">按标签设置曲线的 X
+变量。空字符串表示索引或结果顺序。</td>
 </tr>
 <tr>
-<td style="text-align: left;">GetResultsCurveXVar</td>
-<td style="text-align: left;">Label of a curve's X variable</td>
+<td style="text-align: left;"><code>GetResultsCurveXVar</code></td>
+<td style="text-align: left;">返回曲线的 X 变量标签。</td>
 </tr>
 <tr>
-<td style="text-align: left;">SetResultsCurveYVars</td>
-<td style="text-align: left;">Set a curve's Y variables by label</td>
+<td style="text-align: left;"><code>SetResultsCurveYVars</code></td>
+<td style="text-align: left;">按标签设置曲线的 Y 变量。</td>
 </tr>
 <tr>
-<td style="text-align: left;">GetResultsCurveYVars</td>
-<td style="text-align: left;">Labels of a curve's Y variables</td>
+<td style="text-align: left;"><code>GetResultsCurveYVars</code></td>
+<td style="text-align: left;">返回曲线的 Y 变量标签。</td>
 </tr>
 <tr>
-<td style="text-align: left;">GetResultsCurveResultIDs</td>
-<td style="text-align: left;">IDs of the Results a curve plots now,
-oldest first</td>
+<td style="text-align: left;"><code>GetResultsCurveResultIDs</code></td>
+<td style="text-align: left;">返回曲线当前绘制的结果
+ID，按从早到晚的顺序排列。</td>
 </tr>
 <tr>
-<td style="text-align: left;">SetResultsCurveChosenIDs</td>
-<td style="text-align: left;">Choose the Results a curve plots when its
-runs are Chosen</td>
+<td style="text-align: left;"><code>SetResultsCurveChosenIDs</code></td>
+<td style="text-align: left;">指定运行记录设为 Chosen
+时曲线要绘制的结果。</td>
 </tr>
 <tr>
-<td style="text-align: left;">GetResultsCurveChosenIDs</td>
-<td style="text-align: left;">IDs of the Results a curve plots when its
-runs are Chosen</td>
+<td style="text-align: left;"><code>GetResultsCurveChosenIDs</code></td>
+<td style="text-align: left;">返回运行记录设为 Chosen 时曲线要绘制的结果
+ID。</td>
 </tr>
 <tr>
-<td style="text-align: left;">GetResultsPlotVarLabels</td>
-<td style="text-align: left;">Labels of the variables in a Result that a
-curve can plot</td>
+<td style="text-align: left;"><code>GetResultsPlotVarLabels</code></td>
+<td
+style="text-align: left;">返回一条结果中可由曲线绘制的变量标签。</td>
 </tr>
 <tr>
-<td style="text-align: left;">GetResultsPlotVarData</td>
-<td style="text-align: left;">Values of one variable in a Result, as a
-curve plots them</td>
+<td style="text-align: left;"><code>GetResultsPlotVarData</code></td>
+<td
+style="text-align: left;">按曲线绘图时的取值方式返回一条结果中某个变量的值。</td>
 </tr>
 <tr>
-<td style="text-align: left;">SetResultsNickname</td>
-<td style="text-align: left;">Give a Result a nickname; an empty string
-removes it</td>
+<td style="text-align: left;"><code>SetResultsNickname</code></td>
+<td
+style="text-align: left;">为一条结果设置别名。传入空字符串可清除别名。</td>
 </tr>
 <tr>
-<td style="text-align: left;">GetResultsNickname</td>
-<td style="text-align: left;">A Result's nickname, empty when it has
-none</td>
+<td style="text-align: left;"><code>GetResultsNickname</code></td>
+<td
+style="text-align: left;">返回一条结果的别名，未设置时返回空字符串。</td>
 </tr>
 </tbody>
 </table>

@@ -6,6 +6,7 @@
 //////////////////////////////////////////////////////////////////////
 
 #include "GearScreen.h"
+#include "VSPChinese.h"
 #include "ScreenMgr.h"
 #include "GearGeom.h"
 #include "Vehicle.h"
@@ -53,10 +54,10 @@ GearScreen::GearScreen( ScreenMgr* mgr ) : GeomScreen( mgr, 450, 800, "Gear", "G
     m_DesignLayout.AddYGap();
     m_DesignLayout.AddDividerBox( "Gear Configuration" );
 
-    m_GearConfigurationChoice.AddItem( "Down", vsp::GEAR_CONFIGURATION_DOWN );
-    m_GearConfigurationChoice.AddItem( "Up", vsp::GEAR_CONFIGURATION_UP );
-    m_GearConfigurationChoice.AddItem( "Up and Down", vsp::GEAR_CONFIGURATION_UP_AND_DOWN );
-    m_GearConfigurationChoice.AddItem( "Intermediate", vsp::GEAR_CONFIGURATION_INTERMEDIATE );
+    m_GearConfigurationChoice.AddItem( "Gear Down", vsp::GEAR_CONFIGURATION_DOWN );
+    m_GearConfigurationChoice.AddItem( "Gear Up", vsp::GEAR_CONFIGURATION_UP );
+    m_GearConfigurationChoice.AddItem( "Gear Up and Down", vsp::GEAR_CONFIGURATION_UP_AND_DOWN );
+    m_GearConfigurationChoice.AddItem( "Intermediate Position", vsp::GEAR_CONFIGURATION_INTERMEDIATE );
     m_GearConfigurationChoice.AddItem( "All", vsp::GEAR_CONFIGURATION_ALL );
 
     m_DesignLayout.AddChoice( m_GearConfigurationChoice, "Draw Gear" );
@@ -170,7 +171,7 @@ GearScreen::GearScreen( ScreenMgr* mgr ) : GeomScreen( mgr, 450, 800, "Gear", "G
     m_PitchTypeChoice.AddItem( "Gap Fraction", vsp::BOGIE_GAP_FRAC );
     m_PitchTypeChoice.UpdateItems();
 
-    m_BogieLayout.AddSlider( m_PitchSlider, "Pitch", 10, "%6.5f" );
+    m_BogieLayout.AddSlider( m_PitchSlider, "Bogie longitudinal wheel spacing", 10, "%6.5f" );
     m_BogieLayout.AddSlider( m_PitchGapSlider, "Pitch Gap", 10, "%6.5f" );
 
     m_BogieLayout.AddYGap();
@@ -406,8 +407,8 @@ GearScreen::GearScreen( ScreenMgr* mgr ) : GeomScreen( mgr, 450, 800, "Gear", "G
 
 
 
-    Fl_Group* stow_grp = new Vsp_Group( rx, ry, rw, rh );
-    stow_grp->copy_label( "Stow" );
+    Vsp_Group* stow_grp = new Vsp_Group( rx, ry, rw, rh );
+    stow_grp->SetTabTitle( "Stow" );
     stow_grp->selection_color( FL_GRAY );
     stow_grp->labelfont( 1 );
     stow_grp->labelcolor( FL_BLACK );
@@ -419,8 +420,8 @@ GearScreen::GearScreen( ScreenMgr* mgr ) : GeomScreen( mgr, 450, 800, "Gear", "G
 
 
 
-    Fl_Group* mech_grp = new Vsp_Group( rx, ry, rw, rh );
-    mech_grp->copy_label( "Mechanism (1/2)" );
+    Vsp_Group* mech_grp = new Vsp_Group( rx, ry, rw, rh );
+    mech_grp->SetTabTitle( "Mechanism (1/2)" );
     mech_grp->selection_color( FL_GRAY );
     mech_grp->labelfont( 1 );
     mech_grp->labelcolor( FL_BLACK );
@@ -432,8 +433,8 @@ GearScreen::GearScreen( ScreenMgr* mgr ) : GeomScreen( mgr, 450, 800, "Gear", "G
 
 
 
-    Fl_Group* mech2_grp = new Vsp_Group( rx, ry, rw, rh );
-    mech2_grp->copy_label( "Mechanism (2/2)" );
+    Vsp_Group* mech2_grp = new Vsp_Group( rx, ry, rw, rh );
+    mech2_grp->SetTabTitle( "Mechanism (2/2)" );
     mech2_grp->selection_color( FL_GRAY );
     mech2_grp->labelfont( 1 );
     mech2_grp->labelcolor( FL_BLACK );
@@ -1852,8 +1853,6 @@ bool GearScreen::Update()
 
 void GearScreen::UpdateBogieBrowser()
 {
-    char str[255];
-
     Geom* geom_ptr = m_ScreenMgr->GetCurrGeom();
 
     GearGeom* gear_ptr = dynamic_cast< GearGeom* >( geom_ptr );
@@ -1871,8 +1870,7 @@ void GearScreen::UpdateBogieBrowser()
 
     m_BogieBrowser->column_char( ':' );
 
-    snprintf( str, sizeof( str ),  "@b@.NAME:@b@.CONFIGURATION:@b@.TIRE" );
-    m_BogieBrowser->add( str );
+    m_BogieBrowser->add( VSPTranslateBrowserHeader( "@b@.NAME:@b@.CONFIGURATION:@b@.TIRE" ).c_str() );
 
     m_TireBogieChoice.ClearItems();
     m_TireBogieChoice.AddItem( "None Selected", -1 );

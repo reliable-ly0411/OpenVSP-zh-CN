@@ -1,268 +1,303 @@
 ---
-title:  'Results Viewer'
+lang: zh-CN
+title: '结果查看器（Results Viewer）'
 ---
 
-Most analyses in OpenVSP store what they compute as a Result: Geometry Analysis cases, CompGeom, Planar Slice, Mass
-Properties, Projected Area, DegenGeom, VSPAERO, Wave Drag and Parasite Drag among them.  The Results viewer is where
-those Results can be inspected and compared.  The Data tab shows every value a Result holds; the Plot tab draws
-Results data against each other, across several runs at once.  The viewer is opened by *Results...* at the top of the
-Analysis menu, or by *Show Results* on the Geometry Analysis screen.
+OpenVSP 的大多数分析都会将计算所得的数据保存为一条结果（Result），例如几何分析（Geometry Analysis）的各个工况、
+CompGeom、平面切片、质量特性、投影面积、DegenGeom、VSPAERO、波阻和寄生阻力分析。
 
-| Topic                                                   | Tab        |
-|:--------------------------------------------------------|:-----------|
-| [Quick Start](#quick-start)                             | Plot       |
-| [Data Tab](#data-tab)                                   | Data       |
-| [Plots and Curves](#plots-and-curves)                   | Plot       |
-| [Results and Runs](#results-and-runs)                   | Plot       |
-| [X and Y Variables](#x-and-y-variables)                 | Plot       |
-| [Vectors or Across Results](#vectors-or-across-results) | Plot       |
-| [Axes](#axes)                                           | Plot       |
-| [Style and Legend](#style-and-legend)                   | Plot       |
-| [Mouse in the Plot](#mouse-in-the-plot)                 | Plot       |
-| [Export](#export)                                       | Data, Plot |
-| [Plots in the Model File](#plots-in-the-model-file)     |            |
-| [Plot Files](#plot-files)                               | Plot       |
-| [Scripting](#scripting)                                 |            |
+结果查看器用于查看和比较这些结果。“数据”（Data）选项卡列出一条结果中的全部数据。
+“绘图”（Plot）选项卡可将不同变量分别用作横、纵坐标，在同一张图中比较多次运行的数据。
+选择“分析”（Analysis）菜单顶部的“结果...”（Results...），或点击“几何分析”窗口的
+“显示结果”（Show Results），即可打开查看器。
 
-## Quick Start
+| 主题 | 选项卡 |
+|:---|:---|
+| [快速入门](#quick-start) | 绘图（Plot） |
+| [数据选项卡](#data-tab) | 数据（Data） |
+| [图与曲线](#plots-and-curves) | 绘图（Plot） |
+| [结果类型与运行记录](#results-and-runs) | 绘图（Plot） |
+| [X 和 Y 变量](#x-and-y-variables) | 绘图（Plot） |
+| [向量与跨结果绘图](#vectors-or-across-results) | 绘图（Plot） |
+| [坐标轴](#axes) | 绘图（Plot） |
+| [样式与图例](#style-and-legend) | 绘图（Plot） |
+| [绘图区的鼠标操作](#mouse-in-the-plot) | 绘图（Plot） |
+| [导出](#export) | 数据（Data）、绘图（Plot） |
+| [模型文件中的图](#plots-in-the-model-file) | |
+| [绘图文件](#plot-files) | 绘图（Plot） |
+| [脚本](#scripting) | |
 
-To plot one value against another from an analysis:
+<a id="quick-start"></a>
 
-1. Run the analysis at least once, so its Results exist.
-2. On the Plot tab, press *Add* beside the Plot choice.  The new plot starts with one empty curve.
-3. In the Results list, pick the kind of Result to plot.
-4. Pick the X variable, and one or more Y variables in the Y list.
-5. Set Runs to Newest to follow the latest run, or leave it at All to see every run together.
+## 快速入门
 
-To compare runs as a design changes, run the analysis again after each change; the plot draws each new run as it is
-made.
+要绘制一次分析中两个变量之间的关系，可按以下步骤操作。
 
-## Data Tab
+1. 至少运行一次分析，生成结果。
+2. 切换到“绘图”（Plot）选项卡，点击图上方“绘图”（Plot）下拉框旁的“添加”（Add）。新图初始包含一条空曲线。
+3. 在“结果”（Results）列表中选择要绘制的结果类型。
+4. 选择 X 变量，然后在 Y 列表中选择一个或多个 Y 变量。
+5. 将“运行记录”（Runs）设为“最新”（Newest），让图随最新一次运行更新。也可保留默认的“全部”（All），同时查看历次运行。
 
-The Result choice lists every Result in the order they were made, the newest last, and shows the newest when nothing
-else has been picked.  Each entry reads nickname, case name, Results name, time and description; the nickname and case
-name lead only when the Result has them.  A case name is the name of the Geometry Analysis case that made the Result,
-so two cases of the same analysis type can be told apart.
+要比较设计变更前后的结果，每次修改设计后重新运行分析即可。每次运行产生的新数据都会随即绘入图中。
 
-A Nickname is a note for telling Results apart, such as "Baseline" or "Long tail".  It leads the Result's entry here,
-in the Choose Results list, and in plot legends.  Results are not saved with the model, and neither are their
-nicknames.
+<a id="data-tab"></a>
 
-The Data list shows each value's name, type and description.  Picking one shows its contents below the list: a
-column for a vector of integers, doubles or strings, X, Y and Z columns for a vector of 3D points, and a table for a
-matrix of doubles.
+## 数据选项卡
 
-*Delete* removes the Result shown and *Delete All* removes every Result.  Plots that drew them draw what remains.
+“结果”（Result）下拉框按生成顺序列出所有结果，最新结果排在末尾。未另行选择时，默认显示最新结果。
+每项依次显示别名、工况名、结果名、时间和说明。只有设置了别名或具有工况名时，条目开头才会出现相应字段。
+工况名取自生成该结果的几何分析工况，可用来区分分析类型相同的不同工况。
 
-## Plots and Curves
+“别名”（Nickname）用于给结果添加便于识别的备注，例如“基准方案”（Baseline）或“加长尾部”（Long tail）。
+别名会出现在这里的结果条目、“选择结果”（Choose Results）列表条目和图例条目的开头。
+结果及其别名均不会随模型保存。
 
-A plot is a set of axes with one or more curves on it.  The Plot choice above the plot picks which plot is shown and
-edited, *Name* renames it, and *Add*, *Copy* and *Delete* make a new plot, copy the current one with all its curves,
-or remove it.  A model can hold as many plots as are useful, for example one for lift, one for drag and one for mass.
-*Save...* writes the current plot to a plot file of its own, and *Load...* adds the plot a plot file holds, so a plot
-set up in one model can be used in another (see [Plot Files](#plot-files)).
+“数据”（Data）列表显示每个数据项的名称、类型和说明。选中一项后，列表下方会显示其内容。
+整数、双精度浮点数或字符串向量显示为一列，三维点向量按 X、Y、Z 分为三列，双精度浮点数矩阵则显示为表格。
 
-A curve says what to plot: which kinds of Result, which of their runs, and which variables.  One curve can draw
-several series, one for each Y variable and, in Vectors mode, for each run.  Each line of the Curves list
-summarizes a curve as "Y vs X - kinds of Result (runs)".  Picking a line puts that curve in the controls below.
-*Add* adds a curve that starts as a copy of the curve being edited, so a variation, such as the same variables from
-another kind of Result, takes one or two changes.  *Delete* removes the curve being edited and *Delete All* removes
-every curve.
+“删除”（Delete）移除当前显示的结果，“全部删除”（Delete All）移除所有结果。引用这些结果的图会按剩余数据重新绘制。
 
-Use more than one curve when series need different settings, such as different runs or different X variables on the
-same axes; when they share them, one curve with several Y variables is simpler.
+<a id="plots-and-curves"></a>
 
-## Results and Runs
+## 图与曲线
 
-The Results list shows each kind of Result that exists, with the number of runs of it.  A kind is a Results name,
-such as Mass_Properties or VSPAERO_Polar, together with its Geometry Analysis case name when it has one.  Several
-kinds can be picked at once; their variables are then listed together.  A kind the curve plots stays listed, marked
-"(none)", while no Result of it exists, as after a model is opened.
+一张图由一组坐标轴和一条或多条曲线组成。在图上方的“绘图”（Plot）下拉框中选择要显示和编辑的图。
+用“名称”（Name）重命名当前图。“添加”（Add）新建一张图，“复制”（Copy）复制当前图及其所有曲线，
+“删除”（Delete）移除当前图。一个模型可按需保留多张图，例如分别绘制升力、阻力和质量。
 
-Runs picks which runs of each kind the curve plots:
+“保存...”（Save...）将当前图单独写入绘图文件。“加载...”（Load...）将文件中的图添加到当前模型，
+方便在不同模型间复用绘图设置，详见[绘图文件](#plot-files)。
 
-| Runs         | Plots                                                                            |
-|:-------------|:---------------------------------------------------------------------------------|
-| All          | Every run of each kind                                                           |
-| Chosen       | The runs checked on the Choose Results screen                                    |
-| Newest       | Only the latest run of each kind                                                 |
-| Newest - 1   | The run before the latest; Newest - 2 the one before that, and so on             |
+一条曲线定义了要绘制的结果类型、运行记录和变量。一条曲线可生成多个数据系列，每个 Y 变量对应一个系列。
+在“向量”（Vectors）模式下，每次运行的每个 Y 变量各自对应一个系列。
 
-The Newest - n entries go as far back as the curve's most-run kind allows.  A kind with fewer runs than that draws
-nothing for that setting.
+“曲线”（Curves）列表的每行按“Y vs X - 结果类型（运行记录）”概括一条曲线。选中一行后，
+下方控件会显示该曲线的设置。此处的“添加”（Add）以当前曲线的副本为起点，因此只需改动一两项即可得到新曲线，
+例如保留变量，改用另一种结果类型。“删除”（Delete）移除正在编辑的曲线，“全部删除”（Delete All）移除所有曲线。
 
-Newest is the setting to follow a design as it changes: each new run replaces the last on the plot.  All suits a
-short series of runs that belong together.  A pair of curves, one at Newest and one at Newest - 1, shows the latest
-change against the run before it.  Chosen picks out a few runs to compare from many.
+如果在同一组坐标轴上绘制的各系列需要不同设置，例如使用不同的运行记录或 X 变量，可添加多条曲线。
+如果设置相同，在一条曲线中选择多个 Y 变量更简便。
 
-### Choose Results
+<a id="results-and-runs"></a>
 
-Picking Chosen, or pressing *Choose...*, opens the Choose Results screen for the curve being edited.  It lists every
-Result of the curve's kinds, each by its nickname, case name, name, time and description, with a check box.  Every run
-starts checked; unchecking one leaves it out of the plot, and *Check All* and *Check None* act on the whole list.  Only
-the unchecked runs are remembered, so a Result made later is plotted until it is unchecked too.  Nicknames make the list
-easier to read when many runs look alike.
+## 结果类型与运行记录
 
-The choice is kept with the curve while OpenVSP runs, but it is not saved with the model, since the Results it names
-are not.
+“结果”（Results）列表显示现有的每种结果类型及其运行次数。结果类型由结果名（如 `Mass_Properties` 或
+`VSPAERO_Polar`）及其对应的几何分析工况名（如有）共同确定。可以同时选择多种类型，选中类型的变量会合并列出。
+即使当前没有某种结果，例如刚打开模型时，只要曲线引用了该类型，它就会保留在列表中并标为 `(none)`。
 
-## X and Y Variables
+“运行记录”（Runs）决定曲线要绘制每种结果类型中的哪些记录。
 
-The X choice and the Y list offer every numeric variable in the curve's runs, in the order first met.  The number
-after each is its length, or "(none)" for a variable the curve plots that no current Result has.  Variables take
-their labels from the Result's data names:
+| 运行记录（Runs） | 绘制内容 |
+|:---|:---|
+| 全部（All） | 每种类型的全部运行记录 |
+| 已选（Chosen） | 在“选择结果”（Choose Results）窗口中勾选的记录 |
+| 最新（Newest） | 每种类型最近一次运行的记录 |
+| 最新 - 1 | 最近一次运行的前一次记录。最新 - 2 再往前一次，依此类推 |
 
-| Data                                     | Labels                                             |
-|:-----------------------------------------|:---------------------------------------------------|
-| Vector of doubles, integers or booleans  | name                                               |
-| Second or later entry with the same name | name#1, name#2, ...                                |
-| Vector of 3D points                      | name.x, name.y, name.z, and its magnitude \|name\| |
-| Matrix                                   | each column, name[:,j], or each row, name[i,:]     |
+*最新 - n* 能回溯的最大次数由这条曲线所选类型中运行次数最多的一种决定。某种类型的记录不足时，
+该设置下不会绘制这种类型的数据。
 
-Strings cannot be plotted.  The Matrix choice decides whether a matrix offers its columns or its rows.
+要跟踪设计变化，可选 *Newest*，每次运行后图中的旧数据都会被最新数据替换。
+*All* 适合同时查看一组次数不多的相关运行。将两条曲线分别设为 *Newest* 和 *最新 - 1*，
+即可比较最近两次运行的变化。要从大量记录中挑出几次进行比较，可选 *Chosen*。
 
-Each Y variable picked makes its own series.  X is shared by the curve's series.  The first X entry, Index, plots
-each value against its place in the vector, counted from 0.  When X and Y have different lengths, the shorter sets
-how many points are drawn and a note under the plot says so.
+<a id="choose-results"></a>
 
-## Vectors or Across Results
+### 选择结果
 
-The Plot choice sets how a curve turns Results into series.
+选择“已选”（Chosen）或点击“选择...”（Choose...），即可打开当前曲线的“选择结果”（Choose Results）窗口。
+窗口列出该曲线所选各类型的全部结果，每条结果都有一个复选框，并列出别名、工况名、结果名、时间和说明。
 
-Vectors plots each run's vectors: one series for each run and each Y variable, with X and Y taken from the same run.
-It is the mode for data that is already a curve in each Result, such as a planar slice's area distribution.  A run
-that lacks the Y variable makes no series.
+起初所有记录都已勾选。取消勾选某条记录即可将其从图中排除。“全部勾选”（Check All）和“取消全部勾选”（Check None）
+作用于整个列表。程序只记住未勾选的记录，因此以后生成的新结果也会绘入图中，除非再取消勾选。
+许多记录看起来相似时，给它们设置别名会更容易辨认。
 
-Across Results plots one point per run: one series for each Y variable, through all the curve's runs in the order
-they were made.  Each point takes one element of each run's vector, the first or the last as Element chooses.  With
-the first X entry, Result Order, the points are numbered 0, 1, 2, ... by run; with an X variable, X takes the same
-element of that variable.  This is the mode for a value against a design change, such as total mass across a series
-of Mass Properties runs, or a quantity against a value that was varied between runs.  Last suits Results whose
-vectors build toward a final value, such as a VSPAERO convergence history, whose last entry is the converged
-coefficient.  Runs that lack the data are skipped, and a note under the plot counts them.
+在本次 OpenVSP 运行期间，每条曲线都会保留自己的选择。由于模型文件不保存具体结果，这些勾选状态也不会随模型保存。
 
-## Axes
+<a id="x-and-y-variables"></a>
 
-Each axis limit has a check box and a value.  Unchecked, the limit is automatic: it holds all the data, rounded to a
-tidy value, and the box shows that value.  Checked, the value typed is used.  Zooming or panning with the mouse
-checks all four and sets them to the new view.  *Auto*, or a double click in the plot, makes all four automatic
-again.  Limits that cannot be drawn, such as a minimum above the maximum, fall back to the automatic ones.
+## X 和 Y 变量
 
-*Log X* and *Log Y* make an axis logarithmic.  Automatic limits on a log axis are whole decades.  Points at zero or
-below cannot be drawn on a log axis and are left out, as are points that are not finite on any axis; a note under the
-plot counts them, and lines break where they were.
+X 下拉框和 Y 列表按首次出现的顺序列出曲线所选运行记录中的全部数值变量。每个变量后面的数字表示其长度。
+如果曲线引用的变量在当前所有结果中都不存在，变量后面会显示 `(none)`。变量标签由结果中的数据名称生成。
 
-## Style and Legend
+| 数据 | 变量标签 |
+|:---|:---|
+| 双精度浮点数、整数或布尔值向量 | name |
+| 第二个及后续同名数据项 | name#1、name#2、… |
+| 三维点向量 | name.x、name.y、name.z 和模长 \|name\| |
+| 矩阵 | 按列为 name[:,j]，按行为 name[i,:] |
 
-*Lines* draws lines through each series' points and *Points* draws a marker at each point.  A series with only one
-point that can be drawn always shows its marker.
+字符串不能绘图。“矩阵”（Matrix）下拉框决定按“列”（Columns）还是按“行”（Rows）提供矩阵中的变量。
 
-Series are styled so that what changes between them is visible.  When only one thing varies, either the runs or the Y
-variables, each series takes the next color in turn, and past the tenth color the colors repeat with a new dash; the
-markers cycle through five shapes.  When both vary, the color shows the Y variable and the dash and marker show the
-run, so every series of one run shares a dash and marker, and every series of one variable shares a color.
+每个选中的 Y 变量都生成独立的数据系列。同一条曲线的各系列共用 X 变量。
+X 下拉框的第一项“索引”（Index）用各值在向量中的位置作横坐标，从 0 开始计数。
+当 X 和 Y 的长度不同时，绘制点数取两者中的较小值，图下方会显示相应提示。
 
-The legend names only what tells the series apart: the run when the runs differ, the Y variable when the variables
-differ, and the X variable when the curves use different ones; a lone series is named by both its run and its
-variable.  A run is named by its nickname and its case name, or its Results name when it has no case name.  Runs
-whose names repeat add the time they were made, and runs made in the same second are numbered.  Across Results, a
-series is named by its runs' names and the number of runs.  Giving runs nicknames is the simplest way to a legend
-that reads well.
+<a id="vectors-or-across-results"></a>
 
-Legend places the legend in a corner of the plot or turns it off.  Best puts it in the corner that covers the fewest
-points and lines, and moves it as the view changes.
+## 向量与跨结果绘图
 
-## Mouse in the Plot
+曲线设置中的“绘图”（Plot）下拉框决定如何从结果生成数据系列。
 
-| Press, in OpenVSP's own scheme                          | In a plot                                                  |
-|:--------------------------------------------------------|:-----------------------------------------------------------|
-| Left drag, or Shift + left drag                         | Zoom to the box drawn                                      |
-| Wheel                                                   | Zoom about the pointer; scrolling up zooms in              |
-| Middle drag, or Ctrl or Cmd + left drag                 | Zoom about the middle of the plot; dragging down zooms in  |
-| Right drag, or Alt + left drag                          | Pan                                                        |
-| Double click                                            | Return to the whole plot                                   |
-| Hover                                                   | Read out the nearest point                                 |
+“向量”（Vectors）按每次运行各自的向量绘图。每次运行的每个 Y 变量生成一个系列，X 和 Y 取自同一次运行。
+当每条结果本身就包含一条曲线时，例如平面切片的面积分布，适合使用此模式。
+某次运行缺少所选 Y 变量时，该次运行不会为这个变量生成系列。
 
-These are the presses of OpenVSP's own scheme; the plot follows the scheme and 3D View settings chosen in the
-preferences, as [Mouse and Keyboard](MouseKeyboard.md#plots) describes.  The keys give a mouse of one or two buttons
-every action, on Windows, Linux and macOS alike.  Hovering within a few pixels of a drawn point circles it and reads
-out, under the plot, its series, its index in the data, and its x and y; a series hidden by turning both Lines and
-Points off is not read out.  Away from any point, the readout gives the x and y under the cursor.  A larger window gives
-the plot the extra room, and a taller one lengthens the Results list too.
+“跨结果”（Across Results）为每次运行绘制一个点。每个 Y 变量形成一个系列，按生成顺序串起这条曲线选中的历次运行。
+每个点从对应运行的向量中取一个元素，由“单元”（Element）选择“首个”（First）或“末个”（Last）。
+将 X 设为第一项“结果顺序”（Result Order）时，各点按运行顺序编号为 0、1、2、…。
+如果指定 X 变量，则从该变量的向量中取相同位置的元素。
 
-## Export
+这种模式适合观察某个量随设计变化的趋势，例如比较多次质量特性分析得到的总质量，
+或以每次运行时改变的参数值为横坐标，绘制另一个量的变化。
+当向量逐步趋向最终值时，适合选择 *Last*。例如在 VSPAERO 收敛历程中，最后一项是收敛后的系数。
+程序会跳过缺少数据的运行记录，并在图下方提示跳过的次数。
 
-On the Data tab, *Export CSV* writes the Result shown to a CSV file.
+<a id="axes"></a>
 
-On the Plot tab, *Export CSV* writes the data as plotted: two columns, X and Y, for each series, headed with the
-series' legend name and the variable, with values written in full precision.  *Save Image* writes the plot as it is
-shown, as a PNG file, or as an SVG file when the file name ends in .svg.
+## 坐标轴
 
-## Plots in the Model File
+每个坐标轴的上下限各有一个复选框和一个数值框。未勾选时，程序会自动选择覆盖全部数据且便于读数的界限值，
+并在数值框中显示。勾选后使用手动输入的值。用鼠标缩放或平移时，四个复选框都会自动勾选，界限值随新视图更新。
+点击“自动”（Auto）或双击绘图区，四个界限值都会恢复为自动设置。
+若指定的界限无法用于绘图，例如最小值大于最大值，则改用自动界限。
 
-Plots and their curves are saved with the model; Results are not.  A curve names kinds of Result and variables, not
-particular Results, so after a model is opened its plots stay empty, with a note that there are no Results for each
-curve, until the analyses are run again.  Then they fill from the new runs.  A plot set up once can be used for every
-later study of the same model.
+“X 轴对数”（Log X）和“Y 轴对数”（Log Y）分别将对应的坐标轴切换为对数刻度。
+对数轴的自动上下限取 10 的整数次幂。对数轴上取值为零或负数的点无法绘制。
+无论坐标轴采用何种刻度，只要任一坐标为非有限值，该点也会被略去。
+图下方会提示略去的点数，连线在这些位置断开。
 
-Inserting a file brings its plots too, after the plots already in the model; a plot whose name is taken gets a number
-added.  A new model starts with no plots.
+<a id="style-and-legend"></a>
 
-## Plot Files
+## 样式与图例
 
-A plot that took a while to set up can be kept in a file of its own and loaded into any model.  *Save...* beside the
-Plot choice writes the current plot to a plot file (\*.vspplot): its name, axes, style and every curve, with each
-curve's kinds of Result, runs and variables.  No Results are written.  *Load...* reads a plot file and adds its plot
-after the plots already in the model, as the current plot; a plot whose name is taken gets a number added.  A file
-can be loaded more than once, and each load adds another plot.
+“线条”（Lines）连接每个系列中的各点，“点”（Points）在每个点上绘制标记。
+若某个系列只有一个可绘制的点，该点始终显示标记。
 
-A plot file names its data the same way the model file does: each kind of Result by its Results name and case name,
-and each variable by its label.  It holds no Result IDs, so it does not depend on the model it was saved from.
-Loaded into a model whose Results match, the plot draws them at once.  Loaded into a model without them, it behaves as
-a plot does after a model is opened: the Results list keeps each kind the curve names, marked (none), the X and Y
-lists keep its variables, the plot is empty with a note that there are no Results for the curve, and it fills when
-the analyses are run.  A case name is the name of a Geometry Analysis case, so in another model the case must have the
-same name for its Results to match.  Manual axis limits are kept as they were saved.  A curve that plots chosen runs
-(Choose...) plots every run after a load, since which runs were left out names particular Results.
+各系列通过样式区分变化的因素。
 
-## Scripting
+- 只有运行记录或 Y 变量其中一项不同时，各系列依次使用不同颜色。用完十种颜色后，从第一种颜色重新开始，同时更换线型。点标记在五种形状之间循环。
+- 运行记录和 Y 变量都不同时，颜色表示 Y 变量，线型和点标记表示运行记录。同一次运行的所有系列共用线型和点标记，同一个 Y 变量的所有系列共用颜色。
 
-The API can build the same plots a user builds on the Plot tab, so a script that runs a study can leave its plots
-ready to look at in the GUI, or saved in the model for later.  Plots and curves are identified by ID.  A plot's
-axes and style, and a curve's mode, element, matrix choice and runs, are Parms: group "ResultsPlot" for a plot (XMin,
-XMax, YMin, YMax, XMinManual, XMaxManual, YMinManual, YMaxManual, XLog, YLog, ShowLines, ShowPoints, Legend) and
-group "ResultsCurve" for a curve (Mode, Element, MatrixRows, Run).  They are set with SetParmVal, and a plot is renamed
-with SetContainerName.  The enums RESULTS_PLOT_MODE, RESULTS_PLOT_ELEMENT, RESULTS_PLOT_LEGEND and RESULTS_PLOT_RUN
-give their values; Run is RESULTS_RUN_CHOSEN (-1), RESULTS_RUN_ALL (0), RESULTS_RUN_NEWEST (1), or n for the nth
-newest.
+图例只列出区分各系列所需的信息。运行记录不同时显示运行记录，Y 变量不同时显示 Y 变量，各曲线使用不同 X 变量时还会显示 X 变量。
+只有一个系列时，同时显示其运行记录和变量。
 
-Unlike *Add* on the Plot tab, AddResultsCurve adds an empty curve.
+运行记录以别名和工况名标识。没有工况名时，改用结果名代替工况名。重名的记录会附上生成时间，
+同一秒内生成的记录还会加上编号。在“跨结果”（Across Results）模式下，系列名称由所含运行记录的名称及运行次数组成。
+为各次运行设置别名，是让图例清晰易读的简便方法。
 
-| Function                       | Purpose                                                                         |
-|:-------------------------------|:--------------------------------------------------------------------------------|
-| AddResultsPlot                 | Add a plot, with one empty curve, and make it active                            |
-| CopyResultsPlot                | Copy a plot and its curves, and make the copy active                            |
-| DeleteResultsPlot              | Delete a plot and its curves                                                    |
-| DeleteAllResultsPlots          | Delete every plot                                                               |
-| WriteResultsPlotFile           | Write a plot to a plot file, without Results                                    |
-| ReadResultsPlotFile            | Add the plot a plot file holds, and make it active                              |
-| GetAllResultsPlotIDs           | IDs of every plot, in the order the viewer lists them                           |
-| SetActiveResultsPlot           | Make a plot the one the viewer shows                                            |
-| GetActiveResultsPlot           | ID of the plot the viewer shows                                                 |
-| AddResultsCurve                | Add an empty curve to a plot                                                    |
-| DeleteResultsCurve             | Delete a curve                                                                  |
-| GetResultsCurveIDs             | IDs of a plot's curves, in order                                                |
-| SetResultsCurveSources         | Set a curve's kinds of Result, as Results names and case names                  |
-| GetResultsCurveSourceNames     | Results names of a curve's kinds of Result                                      |
-| GetResultsCurveSourceCaseNames | Case names of a curve's kinds of Result, empty where there is none              |
-| SetResultsCurveXVar            | Set a curve's X variable by label; empty for the index or Result order          |
-| GetResultsCurveXVar            | Label of a curve's X variable                                                   |
-| SetResultsCurveYVars           | Set a curve's Y variables by label                                              |
-| GetResultsCurveYVars           | Labels of a curve's Y variables                                                 |
-| GetResultsCurveResultIDs       | IDs of the Results a curve plots now, oldest first                              |
-| SetResultsCurveChosenIDs       | Choose the Results a curve plots when its runs are Chosen                       |
-| GetResultsCurveChosenIDs       | IDs of the Results a curve plots when its runs are Chosen                       |
-| GetResultsPlotVarLabels        | Labels of the variables in a Result that a curve can plot                       |
-| GetResultsPlotVarData          | Values of one variable in a Result, as a curve plots them                       |
-| SetResultsNickname             | Give a Result a nickname; an empty string removes it                            |
-| GetResultsNickname             | A Result's nickname, empty when it has none                                     |
+“图例”（Legend）可以把图例放在图的某个角落，也可以关闭图例。
+“自动选择”（Best）会选取遮挡数据点和线条最少的角落，并在视图改变时调整位置。
+
+<a id="mouse-in-the-plot"></a>
+
+## 绘图区的鼠标操作
+
+| OpenVSP 自带方案中的操作 | 绘图区内的效果 |
+|:---|:---|
+| 左键拖动，或 Shift + 左键拖动 | 缩放到框选区域 |
+| 滚动滚轮 | 以指针位置为中心缩放，向上滚动放大 |
+| 中键拖动，或按住 Ctrl 或 Cmd 并用左键拖动 | 以绘图区中心缩放，向下拖动放大 |
+| 右键拖动，或 Alt + 左键拖动 | 平移 |
+| 双击 | 恢复显示整张图 |
+| 悬停 | 读取最近的数据点 |
+
+上表采用 OpenVSP 自带的操作方案。实际操作取决于首选项中选择的方案和“三维视图”（3D View）设置，
+详见[鼠标与键盘](MouseKeyboard.md#plots)。在 Windows、Linux 和 macOS 上，配合键盘使用单键或双键鼠标也能完成全部操作。
+
+指针悬停在已绘制的数据点附近几像素以内时，程序会圈出该点，并在图下方显示所属系列、在数据中的索引以及 x、y 坐标。
+若同时关闭 Lines 和 Points 使系列隐藏，则不会显示该系列的读数。指针远离所有数据点时，读数显示指针所在处的 x、y 坐标。
+放大窗口会给绘图区留出更多空间。增加窗口高度还会加长“结果”（Results）列表。
+
+<a id="export"></a>
+
+## 导出
+
+在“数据”（Data）选项卡中，“导出 CSV”（Export CSV）将当前显示的结果写入 CSV 文件。
+
+在“绘图”（Plot）选项卡中，“导出 CSV”（Export CSV）按图中实际绘制的数据导出。
+每个系列对应 X、Y 两列，列标题包含该系列的图例名称和变量名，数值以完整精度写入。
+“保存图像”（Save Image）会按当前显示效果将图保存为 PNG 文件。若文件名以 `.svg` 结尾，则保存为 SVG 文件。
+
+<a id="plots-in-the-model-file"></a>
+
+## 模型文件中的图
+
+图及其曲线随模型一起保存，计算结果不随模型保存。曲线记录的是结果类型和变量名，不绑定某次运行的具体结果。
+因此重新打开模型后，图会暂时留空，每条曲线都会提示没有可用结果。
+重新运行分析后，新生成的数据就会填入图中。只需设置一次，即可在以后对同一模型的各次研究中复用这些图。
+
+插入其他模型文件时，其中的图会追加到当前模型已有的图之后。遇到重名时，程序会在图名后添加编号。新建模型初始没有图。
+
+<a id="plot-files"></a>
+
+## 绘图文件
+
+配置好的图可单独保存为文件，供任意模型加载。点击图上方“绘图”（Plot）下拉框旁的“保存...”（Save...），
+将当前图写入绘图文件（\*.vspplot）。文件包含图名、坐标轴、样式和所有曲线，以及每条曲线的结果类型、
+运行记录设置和变量。文件不包含计算结果。
+
+“加载...”（Load...）读取绘图文件，将其中的图追加到当前模型已有的图之后，并切换到新加载的图。
+若名称已被占用，程序会在图名后添加编号。同一个文件可以多次加载，每次都会添加一张图。
+
+绘图文件与模型文件采用相同的数据标识方式，用结果名和工况名标识每种结果类型，用标签标识每个变量。
+绘图文件不包含结果 ID，因此不依赖保存它的原模型。
+
+- 若当前模型已有匹配的结果，加载后立即绘图。
+- 若当前模型没有匹配的结果，加载后的状态与刚打开模型时相同。“结果”列表保留曲线引用的各个类型并标为 `(none)`，
+  X 和 Y 列表保留已选变量。图暂时为空，并提示曲线没有可用结果。运行分析后，图中就会显示相应数据。
+
+工况名取自几何分析工况，因此另一个模型中的工况必须同名，其结果才能匹配。
+手动设置的坐标轴上下限按保存时的数值恢复。
+使用“选择...”（Choose...）指定运行记录的曲线在加载后会绘制所有记录，因为先前排除的记录对应原模型中特定的结果。
+
+<a id="scripting"></a>
+
+## 脚本
+
+通过 API 可以创建与“绘图”（Plot）选项卡相同的图。运行一项研究的脚本可同时准备好相应的图，
+供用户在图形界面查看，或随模型保存以备后用。图和曲线均通过 ID 标识。
+
+图的坐标轴和样式，以及曲线的绘图模式、元素选择、矩阵方向和运行记录设置，都由参数（Parm）控制。
+
+- 图的 `ResultsPlot` 组包含 `XMin`、`XMax`、`YMin`、`YMax`、`XMinManual`、`XMaxManual`、`YMinManual`、`YMaxManual`、`XLog`、`YLog`、`ShowLines`、`ShowPoints`、`Legend`。
+- 曲线的 `ResultsCurve` 组包含 `Mode`、`Element`、`MatrixRows`、`Run`。
+
+使用 `SetParmVal` 设置这些参数，使用 `SetContainerName` 重命名图。相应的枚举为
+`RESULTS_PLOT_MODE`、`RESULTS_PLOT_ELEMENT`、`RESULTS_PLOT_LEGEND` 和 `RESULTS_PLOT_RUN`。
+`Run` 可取 `RESULTS_RUN_CHOSEN`（-1，已选）、`RESULTS_RUN_ALL`（0，全部）、`RESULTS_RUN_NEWEST`（1，最新）。
+正整数 n 表示从最新一次开始倒数第 n 次运行。
+
+`AddResultsCurve` 会添加一条空曲线。界面上“曲线”（Curves）区域的“添加”（Add）则复制当前曲线的设置。
+
+| 函数 | 用途 |
+|:---|:---|
+| `AddResultsPlot` | 新建一张含一条空曲线的图，并将其设为当前图。 |
+| `CopyResultsPlot` | 复制图及其所有曲线，并将副本设为当前图。 |
+| `DeleteResultsPlot` | 删除指定图及其曲线。 |
+| `DeleteAllResultsPlots` | 删除所有图。 |
+| `WriteResultsPlotFile` | 将图写入绘图文件，不写入计算结果。 |
+| `ReadResultsPlotFile` | 从绘图文件添加图，并将其设为当前图。 |
+| `GetAllResultsPlotIDs` | 按查看器中的排列顺序返回所有图的 ID。 |
+| `SetActiveResultsPlot` | 指定查看器显示哪一张图。 |
+| `GetActiveResultsPlot` | 返回查看器当前显示的图的 ID。 |
+| `AddResultsCurve` | 为图添加一条空曲线。 |
+| `DeleteResultsCurve` | 删除一条曲线。 |
+| `GetResultsCurveIDs` | 按顺序返回指定图中各条曲线的 ID。 |
+| `SetResultsCurveSources` | 用结果名和工况名设置曲线的结果类型。 |
+| `GetResultsCurveSourceNames` | 返回曲线所用各结果类型的结果名。 |
+| `GetResultsCurveSourceCaseNames` | 返回曲线所用各结果类型的工况名，没有工况名时相应项为空。 |
+| `SetResultsCurveXVar` | 按标签设置曲线的 X 变量。空字符串表示索引或结果顺序。 |
+| `GetResultsCurveXVar` | 返回曲线的 X 变量标签。 |
+| `SetResultsCurveYVars` | 按标签设置曲线的 Y 变量。 |
+| `GetResultsCurveYVars` | 返回曲线的 Y 变量标签。 |
+| `GetResultsCurveResultIDs` | 返回曲线当前绘制的结果 ID，按从早到晚的顺序排列。 |
+| `SetResultsCurveChosenIDs` | 指定运行记录设为 Chosen 时曲线要绘制的结果。 |
+| `GetResultsCurveChosenIDs` | 返回运行记录设为 Chosen 时曲线要绘制的结果 ID。 |
+| `GetResultsPlotVarLabels` | 返回一条结果中可由曲线绘制的变量标签。 |
+| `GetResultsPlotVarData` | 按曲线绘图时的取值方式返回一条结果中某个变量的值。 |
+| `SetResultsNickname` | 为一条结果设置别名。传入空字符串可清除别名。 |
+| `GetResultsNickname` | 返回一条结果的别名，未设置时返回空字符串。 |

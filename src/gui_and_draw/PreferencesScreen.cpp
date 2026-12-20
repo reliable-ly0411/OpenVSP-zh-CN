@@ -17,6 +17,7 @@
 #include <FL/filename.H>
 
 #include "PreferencesScreen.h"
+#include "VSPChinese.h"
 #include "MainVSPScreen.h"
 #include "ScreenMgr.h"
 #include "NavController.h"
@@ -32,7 +33,7 @@ static const int CLICK_DISTANCES[] = { 0, 2, 4, 8 };
 
 // The buttons a binding can need: one, and another held with it.
 static const int BUTTONS[] = { FL_BUTTON1, FL_BUTTON2, FL_BUTTON3, FL_BUTTON4, FL_BUTTON5 };
-static const char * const BUTTON_NAMES[] = { "Left", "Middle", "Right", "Back", "Forward" };
+static const char * const BUTTON_NAMES[] = { "Mouse left", "Mouse middle", "Mouse right", "Mouse back", "Mouse forward" };
 static const int NUM_BUTTONS = 5;
 
 static const int MODIFIER_BITS[] = { FL_SHIFT, FL_CTRL, FL_ALT, FL_META };
@@ -48,30 +49,30 @@ enum
 static const int ALL_BUTTONS = FL_BUTTON1 | FL_BUTTON2 | FL_BUTTON3 | FL_BUTTON4 | FL_BUTTON5;
 static const int ALL_MODIFIERS = FL_SHIFT | FL_CTRL | FL_ALT | FL_META;
 
-static const char * ActionName( int action )
+static std::string ActionName( int action )
 {
     switch ( action )
     {
     case VSPGUI::NAV_ROTATE:
-        return "Rotate";
+        return VSPTranslate( "Rotate" );
     case VSPGUI::NAV_ROLL:
-        return "Roll";
+        return VSPTranslate( "Roll" );
     case VSPGUI::NAV_PAN:
-        return "Pan";
+        return VSPTranslate( "Pan" );
     case VSPGUI::NAV_ZOOM:
-        return "Zoom";
+        return VSPTranslate( "Zoom" );
     case VSPGUI::NAV_ZOOM_BOX:
-        return "Zoom box";
+        return VSPTranslate( "Zoom box" );
     case VSPGUI::NAV_SET_PIVOT:
-        return "Rotation center";
+        return VSPTranslate( "Rotation center" );
     case VSPGUI::NAV_SELECT:
-        return "Select Geom";
+        return VSPTranslate( "Select Geom" );
     case VSPGUI::NAV_ZOOM_IN:
-        return "Zoom in";
+        return VSPTranslate( "Zoom in" );
     case VSPGUI::NAV_ZOOM_OUT:
-        return "Zoom out";
+        return VSPTranslate( "Zoom out" );
     default:
-        return "Tool picks only";
+        return VSPTranslate( "Tool picks only" );
     }
 }
 
@@ -203,7 +204,7 @@ static string LoadPrefsFile( const string & fname )
     string line;
     if ( !in || !std::getline( in, line ) )
     {
-        return "could not be read";
+        return "无法读取";
     }
     in.close();
 
@@ -213,7 +214,7 @@ static string LoadPrefsFile( const string & fname )
     }
     if ( line != PREFS_HEADER )
     {
-        return "is not a preferences file";
+        return "不是首选项文件";
     }
 
     std::filesystem::path dest = PrefsFileName();
@@ -222,7 +223,7 @@ static string LoadPrefsFile( const string & fname )
     std::filesystem::copy_file( fname, dest, std::filesystem::copy_options::overwrite_existing, ec );
     if ( ec )
     {
-        return "could not be copied to the preferences";
+        return "无法复制到首选项中";
     }
     return string();
 }
@@ -257,13 +258,13 @@ PreferencesScreen::PreferencesScreen( ScreenMgr* mgr ) : TabScreen( mgr, 460, 80
     m_GenLayout.AddYGap();
     m_GenLayout.AddDividerBox( "Main Window" );
 
-    m_ToolbarChoice.AddItem( "Hidden", TOOLBAR_HIDDEN );
+    m_ToolbarChoice.AddItem( "Toolbar hidden", TOOLBAR_HIDDEN );
     m_ToolbarChoice.AddItem( "Small", TOOLBAR_SMALL );
     m_ToolbarChoice.AddItem( "Medium", TOOLBAR_MEDIUM );
     m_ToolbarChoice.AddItem( "Large", TOOLBAR_LARGE );
     m_ToolbarChoice.UpdateItems();
     m_GenLayout.AddChoice( m_ToolbarChoice, "Toolbar" );
-    m_ToolbarChoice.GetFlChoice()->tooltip( "The row of buttons under the menu bar.  Window > Toolbar also shows or hides it." );
+    m_ToolbarChoice.GetFlChoice()->tooltip( "菜单栏下方的按钮。也可以在“窗口”菜单中切换工具栏的显示状态。" );
 
     m_GenLayout.AddYGap();
     m_GenLayout.AddDividerBox( "Windows" );
@@ -272,13 +273,13 @@ PreferencesScreen::PreferencesScreen( ScreenMgr* mgr ) : TabScreen( mgr, 460, 80
     m_WindowModeChoice.AddItem( "Captive Windows", vsp::WINDOW_MODE_CAPTIVE );
     m_WindowModeChoice.UpdateItems();
     m_GenLayout.AddChoice( m_WindowModeChoice, "Screens" );
-    m_WindowModeChoice.GetFlChoice()->tooltip( "Each screen a window of its own, or inside the main window over the 3D view." );
+    m_WindowModeChoice.GetFlChoice()->tooltip( "各页面可作为独立窗口，也可嵌入主窗口并叠放在三维视图上。" );
 
     m_BrowserPlaceChoice.AddItem( "Floating", BROWSER_FLOATING );
     m_BrowserPlaceChoice.AddItem( "Docked", BROWSER_DOCKED );
     m_BrowserPlaceChoice.UpdateItems();
     m_GenLayout.AddChoice( m_BrowserPlaceChoice, "Geom Browser" );
-    m_BrowserPlaceChoice.GetFlChoice()->tooltip( "The Geom Browser over the right of the 3D view, or beside it, the view narrower while the browser is shown." );
+    m_BrowserPlaceChoice.GetFlChoice()->tooltip( "几何体浏览器可浮在三维视图右侧或停靠在旁边。停靠时三维视图会变窄。" );
 
     //==== 3D View ====//
     Fl_Group * view_tab = AddTab( "3D View" );
@@ -308,7 +309,7 @@ PreferencesScreen::PreferencesScreen( ScreenMgr* mgr ) : TabScreen( mgr, 460, 80
     m_PivotChoice.AddItem( "Point under cursor", VSPGUI::NAV_PIVOT_UNDER_CURSOR );
     m_PivotChoice.UpdateItems();
     m_ViewLayout.AddChoice( m_PivotChoice, "Rotate About" );
-    m_PivotChoice.GetFlChoice()->tooltip( "Point under cursor: each drag turns about the surface under the press, or the rotation center if there is none.  The rotation center is kept." );
+    m_PivotChoice.GetFlChoice()->tooltip( "选择光标下的点后，每次拖动时以按下位置的曲面点为中心旋转。没有曲面点时使用已有旋转中心。原旋转中心保持不变。" );
     m_ViewLayout.AddYGap();
 
     m_ViewLayout.AddDividerBox( "Ball" );
@@ -329,8 +330,8 @@ PreferencesScreen::PreferencesScreen( ScreenMgr* mgr ) : TabScreen( mgr, 460, 80
     m_BallSpeedSlider->bounds( BALL_SPEED_MIN, BALL_SPEED_MAX );
     m_BallSpeedSlider->callback( staticScreenCB, this );
     m_BallSpeedInput->callback( staticScreenCB, this );
-    m_BallSpeedSlider->tooltip( "How fast the ball turns, as a multiple.  Not the Tumbler, which has its own speed." );
-    m_BallSpeedInput->tooltip( "How fast the ball turns, as a multiple.  Not the Tumbler, which has its own speed." );
+    m_BallSpeedSlider->tooltip( "旋转球的速度倍率。翻转式旋转的速度单独设置。" );
+    m_BallSpeedInput->tooltip( "旋转球的速度倍率。翻转式旋转的速度单独设置。" );
 
     m_BallSizeChoice.AddItem( "60% of view", 0 );
     m_BallSizeChoice.AddItem( "75% of view", 1 );
@@ -338,13 +339,13 @@ PreferencesScreen::PreferencesScreen( ScreenMgr* mgr ) : TabScreen( mgr, 460, 80
     m_BallSizeChoice.AddItem( "100% of view", 3 );
     m_BallSizeChoice.UpdateItems();
     m_ViewLayout.AddChoice( m_BallSizeChoice, "Size" );
-    m_BallSizeChoice.GetFlChoice()->tooltip( "Rounded Arcball only" );
+    m_BallSizeChoice.GetFlChoice()->tooltip( "仅适用于圆滑弧球" );
 
     m_BallOutlineChoice.AddItem( "Show while rotating", 1 );
     m_BallOutlineChoice.AddItem( "Hide", 0 );
     m_BallOutlineChoice.UpdateItems();
     m_ViewLayout.AddChoice( m_BallOutlineChoice, "Outline" );
-    m_BallOutlineChoice.GetFlChoice()->tooltip( "Rounded Arcball only" );
+    m_BallOutlineChoice.GetFlChoice()->tooltip( "仅适用于圆滑弧球" );
     m_ViewLayout.AddYGap();
 
     m_ViewLayout.AddDividerBox( "Turntable and Tumbler" );
@@ -355,7 +356,7 @@ PreferencesScreen::PreferencesScreen( ScreenMgr* mgr ) : TabScreen( mgr, 460, 80
     m_TurntableSpeedChoice.AddItem( "0.6 deg/point", 3 );
     m_TurntableSpeedChoice.UpdateItems();
     m_ViewLayout.AddChoice( m_TurntableSpeedChoice, "Speed" );
-    m_TurntableSpeedChoice.GetFlChoice()->tooltip( "Degrees turned per point of mouse motion" );
+    m_TurntableSpeedChoice.GetFlChoice()->tooltip( "鼠标每移动一点时旋转的角度（度）" );
     m_ViewLayout.AddYGap();
 
     m_ViewLayout.AddDividerBox( "Zoom" );
@@ -393,11 +394,11 @@ PreferencesScreen::PreferencesScreen( ScreenMgr* mgr ) : TabScreen( mgr, 460, 80
     m_ViewLayout.AddYGap();
 
     m_ZoomSpeedChoice.AddItem( "Slow", 0 );
-    m_ZoomSpeedChoice.AddItem( "Normal", 1 );
+    m_ZoomSpeedChoice.AddItem( "Normal zoom speed", 1 );
     m_ZoomSpeedChoice.AddItem( "Fast", 2 );
     m_ZoomSpeedChoice.UpdateItems();
     m_ViewLayout.AddChoice( m_ZoomSpeedChoice, "Zoom Speed" );
-    m_ZoomSpeedChoice.GetFlChoice()->tooltip( "Speed of the wheel by scroll amount and of the drag by distance" );
+    m_ZoomSpeedChoice.GetFlChoice()->tooltip( "按滚动量缩放或按拖动距离缩放时的速度" );
 
     if ( VSPGUI::NavDevice::IsBuilt() )
     {
@@ -408,7 +409,7 @@ PreferencesScreen::PreferencesScreen( ScreenMgr* mgr ) : TabScreen( mgr, 460, 80
         m_DeviceChoice.AddItem( "Off", 0 );
         m_DeviceChoice.UpdateItems();
         m_ViewLayout.AddChoice( m_DeviceChoice, "Rotatrix" );
-        m_DeviceChoice.GetFlChoice()->tooltip( "The Rotatrix 3D trackball, through its host application (version 1.6 or later).  OpenVSP uses it once the host is verified." );
+        m_DeviceChoice.GetFlChoice()->tooltip( "通过配套程序（1.6 或更高版本）使用 Rotatrix 三维轨迹球。OpenVSP 验证该程序后启用设备。" );
 
         int view_button_w = m_ViewLayout.GetButtonWidth();
         m_ViewLayout.SetButtonWidth( m_ViewLayout.GetChoiceButtonWidth() );
@@ -434,9 +435,8 @@ PreferencesScreen::PreferencesScreen( ScreenMgr* mgr ) : TabScreen( mgr, 460, 80
     about->box( FL_NO_BOX );
     about->labelsize( 12 );
     about->align( FL_ALIGN_LEFT | FL_ALIGN_TOP | FL_ALIGN_INSIDE | FL_ALIGN_WRAP );
-    about->label( "A press may be a click until the mouse moves the distance below; a middle click can then set "
-                  "the rotation center while a middle drag rotates.  With two buttons down, letting go of one "
-                  "goes on with the other, as OpenVSP always has, or stops, as CAD programs do." );
+    about->label( "按下后移动距离未达下方阈值时仍视为单击。因此，单击中键可设置旋转中心，拖动中键可旋转。"
+                  "同时按下两个键后松开一个，可以沿用 OpenVSP 的方式继续操作，也可以像 CAD 软件一样停止。" );
     buttons_group->add( about );
     m_ButtonsLayout.AddY( about_h );
 
@@ -448,19 +448,19 @@ PreferencesScreen::PreferencesScreen( ScreenMgr* mgr ) : TabScreen( mgr, 460, 80
     m_ClickDistanceChoice.AddItem( "After 8 points", 3 );
     m_ClickDistanceChoice.UpdateItems();
     m_ButtonsLayout.AddChoice( m_ClickDistanceChoice, "Drag Starts" );
-    m_ClickDistanceChoice.GetFlChoice()->tooltip( "How far a press must move before it is a drag rather than a click" );
+    m_ClickDistanceChoice.GetFlChoice()->tooltip( "按下后移动到多远才视为拖动" );
 
     m_ChordChoice.AddItem( "Go on with the other button", 0 );
     m_ChordChoice.AddItem( "Stop", 1 );
     m_ChordChoice.UpdateItems();
     m_ButtonsLayout.AddChoice( m_ChordChoice, "Release One of Two" );
-    m_ChordChoice.GetFlChoice()->tooltip( "What letting go of one of two buttons held together does" );
+    m_ChordChoice.GetFlChoice()->tooltip( "同时按下两个按键后松开其中一个的行为" );
 
     m_EmulateMiddleChoice.AddItem( "As bound", 0 );
     m_EmulateMiddleChoice.AddItem( "Middle button", 1 );
     m_EmulateMiddleChoice.UpdateItems();
     m_ButtonsLayout.AddChoice( m_EmulateMiddleChoice, "Alt + Left" );
-    m_EmulateMiddleChoice.GetFlChoice()->tooltip( "Middle button: Alt (Option) with the left button acts as the middle button, for mice and trackpads without one.  Not where the mouse buttons bind Alt + left themselves, as OpenVSP's own do.  Some Linux desktops take Alt + drag to move windows." );
+    m_EmulateMiddleChoice.GetFlChoice()->tooltip( "中键模式可让没有中键的鼠标或触控板用 Alt（Option）和左键模拟中键。如果已绑定 Alt + 左键，则沿用已有绑定。部分 Linux 桌面用 Alt + 拖动移动窗口。" );
 
     m_ButtonsLayout.SetChoiceButtonWidth( label_w );
     m_ButtonsLayout.AddYGap();
@@ -477,12 +477,12 @@ PreferencesScreen::PreferencesScreen( ScreenMgr* mgr ) : TabScreen( mgr, 460, 80
     m_ButtonsLayout.SetButtonWidth( bw );
     m_ButtonsLayout.AddButton( m_AddBindingButton, "Add" );
     m_ButtonsLayout.AddButton( m_DeleteBindingButton, "Delete" );
-    m_ButtonsLayout.AddButton( m_UpBindingButton, "Up" );
-    m_ButtonsLayout.AddButton( m_DownBindingButton, "Down" );
+    m_ButtonsLayout.AddButton( m_UpBindingButton, "Raise binding" );
+    m_ButtonsLayout.AddButton( m_DownBindingButton, "Lower binding" );
     m_ButtonsLayout.ForceNewLine();
     m_ButtonsLayout.SetSameLineFlag( false );
     m_ButtonsLayout.SetFitWidthFlag( true );
-    m_AddBindingButton.GetFlButton()->tooltip( "Add a binding above the selected one, like it" );
+    m_AddBindingButton.GetFlButton()->tooltip( "在所选绑定上方添加相似的绑定" );
 
     m_ButtonsLayout.AddYGap();
     m_ButtonsLayout.AddDividerBox( "Selected Binding" );
@@ -498,15 +498,15 @@ PreferencesScreen::PreferencesScreen( ScreenMgr* mgr ) : TabScreen( mgr, 460, 80
 
     int half = m_ButtonsLayout.GetW() / 2;
 
-    m_TriggerChoice.AddItem( "Drag", VSPGUI::NAV_ON_DRAG );
+    m_TriggerChoice.AddItem( "Mouse drag", VSPGUI::NAV_ON_DRAG );
     m_TriggerChoice.AddItem( "Click", VSPGUI::NAV_ON_CLICK );
     m_TriggerChoice.UpdateItems();
 
     m_WithButtonChoice.AddItem( "None", 0 );
     for ( int i = 0; i < NUM_BUTTONS; i++ )
     {
-        m_ButtonChoice.AddItem( BUTTON_NAMES[i], i );
-        m_WithButtonChoice.AddItem( BUTTON_NAMES[i], i + 1 );
+        m_ButtonChoice.AddItem( VSPTranslate( BUTTON_NAMES[i] ), i );
+        m_WithButtonChoice.AddItem( VSPTranslate( BUTTON_NAMES[i] ), i + 1 );
     }
     m_ButtonChoice.UpdateItems();
     m_WithButtonChoice.UpdateItems();
@@ -514,19 +514,19 @@ PreferencesScreen::PreferencesScreen( ScreenMgr* mgr ) : TabScreen( mgr, 460, 80
     m_ButtonsLayout.SetSameLineFlag( true );
     m_ButtonsLayout.SetChoiceButtonWidth( 90 );
     m_ButtonsLayout.AddChoice( m_ActionChoice, "Action", half );
-    m_ButtonsLayout.AddChoice( m_TriggerChoice, "On", half );
+    m_ButtonsLayout.AddChoice( m_TriggerChoice, "Trigger event", half );
     m_ButtonsLayout.ForceNewLine();
-    m_ActionChoice.GetFlChoice()->tooltip( "Tool picks only: the press goes to the tool picks (rotation center, rulers, probes, ...) and nothing else" );
+    m_ActionChoice.GetFlChoice()->tooltip( "仅工具拾取时，按键只用于旋转中心、标尺、探针等工具的拾取操作" );
     m_ButtonsLayout.AddChoice( m_ButtonChoice, "Button", half );
     m_ButtonsLayout.AddChoice( m_WithButtonChoice, "With", half );
     m_ButtonsLayout.ForceNewLine();
-    m_ButtonChoice.GetFlChoice()->tooltip( "The button that must be down; Back and Forward are a mouse's side buttons" );
-    m_WithButtonChoice.GetFlChoice()->tooltip( "A second button that must be down with it, for a chord, or none" );
+    m_ButtonChoice.GetFlChoice()->tooltip( "必须按下的键。后退键和前进键位于鼠标侧面。" );
+    m_WithButtonChoice.GetFlChoice()->tooltip( "组合操作中必须同时按下的第二个键，也可选择无。" );
 
     for ( int i = 0; i < 4; i++ )
     {
-        m_ModChoice[i].AddItem( "Up", MOD_UP );
-        m_ModChoice[i].AddItem( "Down", MOD_DOWN );
+        m_ModChoice[i].AddItem( "Button released", MOD_UP );
+        m_ModChoice[i].AddItem( "Button pressed", MOD_DOWN );
         m_ModChoice[i].AddItem( "Either", MOD_EITHER );
         m_ModChoice[i].UpdateItems();
     }
@@ -537,12 +537,12 @@ PreferencesScreen::PreferencesScreen( ScreenMgr* mgr ) : TabScreen( mgr, 460, 80
     m_ButtonsLayout.AddChoice( m_ModChoice[3], VSPGUI::NavModifierName( FL_META ), half );
     m_ButtonsLayout.ForceNewLine();
 
-    m_OtherButtonsChoice.AddItem( "Up", 0 );
+    m_OtherButtonsChoice.AddItem( "Button released", 0 );
     m_OtherButtonsChoice.AddItem( "Either", 1 );
-    m_OtherButtonsChoice.AddItem( "Some", 2 );
+    m_OtherButtonsChoice.AddItem( "Any other button", 2 );
     m_OtherButtonsChoice.UpdateItems();
     m_ButtonsLayout.AddChoice( m_OtherButtonsChoice, "Other Buttons", half );
-    m_OtherButtonsChoice.GetFlChoice()->tooltip( "Whether buttons the binding does not need may also be down" );
+    m_OtherButtonsChoice.GetFlChoice()->tooltip( "是否允许同时按下此绑定不需要的鼠标按键" );
     int button_w = m_ButtonsLayout.GetButtonWidth();
     m_ButtonsLayout.SetButtonWidth( 90 );
     m_ButtonsLayout.AddInput( m_HeldKeyInput, "Held Key", half );
@@ -558,7 +558,7 @@ PreferencesScreen::PreferencesScreen( ScreenMgr* mgr ) : TabScreen( mgr, 460, 80
     m_PickFirstChoice.UpdateItems();
     m_ButtonsLayout.AddChoice( m_WhereChoice, "Where", half );
     m_ButtonsLayout.AddChoice( m_PickFirstChoice, "Tool Picks", half );
-    m_PickFirstChoice.GetFlChoice()->tooltip( "Offered first: a tool pick in progress (rotation center, rulers, probes, ...) takes the press" );
+    m_PickFirstChoice.GetFlChoice()->tooltip( "优先传递时，正在拾取的工具（旋转中心、标尺、探针等）会优先接收按键。" );
     m_ButtonsLayout.ForceNewLine();
     m_ButtonsLayout.SetSameLineFlag( false );
     m_ButtonsLayout.SetChoiceButtonWidth( label_w );
@@ -601,10 +601,10 @@ PreferencesScreen::PreferencesScreen( ScreenMgr* mgr ) : TabScreen( mgr, 460, 80
     m_BottomLayout.AddX( gap );
     m_BottomLayout.AddButton( m_CloseButton, "Close" );
 
-    m_SaveButton.GetFlButton()->tooltip( "Save the preferences to a file, to load on this or another computer." );
-    m_LoadButton.GetFlButton()->tooltip( "Load preferences saved to a file.  Revert undoes it." );
-    m_DefaultsButton.GetFlButton()->tooltip( "Set every preference to OpenVSP's default.  Revert undoes it." );
-    m_RevertButton.GetFlButton()->tooltip( "Changes take effect and are kept as they are made.  Revert puts back the preferences as they were when this window opened." );
+    m_SaveButton.GetFlButton()->tooltip( "将首选项保存到文件，便于在本机或其他计算机上加载。" );
+    m_LoadButton.GetFlButton()->tooltip( "加载文件中保存的首选项。选择“还原”可撤销这次操作。" );
+    m_DefaultsButton.GetFlButton()->tooltip( "将所有首选项恢复为 OpenVSP 默认值。选择“还原”可撤销这次操作。" );
+    m_RevertButton.GetFlButton()->tooltip( "修改后立即生效并保存。选择“还原”可恢复打开此窗口时的首选项。" );
 
     // Open on the first tab.
     GetTabs()->value( gen_tab );
@@ -981,7 +981,7 @@ void PreferencesScreen::ShowBindings()
     int vpos = m_BindingBrowser->vposition();
     m_BindingBrowser->clear();
     m_BindingBrowser->column_char( ':' );
-    m_BindingBrowser->add( "@b@.ACTION:@b@.PRESS:@b@.NOTE" );
+    m_BindingBrowser->add( VSPTranslateBrowserHeader( "@b@.ACTION:@b@.PRESS:@b@.NOTE" ).c_str() );
 
     for ( int i = 0; i < ( int )bindings.size(); i++ )
     {
@@ -990,19 +990,19 @@ void PreferencesScreen::ShowBindings()
         std::string note;
         if ( std::find( shadowed.begin(), shadowed.end(), i ) != shadowed.end() )
         {
-            note = "@C1@.never acts";
+            note = "@C1@.不生效";
         }
         else if ( b.m_Where == VSPGUI::NAV_ON_GEOMETRY )
         {
-            note = "@.on geometry";
+            note = "@.几何体上";
         }
         else if ( b.m_Where == VSPGUI::NAV_ON_BACKGROUND )
         {
-            note = "@.on background";
+            note = "@.背景上";
         }
         else if ( b.m_OtherModifiers != 0 )
         {
-            note = "@.other keys ok";
+            note = "@.允许其他键";
         }
 
         std::string row = std::string( "@." ) + ActionName( b.m_Action ) + ":@." + VSPGUI::NavDescribe( b ) + ":" + note;
@@ -1132,7 +1132,7 @@ void PreferencesScreen::ShowBindings()
     std::string notes;
     if ( !shadowed.empty() )
     {
-        notes += "Red rows never act: rows above take every press they fit.  Move them up, or make the rows above need more.\n";
+        notes += "红色行的按键组合已被前面的绑定全部覆盖。请上移红色行或为前面的绑定增加条件。\n";
     }
 
     const VSPGUI::NavAction moves[] = { VSPGUI::NAV_ROTATE, VSPGUI::NAV_PAN, VSPGUI::NAV_ZOOM };
@@ -1176,7 +1176,7 @@ void PreferencesScreen::ShowBindings()
     }
     if ( !missing.empty() )
     {
-        notes += "With the left button alone (one-button mouse, trackpad) there is no " + missing + ".  Add a left button binding with a key, or set Alt + Left to the middle button on the 3D View tab.\n";
+        notes += "仅用左键（单键鼠标或触控板）无法执行" + missing + "。请绑定左键和键盘按键，或在“三维视图”中将 Alt + 左键设为中键。\n";
     }
 
 #if !defined( __APPLE__ ) && !defined( _WIN32 )
@@ -1184,7 +1184,7 @@ void PreferencesScreen::ShowBindings()
     {
         if ( bindings[i].m_Modifiers & FL_ALT )
         {
-            notes += "Some Linux desktops take Alt + drag to move windows; such bindings may never reach OpenVSP.\n";
+            notes += "部分 Linux 桌面用 Alt + 拖动移动窗口，OpenVSP 可能无法接收到此操作。\n";
             break;
         }
     }
@@ -1192,7 +1192,7 @@ void PreferencesScreen::ShowBindings()
 
     if ( notes.empty() )
     {
-        notes = "Select a row to edit it.  Press in the box above to see what a press does.";
+        notes = "选择一行进行编辑。在上方框内按键可查看对应操作。";
     }
     m_NotesOutput->value( notes.c_str() );
 
@@ -1205,7 +1205,7 @@ void PreferencesScreen::ShowTriedPress()
 
     if ( !m_PressBox->m_HasPress )
     {
-        label = "Press here with the buttons and keys to try";
+        label = "在此按下鼠标键和键盘按键试用";
     }
     else
     {
@@ -1218,15 +1218,15 @@ void PreferencesScreen::ShowTriedPress()
 
         if ( drag )
         {
-            label += std::string( "drag " ) + ActionName( drag->m_Action ) + " (row " + std::to_string( ( int )( drag - &bindings[0] ) + 1 ) + ")";
+            label += std::string( "拖动执行" ) + ActionName( drag->m_Action ) + " (行 " + std::to_string( ( int )( drag - &bindings[0] ) + 1 ) + ")";
         }
         else
         {
-            label += "drag does nothing";
+            label += "拖动无操作";
         }
         if ( click )
         {
-            label += std::string( ", click " ) + ActionName( click->m_Action ) + " (row " + std::to_string( ( int )( click - &bindings[0] ) + 1 ) + ")";
+            label += std::string( "，单击执行" ) + ActionName( click->m_Action ) + " (行 " + std::to_string( ( int )( click - &bindings[0] ) + 1 ) + ")";
         }
     }
     m_PressBox->label( label.c_str() );
@@ -1290,7 +1290,7 @@ void PreferencesScreen::GuiDeviceCallBack( GuiDevice* device )
         string fname = m_ScreenMgr->FileChooser( "Save Preferences", "*.vspprefs", vsp::SAVE );
         if ( !fname.empty() && !SavePrefsFile( fname ) )
         {
-            fl_alert( "Preferences not written to %s", fname.c_str() );
+            fl_alert( VSPTranslateMessage( "Preferences not written to %s" ).c_str(), fname.c_str() );
         }
     }
     else if ( device == &m_LoadButton )
@@ -1301,7 +1301,7 @@ void PreferencesScreen::GuiDeviceCallBack( GuiDevice* device )
             string err = LoadPrefsFile( fname );
             if ( !err.empty() )
             {
-                fl_alert( "%s %s.  No preferences were changed.", fname.c_str(), err.c_str() );
+                fl_alert( VSPTranslateMessage( "%s %s.  No preferences were changed." ).c_str(), fname.c_str(), err.c_str() );
             }
             else
             {

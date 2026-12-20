@@ -12,6 +12,7 @@
 #define _HAS_STD_BYTE 0
 #endif
 
+#include "VSPChinese.h"
 #include "FileUtil.h"
 
 #include "AdvLinkScreen.h"
@@ -100,16 +101,27 @@ ScreenMgr::ScreenMgr( Vehicle* vPtr )
     m_UpdateFlag = true;
     MessageBase::Register( string( "ScreenMgr" ) );
 
+    // FLTK 对话框保存这些指针，使用进程期有效的字符串。
+    fl_close = "关闭";
+    fl_ok = "确定";
+    fl_cancel = "取消";
+    fl_yes = "是";
+    fl_no = "否";
     Fl::scheme( "GTK+" );
     Fl::add_timeout( UPDATE_TIME, StaticTimerCB, this );
     Fl::add_handler( GlobalHandler );
 
     #ifdef _WIN32
-        // reset Windows fonts to pre-1.4.2 state
-        Fl::set_font(FL_HELVETICA,     " Arial");
-        Fl::set_font(FL_HELVETICA + 1, "BArial");
-        Fl::set_font(FL_HELVETICA + 2, "IArial");
-        Fl::set_font(FL_HELVETICA + 3, "PArial");
+        // FLTK 的常规、粗体、斜体和粗斜体共用支持中文的字体族。
+        Fl::set_font(FL_HELVETICA,     " Microsoft YaHei");
+        Fl::set_font(FL_HELVETICA + 1, "BMicrosoft YaHei");
+        Fl::set_font(FL_HELVETICA + 2, "IMicrosoft YaHei");
+        Fl::set_font(FL_HELVETICA + 3, "PMicrosoft YaHei");
+    #elif defined(__linux__)
+        Fl::set_font( FL_HELVETICA, " Noto Sans CJK SC" );
+        Fl::set_font( FL_HELVETICA_BOLD, "BNoto Sans CJK SC" );
+        Fl::set_font( FL_HELVETICA_ITALIC, "INoto Sans CJK SC" );
+        Fl::set_font( FL_HELVETICA_BOLD_ITALIC, "PNoto Sans CJK SC" );
     #endif
 
     m_NativeFileChooser = nullptr;
@@ -340,8 +352,7 @@ void ScreenMgr::MessageCallback( const MessageBase* from, const MessageData& dat
             message.append( data.m_StringVec[i] );
         }
 
-        const char* msg = message.c_str();
-        fl_message( "%s", ( char* )msg );
+        fl_message( "%s", VSPTranslateMessage( message ).c_str() );
     }
     else if ( data.m_String == string( "CheckCollisionKey" ) )
     {
@@ -1517,7 +1528,8 @@ string ScreenMgr::NativeFileChooser( const string &title, const string &filter, 
         forceext = false;
     }
 
-    m_NativeFileChooser->title( title.c_str() );
+    const string translated_title = VSPTranslate( title );
+    m_NativeFileChooser->title( translated_title.c_str() );
     m_NativeFileChooser->filter( filter.c_str() );
 
     string fname;
@@ -1546,7 +1558,7 @@ string ScreenMgr::NativeFileChooser( const string &title, const string &filter, 
 //==== Create Message Pop-Up ====//
 void MessageBox( void * data )
 {
-    fl_message( "%s", (char*)data );
+    fl_message( "%s", VSPTranslateMessage( (char*)data ).c_str() );
     ((char*)data)[0] = '\0';
     delete[] (char*)data;
 }

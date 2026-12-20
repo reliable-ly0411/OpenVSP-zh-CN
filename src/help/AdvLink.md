@@ -1,278 +1,269 @@
 ---
-title:  'Advanced Parameter Linking'
+lang: zh-CN
+title: '高级参数链接'
 ---
 
-Advanced parameter linking allows the user to define mathematical relationships between arbitrary parameters.
+高级参数链接允许用户在任意参数之间定义数学关系。
 
-To create an advanced link, the user first add's a link and changes the name to something appropriate.
-Next, the user identifies one or more input parameters and defines a variable name to be used as an alias for each.
-The user then identifies one or more output parameters and defines their aliases.  Finally, the user writes code to
-define how the output parameters depend on the inputs.
+创建高级链接时，先添加链接并为其设置合适的名称；再选择一个或多个输入参数，分别定义
+用作别名的变量名；随后选择输出参数并定义其别名；最后编写代码，说明输出如何依赖输入。
 
-Advanced linking code is written in AngelScript.  AngelScript is the scripting language embedded into OpenVSP.
-AngelScript is also used for general scripting and Custom Components - consequently, the entire OpenVSP API is
-available to advanced links through AngelScript.
+高级链接使用 AngelScript 编写。AngelScript 是 OpenVSP 内嵌的脚本语言，也用于通用脚本和
+自定义组件，因此高级链接可以通过 AngelScript 使用完整的 OpenVSP API。
 
-A typical advanced link might look something like this:
+一个典型高级链接如下：
 
+![高级链接示例](images/AdvLink_example.png "高级链接示例")
 
-![Example Advanced Link](images/AdvLink_example.png "Example Advanced Link")
+该链接根据桨盘载荷和总重计算飞行器的桨盘直径。OpenVSP 自动将输入变量
+`GrossWeight`、`DiskLoading` 和输出变量 `Diameter` 定义为双精度浮点数 `double`。
 
-
-This link determines the disk diameter for a vehicle given disk loading and gross weight.  OpenVSP automatically
-defines the input (`GrossWeight`, `DiskLoading`) and output (`Diameter`) variables as `double` precision floating
-point numbers.
-
-Most advanced links consist of a few lines of code that use standard mathematical notation with a semicolon at
-the end of each line.  This can be thought of as a subset of the AngelScript language called 'Math with Semicolons'.
-The code for the example link is repeated below.
+多数高级链接只包含几行采用标准数学写法、并以分号结尾的代码。可将其看作 AngelScript 的
+简化子集，即“带分号的数学表达式”。示例代码如下：
 
 ```c++
 double Sdisk = GrossWeight / DiskLoading;
 Diameter = 2.0 * sqrt( Sdisk / 3.1415926 );
 ```
 
+<a id="building-a-link-in-the-window"></a>
 
-## Building a Link in the Window
+## 在窗口中建立链接
 
-Add makes a new link; a double-click on its name, or Enter or F2 with it selected, renames it.
+点击 Add 新建链接。双击链接名称，或选中后按 Enter 或 F2，即可重命名。
 
-A Parm becomes an input or output variable in either of two ways.  Choose it in the Parm Picker and press Add Input
-Var or Add Output Var, or drag the button with the Parm's name, beside its slider in any window, and drop it on the
-Input Parms or Output Parms area.  The variable takes the name in Var Name, or with Auto on, a name made from the
-parts chosen beside it: the container, group, alias and Parm names.  A name already in use brings up a suggestion.
-A Parm can be used only once in a link, as one input or one output; other links can use it too.
+要将参数设为输入或输出变量，可在参数选择器中选中参数，再点 Add Input Var 或 Add Output Var。
+也可以从任一窗口拖动滑块旁带参数名的按钮，放到 Input Parms 或 Output Parms 区域。
+变量名取自 Var Name。开启 Auto 时，程序根据旁边选中的容器、组、别名和参数名组合生成名称。
+如果名称已占用，程序会建议其他名称。每个参数在同一链接中只能用一次，用作一个输入或一个输出。
+其他链接仍可使用这个参数。
 
-A double-click on an input or output variable copies its name to the clipboard, ready to paste into the code.
+双击输入或输出变量即可将变量名复制到剪贴板，方便粘贴到代码中。
 
-Other places that take a dropped Parm, and the other hidden uses of the mouse and keyboard, are described in
-[Mouse and Keyboard](MouseKeyboard.md).
+有关其他可接收拖入参数的位置和更多鼠标、键盘操作，请参见[鼠标与键盘](MouseKeyboard.md)。
 
-## Math with Semicolons
+<a id="math-with-semicolons"></a>
 
-OpenVSP automatically defines input and output variables as `double`.  These variables can be used to construct
-arithmetic expressions using common mathematical notation.
+## 带分号的数学表达式
 
-| Math Operator | Meaning                                    |
-|:--------------|:-------------------------------------------|
-| `()`          | Expression grouping and precedence control |
-| `+ -`         | Single argument positive and negative      |
-| `**`          | Exponent                                   |
-| `* / %`       | Multiply, divide, and modulo               |
-| `+ -`         | Two argument add and subtract              |
-| `=`           | Assignment                                 |
+OpenVSP 会自动把输入和输出变量定义为 `double`，可用常见数学符号构造算术表达式。
 
-A standard suite of mathematical functions are also available.
+| 数学运算符 | 含义 |
+|:-----------|:-----|
+| `()` | 表达式分组和优先级控制 |
+| `+ -` | 一元正号与负号 |
+| `**` | 幂 |
+| `* / %` | 乘、除和取模 |
+| `+ -` | 二元加与减 |
+| `=` | 赋值 |
 
-| Math Function                      | Description                               |
-|:-----------------------------------|:------------------------------------------|
-| `cos(x) sin(x) tan(x)`             | Trigonometric functions (radians)         |
-| `acos(x) asin(x) atan(x) atan2(x)` | Inverse trigonometric functions (radians) |
-| `cosh(x) sinh(x) tanh(x)`          | Hyperbolic functions                      |
-| `log(x) log10(x)`                  | Logarithmic functions                     |
-| `pow(x)`                           | Exponentiation                            |
-| `sqrt(x)`                          | Square root                               |
-| `abs(x)`                           | Absolute value                            |
-| `ceil(x)`                          | Round up                                  |
-| `floor(x)`                         | Round down                                |
-| `fraction(x)`                      | Fraction part                             |
-| `Min(x,y) Max(x,y)`                | Minimum and maximum of two values         |
-| `Rad2Deg(x) Deg2Rad(x)`            | Angle conversion                          |
+还可使用一组标准数学函数：
 
-Both C++ style `//` line comments and C style `/*    */` block comments are supported.
+| 数学函数 | 说明 |
+|:---------|:-----|
+| `cos(x) sin(x) tan(x)` | 三角函数（弧度） |
+| `acos(x) asin(x) atan(x) atan2(x)` | 反三角函数（弧度） |
+| `cosh(x) sinh(x) tanh(x)` | 双曲函数 |
+| `log(x) log10(x)` | 对数函数 |
+| `pow(x)` | 幂运算 |
+| `sqrt(x)` | 平方根 |
+| `abs(x)` | 绝对值 |
+| `ceil(x)` | 向上取整 |
+| `floor(x)` | 向下取整 |
+| `fraction(x)` | 小数部分 |
+| `Min(x,y) Max(x,y)` | 两个值的最小值和最大值 |
+| `Rad2Deg(x) Deg2Rad(x)` | 角度单位转换 |
 
-## Troubleshooting
+支持 C++ 风格的 `//` 行注释和 C 风格的 `/*    */` 块注释。
 
-Output to the console can be easily achieved with the `Print()` function (note the capital P).  The `Print()`
-functions are provided by the OpenVSP API.  They can work with various data types directly.  The lower case
-`print()` function is native to AngelScript and requires additional work to format numeric variables.
-For example, when debugging the example script, one might add print statements to display the intermediate
-values at each step.
+<a id="troubleshooting"></a>
 
+## 故障排查
+
+可以使用 `Print()` 函数（注意大写 P）向控制台输出信息。`Print()` 由 OpenVSP API 提供，可直接
+处理多种数据类型。小写的 `print()` 是 AngelScript 原生函数，输出数值时需要额外格式化。
+调试示例脚本时，可以加入以下语句显示每一步的中间值：
 
 ```c++
 double Sdisk = GrossWeight / DiskLoading;
-Print( "Disk area: ", false );
+Print( "桨盘面积：", false );
 Print( Sdisk );
 Diameter = 2.0 * sqrt( Sdisk / 3.1415926 );
-Print( "Disk diameter: ", false );
+Print( "桨盘直径：", false );
 Print( Diameter );
 ```
 
-The optional second parameter to `Print()` controls whether a line is terminated and a new line is started.
-Passing `false` allows multiple `Print()` commands to continue printing on the same line.
+`Print()` 的第二个可选参数控制是否结束当前行并开始新行。传入 `false` 后，后续 `Print()`
+会继续在同一行输出。输出会显示在 OpenVSP 主窗口后的控制台，或启动 OpenVSP 的终端中。
 
-The output from the print statements goes to the console displayed behind the main OpenVSP window, or to the
-console used to launch the OpenVSP executable.
+<a id="general-angelscript-programming"></a>
 
-## General AngelScript Programming
+## AngelScript 通用编程
 
-If using `Math with Semicolons` is insufficient for your advanced linking needs, you can also use any of the features from
-AngelScript.  AngelScript is a scripting language similar to C++; it was designed to be embedded into other C++
-programs.  General documentation about the
-[AngelScript language](https://www.angelcode.com/angelscript/sdk/docs/manual/doc_script.html)
-is available online.
+如果“带分号的数学表达式”（`Math with Semicolons`）不能满足需求，可以使用 AngelScript 的全部语言功能。
+AngelScript 与 C++ 相似，专门设计为嵌入其他 C++ 程序。其
+[官方语言文档](https://www.angelcode.com/angelscript/sdk/docs/manual/doc_script.html)可在线查阅。
 
-### Data Types
+<a id="data-types"></a>
 
-Since OpenVSP automatically defines input and output variables as `double`, most simple scripts will not need to
-define any variables at all.  If you do need to use intermediate variables, all the common data types are available.
-In addition, AngelScript's `string` and `array` types are included and OpenVSP API provides `vec3d` and `matrix4d` types.
+### 数据类型
 
+由于 OpenVSP 自动把输入和输出定义为 `double`，简单脚本通常不必声明变量。需要中间变量时，
+可以使用常见基础类型、AngelScript 的 `string` 和 `array`，以及 OpenVSP API 提供的
+`vec3d` 和 `matrix4d`。
 
-| Type          | Meaning                                |
-|:--------------|:---------------------------------------|
-| `bool`        | Logical true/false                     |
-| `int`         | 32-bit Integer                         |
-| `uint`        | 32-bit Unsigned integer                |
-| `float`       | Single precision floating point number |
-| `double`      | Double precision floating point number |
-| `string`      | String                                 |
-| `array < T >` | Array of type T                        |
-| `vec3d`       | 3D Vector                              |
-| `matrix4d`    | Transformation matrix                  |
+| 类型 | 含义 |
+|:-----|:-----|
+| `bool` | 布尔值 true/false |
+| `int` | 32 位有符号整数 |
+| `uint` | 32 位无符号整数 |
+| `float` | 单精度浮点数 |
+| `double` | 双精度浮点数 |
+| `string` | 字符串 |
+| `array < T >` | T 类型数组 |
+| `vec3d` | 三维向量 |
+| `matrix4d` | 变换矩阵 |
 
+<a id="operators-and-order-of-operations"></a>
 
-### Operators and Order of Operations
+### 运算符与运算顺序
 
-AngelScript has a comprehensive set of operators expanded from those available in C++.
-In expressions, the operator with the highest precedence is always computed first.
-Parenthesis can be used to group expressions and to override the default precedence.
+AngelScript 提供了在 C++ 基础上扩展的完整运算符集合。表达式中优先级最高的运算符先计算；
+圆括号可以对表达式分组并覆盖默认优先级。
 
-#### Unary operators
+<a id="unary-operators"></a>
 
-Unary operators have the higher precedence than other operators, and between unary operators the operator closest to
-the actual value has the highest precedence. Post-operators have higher precedence than pre-operators.
+#### 一元运算符
 
-| Operator   | Meaning                      |
-|:-----------|:-----------------------------|
-| `::`       | Scope resolution operator    |
-| `[]`       | Indexing operator            |
-| `++ --`    | Post increment and decrement |
-| `.`        | Member access                |
-| `++ --`    | Pre increment and decrement  |
-| `not !`    | Logical not                  |
-| `+ -`      | Unary positive and negative  |
-| `~`        | Bitwise complement           |
-| `@`        | Handle of                    |
+一元运算符的优先级高于其他运算符；多个一元运算符中，离实际值最近者优先。
+后置运算符的优先级高于前置运算符。
 
+| 运算符 | 含义 |
+|:-------|:-----|
+| `::` | 作用域解析 |
+| `[]` | 下标索引 |
+| `++ --` | 后置自增与自减 |
+| `.` | 成员访问 |
+| `++ --` | 前置自增与自减 |
+| `not !` | 逻辑非 |
+| `+ -` | 一元正号与负号 |
+| `~` | 按位取反 |
+| `@` | 获取句柄 |
 
-#### Binary and ternary operators
+<a id="binary-and-ternary-operators"></a>
 
-This list shows the dual and ternary operator precedence in decreasing order.
+#### 二元和三元运算符
 
-| Operator                                      | Meaning                                             |
-|:----------------------------------------------|:----------------------------------------------------|
-| `**`                                          | Exponent                                            |
-| `* / %`                                       | Multiply, divide, and modulo                        |
-| `+ -`                                         | Add and subtract                                    |
-| `<< >> >>>`                                   | Left shift, right shift, and arithmetic right shift |
-| `&`                                           | Bitwise and                                         |
-| `^`                                           | Bitwise xor                                         |
-| `\|`                                          | Bitwise or                                          |
-| `<= < >= >`                                   | Comparison                                          |
-| `== != is !is xor ^^`                         | Equality, identity, and logical exclusive or        |
-| `and &&`                                      | Logical and                                         |
-| `or \|\|`                                     | Logical or                                          |
-| `?:`                                          | Condition                                           |
-| `= += -= *= /= %= **= &= \|= ^= <<= >>= >>>=` | Assignment and compound assignments                 |
+下表按优先级从高到低排列：
 
-### Control Flow
+| 运算符 | 含义 |
+|:-------|:-----|
+| `**` | 幂 |
+| `* / %` | 乘、除和取模 |
+| `+ -` | 加和减 |
+| `<< >> >>>` | 左移、右移和算术右移 |
+| `&` | 按位与 |
+| `^` | 按位异或 |
+| `\|` | 按位或 |
+| `<= < >= >` | 比较 |
+| `== != is !is xor ^^` | 相等、同一性和逻辑异或 |
+| `and &&` | 逻辑与 |
+| `or \|\|` | 逻辑或 |
+| `?:` | 条件运算 |
+| `= += -= *= /= %= **= &= \|= ^= <<= >>= >>>=` | 赋值和复合赋值 |
 
-All of the looping and branching constructs from C++ are available in AngelScript.  Users should be careful
-when using these constructs as it is possible to make computationally expensive (slow) advanced links, including
-advance links that enter into infinite loops.
+<a id="control-flow"></a>
 
-Examples of the most common control flow constructs are given below.
+### 控制流
+
+AngelScript 支持 C++ 常见的循环和分支结构。使用时应避免计算开销很大的高级链接，尤其要防止
+无限循环。常用结构示例如下：
 
 ```c++
 if ( condition1 )
 {
-    // Do something if condition1 is true.
+    // condition1 为真时执行。
 }
 
 if ( condition2 )
 {
-    // Do something if condition2 is true.
+    // condition2 为真时执行。
 }
-else if ( condition 3 )
+else if ( condition3 )
 {
-    // Do something if condition2 is false, but condition 3 is true.
+    // condition2 为假、condition3 为真时执行。
 }
 else
 {
-    // Do something if both condition2 and condition3 are false.
+    // condition2 和 condition3 都为假时执行。
 }
 
 int n = 5;
 for ( int i = 0; i < n; i++ )
 {
-    // Do something five times.
+    // 执行五次。
 }
 ```
 
-### Arrays
+<a id="arrays"></a>
 
-AngelScript's `array` are very similar to C++ STL's `vector`; they provide a dynamic container with random access.
-A summary of the methods available to work with `array` is given below.
+### 数组
 
-| Method                                            | Meaning                        |
-|:--------------------------------------------------|:-------------------------------|
-| `x[i];`                                           | Access element                 |
-| `array < T > x;`                                  | Declaration                    |
-| `array < T > x = {1.2, 2.3, 3.4};`                | Declaration & initialization   |
-| `T[] x;`                                          | Declaration                    |
-| `T[] x = {1.2, 2.3, 3.4};`                        | Declaration & initialization   |
-| `uint size();`                                    | Array size                     |
-| `bool empty();`                                   | Test for empty array           |
-| `void push_back( const T &in );`                  | Place value after end of array |
-| `void pop_back();`                                | Remove final value from array  |
-| `void insert( uint index, const T &in value );`   | Insert value at index          |
-| `void insert( uint index, const array<T>& arr );` | Insert arr at index            |
-| `void erase( uint index );`                       | Remove value at index          |
-| `void reserve( uint length );`                    | Reserve memory for array       |
-| `void resize( uint length );`                     | Resize array                   |
-| `void reverse();`                                 | Reverse elements in array      |
+AngelScript 的 `array` 与 C++ STL 的 `vector` 很相似，是支持随机访问的动态容器。下表列出 `array` 的常用方法。
 
+| 方法 | 含义 |
+|:-----|:-----|
+| `x[i];` | 访问元素 |
+| `array < T > x;` | 声明 |
+| `array < T > x = {1.2, 2.3, 3.4};` | 声明并初始化 |
+| `T[] x;` | 简写声明 |
+| `T[] x = {1.2, 2.3, 3.4};` | 简写声明并初始化 |
+| `uint size();` | 数组大小 |
+| `bool empty();` | 测试数组是否为空 |
+| `void push_back( const T &in );` | 在末尾添加值 |
+| `void pop_back();` | 删除末尾值 |
+| `void insert( uint index, const T &in value );` | 在索引处插入值 |
+| `void insert( uint index, const array<T>& arr );` | 在索引处插入数组 |
+| `void erase( uint index );` | 删除索引处的值 |
+| `void reserve( uint length );` | 预留存储空间 |
+| `void resize( uint length );` | 调整数组大小 |
+| `void reverse();` | 反转元素顺序 |
 
-### OpenVSP Types
+<a id="openvsp-types"></a>
 
-The `vec3d` and `matrix4d` types provided by the OpenVSP API are helpful for working with 3D position and direction
-vectors and also transformation matrices.  The `vec3d` class performs vector math of various kinds including
-addition, scalar multiplication, dot and cross products, point projection, etc.
-The [complete vec3d documentation](https://openvsp.org/api_docs/latest/classvec3d.html) is available online.
+### OpenVSP 类型
 
-The `matrix4d` class provides an augmented transformation matrix used to perform rotations, translations, scaling,
-projections, and other transformations in 3D space.
-The [complete matrix4d documentation](https://openvsp.org/api_docs/latest/class_matrix4d.html) is available online.
+OpenVSP API 提供的 `vec3d` 和 `matrix4d` 适合处理三维位置、方向向量和变换矩阵。
+`vec3d` 支持向量加法、标量乘法、点积、叉积和点投影等运算；请参阅
+[完整 vec3d 文档](https://openvsp.org/api_docs/latest/classvec3d.html)。
+
+`matrix4d` 是扩展的变换矩阵，用于三维旋转、平移、缩放、投影及其他变换；请参阅
+[完整 matrix4d 文档](https://openvsp.org/api_docs/latest/class_matrix4d.html)。
 
 ### OpenVSP API
 
-The entire OpenVSP API is available for use from advanced links.
-The [complete OpenVSP API documentation](https://openvsp.org/api_docs/latest/) is available online.
+高级链接可以使用完整的 OpenVSP API。请参阅
+[OpenVSP API 文档](https://openvsp.org/api_docs/latest/)。
 
 ### AngelScript API
 
-The official [AngelScript language documentation](https://www.angelcode.com/angelscript/sdk/docs/manual/doc_script.html)
-is available online.  Angelscript comes with several optional packages that can be installed.  Below is a table of
-the optional components installed in OpenVSP and a link to the documentation of each one.
+请参阅官方 [AngelScript 语言文档](https://www.angelcode.com/angelscript/sdk/docs/manual/doc_script.html)。
+OpenVSP 安装的可选模块如下：
 
+| AngelScript 模块 | 用途 |
+|:-----------------|:-----|
+| `stdstring` | [字符串对象](https://www.angelcode.com/angelscript/sdk/docs/manual/doc_script_stdlib_string.html) |
+| `array` | [数组模板对象](https://www.angelcode.com/angelscript/sdk/docs/manual/doc_datatypes_arrays.html) |
+| `any` | [通用容器](https://www.angelcode.com/angelscript/sdk/docs/manual/doc_addon_any.html) |
+| `file` | [文件输入/输出](https://www.angelcode.com/angelscript/sdk/docs/manual/doc_script_stdlib_file.html) |
+| `math` | [数学函数](https://www.angelcode.com/angelscript/sdk/docs/manual/doc_addon_math.html) |
+| `builder` | [脚本构建器](https://www.angelcode.com/angelscript/sdk/docs/manual/doc_addon_build.html) |
+| `filesystem` | [文件系统](https://www.angelcode.com/angelscript/sdk/docs/manual/doc_script_stdlib_filesystem.html) |
+| `datetime` | [日期与时间](https://www.angelcode.com/angelscript/sdk/docs/manual/doc_script_stdlib_datetime.html) |
+| `aswrappedcall` | [自动包装器](https://www.angelcode.com/angelscript/sdk/docs/manual/doc_addon_autowrap.html) |
+| `stdstring_utils` | [字符串工具](https://www.angelcode.com/angelscript/sdk/docs/manual/doc_script_stdlib_string.html) |
 
-| AngelScript Module | Purpose                                                                                                  |
-|:-------------------|:---------------------------------------------------------------------------------------------------------|
-| `stdstring`        | [String object](https://www.angelcode.com/angelscript/sdk/docs/manual/doc_script_stdlib_string.html)     |
-| `array`            | [Array template object](https://www.angelcode.com/angelscript/sdk/docs/manual/doc_datatypes_arrays.html) |
-| `any`              | [Any container](https://www.angelcode.com/angelscript/sdk/docs/manual/doc_addon_any.html)                |
-| `file`             | [File I/O](https://www.angelcode.com/angelscript/sdk/docs/manual/doc_script_stdlib_file.html)            |
-| `math`             | [Math](https://www.angelcode.com/angelscript/sdk/docs/manual/doc_addon_math.html)                        |
-| `builder`          | [Script Builder](https://www.angelcode.com/angelscript/sdk/docs/manual/doc_addon_build.html)             |
-| `filesystem`       | [Filesystem](https://www.angelcode.com/angelscript/sdk/docs/manual/doc_script_stdlib_filesystem.html)    |
-| `datetime`         | [Date and Time](https://www.angelcode.com/angelscript/sdk/docs/manual/doc_script_stdlib_datetime.html)   |
-| `aswrappedcall`    | [Auto Wrapper](https://www.angelcode.com/angelscript/sdk/docs/manual/doc_addon_autowrap.html)            |
-| `stdstring_utils`  | [String Utilities](https://www.angelcode.com/angelscript/sdk/docs/manual/doc_script_stdlib_string.html)  |
+注意：OpenVSP 编译 AngelScript 时启用了 `#define AS_USE_STLNAMES=1`，使 `stdstring` 和
+`array` 的行为更接近 C++ STL。
 
-Note: OpenVSP compiles AngelScript with the `#define AS_USE_STLNAMES=1` option enabled.  This causes the `stdstring` and `array`
-modules to behave more like their C++ STL equivalents.
-
-Note: OpenVSP registers the `array` package with the `defaultArray=true` option enabled.  This causes `array` to accept
-declarations in the form `T[] arr;`.
+注意：OpenVSP 注册 `array` 包时启用了 `defaultArray=true`，因此 `array` 接受 `T[] arr;` 形式的数组声明。

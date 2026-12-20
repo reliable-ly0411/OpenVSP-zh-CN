@@ -1,27 +1,18 @@
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="zh-CN" xml:lang="zh-CN">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.14" />
+  <meta name="generator" content="pandoc" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
-  <title>OpenVSP</title>
+  <title>OpenVSP 中文帮助</title>
   <style>
     /* Default styles provided by pandoc.
     ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
     */
+    code{white-space: pre-wrap;}
     span.smallcaps{font-variant: small-caps;}
-    em, em em em, em em em em em {
-      font-style: italic;
-    }
-    em em, em em em em {
-      font-style: normal;
-    }
-    div.columns{display: flex; gap: 1.5em;}
-    div.column{flex: auto;}
-    @media screen {
-    div.columns{gap: min(4vw, 1.5em);}
-    div.column{overflow-x: auto;}
-    }
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
     div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
     /* The extra [class] is a hack that increases specificity enough to
        override a similar rule in reveal.js */
@@ -32,122 +23,112 @@
       margin: 0 0.8em 0.2em -1.6em;
       vertical-align: middle;
     }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
-      }
-    }  </style>
+  </style>
   <link rel="stylesheet" href="github-pandoc.css" />
 </head>
 <body>
 <header id="title-block-header">
-<h1 class="title">OpenVSP</h1>
+<h1 class="title">OpenVSP 中文帮助</h1>
 </header>
-<p>OpenVSP is a parametric geometry tool for conceptual design. The
-program is intended to be easy to use with intuitive graphical
-interfaces that do not need much documentation. Historically, OpenVSP
-had no in-program documentation.</p>
-<p>There are certain areas where things get more complex and deep-dive
-documentation is warranted. These in-program help files will be added as
-needed, but this also presents an opportunity for users to
-contribute.</p>
-<h2 id="using-openvsp">Using OpenVSP</h2>
+<blockquote>
+<p><strong>汉化说明：本项目提供非官方简体中文界面与帮助文档。</strong>
+OpenVSP 原始软件的版权和作者归属仍属于 NASA/OpenVSP 原作者及贡献者，
+本汉化不改变原项目的 NOSA 1.3 许可与归属。</p>
+</blockquote>
+<p>OpenVSP
+是一款面向概念设计的参数化几何建模工具。程序采用直观的图形界面，
+多数常用操作无需额外说明即可完成。</p>
+<p>内置帮助提供高级功能说明。目录中标有「中文」的条目提供简体中文，其他条目保留上游英文。</p>
+<p><a id="using-openvsp"></a></p>
+<h2 id="使用-openvsp">使用 OpenVSP</h2>
 <ul>
-<li><a href="MouseKeyboard.html">Mouse and Keyboard</a></li>
+<li><a href="MouseKeyboard.html">鼠标与键盘</a></li>
 </ul>
-<h2 id="tools">Tools</h2>
+<p><a id="tools"></a></p>
+<h2 id="工具">工具</h2>
 <ul>
-<li><a href="AdvLink.html">Advanced Parameter Linking</a></li>
-<li><a href="AttributeExplorer.html">Attribute Explorer</a></li>
-<li><a href="CFDMesh.html">CFD Mesh</a></li>
-<li><a href="POGS.html">OpenVSP for POGS</a></li>
-<li><a href="GeometryAnalysis.html">Geometry Analysis</a></li>
-<li><a href="ResultsViewer.html">Results Viewer</a></li>
-<li><a href="SetEdit.html">Set Editor</a></li>
-<li><a href="VSPAEROResults.html">VSPAERO Results</a></li>
-<li><a href="WaveDrag.html">Wave Drag</a></li>
+<li><a href="AdvLink.html">高级参数链接（中文）</a></li>
+<li><a href="AttributeExplorer.html">属性浏览器（中文）</a></li>
+<li><a href="CFDMesh.html">CFD 网格</a></li>
+<li><a href="POGS.html">面向 POGS 的 OpenVSP</a></li>
+<li><a href="GeometryAnalysis.html">几何分析（中文）</a></li>
+<li><a href="ResultsViewer.html">结果查看器（中文）</a></li>
+<li><a href="SetEdit.html">集合编辑器（中文）</a></li>
+<li><a href="VSPAEROResults.html">VSPAERO 结果（中文）</a></li>
+<li><a href="WaveDrag.html">波阻</a></li>
 </ul>
-<h2 id="components">Components</h2>
-<p>OpenVSP geometry is described via a set of parametric components.
-Each serves a particular purpose and can be added to a model as
-needed.</p>
-<h3 id="assemblies-and-mechanisms">Assemblies and Mechanisms</h3>
+<p><a id="components"></a></p>
+<h2 id="组件">组件</h2>
+<p>OpenVSP
+使用一组参数化组件描述几何体。每种组件有特定用途，可按需加入模型。</p>
+<p><a id="assemblies-and-mechanisms"></a></p>
+<h3 id="组合与机构">组合与机构</h3>
 <ul>
-<li><a href="Blank.html">Blank</a></li>
-<li><a href="Hinge.html">Hinge</a></li>
+<li><a href="Blank.html">空白组件（中文）</a></li>
+<li><a href="Hinge.html">铰链（中文）</a></li>
 </ul>
-<h3 id="geometry">Geometry</h3>
+<p><a id="geometry"></a></p>
+<h3 id="几何组件">几何组件</h3>
 <ul>
-<li><a href="Wing.html">Wing</a></li>
-<li><a href="FuselageStack.html">Fuselage and Stack</a>
+<li><a href="Wing.html">机翼</a></li>
+<li><a href="FuselageStack.html">机身与堆叠几何体（中文）</a>
 <ul>
-<li><a href="EngineModel.html">Engine Model</a></li>
-<li><a href="StackPresets.html">Stack Presets</a></li>
-<li><a href="Chevron.html">Chevrons</a></li>
+<li><a href="EngineModel.html">发动机模型（中文）</a></li>
+<li><a href="StackPresets.html">堆叠几何预设（中文）</a></li>
+<li><a href="Chevron.html">锯齿边缘（中文）</a></li>
 </ul></li>
-<li><a href="Propeller.html">Propeller</a></li>
-<li><a href="Ellipsoid.html">Ellipsoid</a></li>
-<li><a href="Cobra.html">Cobra</a></li>
-<li><a href="Pod.html">Pod</a></li>
-<li><a href="BOR.html">Body of Revolution</a></li>
-<li><a href="Gear.html">Gear</a></li>
-<li><a href="Human.html">Human</a></li>
+<li><a href="Propeller.html">螺旋桨</a></li>
+<li><a href="Ellipsoid.html">椭球体（中文）</a></li>
+<li><a href="Cobra.html">Cobra（中文）</a></li>
+<li><a href="Pod.html">吊舱（中文）</a></li>
+<li><a href="BOR.html">旋转体（中文）</a></li>
+<li><a href="Gear.html">起落架（中文）</a></li>
+<li><a href="Human.html">人体（中文）</a></li>
 </ul>
-<h3 id="scripted-components">Scripted Components</h3>
+<p><a id="scripted-components"></a></p>
+<h3 id="脚本组件">脚本组件</h3>
 <ul>
-<li><a href="Custom.html">Custom Components</a></li>
+<li><a href="Custom.html">自定义组件</a></li>
 </ul>
-<h3 id="datcom-components">DATCOM Components</h3>
-<p>These components lay out geometry the way the DATCOM input does.
-Their controls carry the names of its namelists' inputs.</p>
+<p><a id="datcom-components"></a></p>
+<h3 id="datcom-组件">DATCOM 组件</h3>
+<p>这些组件按 DATCOM
+输入的方式布置几何体，控件沿用相应名称列表（namelist）中的输入变量名。</p>
 <ul>
 <li><a href="MdcBod.html">MDC_BOD</a></li>
 <li><a href="MdcProtub.html">MDC_PROTUB</a></li>
 <li><a href="MdcInlet.html">MDC_INLET</a></li>
 <li><a href="MdcFin.html">MDC_FIN</a></li>
 </ul>
-<h3 id="special-geometry">Special Geometry</h3>
+<p><a id="special-geometry"></a></p>
+<h3 id="特殊几何组件">特殊几何组件</h3>
 <ul>
-<li><a href="Conformal.html">Conformal</a></li>
-<li><a href="Routing.html">Routing</a></li>
-<li><a href="Clone.html">Clone</a></li>
-<li><a href="Auxiliary.html">Auxiliary</a></li>
+<li><a href="Conformal.html">保形组件（中文）</a></li>
+<li><a href="Routing.html">管线（中文）</a></li>
+<li><a href="Clone.html">克隆（中文）</a></li>
+<li><a href="Auxiliary.html">辅助几何体</a></li>
 </ul>
-<h3 id="meshes-and-imported-geometry">Meshes and Imported Geometry</h3>
+<p><a id="meshes-and-imported-geometry"></a></p>
+<h3 id="网格与导入几何体">网格与导入几何体</h3>
 <ul>
-<li><a href="Mesh.html">Mesh</a></li>
-<li><a href="NGonMesh.html">NGon Mesh</a></li>
-<li><a href="PtCloud.html">Point Cloud</a></li>
-<li><a href="Wire.html">Wireframe</a></li>
+<li><a href="Mesh.html">网格（中文）</a></li>
+<li><a href="NGonMesh.html">多边形网格（中文）</a></li>
+<li><a href="PtCloud.html">点云（中文）</a></li>
+<li><a href="Wire.html">线框（中文）</a></li>
 </ul>
-<h3 id="shared-capabilities">Shared Capabilities</h3>
+<p><a id="shared-capabilities"></a></p>
+<h3 id="通用功能">通用功能</h3>
 <ul>
-<li>Common Component Tabs
+<li>通用组件标签页
 <ul>
-<li><a href="GenTab.html">Gen Tab</a></li>
-<li><a href="XFormTab.html">XForm Tab</a></li>
-<li><a href="MassTab.html">Mass Tab</a></li>
-<li><a href="SubTab.html">Sub Tab</a></li>
+<li><a href="GenTab.html">常规（中文）</a></li>
+<li><a href="XFormTab.html">变换（中文）</a></li>
+<li><a href="MassTab.html">质量（中文）</a></li>
+<li><a href="SubTab.html">子曲面（中文）</a></li>
 </ul></li>
-<li><a href="XSecCurves.html">Cross Section Curves</a></li>
-<li><a href="Airfoils.html">Airfoils</a></li>
-<li><a href="XSecSkinning.html">Cross Sections and Skinning</a></li>
+<li><a href="XSecCurves.html">截面曲线</a></li>
+<li><a href="Airfoils.html">翼型（中文）</a></li>
+<li><a href="XSecSkinning.html">截面蒙皮（中文）</a></li>
 </ul>
 </body>
 </html>

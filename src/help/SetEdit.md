@@ -1,43 +1,47 @@
 ---
-title:  'Set Editor'
+lang: zh-CN
+title: '集合编辑器'
 ---
 
-OpenVSP Sets enable a user to group components together and perform a wide range of actions or functions. Examples
-include show/hide, export, and analyses.  The Set Editor GUI allows a user to quickly add, remove, and copy components
-to a set.  Default set names may be customized and the number of available sets increased, and components within a set may
-be selected from within the Set Editor.
+OpenVSP 的“集合”用于将多个组件分组，并对其执行显示/隐藏、导出和分析等操作。
+集合编辑器可以快速向集合添加组件、从集合移除组件，以及在不同集合之间复制成员。
+默认集合名称可以修改，也可以增加可用集合的数量；还可以直接在集合编辑器中选择
+某个集合包含的组件。
 
-The Set Editor can be access via the Model menu and looks like this:
+可从“模型”菜单打开集合编辑器，界面如下：
 
-![Set Editor Window](images/SetEditor_window.png "Set Editor GUI")
+![集合编辑器窗口](images/SetEditor_window.png "集合编辑器界面")
 
-## Set Editor Header
+<a id="set-editor-header"></a>
 
-The Set Editor header contains two elements: `Num User Sets` and `Set Name:`. A user may increase the number of sets
-available in the model, with the minimum number of sets being 20.  The Set Name dialogue box indicates what set in the
-set editor is selected, and allows the user to rename the selected set using a string input. Note, sets "Shown" and
-"Not_Shown" are protected and may not be renamed.
+## 集合编辑器顶部
 
-![Set Editor Header](images/SetEditor_header.png "Set Editor Header")
+顶部包含“用户集合数”（`Num User Sets`）和“集合名称”（`Set Name:`）两个控件。可以增加模型中可用的集合数量，
+但集合总数不能少于 20。“集合名称”输入框显示当前选中的集合，并允许输入新名称。
+注意，“Shown”和“Not_Shown”是受保护的系统集合，不能重命名。
 
-## Set Editor Body
+![集合编辑器顶部](images/SetEditor_header.png "集合编辑器顶部")
 
-Users may select sets in the Sets window of the Set Editor body and view the model components that are contained in the
-set via the Geom in Set window. Components with a check mark are included in a set. Components may be manually added or
-removed by clicking the check box next to the component name in the Geom in Set window.
+<a id="set-editor-body"></a>
 
-In the figure below, a custom named "LiftingSurf" set has been selected and the components "Wing", "HT", and "VT" are
-included in the selected set.
+## 集合编辑器主体
 
-![Set Editor Body](images/SetEditor_body.png "Set Editor Body")
+在主体左侧的“集合”列表中选择集合后，右侧“集合中的几何体”列表会显示模型组件。
+带勾选标记的组件属于当前集合。点击组件名称旁的复选框，可以手动添加或移除组件。
 
-## Set Editor Footer
+下图选择了自定义的“LiftingSurf”集合，其中包含“Wing”“HT”和“VT”三个组件。
 
-A set of buttons in the footer of the Set Editor enables users to Copy and Paste set component members between different
-sets, or add/remove all component members from a set. The `Select Set` button allows the user to select the geometry
-components in the OpenVSP model. For example, with the LiftingSurf set selected in the Sets window, clicking the Select
-Set button will select the geometry components within the OpenVSP model. The `Copy Set Membershipt When Copying Geoms`
-toggle button enables or disables a copied component to retain its set membership. For example, the "Wing" component can
-be copied and pasted within the OpenVSP model and the new wing will, when enabled, retain membership in the "LiftSurf" set.
+![集合编辑器主体](images/SetEditor_body.png "集合编辑器主体")
 
-![Set Editor Body](images/SetEditor_footer.png "Set Editor Footer")
+<a id="set-editor-footer"></a>
+
+## 集合编辑器底部
+
+底部按钮可在不同集合之间复制和粘贴成员，也可一次添加或移除全部组件。
+“选择集合”（`Select Set`）按钮会在 OpenVSP 模型中选中当前集合的全部几何组件。例如，在左侧选中
+“LiftingSurf”后点击该按钮，模型中的对应组件会同时被选中。
+
+“复制几何体时复制集合成员关系”（`Copy Set Membership When Copying Geoms`）开关用于决定复制的组件是否保留原集合归属。
+例如复制并粘贴“Wing”组件时，若启用此选项，新机翼仍会属于“LiftingSurf”集合。
+
+![集合编辑器底部](images/SetEditor_footer.png "集合编辑器底部")

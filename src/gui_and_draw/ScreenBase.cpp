@@ -12,6 +12,7 @@
 #define _HAS_STD_BYTE 0
 #endif
 
+#include "VSPChinese.h"
 #include "ScreenBase.h"
 #include "ScreenMgr.h"
 #include "SubSurfaceMgr.h"
@@ -445,7 +446,9 @@ void VspScreen::ScreenDump( ScreenDumpLog &log )
                 {
                     if ( dynamic_cast< Fl_Tabs* >( c->parent() ) && c->label() )
                     {
-                        path = string( " " ) + c->label() + path;
+                        // 截图路径沿用原文，避免不同中文页签被 DumpFileName 转为相同的下划线。
+                        const auto* tab = dynamic_cast< const Vsp_Group* >( c );
+                        path = string( " " ) + ( tab ? tab->GetTabTitle() : c->label() ) + path;
                     }
                 }
 
@@ -644,20 +647,26 @@ BasicScreen::~BasicScreen()
 //==== Set Title Name on Window And Box ====//
 void BasicScreen::SetTitle( const string& title )
 {
-    if ( title != m_Title )
+    SetTitle( title, VSPTranslate( title ) );
+}
+
+void BasicScreen::SetTitle( const string& title, const string& display )
+{
+    if ( title != m_Title || !m_FL_TitleBox->label() || display != m_FL_TitleBox->label() )
     {
         m_Title = title;
-        m_FL_TitleBox->copy_label( m_Title.c_str() );
+        m_FL_TitleBox->copy_label( display.c_str() );
         if ( m_CaptiveFrame )
         {
-            m_CaptiveFrame->SetTitle( m_Title );
+            m_CaptiveFrame->SetTitle( display );
         }
     }
 }
 
 string BasicScreen::GetCaptiveTitle()
 {
-    return m_Title;
+    // 停靠和独立窗口共用显示标题，GetTitle() 仍返回原始字符串。
+    return m_FL_TitleBox->label() ? m_FL_TitleBox->label() : m_Title;
 }
 
 string BasicScreen::GetTitle()
@@ -708,13 +717,19 @@ TabScreen::~TabScreen()
     delete m_MenuTabs;
 }
 
-Fl_Group* TabScreen::MakeTab( const string& title )
+void Vsp_Group::SetTabTitle( const string& title, bool translate )
+{
+    m_TabTitle = title;
+    copy_label( translate ? VSPTranslate( title ).c_str() : title.c_str() );
+}
+
+Fl_Group* TabScreen::MakeTab( const string& title, bool translate )
 {
     int rx, ry, rw, rh;
     m_MenuTabs->client_area( rx, ry, rw, rh, TAB_H );
 
-    Fl_Group* grp = new Vsp_Group( rx, ry, rw, rh );
-    grp->copy_label( title.c_str() );
+    Vsp_Group* grp = new Vsp_Group( rx, ry, rw, rh );
+    grp->SetTabTitle( title, translate );
     grp->selection_color( FL_GRAY );
     grp->labelfont( 1 );
     grp->labelcolor( FL_BLACK );
@@ -873,7 +888,8 @@ bool VehScreen::Update()
 
     if ( veh )
     {
-        SetTitle( veh->GetName() );
+        const string name = veh->GetName();
+        SetTitle( name, name );
     }
 
     TabScreen::Update();
@@ -966,7 +982,7 @@ GeomScreen::GeomScreen( ScreenMgr* mgr, int w, int h, const string & title, cons
     m_GenLayout.AddChoice( m_MaterialChoice, "Material:", m_GenLayout.GetButtonWidth() );
 
     m_GenLayout.SetFitWidthFlag( false );
-    m_GenLayout.AddButton( m_CustomMaterialButton, "Custom" );
+    m_GenLayout.AddButton( m_CustomMaterialButton, "Customize Material" );
     m_GenLayout.ForceNewLine();
 
     m_GenLayout.SetFitWidthFlag( true );
@@ -1320,14 +1336,14 @@ GeomScreen::GeomScreen( ScreenMgr* mgr, int w, int h, const string & title, cons
     m_SubSurfLayout.SetSameLineFlag( false );
     m_SubSurfLayout.AddYGap();
 
-    m_SubSurfChoice.AddItem( SubSurface::GetTypeName( vsp::SS_LINE ), vsp::SS_LINE );
-    m_SubSurfChoice.AddItem( SubSurface::GetTypeName( vsp::SS_RECTANGLE ), vsp::SS_RECTANGLE );
-    m_SubSurfChoice.AddItem( SubSurface::GetTypeName( vsp::SS_ELLIPSE ), vsp::SS_ELLIPSE );
+    m_SubSurfChoice.AddItem( VSPTranslate( SubSurface::GetTypeName( vsp::SS_LINE ) ), vsp::SS_LINE );
+    m_SubSurfChoice.AddItem( VSPTranslate( SubSurface::GetTypeName( vsp::SS_RECTANGLE ) ), vsp::SS_RECTANGLE );
+    m_SubSurfChoice.AddItem( VSPTranslate( SubSurface::GetTypeName( vsp::SS_ELLIPSE ) ), vsp::SS_ELLIPSE );
 // Only add control surface in WingScreen.
-//    m_SubSurfChoice.AddItem( SubSurface::GetTypeName( vsp::SS_CONTROL ), vsp::SS_CONTROL );
-    m_SubSurfChoice.AddItem( SubSurface::GetTypeName( vsp::SS_FINITE_LINE ), vsp::SS_FINITE_LINE );
-    m_SubSurfChoice.AddItem( SubSurface::GetTypeName( vsp::SS_XSEC_CURVE ), vsp::SS_XSEC_CURVE );
-    m_SubSurfChoice.AddItem( SubSurface::GetTypeName( vsp::SS_INTERSECT ), vsp::SS_INTERSECT );
+//    m_SubSurfChoice.AddItem( VSPTranslate( SubSurface::GetTypeName( vsp::SS_CONTROL ) ), vsp::SS_CONTROL );
+    m_SubSurfChoice.AddItem( VSPTranslate( SubSurface::GetTypeName( vsp::SS_FINITE_LINE ) ), vsp::SS_FINITE_LINE );
+    m_SubSurfChoice.AddItem( VSPTranslate( SubSurface::GetTypeName( vsp::SS_XSEC_CURVE ) ), vsp::SS_XSEC_CURVE );
+    m_SubSurfChoice.AddItem( VSPTranslate( SubSurface::GetTypeName( vsp::SS_INTERSECT ) ), vsp::SS_INTERSECT );
 
     m_SubSurfLayout.SetChoiceButtonWidth( 60 );
 
@@ -2190,7 +2206,8 @@ bool GeomScreen::Update()
 
     //==== Name ===//
     m_NameInput.Update(  geom_ptr->GetName() );
-    SetTitle( m_GeomTypeName + ": " + geom_ptr->GetName() );
+    const string suffix = ": " + geom_ptr->GetName();
+    SetTitle( m_GeomTypeName + suffix, VSPTranslate( m_GeomTypeName ) + suffix );
 
     //==== Color ====//
     m_ColorPicker.Update( geom_ptr->GetColor() );
@@ -2254,7 +2271,7 @@ bool GeomScreen::Update()
 
     //==== Symmetry ====//
     std::vector<std::string> ancestorNames;
-    ancestorNames.push_back( "GLOBAL ORIGIN" );
+    ancestorNames.push_back( VSPTranslate( "GLOBAL ORIGIN" ) );
     geom_ptr->BuildAncestorList( ancestorNames );
 
     m_SymAncestorChoice.ClearItems();
@@ -2461,7 +2478,10 @@ bool GeomScreen::Update()
     m_SetBrowser->clear();
     for ( int i = SET_SHOWN ; i < ( int )set_name_vec.size() ; i++ )
     {
-        m_SetBrowser->add( set_name_vec[i].c_str(), static_cast<int>( set_flag_vec[i] ) );
+        // 仅翻译内置集合的默认名，脚本可为任意索引改名。
+        const string& name = set_name_vec[i];
+        const bool builtin = ( i == SET_SHOWN && name == "Shown" ) || ( i == SET_NOT_SHOWN && name == "Not_Shown" );
+        m_SetBrowser->add( builtin ? VSPTranslate( name ).c_str() : name.c_str(), static_cast<int>( set_flag_vec[i] ) );
     }
     m_SetBrowser->vposition( v_pos );
     m_SetBrowser->hposition( h_pos );
@@ -3116,8 +3136,7 @@ bool GeomScreen::Update()
 
     m_SubSurfBrowser->column_char( ':' );
 
-    snprintf( str, sizeof( str ),  "@b@.NAME:@b@.TYPE:@b@.SURF" );
-    m_SubSurfBrowser->add( str );
+    m_SubSurfBrowser->add( VSPTranslateBrowserHeader( "@b@.NAME:@b@.TYPE:@b@.SURF" ).c_str() );
 
     string ss_name, ss_type;
     int ss_surf_ind;
@@ -3127,7 +3146,7 @@ bool GeomScreen::Update()
     {
 
         ss_name = subsurf_vec[i]->GetName();
-        ss_type = SubSurface::GetTypeName( subsurf_vec[i]->GetType() );
+        ss_type = VSPTranslate( SubSurface::GetTypeName( subsurf_vec[i]->GetType() ) );
 
         if ( subsurf_vec[i]->GetType() == vsp::SS_LINE )
         {
@@ -3159,15 +3178,8 @@ bool GeomScreen::Update()
         }
 
         ss_surf_ind = subsurf_vec[i]->m_MainSurfIndx.Get();
-        if ( ss_surf_ind == -1 )
-        {
-            snprintf( str, sizeof( str ),  "%s:%s:ALL", ss_name.c_str(), ss_type.c_str() );
-        }
-        else
-        {
-            snprintf( str, sizeof( str ),  "%s:%s:Surf_%d", ss_name.c_str(), ss_type.c_str(), ss_surf_ind );
-        }
-        m_SubSurfBrowser->add( str );
+        const string surf = ss_surf_ind == -1 ? "ALL" : "Surf_" + std::to_string( ss_surf_ind );
+        m_SubSurfBrowser->add( ( ss_name + ":" + ss_type + ":" + VSPTranslate( surf ) ).c_str() );
     }
 
     // A selection made on another geom does not carry over
@@ -4438,8 +4450,8 @@ vector< EndCapTypeGroup* > EndCapGUI::Groups()
 void EndCapGUI::Build( GroupLayout& layout, VspScreen* screen, const string& label )
 {
     m_TypeChoice.AddItem( "None", vsp::NO_END_CAP );
-    m_TypeChoice.AddItem( "Flat", vsp::FLAT_END_CAP );
-    m_TypeChoice.AddItem( "Round", vsp::ROUND_END_CAP );
+    m_TypeChoice.AddItem( "Flat End Cap", vsp::FLAT_END_CAP );
+    m_TypeChoice.AddItem( "Round End Cap", vsp::ROUND_END_CAP );
     m_TypeChoice.AddItem( "Edge", vsp::EDGE_END_CAP );
     m_TypeChoice.AddItem( "Sharp", vsp::SHARP_END_CAP );
     m_TypeChoice.AddItem( "Point", vsp::POINT_END_CAP );
@@ -6289,8 +6301,8 @@ SkinScreen::SkinScreen( ScreenMgr* mgr, int w, int h, const string & title, cons
     int sgw = sw - 2 * sborder;
     int sgh = sh - 2 * sborder;
 
-    Fl_Group* sides_grp = new Vsp_Group( sx, sy, sw, sh );
-    sides_grp->copy_label( "Sides" );
+    Vsp_Group* sides_grp = new Vsp_Group( sx, sy, sw, sh );
+    sides_grp->SetTabTitle( "Sides" );
     sides_grp->selection_color( FL_GRAY );
     sides_grp->labelfont( 1 );
     sides_grp->labelcolor( FL_BLACK );
@@ -6299,8 +6311,8 @@ SkinScreen::SkinScreen( ScreenMgr* mgr, int w, int h, const string & title, cons
     Fl_Group* sides_sub = new Fl_Group( sgx, sgy, sgw, sgh );
     sides_grp->add( sides_sub );
 
-    Fl_Group* spine_grp = new Vsp_Group( sx, sy, sw, sh );
-    spine_grp->copy_label( "Spines" );
+    Vsp_Group* spine_grp = new Vsp_Group( sx, sy, sw, sh );
+    spine_grp->SetTabTitle( "Spines" );
     spine_grp->selection_color( FL_GRAY );
     spine_grp->labelfont( 1 );
     spine_grp->labelcolor( FL_BLACK );
@@ -6770,7 +6782,7 @@ void SkinScreen::UpdateSpineBrowser( SkinXSec* xs )
     m_SpineBrowser->clear();
     m_SpineBrowser->column_char( ':' );
 
-    m_SpineBrowser->add( "@b@.NAME:@b@.W:@b@.SYMMETRY" );
+    m_SpineBrowser->add( VSPTranslateBrowserHeader( "@b@.NAME:@b@.W:@b@.SYMMETRY" ).c_str() );
 
     int nspine = 0;
     if ( xs )
@@ -6801,7 +6813,7 @@ void SkinScreen::UpdateSpineBrowser( SkinXSec* xs )
         }
         if ( sym.empty() )
         {
-            sym = "none";
+            sym = VSPTranslate( "none" );
         }
 
         char str[256];
@@ -6886,7 +6898,7 @@ void SkinScreen::GuiDeviceCallBack( GuiDevice* gui_device )
     }
     else if ( gui_device == &m_ClearAllSkinningButton )
     {
-        switch ( fl_choice( "Disable and clear all skinning values from stack?", "Cancel", "Clear Skinning", 0 ) )
+        switch ( fl_choice( "%s", VSPTranslate( "Cancel" ).c_str(), VSPTranslate( "Clear Skinning" ).c_str(), 0, VSPTranslate( "Disable and clear all skinning values from stack?" ).c_str() ) )
         {
             case (0):
             {
@@ -8082,7 +8094,7 @@ XSecViewScreen::XSecViewScreen( ScreenMgr* mgr ) : BasicScreen( mgr, 310, 600, "
 
     m_ImageLayout.SetButtonWidth( 60 );
     m_ImageLayout.SetInputWidth( 50 );
-    m_ImageLayout.AddSlider( m_WScale, "W Scale", 1.0, "%7.3f" );
+    m_ImageLayout.AddSlider( m_WScale, "2D background image width scale", 1.0, "%7.3f" );
     m_ImageLayout.AddSlider( m_HScale, "H Scale", 1.0, "%7.3f" );
     m_ImageLayout.AddYGap();
     m_ImageLayout.AddSlider( m_XOffset, "X Offset", 0.500, "%7.3f" );

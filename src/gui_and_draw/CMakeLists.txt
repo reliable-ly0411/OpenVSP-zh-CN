@@ -64,6 +64,7 @@ GearScreen.cpp
 GeometryAnalysisScreen.cpp
 GesturePlayer.cpp
 GroupLayout.cpp
+VSPChinese.cpp
 GuiDevice.cpp
 HingeScreen.cpp
 HumanGeomScreen.cpp
@@ -182,6 +183,7 @@ GearScreen.h
 GeometryAnalysisScreen.h
 GesturePlayer.h
 GroupLayout.h
+VSPChinese.h
 GuiDevice.h
 HingeScreen.h
 HumanGeomScreen.h

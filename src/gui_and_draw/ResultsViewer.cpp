@@ -6,6 +6,7 @@
 //
 //////////////////////////////////////////////////////////////////////
 
+#include "VSPChinese.h"
 #include "ResultsViewer.h"
 
 #include "ScreenMgr.h"
@@ -92,7 +93,13 @@ string GetResultsListText( Results* res )
     {
         text += GetResultsCaseName( res ) + " - ";
     }
-    text += res->GetName() + " - " + GetResultsTimeText( res ) + " - " + res->GetDoc();
+    // 昵称、算例名、结果名和时间保持原样，只处理已确认的内置说明。
+    string doc = res->GetDoc();
+    if ( res->GetName() == "Comp_Geom" && doc == "CompGeom CSG mesh generation results." )
+    {
+        doc = VSPTranslateMessage( doc );
+    }
+    text += res->GetName() + " - " + GetResultsTimeText( res ) + " - " + doc;
     return text;
 }
 
@@ -397,8 +404,7 @@ void ResultsViewer::UpdateDataBrowser()
         {
             m_DataBrowser->column_char( '|' );
 
-            snprintf( str, sizeof( str ), "@b@.NAME|@b@.TYPE|@b@.DESCRIPTION" ); // @b@.VALUE|
-            m_DataBrowser->add( str );
+            m_DataBrowser->add( VSPTranslateBrowserHeader( "@b@.NAME|@b@.TYPE|@b@.DESCRIPTION" ).c_str() );
 
 
             vector< string > names = res->GetAllDataNames();
@@ -571,7 +577,7 @@ void ResultsViewer::GuiDeviceCallBack( GuiDevice* device )
         string fname = m_ScreenMgr->FileChooser( "Save Results Plot", "*.vspplot", vsp::SAVE );
         if ( !fname.empty() && !ResultsPlotMgr.WritePlotFile( ResultsPlotMgr.GetCurrIndex(), fname ) )
         {
-            m_ScreenMgr->Alert( "The plot was not written to " + fname );
+            m_ScreenMgr->Alert( VSPTranslateLabelAndValue( "The plot was not written to ", fname ) );
         }
     }
     else if ( device == &m_LoadPlotFileButton )
@@ -579,7 +585,7 @@ void ResultsViewer::GuiDeviceCallBack( GuiDevice* device )
         string fname = m_ScreenMgr->FileChooser( "Load Results Plot", "*.vspplot" );
         if ( !fname.empty() && !ResultsPlotMgr.ReadPlotFile( fname ) )
         {
-            m_ScreenMgr->Alert( fname + " holds no Results plot" );
+            m_ScreenMgr->Alert( fname + VSPTranslateMessage( " holds no Results plot" ) );
         }
     }
     else if ( device == &m_AutoScaleButton )
@@ -1183,9 +1189,7 @@ void ResultsViewer::UpdatePlotRunChoice( ResultsCurve* curve )
     m_PlotRunChoice.AddItem( "Newest", vsp::RESULTS_RUN_NEWEST );
     for ( int k = 2; k <= nrun; k++ )
     {
-        char buf[64];
-        snprintf( buf, sizeof( buf ), "Newest - %d", k - 1 );
-        m_PlotRunChoice.AddItem( buf, k );
+        m_PlotRunChoice.AddItem( VSPTranslate( "Newest" ) + " - " + std::to_string( k - 1 ), k );
     }
     m_PlotRunChoice.UpdateItems();
     m_PlotRunChoice.Update( curve->m_Run.GetID() );
@@ -1686,15 +1690,15 @@ void ResultsViewer::RedrawPlot( ResultsPlot* plot )
     }
     else if ( !plot )
     {
-        warn = "Add a plot to start.";
+        warn = VSPTranslate( "Add a plot to start." );
     }
     else if ( plot->GetNumCurves() == 0 )
     {
-        warn = "Add a curve to start.";
+        warn = VSPTranslate( "Add a curve to start." );
     }
     else if ( m_Series.empty() )
     {
-        warn = "Pick Results and Y data to plot.";
+        warn = VSPTranslate( "Pick Results and Y data to plot." );
     }
     m_WarningBox->copy_label( PlainLabel( warn ).c_str() );
 

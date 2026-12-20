@@ -5,6 +5,7 @@
 //
 //////////////////////////////////////////////////////////////////////
 
+#include "VSPChinese.h"
 #include "StackScreen.h"
 #include "ScreenMgr.h"
 #include "StackGeom.h"
@@ -337,7 +338,7 @@ void StackScreen::GuiDeviceCallBack( GuiDevice* gui_device )
     }
     else if ( gui_device == &m_InitStackPreset )
     {
-        switch( fl_choice( "Clear all XSECs and init to preset?", "Cancel", "Ok", 0 ) )
+        switch( fl_choice( "%s", VSPTranslate( "Cancel" ).c_str(), VSPTranslate( "Ok" ).c_str(), 0, VSPTranslate( "Clear all XSECs and init to preset?" ).c_str() ) )
         {
             case(0):
                 break;

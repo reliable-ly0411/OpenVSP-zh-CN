@@ -5,6 +5,7 @@
 //
 //////////////////////////////////////////////////////////////////////
 
+#include "VSPChinese.h"
 #include "PropScreen.h"
 #include "ScreenMgr.h"
 #include "PropGeom.h"
@@ -479,7 +480,7 @@ PropScreen::PropScreen( ScreenMgr* mgr ) : XSecScreen( mgr, 510, 800, "Propeller
 
     m_HingeLayout.AddYGap();
 
-    m_HingeLayout.AddDividerBox( "Flap", 0, DrawObjKeyColor( PropGeom::HingeDrawColor( PropGeom::FLAP_HINGE ) ) );
+    m_HingeLayout.AddDividerBox( "Flapping", 0, DrawObjKeyColor( PropGeom::HingeDrawColor( PropGeom::FLAP_HINGE ) ) );
     AddHingePlace( m_RFlapSlider, m_AxFlapSlider, m_OffFlapSlider );
     // The axis angles carry their rotor notation in Greek.
     AddSliderPair( m_HingeLayout, m_AzFlapSlider, "Azimuth ($\\theta_\\mathrm{F}$)", 100,
@@ -580,8 +581,8 @@ PropScreen::PropScreen( ScreenMgr* mgr ) : XSecScreen( mgr, 510, 800, "Propeller
     m_MoreLayout.AddYGap();
 
     m_RootCapTypeChoice.AddItem( "None", vsp::NO_END_CAP );
-    m_RootCapTypeChoice.AddItem( "Flat", vsp::FLAT_END_CAP );
-    m_RootCapTypeChoice.AddItem( "Round", vsp::ROUND_END_CAP );
+    m_RootCapTypeChoice.AddItem( "Flat End Cap", vsp::FLAT_END_CAP );
+    m_RootCapTypeChoice.AddItem( "Round End Cap", vsp::ROUND_END_CAP );
     m_RootCapTypeChoice.AddItem( "Edge", vsp::EDGE_END_CAP );
     m_RootCapTypeChoice.AddItem( "Sharp", vsp::SHARP_END_CAP );
     m_RootCapTypeChoice.AddItem( "Round Ext None", vsp::ROUND_EXT_END_CAP_NONE );
@@ -598,8 +599,8 @@ PropScreen::PropScreen( ScreenMgr* mgr ) : XSecScreen( mgr, 510, 800, "Propeller
     m_MoreLayout.AddYGap();
 
     m_TipCapTypeChoice.AddItem( "None", vsp::NO_END_CAP );
-    m_TipCapTypeChoice.AddItem( "Flat", vsp::FLAT_END_CAP );
-    m_TipCapTypeChoice.AddItem( "Round", vsp::ROUND_END_CAP );
+    m_TipCapTypeChoice.AddItem( "Flat End Cap", vsp::FLAT_END_CAP );
+    m_TipCapTypeChoice.AddItem( "Round End Cap", vsp::ROUND_END_CAP );
     m_TipCapTypeChoice.AddItem( "Edge", vsp::EDGE_END_CAP );
     m_TipCapTypeChoice.AddItem( "Sharp", vsp::SHARP_END_CAP );
     m_TipCapTypeChoice.AddItem( "Round Ext None", vsp::ROUND_EXT_END_CAP_NONE );
@@ -626,7 +627,7 @@ PropScreen::PropScreen( ScreenMgr* mgr ) : XSecScreen( mgr, 510, 800, "Propeller
     m_MoreLayout.AddOutput(m_SmallPanelWOutput, "Minimum LE/TE Panel Width", "%6.4g" );
     m_MoreLayout.AddOutput(m_MaxGrowthOutput, "Maximum Growth Ratio", "%6.3f" );
 
-    m_SubSurfChoice.AddItem( SubSurface::GetTypeName( vsp::SS_CONTROL ), vsp::SS_CONTROL );
+    m_SubSurfChoice.AddItem( VSPTranslate( SubSurface::GetTypeName( vsp::SS_CONTROL ) ), vsp::SS_CONTROL );
     m_SubSurfChoice.UpdateItems();
 
     // A taller window grows the blade curve plot and the azimuth list; every other widget keeps its height.
@@ -1329,7 +1330,7 @@ void PropScreen::GuiDeviceCallBack( GuiDevice* gui_device )
     }
     else if ( gui_device == &m_PresetButton )
     {
-        if ( fl_choice( "Replace the sections, blade curves, pitch and rotation with the preset?", "Cancel", "Ok", 0 ) == 1 )
+        if ( fl_choice( "%s", VSPTranslate( "Cancel" ).c_str(), VSPTranslate( "Ok" ).c_str(), 0, VSPTranslateMessage( "Replace the sections, blade curves, pitch and rotation with the preset?" ).c_str() ) == 1 )
         {
             propeller_ptr->InitPreset( m_PresetChoice.GetVal() );
             propeller_ptr->Update();

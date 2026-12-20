@@ -236,7 +236,7 @@ CurveEditScreen::CurveEditScreen( ScreenMgr* mgr ) : TabScreen( mgr, 750, 615+17
     m_BackgroundImageLayout.SetButtonWidth( m_BackgroundImageLayout.GetRemainX() / 4 );
     m_BackgroundImageLayout.SetInputWidth( 50 );
 
-    m_BackgroundImageLayout.AddSlider( m_ImageWScale, "W Scale", 1.0, "%7.3f" );
+    m_BackgroundImageLayout.AddSlider( m_ImageWScale, "2D background image width scale", 1.0, "%7.3f" );
     m_BackgroundImageLayout.AddSlider( m_ImageHScale, "H Scale", 1.0, "%7.3f" );
 
     m_BackgroundImageLayout.AddYGap();

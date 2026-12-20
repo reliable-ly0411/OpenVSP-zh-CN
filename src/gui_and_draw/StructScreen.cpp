@@ -12,6 +12,7 @@
 #define _HAS_STD_BYTE 0
 #endif
 
+#include "VSPChinese.h"
 #include "StructScreen.h"
 #include "FeaMeshMgr.h"
 #include "StructureMgr.h"
@@ -2166,7 +2167,7 @@ void StructScreen::UpdateStructBrowser()
 
     char str[256];
 
-    m_StructureSelectBrowser->add( "@b@.NAME:@b@.GEOM:@b@.SURFACE" );
+    m_StructureSelectBrowser->add( VSPTranslateBrowserHeader( "@b@.NAME:@b@.GEOM:@b@.SURFACE" ).c_str() );
 
     string struct_name, parent_geom_name;
     int struct_surf_ind;
@@ -2251,7 +2252,7 @@ void StructScreen::UpdateFeaPartBrowser()
 
     char str[256];
 
-    m_FeaPartSelectBrowser->add( "@b@.NAME:@b@.TYPE:@b@.SHELL:@b@.PROPERTY:@b@.CAP:@b@.PROPERTY" );
+    m_FeaPartSelectBrowser->add( VSPTranslateBrowserHeader( "@b@.NAME:@b@.TYPE:@b@.SHELL:@b@.PROPERTY:@b@.CAP:@b@.PROPERTY" ).c_str() );
 
     string fea_name, fea_type, shell, shell_prop, cap, cap_prop;
 
@@ -2491,14 +2492,14 @@ void StructScreen::UpdateFeaPartChoice()
                     // to index into subsurface part types.
                     m_FeaPartChoiceSubSurfOffset = vsp::FEA_NUM_TYPES;
 
-                    m_FeaPartChoice.AddItem( SubSurface::GetTypeName( vsp::SS_LINE ), vsp::SS_LINE + m_FeaPartChoiceSubSurfOffset );
-                    m_FeaPartChoice.AddItem( SubSurface::GetTypeName( vsp::SS_RECTANGLE ), vsp::SS_RECTANGLE + m_FeaPartChoiceSubSurfOffset  );
-                    m_FeaPartChoice.AddItem( SubSurface::GetTypeName( vsp::SS_ELLIPSE ), vsp::SS_ELLIPSE + m_FeaPartChoiceSubSurfOffset  );
-                    m_FeaPartChoice.AddItem( SubSurface::GetTypeName( vsp::SS_CONTROL ), vsp::SS_CONTROL + m_FeaPartChoiceSubSurfOffset  );
-                    m_FeaPartChoice.AddItem( SubSurface::GetTypeName( vsp::SS_LINE_ARRAY ), vsp::SS_LINE_ARRAY + m_FeaPartChoiceSubSurfOffset  );
-                    m_FeaPartChoice.AddItem( SubSurface::GetTypeName( vsp::SS_FINITE_LINE ), vsp::SS_FINITE_LINE + m_FeaPartChoiceSubSurfOffset  );
-                    m_FeaPartChoice.AddItem( SubSurface::GetTypeName( vsp::SS_XSEC_CURVE ), vsp::SS_XSEC_CURVE + m_FeaPartChoiceSubSurfOffset  );
-                    m_FeaPartChoice.AddItem( SubSurface::GetTypeName( vsp::SS_INTERSECT ), vsp::SS_INTERSECT + m_FeaPartChoiceSubSurfOffset  );
+                    m_FeaPartChoice.AddItem( VSPTranslate( SubSurface::GetTypeName( vsp::SS_LINE ) ), vsp::SS_LINE + m_FeaPartChoiceSubSurfOffset );
+                    m_FeaPartChoice.AddItem( VSPTranslate( SubSurface::GetTypeName( vsp::SS_RECTANGLE ) ), vsp::SS_RECTANGLE + m_FeaPartChoiceSubSurfOffset  );
+                    m_FeaPartChoice.AddItem( VSPTranslate( SubSurface::GetTypeName( vsp::SS_ELLIPSE ) ), vsp::SS_ELLIPSE + m_FeaPartChoiceSubSurfOffset  );
+                    m_FeaPartChoice.AddItem( VSPTranslate( SubSurface::GetTypeName( vsp::SS_CONTROL ) ), vsp::SS_CONTROL + m_FeaPartChoiceSubSurfOffset  );
+                    m_FeaPartChoice.AddItem( VSPTranslate( SubSurface::GetTypeName( vsp::SS_LINE_ARRAY ) ), vsp::SS_LINE_ARRAY + m_FeaPartChoiceSubSurfOffset  );
+                    m_FeaPartChoice.AddItem( VSPTranslate( SubSurface::GetTypeName( vsp::SS_FINITE_LINE ) ), vsp::SS_FINITE_LINE + m_FeaPartChoiceSubSurfOffset  );
+                    m_FeaPartChoice.AddItem( VSPTranslate( SubSurface::GetTypeName( vsp::SS_XSEC_CURVE ) ), vsp::SS_XSEC_CURVE + m_FeaPartChoiceSubSurfOffset  );
+                    m_FeaPartChoice.AddItem( VSPTranslate( SubSurface::GetTypeName( vsp::SS_INTERSECT ) ), vsp::SS_INTERSECT + m_FeaPartChoiceSubSurfOffset  );
 
                     if ( currgeom->GetBehaviorType() == MS_WING_GEOM_TYPE )
                     {
@@ -2548,7 +2549,7 @@ void StructScreen::UpdateFeaPropertyBrowser()
 
     char str[256];
 
-    m_FeaPropertySelectBrowser->add( "@b@.NAME:@b@.TYPE:@b@.XSEC:@b@.MATERIAL:" );
+    m_FeaPropertySelectBrowser->add( VSPTranslateBrowserHeader( "@b@.NAME:@b@.TYPE:@b@.XSEC:@b@.MATERIAL:" ).c_str() );
 
     string prop_name, prop_type, prop_xsec, prop_mat;
 

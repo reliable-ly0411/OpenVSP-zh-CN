@@ -58,7 +58,7 @@ static bool ReadScreenNumber( const char* option, const char* s, int n, int &val
         }
     }
 
-    printf( "%s needs a screen number from 0 to %d\n", option, n - 1 );
+    printf( "%s 需要 0 到 %d 范围内的窗口编号\n", option, n - 1 );
     return false;
 }
 
@@ -143,7 +143,7 @@ int batchMode( int argc, char *argv[], Vehicle* vPtr, int &ret, ScreenDumpArgs &
         {
             if ( i + 1 >= argc )
             {
-                printf( "-snapdir needs a folder\n" );
+                printf( "-snapdir 需要指定输出目录\n" );
                 ret = ESTATUS_GENERAL_ERROR;
                 return 1;
             }
@@ -161,7 +161,7 @@ int batchMode( int argc, char *argv[], Vehicle* vPtr, int &ret, ScreenDumpArgs &
 
             if ( !end || *end != '\0' || scale <= 0.0 || scale > 8.0 )
             {
-                printf( "-snapscale needs a scale above 0 and up to 8\n" );
+                printf( "-snapscale 的比例必须大于 0 且不超过 8\n" );
                 ret = ESTATUS_GENERAL_ERROR;
                 return 1;
             }
@@ -178,21 +178,19 @@ int batchMode( int argc, char *argv[], Vehicle* vPtr, int &ret, ScreenDumpArgs &
             printf( "\n" );
             printf( "          %s\n", VSPVERSION1 );
             printf( "-----------------------------------------------------------\n" );
-            printf( "Usage: vsp [inputfile.vsp3]               Run interactively\n" );
-            printf( "     : vsp -script <vspscriptfile>        Run script\n" );
-            printf( "-----------------------------------------------------------\n" );
-            printf( "\n" );
-            printf( "VSP command line options listed below:\n" );
-            printf( "  -help              This message\n" );
-            printf( "  -des <desfile>     Set variables according to *.des file\n" );
-            printf( "  -xddm <xddmfile>   Set variables according to *.xddm file\n" );
-            printf( "  -snap [N]          Write a PNG and an EPS of every screen and tab page, or of screen N\n" );
-            printf( "                     of GUI_VSP_SCREEN alone, then exit; after -script, of the model the\n" );
-            printf( "                     script leaves\n" );
-            printf( "  -snapgeom <N>      As -snap, for the tab pages of Geom screen N of GUI_GEOM_SCREEN alone\n" );
-            printf( "  -snapdir <dir>     The folder -snap writes to (default: the current folder)\n" );
-            printf( "  -snapscale <S>     -snap images at S times the size of the screens, on any display\n" );
-            printf( "                     (default: 1)\n" );
+            printf( "OpenVSP 简体中文 %s\n", VSP_ZH_VERSION );
+            printf( "用法：vsp [inputfile.vsp3]             交互运行\n" );
+            printf( "      vsp -script <vspscriptfile>      运行脚本\n" );
+            printf( "命令行选项：\n" );
+            printf( "  -help              显示帮助\n" );
+            printf( "  -des <desfile>     按 *.des 文件设置变量\n" );
+            printf( "  -xddm <xddmfile>   按 *.xddm 文件设置变量\n" );
+            printf( "  -snap [N]          将所有窗口和标签页保存为 PNG 和 EPS 后退出。\n" );
+            printf( "                     指定 N 时仅保存 GUI_VSP_SCREEN 的第 N 个窗口。\n" );
+            printf( "                     在 -script 后使用时，保存脚本运行后的模型界面。\n" );
+            printf( "  -snapgeom <N>      同 -snap，仅保存 GUI_GEOM_SCREEN 中几何体窗口 N 的各页\n" );
+            printf( "  -snapdir <dir>     截图输出目录（默认当前目录）\n" );
+            printf( "  -snapscale <S>     截图尺寸相对于窗口大小的倍数（默认 1）\n" );
             printf( "\n" );
             printf( "-----------------------------------------------------------\n" );
             return 1;
@@ -208,7 +206,7 @@ int batchMode( int argc, char *argv[], Vehicle* vPtr, int &ret, ScreenDumpArgs &
         std::filesystem::create_directories( dump.m_Dir, ec );
         if ( !std::filesystem::is_directory( dump.m_Dir, ec ) )
         {
-            printf( "Could not make the folder %s\n", dump.m_Dir.c_str() );
+            printf( "无法创建目录 %s\n", dump.m_Dir.c_str() );
             ret = ESTATUS_GENERAL_ERROR;
             return 1;
         }
@@ -221,7 +219,7 @@ int batchMode( int argc, char *argv[], Vehicle* vPtr, int &ret, ScreenDumpArgs &
 
         if ( validFile != 0 && dump.m_Dump )
         {
-            printf( "Could not read %s\n", vsp_filename.c_str() );
+            printf( "无法读取 %s\n", vsp_filename.c_str() );
             ret = ESTATUS_INVALID_FILE_ERROR;
             return 1;
         }
