@@ -5,14 +5,18 @@
 > 随包第三方库与社区模型另按各自许可处理，见 [第三方内容说明](THIRD_PARTY_NOTICES.md)。
 
 - 当前软件版本：OpenVSP 3.56.0
-- 当前汉化版本：`3.56.0-zh-CN.rc.42`（测试预发布，仅提供 Ubuntu 24.04 AMD64 二进制包）
+- 当前汉化版本：`3.56.0-zh-CN.rc.43`（内部待验，尚未发布）
 - 官方基线：[OpenVSP_3.56.0](https://github.com/OpenVSP/OpenVSP/tree/OpenVSP_3.56.0)，提交 [`ca4958f2cf98d5e787a2a3fa37efb497e4903902`](https://github.com/OpenVSP/OpenVSP/commit/ca4958f2cf98d5e787a2a3fa37efb497e4903902)
-- [汉化仓库](https://github.com/reliable-ly0411/OpenVSP-zh-CN) · [上一预发布 rc.41](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.56.0-zh-CN.rc.41) · [官方上游](https://github.com/OpenVSP/OpenVSP) · [官方网站](https://openvsp.org/)
+- [汉化仓库](https://github.com/reliable-ly0411/OpenVSP-zh-CN) · [上一预发布 rc.42](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.56.0-zh-CN.rc.42) · [官方上游](https://github.com/OpenVSP/OpenVSP) · [官方网站](https://openvsp.org/)
 
 > **已知风险，完整验收尚未通过**　早期 Linux 汉化候选在连续运行 Python 用例时额外发生过一次未解释的崩溃。
 > 原版同顺序前 232 项通过。两版单项运行均通过，仍不能排除这次崩溃。本版本仅供测试，请备份工程并使用副本。
 
-## 未发布
+## 3.56.0-zh-CN.rc.43
+
+**未发布 · 五平台待验**　这是基于官方 3.56.0 和本族已公开 rc.42 的非官方修改版。沿用原作者和 [NOSA 1.3](LICENSE) 许可。下方列出候选文件名以供核对，当前没有 rc.43 的公开下载或标签。
+
+**本地变化与验证范围**
 
 - 结果查看器补译了 CompGeom 的 29 条内置字段说明。模型拟合的目标点列表按 U、W 各自的约束显示“固定”或“自由”，与对应按钮一致。字段名、数据类型、用户命名、计算结果、文件格式和脚本接口保持不变，无新增运行依赖。
 - 更正 VSPAERO 参考值区的“平均弦长”、设计变量文件的“加载”、CFD 远场位置的“手动”和机身蒙皮左右约束的“设定”。其他位置的载荷和几何集合仍按原义显示。
@@ -20,6 +24,31 @@
 - 参数说明的回归检查现覆盖吊舱对象、长度参数和内置说明原文三个条件，防止误译用户说明。
 - 五平台预发布计划已按实际公开的 rc.42 校正基线。每版独立核对标签和附件，试编不占用公开号。旧测试包、标签和链接保持不变。
 - 以上为本地修订，下方 rc.42 下载件不含这些变更。Linux 早期汉化候选的额外崩溃尚未排除，仍阻塞完整发布。
+
+**下载与校验**
+
+| 平台 | 候选 ZIP | 可选 Python API |
+|---|---|---|
+| Windows x64 | `OpenVSP-3.56.0-zh-CN.rc.43-win64-Python3.11.zip` | 3.11 x64 |
+| Ubuntu 24.04 AMD64 | `OpenVSP-3.56.0-zh-CN.rc.43-Ubuntu-24.04_amd64.zip` | 3.12 |
+| Ubuntu 24.04 ARM64 | `OpenVSP-3.56.0-zh-CN.rc.43-Ubuntu-24.04_arm64-Python3.12.zip` | 3.12 |
+| macOS 15 Apple Silicon | `OpenVSP-3.56.0-zh-CN.rc.43-macos-15-ARM64-Python3.11.zip` | 3.11 ARM64 |
+| macOS 15 Intel | `OpenVSP-3.56.0-zh-CN.rc.43-macos-15-intel-X64-Python3.11.zip` | 3.11 x64 |
+
+五包齐套后再生成同一版的 `SHA256SUMS.txt`。单包用 Windows PowerShell 的 `Get-FileHash -Algorithm SHA256 <文件名>`、Ubuntu 的 `sha256sum <文件名>` 或 macOS 的 `shasum -a 256 <文件名>`，逐字核对同名行。仅当五包和清单在同一目录时才直接运行 `sha256sum -c SHA256SUMS.txt`。不得混用上一版清单。
+
+**依赖与安装**
+
+- 保持完整解压目录，使用与处理器匹配的包。Windows 从根目录启动 `vsp.exe`，在 PowerShell 用 `.\vsp.exe -help` 查看用法。若 Windows 提示缺少 MSVC 运行库，请从 Microsoft 安装 Visual C++ x64 可再发行组件。
+- Ubuntu 需图形桌面、OpenGL 和中文字体（如 `fonts-noto-cjk`）。macOS 使用对应架构的包，保留随附依赖和许可目录。macOS 构建仅作本机临时签名，未经 Developer ID 签名或公证。如系统阻止运行，保留系统保护并记录提示。两平台均在包根目录执行 `./vsp -help` 或 `./vsp`。
+- GUI 可独立使用。可选 Python API 需要表中匹配的解释器。创建并激活独立虚拟环境，进入包内的 `python/`，执行 `python -m pip install -r requirements.txt`，随包要求 NumPy 1.26.4。下方示例的 Python 3.12 命令适用于 Ubuntu。
+- 先打开 `Official_Examples/vspaero_ex/Swept_Wing_API/TR1208.vsp3`，另存到可写目录再重开。五份整机模型的作者、许可及校验值见 `Official_Examples/Complete_Aircraft/SOURCES_AND_LICENSES.md`。使用工程副本进行测试。
+
+**已知问题与未验范围**
+
+- 早期 Linux 额外崩溃保留为发布阻塞。公开 rc.42 与同版原版在相同环境下补测原序最后三项，均为 3/3。此短序列无法证明连续 232 项时的异常已经排除。
+- Ubuntu 上两版结果列表均会截断较长字段名。原版和汉化版同条件出现的链接提示、相交计算、Capsule、VSPAERO、DLB/TRI 及显示限制见下方首次记录。每项只判定对应汉化回归。
+- 本候选尚未完成同一提交的五平台原包核验及 Windows 10 桌面对照。上一版公开测试包、旧 Windows 构建、早期单项成绩均按各自来源保留。
 
 ## 3.56.0-zh-CN.rc.42
 
@@ -82,7 +111,7 @@
 - **两版共同的显示限制，相关项通过汉化回归**　默认文件选择器和状态栏仅显示长路径的一部分。机翼“平面形”页的展长和面积数值框会裁掉左侧数字。在本机中文环境下，两版原生文件对话框的按钮仍显示 `Open`、`Save`、`Cancel`。这些现象未见汉化版加重。
 - **环境与选项**　两版在补齐随附的 Cone 资源、提供逗号小数语言环境、启用可选整网格测试后，对应单项均通过。macOS 专用检查在 Linux 上跳过。
 
-## 预发布包的安装与使用
+## 已公开 rc.42 测试包的安装与使用
 
 ### Ubuntu 24.04 x86_64
 
