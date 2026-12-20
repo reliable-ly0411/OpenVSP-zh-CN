@@ -1,5 +1,5 @@
 > 本仓库基于 OpenVSP 3.56.0，提供非官方简体中文界面，原作者与 NOSA 1.3 许可不变。
-> 3.56.0-zh-CN.rc.43 为未发布的五平台待验候选，早期 Linux 汉化版额外崩溃尚未排除。请先阅读[中文安装说明与验收范围](README_zh-CN.md) · [上游仓库](https://github.com/OpenVSP/OpenVSP) · [维护规则](AGENTS.md)
+> [3.56.0-zh-CN.rc.43](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.56.0-zh-CN.rc.43) 为五平台测试预发布，完整验收尚未通过。早期 Linux 汉化版额外崩溃尚未排除。请先阅读[中文安装说明与验收范围](README_zh-CN.md) · [上游仓库](https://github.com/OpenVSP/OpenVSP) · [维护规则](AGENTS.md)
 
 # Build and Installation Instructions for OpenVSP
 
