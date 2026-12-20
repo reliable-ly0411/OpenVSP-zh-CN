@@ -3,15 +3,13 @@
 > 非官方简体中文本地化，保留 OpenVSP 原作者、版权和 [NOSA 1.3](LICENSE) 许可。第三方库、字体和整机模型的来源见[第三方说明](THIRD_PARTY_NOTICES.md)。
 
 - 当前软件版本：OpenVSP 3.57.1
-- 当前汉化版本：`3.57.1-zh-CN.rc.1`（拟用编号，未发布）
+- 当前汉化版本：`3.57.1-zh-CN.rc.1`（[GitHub 预发布](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.57.1-zh-CN.rc.1)）
 - 官方基线为 [OpenVSP_3.57.1](https://github.com/OpenVSP/OpenVSP/tree/OpenVSP_3.57.1)，提交 [db456f703b28991c9fe269a393a297ef12c030aa](https://github.com/OpenVSP/OpenVSP/commit/db456f703b28991c9fe269a393a297ef12c030aa)。
 - [汉化仓库](https://github.com/reliable-ly0411/OpenVSP-zh-CN) · [上游 3.57.1 版本说明全文](docs/upstream-release-notes/3.57.1.md) · [官方下载记录](https://openvsp.org/download_old.php)
 
-## 未发布
+## 3.57.1-zh-CN.rc.1
 
-### 3.57.1-zh-CN.rc.1
-
-2026-12-20 · 本地测试候选 · 尚未通过完整验收
+2026-12-20 · 仅限 Ubuntu 24.04 AMD64 的测试预发布 · 尚未通过完整验收
 
 本版由 reliable-ly0411/OpenVSP-zh-CN 维护者在官方 3.57.1 源码上修改（Modification）。本版本族从首个公开候选号起算，内部试编不占用公开号。
 
@@ -30,22 +28,25 @@
 
 **验证范围**
 
-- 上游以 3.57.1 官方标签为准。3.57.0 的验收证据不计入本版。
+- Ubuntu 24.04 AMD64 原版与汉化版采用相同编译选项。对照主窗口、菜单、坐标轴勾选与显示、机翼页、打开和另存为、保存集合、VSPAERO 参考弦长、结果及绘图提示。两版均通过 GUI 另存并重开 TR1208，重开后的模型画布抽查区域一致。
+- 两版用 `vspscript` 分别打开、另存并重开 TR1208、prop 和五份整机，七份模型的几何体数量、名称及顺序一致。此项只核对模型树。
+- 核对 Ubuntu ZIP、示例、帮助和文档在内的 613 项资源，验证中文 `vsp -help` 及包内 `_vsp`、`_vsp_g` 在既有 Python 3.12 与 NumPy 1.26.4 环境中的导入和版本。单独核对 45 页帮助的 1,328 处本地引用和 726 处锚点引用。公开包保留实测程序及权限，更新顶层目录与两份 README。
 
 **已知问题与限制**
 
 - 为保持原版与汉化版配置一致，两版均按官方选项关闭 OpenAxis，未验证 Rotatrix 轨迹球。
+- 文件对话框的长路径只显示末段，机翼数值框右侧可见裁切。两版在相同环境与操作下均可见，列为已知上游显示问题。
 - 未完成全套功能验收、非空结果曲线和部分动态组合实图核对，未完成同一候选的 Windows、Ubuntu ARM64 和 macOS 原包验收。
 - 3.56.0 早期汉化候选另有一次未排除的崩溃，见 [3.56.0-zh-CN.rc.42 的风险说明](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.56.0-zh-CN.rc.42)。本版没有沿用该故障的判定。
 
 ## 安装与使用
 
-### Ubuntu 24.04 AMD64 本地包
+### Ubuntu 24.04 AMD64 预发布包
 
 准备可用的图形会话、`unzip` 和中文字体，例如 `fonts-noto-cjk`。将同一批次 ZIP 和 `SHA256SUMS.txt` 放在独立目录。校验通过后完整解压，保留全部资源的相对路径。
 
 ```bash
-pkg=OpenVSP-3.57.1-zh-CN.rc.1-Linux-x86_64
+pkg=OpenVSP-3.57.1-zh-CN.rc.1-Ubuntu-24.04_amd64
 sha256sum -c SHA256SUMS.txt && unzip "$pkg.zip"
 cd "$pkg"
 ./vsp -help
