@@ -7,6 +7,12 @@
 - 官方基线为 [OpenVSP_3.57.0](https://github.com/OpenVSP/OpenVSP/tree/OpenVSP_3.57.0)，提交 [fc634bd2a78fecacca834448ce028add1caad7ee](https://github.com/OpenVSP/OpenVSP/commit/fc634bd2a78fecacca834448ce028add1caad7ee)。
 - [汉化仓库](https://github.com/reliable-ly0411/OpenVSP-zh-CN) · [上游 3.57.0 版本说明全文](docs/upstream-release-notes/3.57.0.md) · [官方公告](https://openvsp.org/blogs/announcements/2026/11/22/openvsp-3-57-0-released)
 
+## 未发布
+
+- 结果查看器补译了平面切片的数据说明。曲线列表分别标明 X、Y 变量并显示中文运行范围。变量标识、工况名、脚本接口和文件格式保持原样，无新增依赖。
+- 已在 Ubuntu 24.04 AMD64 对照同版原版和增量构建。机翼 TR1208 的 10 个切片点、坐标轴和图例显示一致，别名 `Wing` 未改写。只抽查了“全部”和“最新”，尚未覆盖多次运行和矩阵模式。
+- 这是本地后续修改，未包含在下方固定版本的下载包中。
+
 ## 3.57.0-zh-CN.rc.1
 
 2026-12-20 · 仅限 Ubuntu 24.04 AMD64 的测试预发布 · 尚未通过完整验收

@@ -76,6 +76,19 @@ int main()
         }
     }
 
+    // 字段名称与内置说明必须共同命中，Wing 等用户文本不能落入普通词表。
+    if ( VSPTranslateMessage( "Planar slicing results." ) != "平面切片结果。" ||
+         VSPTranslateSliceDescription( "Axis_Vector", "Normal vector for slice generation." ) != "切片平面的法向量。" ||
+         VSPTranslateSliceDescription( "Slice_Area_Center", "Slice center of area." ) != "切片形心。" ||
+         VSPTranslateSliceDescription( "Slice_Area", "Area of slice." ) != "切片面积。" ||
+         VSPTranslateSliceDescription( "Slice_Area", "Wing" ) != "Wing" ||
+         VSPTranslateSliceDescription( "User_Area", "Area of slice." ) != "Area of slice." ||
+         VSPTranslateSliceDescription( "Slice_Loc", "Wing vs Index (all)" ) != "Wing vs Index (all)" )
+    {
+        std::cerr << "Planar slicing description boundary failed.\n";
+        return 8;
+    }
+
     if ( VSPTranslateMenuPath( "Analysis/DegenGeom..." ) != "分析/退化几何..." ) return 4;
     if ( VSPTranslateBrowserHeader( "@b@.NORMAL SET:@b@.DEGEN SET" ) !=
          "@b@.常规集合:@b@.退化几何集合" ) return 5;
