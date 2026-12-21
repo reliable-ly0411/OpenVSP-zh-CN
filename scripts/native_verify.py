@@ -236,6 +236,15 @@ def verify_boundary_output(directory):
     return dict(unicode_filename='verified', persisted_names=len(names), xml='verified')
 
 
+def preserve_boundary_model(scratch, workspace):
+    # 紧接往返核验留存原输入，供本作业最终 ZIP 重开。不要写入打包目录。
+    gui = workspace / 'gui-input'
+    gui.mkdir(exist_ok=True)
+    model = scratch / BOUNDARY_MODEL_FILENAME
+    shutil.copyfile(model, gui / model.name)
+    return digest(model)
+
+
 def audit_windows(root, architecture):
     import pefile
     if architecture != 'x86_64':
@@ -388,6 +397,9 @@ def main():
             script = smoke_script_path(name, source, Path(__file__).parent)
             run_script_smoke(root / ('vspscript' + suffix), script, scratch, env, diagnostics)
         boundary_file = verify_boundary_output(scratch)
+        review_zip = os.environ.get('REVIEW_ZIP') == 'true' and version in TAGGED_PACKAGE_VERSIONS
+        if review_zip:
+            boundary_file['sha256'] = preserve_boundary_model(scratch, Path(os.environ['GITHUB_WORKSPACE']))
         functional = run_functional_smoke(root / ('vspscript' + suffix),
             smoke_script_path(FUNCTIONAL_SCRIPT, source, Path(__file__).parent), scratch, env, diagnostics)
         extensions = python_smoke(root, version, scratch, env)
@@ -427,7 +439,11 @@ def main():
                   macos_signing='ad-hoc only; not Developer ID signed or notarized' if mac else None)
     if configured_numpy is not None:
         report['build_numpy'] = configured_numpy
-    (output / 'verification.json').write_text(json.dumps(report, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    path = output / 'verification.json'
+    path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    if review_zip:
+        with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as env_file:
+            print('NATIVE_REPORT_SHA256=' + digest(path), file=env_file)
     print(f'Native checks passed for {name}; SHA-256 {report["sha256"]}; GUI review remains pending')
 
 

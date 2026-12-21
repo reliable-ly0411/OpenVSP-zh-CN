@@ -6,6 +6,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+import native_gui as gui
 import native_review_60 as review
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -80,10 +81,10 @@ class OriginalReviewTests(unittest.TestCase):
 
     def test_help_requires_both_versions_and_chinese_usage(self):
         text = 'Vehicle Sketch Pad 3.56.0\nOpenVSP 简体中文 3.56.0-zh-CN.rc.44\n用法：vsp [inputfile.vsp3]'
-        review.verify_help(text)
+        gui.verify_help(text, review.VERSION, review.TAG)
         for old in ('3.56.0', 'rc.44', '用法'):
             with self.assertRaises(ValueError):
-                review.verify_help(text.replace(old, 'other', 1))
+                gui.verify_help(text.replace(old, 'other', 1), review.VERSION, review.TAG)
 
     def test_incomplete_or_damaged_output_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -91,19 +92,19 @@ class OriginalReviewTests(unittest.TestCase):
             (folder / 'snap_manifest.txt').write_text('Main.png\t100\t90\n')
             (folder / 'Main.png').write_bytes(b'bad header and damaged output')
             with self.assertRaisesRegex(ValueError, 'PNG'):
-                review.snapshots(folder, {'Main'})
+                gui.snapshots(folder, {'Main'})
             (folder / 'snap_manifest.txt').write_text('')
             with self.assertRaisesRegex(ValueError, 'Missing'):
-                review.snapshots(folder, review.WING)
+                gui.snapshots(folder, gui.WING)
 
     def test_nonzero_and_timeout_are_retained_without_retry(self):
         status = {}
-        with tempfile.TemporaryDirectory() as tmp, patch.object(review.shutil, 'copyfile'), \
-                patch.object(review, 'digest'), patch.object(review.subprocess, 'run') as run:
+        with tempfile.TemporaryDirectory() as tmp, patch.object(gui.shutil, 'copyfile'), \
+                patch.object(gui, 'digest'), patch.object(gui.subprocess, 'run') as run:
             run.side_effect = [subprocess.TimeoutExpired('vsp', 120)] + [
                 subprocess.CompletedProcess([], 9, stdout=b'') for _ in range(4)]
             with self.assertRaisesRegex(RuntimeError, 'Incomplete'):
-                review.exercise(Path(tmp), Path(tmp), Path(tmp), status)
+                gui.exercise(Path(tmp), Path(tmp), Path(tmp), status, review.VERSION, review.TAG)
             self.assertEqual(run.call_count, 5)
         checks = status['checks']
         self.assertEqual(checks['vsp-help']['error'], 'TimeoutExpired')

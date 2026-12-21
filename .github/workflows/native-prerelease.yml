@@ -84,6 +84,7 @@ jobs:
     timeout-minutes: 240
     env:
       NATIVE_RELEASE: 'true'
+      REVIEW_ZIP: ${{ contains(fromJSON('["3.56.0","3.57.0","3.57.1"]'), matrix.version) && 'true' || 'false' }}
       BACKFILL_VERSION: ${{ matrix.version }}
       BACKFILL_TAG: ${{ matrix.tag }}
       BACKFILL_SHA: ${{ matrix.sha }}
@@ -128,6 +129,7 @@ jobs:
         shell: pwsh
         run: ./tooling/scripts/native_build_windows.ps1
       - name: Upload verified ZIP and CI-only evidence
+        id: package
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
           name: native-package-${{ matrix.platform }}
@@ -152,6 +154,27 @@ jobs:
           path: |
             gui-evidence/*.png
             gui-evidence/status.json
+          retention-days: 14
+      - name: Review the uploaded ZIP using the same native runner
+        id: review
+        if: env.REVIEW_ZIP == 'true'
+        timeout-minutes: 12
+        env:
+          REVIEW_RUNNER: ${{ matrix.runner }}
+          PACKAGE_ID: ${{ steps.package.outputs.artifact-id }}
+          PACKAGE_DIGEST: ${{ steps.package.outputs.artifact-digest }}
+        run: python -B tooling/scripts/native_gui.py
+      - name: Preserve native ZIP snapshots and failures for visual review
+        if: always() && (steps.review.outcome == 'success' || steps.review.outcome == 'failure')
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: native-review-${{ matrix.platform }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            native-review/status.json
+            native-review/*/*.png
+            native-review/*/*.eps
+            native-review/*/snap_manifest.txt
+          if-no-files-found: error
           retention-days: 14
       - name: Upload value-free failure diagnostics
         if: failure() && (hashFiles('diagnostics/privacy.json') != '' || hashFiles('diagnostics/runtime.json') != '')
