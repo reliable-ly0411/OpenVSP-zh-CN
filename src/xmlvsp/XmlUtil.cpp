@@ -305,11 +305,9 @@ xmlNodePtr XmlUtil::AddDoubleNode( xmlNodePtr root, const char * name, double va
 //==== Add String Val With Name To Node ====//
 xmlNodePtr XmlUtil::AddStringNode( xmlNodePtr root, const char * name, const string & val )
 {
-    xmlNodePtr node = xmlNewChild( root, nullptr, ( const xmlChar * )name, nullptr );
-
-    xmlNodeSetContent( node, ( const xmlChar * )val.c_str() );
-
-    return node;
+    // 名称和路径是字面文本，交给 libxml2 转义，避免把 & 当作实体起始符。
+    return xmlNewTextChild( root, nullptr, ( const xmlChar * )name,
+                            ( const xmlChar * )val.c_str() );
 }
 
 void XmlUtil::SetIntProp( xmlNodePtr root, const char * name, int val )

@@ -7,6 +7,10 @@
 - 官方基线为 [OpenVSP_3.57.0](https://github.com/OpenVSP/OpenVSP/tree/OpenVSP_3.57.0)，提交 [fc634bd2a78fecacca834448ce028add1caad7ee](https://github.com/OpenVSP/OpenVSP/commit/fc634bd2a78fecacca834448ce028add1caad7ee)。
 - [汉化仓库](https://github.com/reliable-ly0411/OpenVSP-zh-CN) · [上游 3.57.0 版本说明全文](docs/upstream-release-notes/3.57.0.md) · [官方公告](https://openvsp.org/blogs/announcements/2026/11/22/openvsp-3-57-0-released)
 
+## 未发布
+
+- 修复 Windows 非 UTF-8 系统区域设置下的中文 STL 导出路径与目录匹配。保存模型时按字面保留名称中的 `&`、`<` 等字符。文件格式、脚本接口和依赖保持不变。
+
 ## 3.57.0-zh-CN.rc.2
 
 Windows x64、Ubuntu 24.04 AMD64 和 ARM64、macOS 15 Apple Silicon 和 Intel · **测试预发布**
