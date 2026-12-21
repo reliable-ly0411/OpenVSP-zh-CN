@@ -141,13 +141,15 @@ class BundledHelpTests(unittest.TestCase):
             "Mesh.md",
             "NGonMesh.md",
             "PtCloud.md",
+            "ResultsViewer.md",
             "Routing.md",
             "SubTab.md",
+            "VSPAEROResults.md",
             "Wire.md",
             "XFormTab.md",
             "XSecSkinning.md",
         })
-        self.assertEqual(len(names), 30)
+        self.assertEqual(len(names), 32)
         for name in names:
             with self.subTest(page=name):
                 html = HELP / "html" / (Path(name).stem + ".html")
