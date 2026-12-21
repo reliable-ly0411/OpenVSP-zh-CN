@@ -43,6 +43,8 @@ class ScreenDumpNameTests(unittest.TestCase):
         group = definition((GUI / 'GuiDevice.h').read_text(encoding='utf-8'),
                            'class Vsp_Group :', struct=True)
         title = definition(source, 'void Vsp_Group::SetTabTitle(')
+        prepare_tree = definition((GUI / 'ManageGeomScreen.cpp').read_text(encoding='utf-8'),
+                                  'void ManageGeomScreen::PrepareDump(')
         dump = '\n'.join(definition(source, prefix) for prefix in (
             'static string DumpFileName(', 'static void FindTabs(',
             'void VspScreen::ScreenDump(', 'void VspScreen::DumpWindow('))
@@ -83,7 +85,10 @@ struct Fl_Tabs : Fl_Group {
 struct TestWindow : Fl_Group {
     void position(int, int) {}
     void show() {}
-    int w() { return 2; } int h() { return 3; } };
+    int width = 2, height = 3;
+    void size(int x, int y) { width = x; height = y; }
+    int w() { return width; } int h() { return height; }
+};
 struct Fl_RGB_Image {
     unsigned char array[18] = {};
     int data_w() { return 2; }
@@ -128,11 +133,19 @@ struct VspScreen {
     void ScreenDump(ScreenDumpLog& log);
     void DumpWindow(const string& name, ScreenDumpLog& log);
 };
+struct ManageGeomScreen : VspScreen { void PrepareDump(); };
 '''
-        driver += dump + r'''
+        driver += prepare_tree + '\n' + dump + r'''
 int main(int argc, char** argv) {
     if (argc < 3) { return 2; }
     mode = argv[1];
+    if (mode == "tree-width") {
+        ManageGeomScreen tree;
+        tree.window.size(std::stoi(argv[2]), 671);
+        tree.PrepareDump();
+        std::cout << tree.window.w() << "x" << tree.window.h() << "\n";
+        return 0;
+    }
     ScreenDumpLog log;
     log.m_Dir = argv[2];
     VspScreen screens[2];
@@ -184,6 +197,10 @@ int main(int argc, char** argv) {
             self.assertIn('FAILED\t0', lines)
             return [line.split('\t')[1][:-4] for line in lines
                     if line.startswith('FILE\t') and '.png\t' in line]
+
+    def test_tree_dump_leaves_room_for_names_and_keeps_wider_windows(self):
+        self.assertEqual(self.run_fixture('tree-width', '275'), ['360x671'])
+        self.assertEqual(self.run_fixture('tree-width', '490'), ['490x671'])
 
     def test_same_length_chinese_labels_keep_distinct_original_names(self):
         with tempfile.TemporaryDirectory(dir=self.root) as directory:

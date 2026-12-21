@@ -112,6 +112,8 @@ public:
 
 protected:
 
+    void PrepareDump() override;
+
     GroupLayout m_MainLayout;
 
     GroupLayout m_HeadLayout;

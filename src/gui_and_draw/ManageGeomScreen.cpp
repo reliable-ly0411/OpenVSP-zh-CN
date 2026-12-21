@@ -160,6 +160,16 @@ ManageGeomScreen::~ManageGeomScreen()
     }
 }
 
+void ManageGeomScreen::PrepareDump()
+{
+    // 静态导出无法横向滚动。只在导出时加宽名称列，给中文字体和右侧图标留出间距。
+    constexpr int min_dump_width = 360; // FLTK 逻辑像素，保留已拉宽的窗口。
+    if ( m_FLTK_Window->w() < min_dump_width )
+    {
+        m_FLTK_Window->size( min_dump_width, m_FLTK_Window->h() );
+    }
+}
+
 //==== Update Screen ====//
 bool ManageGeomScreen::Update()
 {
