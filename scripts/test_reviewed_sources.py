@@ -6,6 +6,7 @@ from unittest.mock import patch
 from zipfile import ZipFile
 
 import check_localization_release as guard
+from upstream_release_notes import upstream_release_notes
 from backfill_package import check_packaged_models, graphics_notices
 
 
@@ -14,6 +15,20 @@ class ReviewedSourceTests(unittest.TestCase):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
         self.root = Path(temporary.name)
+
+    def test_official_candidate_origin_is_scoped_to_each_exact_tag(self):
+        for version in ('3.56.0', '3.57.0', '3.57.1'):
+            entry, _ = upstream_release_notes(version)
+            origin = dict(repository='OpenVSP/OpenVSP', base_commit=entry['upstream_sha'],
+                          source_kind='version-tag', source_ref='refs/tags/' + entry['upstream_tag'])
+            guard.check_release_origin(version, origin)
+            guard.check_release_origin(version, dict(origin, source_ref=entry['upstream_tag']))
+            other = '3.57.1' if version == '3.57.0' else '3.57.0'
+            for key, value in (('repository', 'fork/OpenVSP'), ('source_kind', 'development-snapshot'),
+                               ('source_ref', 'refs/heads/main'), ('source_ref', 'refs/tags/OpenVSP_' + other),
+                               ('base_commit', guard.RELEASE_BASES[other]), ('base_commit', None)):
+                with self.subTest(version=version, field=key), self.assertRaisesRegex(SystemExit, key):
+                    guard.check_release_origin(version, dict(origin, **{key: value}))
 
     def test_five_models_are_exact_even_if_source_lists_an_extra_one(self):
         source = guard.ROOT / 'examples/Complete_Aircraft'

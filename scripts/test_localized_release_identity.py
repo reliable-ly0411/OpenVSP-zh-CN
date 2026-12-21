@@ -44,17 +44,60 @@ class LocalizedReleaseIdentityTests(unittest.TestCase):
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(text)
 
-    def check(self):
+    def check(self, *args):
         with patch.object(guard, 'ROOT', self.root), \
              patch.object(guard, 'VERSION_FILE', self.root / 'src/cmake/VSP_Version.cmake'), \
              patch.object(guard, 'RELEASE_NOTES_FILE', self.root / 'README_zh-CN.md'), \
              patch.object(guard, 'read_version', return_value='3.55.0'), \
-             patch('sys.argv', ['check_localization_release.py', '--expected-tag', self.tag]), \
+             patch('sys.argv', ['check_localization_release.py', '--expected-tag', self.tag, *args]), \
              contextlib.redirect_stdout(io.StringIO()):
             guard.main()
 
     def test_matching_marker_heading_and_about_are_accepted(self):
         self.check()
+
+    def test_build_requires_one_unreleased_heading_and_one_release_section(self):
+        path = self.root / 'README_zh-CN.md'
+        notes = path.read_text()
+        for count in (0, 2):
+            path.write_text('## 未发布\n' * count + notes)
+            with self.assertRaisesRegex(SystemExit, '未发布'):
+                self.check('--release-candidate')
+        path.write_text(notes + '## 未发布\n')
+        self.check('--release-candidate')
+        path.write_text(notes + '## 未发布\n' + notes)
+        with self.assertRaisesRegex(SystemExit, '更新说明'):
+            self.check('--release-candidate')
+
+    def generated_source(self, revision='2'):
+        (self.root / 'src/CMakeLists.txt').write_text(
+            f'SET( VSP_ZH_RC {revision} )\n'
+            'SET( VSP_ZH_VERSION "${VSPVER_MAJOR}.${VSPVER_MINOR}.${VSPVER_PATCH}-zh-CN.rc.${VSP_ZH_RC}" )\n'
+            'SET( CPACK_PACKAGE_VERSION "${VSP_ZH_VERSION}" )\n')
+        (self.root / 'src/vsp/main.h.in').write_text('#define VSP_ZH_VERSION "@VSP_ZH_VERSION@"')
+        path = self.root / 'src/gui_and_draw/MainVSPScreen.cpp'
+        path.write_text(path.read_text().replace(f'汉化版本：{self.tag}\\n', 'VSPVERSION4, VSP_ZH_VERSION'))
+
+    def test_generated_version_matches_release(self):
+        self.generated_source()
+        self.check()
+
+    def test_generated_version_must_match_tag(self):
+        self.generated_source('3')
+        with self.assertRaisesRegex(SystemExit, '与标签'):
+            self.check()
+
+    def test_generated_revision_cannot_have_leading_zeros(self):
+        self.generated_source('02')
+        with self.assertRaisesRegex(SystemExit, 'VSP_ZH_RC'):
+            self.check()
+
+    def test_zip_must_use_generated_version(self):
+        self.generated_source()
+        path = self.root / 'src/CMakeLists.txt'
+        path.write_text(path.read_text().replace('${VSP_ZH_VERSION}', '3.55.0'))
+        with self.assertRaisesRegex(SystemExit, 'CPACK_PACKAGE_VERSION'):
+            self.check()
 
     def test_stale_readme_marker_is_rejected(self):
         path = self.root / 'README_zh-CN.md'

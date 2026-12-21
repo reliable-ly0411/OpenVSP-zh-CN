@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 import zipfile
 
 import backfill_plan
@@ -13,10 +14,12 @@ import native_release
 import native_verify
 import release_asset_names
 from backfill_verify import digest
+from check_localization_release import AIRSHOW_356_MODELS
 from test_native_functional import functional_summary
+from test_native_release import FakeGitHub
 
 
-# Independent literal expectations: five supported families, five targets each.
+# Independent literal expectations: eight supported families, five targets each.
 EXPECTED_NAMES = {
     '3.51.2': (
         'OpenVSP-3.51.2-Ubuntu-24.04_amd64-zh-CN.zip',
@@ -53,6 +56,27 @@ EXPECTED_NAMES = {
         'OpenVSP-3.55.0-macos-14-ARM64-Python3.11-zh-CN.zip',
         'OpenVSP-3.55.0-macos-15-intel-X64-Python3.11-zh-CN.zip',
     ),
+    '3.56.0': (
+        'OpenVSP-3.56.0-Ubuntu-24.04_amd64-zh-CN.zip',
+        'OpenVSP-3.56.0-Ubuntu-24.04_arm64-Python3.12-zh-CN.zip',
+        'OpenVSP-3.56.0-win64-Python3.11-zh-CN.zip',
+        'OpenVSP-3.56.0-macos-15-ARM64-Python3.11-zh-CN.zip',
+        'OpenVSP-3.56.0-macos-15-intel-X64-Python3.11-zh-CN.zip',
+    ),
+    '3.57.0': (
+        'OpenVSP-3.57.0-Ubuntu-24.04_amd64-zh-CN.zip',
+        'OpenVSP-3.57.0-Ubuntu-24.04_arm64-Python3.12-zh-CN.zip',
+        'OpenVSP-3.57.0-win64-Python3.11-zh-CN.zip',
+        'OpenVSP-3.57.0-macos-15-ARM64-Python3.11-zh-CN.zip',
+        'OpenVSP-3.57.0-macos-15-intel-X64-Python3.11-zh-CN.zip',
+    ),
+    '3.57.1': (
+        'OpenVSP-3.57.1-Ubuntu-24.04_amd64-zh-CN.zip',
+        'OpenVSP-3.57.1-Ubuntu-24.04_arm64-Python3.12-zh-CN.zip',
+        'OpenVSP-3.57.1-win64-Python3.11-zh-CN.zip',
+        'OpenVSP-3.57.1-macos-15-ARM64-Python3.11-zh-CN.zip',
+        'OpenVSP-3.57.1-macos-15-intel-X64-Python3.11-zh-CN.zip',
+    ),
 }
 TARGETS = (
     dict(platform='Ubuntu-24.04_amd64', runner='ubuntu-24.04', arch='x86_64', python='3.12', llvm=''),
@@ -64,18 +88,57 @@ TARGETS = (
 SOURCE, WORKFLOW, RUN = 'a' * 40, 'b' * 40, '123'
 
 
+def targets(version):
+    if version not in ('3.56.0', '3.57.0', '3.57.1'):
+        return TARGETS
+    arm = dict(platform='macOS-15-arm64-Python3.11', runner='macos-15', arch='arm64', python='3.11', llvm='16')
+    return (*TARGETS[:3], arm, TARGETS[4])
+
+
+def family_tag(version):
+    revision = {'3.56.0': 44, '3.57.0': 3, '3.57.1': 3}.get(version, 1)
+    return f'{version}-zh-CN.rc.{revision}'
+
+
 class NativeAssetNameTests(unittest.TestCase):
-    def test_all_twenty_five_names_match_literal_expectations(self):
-        self.assertEqual(set(EXPECTED_NAMES), {v for v, _, _ in backfill_plan.RELEASES})
+    def test_356_unpublished_tags_do_not_select_the_revision(self):
+        tag = family_tag('3.56.0')
+        pinned = '0a0ffb05c8564248b0ca2b9fc869ca49643a6924'
+        # 只模拟 Git 返回值，不创建标签或切换工作树。
+        replies = {
+            ('rev-parse', 'HEAD'): SOURCE,
+            ('rev-parse', '--is-shallow-repository'): 'false',
+            ('rev-parse', 'refs/tags/3.56.0-zh-CN.rc.43^{commit}'): pinned,
+            ('tag', '--list'): '3.56.0-zh-CN.rc.45',
+            ('tag', '--list', tag): '',
+            ('status', '--porcelain', '--untracked-files=no'): '',
+        }
+        root = Path('source')
+        cmake = 'SET(VSPVER_MAJOR 3)\nSET(VSPVER_MINOR 56)\nSET(VSPVER_PATCH 0)\n'
+        with patch.object(Path, 'read_text', return_value=cmake), \
+             patch.object(native_plan.subprocess, 'check_output',
+                          side_effect=lambda args, **kw: replies[tuple(args[3:])]), \
+             patch.object(native_plan.subprocess, 'run') as ancestor:
+            self.assertEqual(native_plan.validate_source(root, SOURCE, tag), '3.56.0')
+            ancestor.assert_called_once_with(
+                ['git', '-C', str(root), 'merge-base', '--is-ancestor', pinned, SOURCE], check=True)
+            replies['tag', '--list', tag] = tag
+            replies['rev-parse', f'refs/tags/{tag}^{{commit}}'] = 'c' * 40
+            with self.assertRaisesRegex(ValueError, 'exact source'):
+                native_plan.validate_source(root, SOURCE, tag)
+
+    def test_all_family_names_match_literal_expectations(self):
+        self.assertEqual(set(EXPECTED_NAMES), {v for v, _, _ in native_plan.RELEASES})
+        self.assertNotIn('3.56.0', {v for v, _, _ in backfill_plan.RELEASES})
         for version, names in EXPECTED_NAMES.items():
             with self.subTest(version=version):
-                self.assertEqual(tuple(native_plan.asset_name(version, p['platform']) for p in TARGETS), names)
+                self.assertEqual(tuple(native_plan.asset_name(version, p['platform']) for p in targets(version)), names)
 
     def test_mapping_covers_only_native_ids_and_all_names_are_unique(self):
-        self.assertEqual(set(native_plan.ARCHIVE_PLATFORMS), {p['platform'] for p in TARGETS})
-        names = [native_plan.asset_name(v, p['platform']) for v in EXPECTED_NAMES for p in TARGETS]
-        self.assertEqual(len(names), 25)
-        self.assertEqual(len(set(names)), 25)
+        self.assertEqual(set(native_plan.ARCHIVE_PLATFORMS), {p['platform'] for v in EXPECTED_NAMES for p in targets(v)})
+        names = [native_plan.asset_name(v, p['platform']) for v in EXPECTED_NAMES for p in targets(v)]
+        self.assertEqual(len(names), 40)
+        self.assertEqual(len(set(names)), 40)
         for name in names:
             self.assertEqual(Path(name).name, name)
             self.assertTrue(name.endswith('-zh-CN.zip'))
@@ -83,23 +146,25 @@ class NativeAssetNameTests(unittest.TestCase):
     def test_build_ids_runners_architectures_abis_and_llvm_do_not_change(self):
         self.assertEqual(native_plan.PLATFORMS, TARGETS)
         for version in EXPECTED_NAMES:
-            tag = version + '-zh-CN.rc.1'
+            tag = family_tag(version)
             self.assertEqual(native_plan.matrix(SOURCE, tag)['include'],
-                             [dict(version=version, tag=tag, sha=SOURCE, **p) for p in TARGETS])
+                             [dict(version=version, tag=tag, sha=SOURCE, **p) for p in targets(version)])
+            jobs = ['plan', 'regression', 'assemble'] + [version + ' / ' + p['platform'] for p in targets(version)]
+            native_promote.validate_jobs([dict(name=name, status='completed', conclusion='success') for name in jobs], version)
 
     def test_windows_name_always_records_the_actual_python_abi(self):
         target = next(p for p in native_plan.PLATFORMS if p['platform'] == 'win64')
         for version in EXPECTED_NAMES:
             name = native_plan.asset_name(version, 'win64')
-            self.assertEqual(name, f'OpenVSP-{version}-win64-Python3.11-zh-CN.zip')
-            self.assertIn('-Python' + target['python'] + '-', name)
+            self.assertEqual(name, EXPECTED_NAMES[version][2])
+            self.assertIn('-Python' + target['python'], name)
 
     def test_unknown_versions_platforms_and_public_spelling_aliases_are_rejected(self):
         for platform in ('win64-Python3.11', 'macos-14-ARM64-Python3.11',
                          'macos-15-intel-X64-Python3.11', '../win64', 'Windows-x64', None):
             with self.subTest(platform=platform), self.assertRaises(ValueError):
                 native_plan.asset_name('3.55.0', platform)
-        for version in ('3.56.0', '3.55.0-zh-CN.rc.1', '../3.55.0', None):
+        for version in ('3.56.1', '3.55.0-zh-CN.rc.1', '../3.55.0', None):
             with self.subTest(version=version), self.assertRaises(ValueError):
                 native_plan.asset_name(version, 'win64')
 
@@ -128,15 +193,34 @@ class NativeAssetNameTests(unittest.TestCase):
 
 
 class NativeAssetGateTests(unittest.TestCase):
+    def test_356_cpack_directory_is_normalized_only_after_matching_the_tag(self):
+        tag = family_tag('3.56.0')
+        for target, name in zip(targets('3.56.0'), EXPECTED_NAMES['3.56.0']):
+            with self.subTest(name=name), tempfile.TemporaryDirectory() as temp:
+                stage = Path(temp)
+                root = stage / 'OpenVSP-3.56.0-zh-CN.rc.45-Linux-x86_64'
+                root.mkdir()
+                with self.assertRaisesRegex(ValueError, 'requested tag'):
+                    native_verify.staged_root(stage, '3.56.0', tag, target['platform'])
+                root.rename(stage / f'OpenVSP-{tag}-platform')
+                final = native_verify.staged_root(stage, '3.56.0', tag, target['platform'])
+                self.assertEqual(final.name, Path(name).stem)
+                self.assertTrue(final.is_dir())
+
     def fixture(self, root, version):
-        tag = version + '-zh-CN.rc.1'
+        tag = family_tag(version)
         artifacts, output = root / 'artifacts', root / 'public'
         reports = []
-        for target, name in zip(TARGETS, EXPECTED_NAMES[version]):
+        for target, name in zip(targets(version), EXPECTED_NAMES[version]):
             folder = artifacts / target['platform']; folder.mkdir(parents=True)
             package = folder / name
+            prefix = package.stem if version in ('3.56.0', '3.57.0', '3.57.1') else 'OpenVSP'
             with zipfile.ZipFile(package, 'w') as z:
-                z.writestr('OpenVSP/fixture.txt', 'Inert fixture for ' + target['platform'])
+                z.writestr(prefix + '/fixture.txt', 'Inert fixture for ' + target['platform'])
+                if version in ('3.56.0', '3.57.0', '3.57.1'):
+                    for model in AIRSHOW_356_MODELS:
+                        path = Path(__file__).resolve().parents[1] / 'examples/Complete_Aircraft' / model
+                        z.write(path, prefix + '/Official_Examples/Complete_Aircraft/' + path.name, zipfile.ZIP_DEFLATED)
             report = dict(schema=2, tag=tag, source_sha=SOURCE, version=version,
                           platform=target['platform'], architecture=target['arch'], python=target['python'],
                           workflow_sha=WORKFLOW, run_id=RUN, archive=name, bytes=package.stat().st_size,
@@ -169,6 +253,68 @@ class NativeAssetGateTests(unittest.TestCase):
                 native_release.validate_gui_review(extracted, version, review)
                 with self.assertRaises(ValueError):
                     native_release.validate_gui_review(extracted, version, dict(review, linux_gui_sha256=digest(extracted / names[2])))
+
+    def test_356_bad_models_block_assembly_even_with_matching_report_hash(self):
+        with tempfile.TemporaryDirectory() as temp:
+            tag, artifacts, output, reports = self.fixture(Path(temp), '3.56.0')
+            report = reports[0]
+            package = artifacts / report['platform'] / report['archive']
+            with zipfile.ZipFile(package, 'a') as z:
+                z.writestr(package.stem + '/Official_Examples/Complete_Aircraft/extra.vsp3', b'unexpected')
+            report.update(bytes=package.stat().st_size, sha256=digest(package))
+            (package.parent / 'verification.json').write_text(json.dumps(report))
+            with self.assertRaisesRegex(ValueError, 'Airshow'):
+                native_release.prepare_assets(artifacts, output, SOURCE, tag, RUN, WORKFLOW)
+            self.assertFalse(output.exists())
+
+    def test_356_wrong_root_rejected_even_with_matching_hash(self):
+        with tempfile.TemporaryDirectory() as temp:
+            tag, artifacts, output, reports = self.fixture(Path(temp), '3.56.0')
+            report = reports[0]
+            package = artifacts / report['platform'] / report['archive']
+            with zipfile.ZipFile(package, 'a') as z:
+                z.writestr(package.stem.replace('3.56.0', '3.57.0') + '/other.txt', b'wrong revision')
+            report.update(bytes=package.stat().st_size, sha256=digest(package))
+            with self.assertRaisesRegex(ValueError, 'extracted root'):
+                native_release.validate_report(report, package, SOURCE, tag, RUN, WORKFLOW)
+
+    def test_356_passed_fixture_and_gui_hash_cannot_clear_linux_blocker(self):
+        with tempfile.TemporaryDirectory() as temp:
+            tag, artifacts, output, _ = self.fixture(Path(temp), '3.56.0')
+            native_release.prepare_assets(artifacts, output, SOURCE, tag, RUN, WORKFLOW)
+            review = dict(manifest_sha256=digest(output / 'SHA256SUMS.txt'),
+                          linux_gui_sha256=digest(output / EXPECTED_NAMES['3.56.0'][0]),
+                          validation_note='Inert fixture')
+            client = FakeGitHub()
+            with self.assertRaisesRegex(ValueError, '3.56.0 暂停晋级'):
+                native_release.publish(client, output, SOURCE, tag, review)
+            self.assertEqual(client.writes, [])
+
+    def test_3571_fake_release_title_body_and_assets_share_one_tag(self):
+        with tempfile.TemporaryDirectory() as temp:
+            tag, artifacts, output, _ = self.fixture(Path(temp), '3.57.1')
+            native_release.prepare_assets(artifacts, output, SOURCE, tag, RUN, WORKFLOW)
+            review = dict(manifest_sha256=digest(output / 'SHA256SUMS.txt'),
+                          linux_gui_sha256=digest(output / EXPECTED_NAMES['3.57.1'][0]),
+                          validation_note='Inert fixture')
+            client = FakeGitHub()
+            client.fail_upload = 1
+            with self.assertRaises(RuntimeError):
+                native_release.publish(client, output, SOURCE, tag, review)
+            writes = list(client.writes)
+            title = client.release['name']
+            client.release['name'] = 'Conflicting internal placeholder'
+            with self.assertRaisesRegex(ValueError, 'Conflicting draft'):
+                native_release.publish(client, output, SOURCE, tag, review)
+            self.assertEqual(client.writes, writes)
+            client.release['name'] = title
+            client.fail_upload = None
+            result = native_release.publish(client, output, SOURCE, tag, review)
+            self.assertEqual(result['name'], 'OpenVSP 3.57.1 简体中文版（RC 3）')
+            self.assertEqual(result['tag_name'], tag)
+            for name in EXPECTED_NAMES['3.57.1']:
+                self.assertIn(name, result['body'])
+            self.assertNotIn('rc.4 新增', result['body'])
 
     def test_old_windows_and_mac_report_names_are_rejected_without_fallback(self):
         with tempfile.TemporaryDirectory() as temp:

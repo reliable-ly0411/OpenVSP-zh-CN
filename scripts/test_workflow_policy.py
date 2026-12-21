@@ -307,6 +307,24 @@ class NativeFamilyPromotionTests(unittest.TestCase):
     def validate(self, client, tag=None):
         return native_promote.validate_promotion_source(client.api, self.source, tag or self.tag)
 
+    def test_modern_families_require_the_published_anchor_and_exact_next_number(self):
+        for version, tag, sha in native_plan.RELEASES[-3:]:
+            with self.subTest(version=version):
+                current = int(tag.rsplit('.', 1)[1])
+                client = self.client()
+                target = native_plan.next_public_tag(version)
+                with self.assertRaisesRegex(ValueError, 'missing'):
+                    self.validate(client, target)
+                client.catalog = [self.release(current, tag_name=tag, target_commitish='main')]
+                with self.assertRaisesRegex(ValueError, 'pinned commit'):
+                    self.validate(client, target)
+                client.latest_sha = sha
+                self.validate(client, target)
+                for number in (current, current + 2):
+                    with self.assertRaisesRegex(ValueError, 'increment'):
+                        self.validate(client, f'{version}-zh-CN.rc.{number}')
+                self.assertEqual(client.writes, [])
+
     def test_valid_successor_ignores_other_families_and_unpublished_drafts(self):
         client = self.client([self.release(2), self.release(30, draft=True),
                               self.release(999, tag_name='3.51.2-zh-CN.rc.999')])
@@ -446,11 +464,10 @@ class NativeFamilyPromotionTests(unittest.TestCase):
         self.assertFalse(any(write[1] == 'PATCH' for write in client.writes))
         self.assertGreaterEqual(client.calls.count(('releases?per_page=100&page=1', 'GET')), 3)
 
-    def test_new_ancestor_during_readback_requires_inheritance_even_with_higher_rc(self):
+    def test_changed_ancestor_during_readback_requires_inheritance(self):
         directory = self.assets()
-        client = self.client([self.release(1)])
+        client = self.client([self.release(2)])
         def new_release(current):
-            current.catalog = [self.release(1), self.release(2)]
             current.latest_sha = 'c' * 40
             current.comparisons[current.latest_sha] = {'status': 'diverged'}
         client.on_download = new_release

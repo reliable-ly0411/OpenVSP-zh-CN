@@ -6,7 +6,7 @@ import shutil
 import tempfile
 import unittest
 
-from native_plan import PLATFORMS, asset_name
+from native_plan import asset_name, platforms_for
 from native_release import release_body
 from upstream_release_notes import NOTES, upstream_release_notes
 
@@ -15,6 +15,62 @@ VERSIONS = ('3.51.2', '3.51.3', '3.53.0', '3.54.0', '3.55.0')
 
 
 class UpstreamReleaseNotesTests(unittest.TestCase):
+    def test_modern_families_keep_source_text_without_legacy_claims(self):
+        for version, revision in (('3.56.0', 44), ('3.57.0', 3), ('3.57.1', 3)):
+            tag = f'{version}-zh-CN.rc.{revision}'
+            entry, original = upstream_release_notes(version)
+            body = release_body(tag, 'a' * 40, 'example/repo')
+            self.assertIn(original, body)
+            self.assertIn(entry['source_url'], body)
+            self.assertIn(entry['announcement_url'] or entry['download_url'], body)
+            self.assertEqual('独立公告尚未核实' in body, version == '3.57.1')
+            self.assertEqual('未解释的崩溃' in body, version == '3.56.0')
+            self.assertIn('五份社区整机', body)
+            self.assertEqual('待确认，阻塞发布' in body, version == '3.56.0')
+            self.assertEqual('Windows 内嵌窗口' in body, version == '3.57.1')
+            self.assertNotIn('vsp-zh-CN', body.split('## 上游版本说明')[0])
+            self.assertIn('待目视', body)
+            self.assertNotIn('rc.3 新增', body)
+            self.assertNotIn('八个整机', body)
+            self.assertNotIn(']()', body)
+            for target in platforms_for(version):
+                self.assertIn(asset_name(version, target['platform']), body)
+
+    def test_only_3571_uses_reviewed_download_page_without_announcement(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            copied = Path(temporary) / 'notes'
+            shutil.copytree(NOTES, copied)
+            path = copied / 'sources.json'
+            original = path.read_text(encoding='utf-8')
+            versions = json.loads(original)['versions']
+            for version in versions.keys() - {'3.57.1'}:
+                with self.subTest(version=version):
+                    data = json.loads(original)
+                    data['versions'][version].update(announcement_url='', announcement_status='unconfirmed',
+                                                     download_url='https://openvsp.org/download_old.php')
+                    path.write_text(json.dumps(data), encoding='utf-8')
+                    with self.assertRaises(ValueError):
+                        upstream_release_notes(version, copied)
+            for field, value in (('announcement_url', versions['3.57.0']['announcement_url']),
+                                 ('announcement_status', 'confirmed'), ('download_url', 'https://example.invalid/')):
+                with self.subTest(field=field):
+                    data = json.loads(original)
+                    data['versions']['3.57.1'][field] = value
+                    path.write_text(json.dumps(data), encoding='utf-8')
+                    with self.assertRaises(ValueError):
+                        upstream_release_notes('3.57.1', copied)
+
+    def test_local_changelog_retains_the_exact_reviewed_sections(self):
+        changelog = (NOTES.parents[1] / 'CHANGELOG.md').read_bytes().replace(b'\r\n', b'\n')
+        version = json.loads((NOTES.parents[1] / '.github/upstream.json').read_text())['version']
+        for reviewed in ('3.56.0', '3.57.0', '3.57.1'):
+            header = f'# [OpenVSP {reviewed}]'.encode()
+            if reviewed != version and header not in changelog:
+                continue
+            start = changelog.index(header)
+            end = changelog.index(b'# [OpenVSP ', start + 1)
+            self.assertEqual(upstream_release_notes(reviewed)[1].encode(), changelog[start:end])
+
     def test_every_family_keeps_the_exact_complete_section(self):
         for version in VERSIONS:
             with self.subTest(version=version):
@@ -29,7 +85,7 @@ class UpstreamReleaseNotesTests(unittest.TestCase):
                 self.assertIn('上游作者原文', body)
                 self.assertIn('社区模型', body)
                 self.assertIn(version + '-zh-CN.rc.2', body)
-                for platform in PLATFORMS:
+                for platform in platforms_for(version):
                     self.assertIn(asset_name(version, platform['platform']), body)
 
     def test_mutation_truncation_and_wrong_version_fail_closed(self):
@@ -42,7 +98,7 @@ class UpstreamReleaseNotesTests(unittest.TestCase):
                 path.write_bytes(raw)
                 with self.assertRaises(ValueError):
                     upstream_release_notes('3.55.0', copied)
-            for version in ('3.56.0', '../3.55.0', '3.55.0/other', '3.55.0\n'):
+            for version in ('3.57.2', '../3.55.0', '3.55.0/other', '3.55.0\n'):
                 with self.assertRaises(ValueError):
                     upstream_release_notes(version, copied)
 

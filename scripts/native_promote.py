@@ -9,9 +9,8 @@ import subprocess
 from urllib.parse import quote
 import zipfile
 
-from backfill_plan import RELEASES
 from backfill_verify import digest
-from native_plan import PLATFORMS, asset_name, family_revision, validate_inputs
+from native_plan import RELEASES, asset_name, family_revision, platforms_for, validate_inputs
 from native_release import GitHub, publish, validate_gui_review, validate_report, verify_manifest
 
 
@@ -72,15 +71,22 @@ def validate_promotion_source(api, source_sha, tag):
     published = [(family_revision(release['tag_name'], version), release['tag_name'])
                  for release in releases if not release['draft']]
     published = [(number, name) for number, name in published if number is not None]
-    ancestors = {next(sha for v, _, sha in RELEASES if v == version)}
-    if published:
-        latest_revision, latest_tag = max(published)
-        if revision <= latest_revision:
-            raise ValueError('new_tag must increment the latest published family revision')
+    _, baseline_tag, baseline_sha = next(row for row in RELEASES if row[0] == version)
+    # 草稿和孤立标签都不占用公开序号。公开基线必须仍在目录中。
+    baseline_revision = family_revision(baseline_tag, version)
+    if baseline_revision and (baseline_revision, baseline_tag) not in published:
+        raise ValueError('Pinned family release is missing from the public catalog')
+    ancestors = {baseline_sha}
+    latest_revision, latest_tag = max(published, default=(0, None))
+    if revision != latest_revision + 1:
+        raise ValueError('new_tag must increment the latest published family revision by one')
+    if latest_tag:
         commit = api('commits/' + quote('refs/tags/' + latest_tag, safe=''))
         sha = commit.get('sha') if isinstance(commit, dict) else None
         if not isinstance(sha, str) or not re.fullmatch(r'[0-9a-f]{40}', sha):
             raise ValueError('Latest family release has no valid source commit')
+        if latest_tag == baseline_tag and sha != baseline_sha:
+            raise ValueError('Published family tag differs from its pinned commit')
         ancestors.add(sha)
     for ancestor in sorted(ancestors):
         require_api_ancestor(api, ancestor, source_sha)
@@ -107,7 +113,11 @@ class FamilyGuardedClient:
 
 def publish_with_family_guard(client, directory, source_sha, tag, review):
     validate_promotion_source(client.api, source_sha, tag)
-    return publish(FamilyGuardedClient(client, source_sha, tag), directory, source_sha, tag, review=review)
+    latest = client.api('releases/latest')['tag_name']
+    result = publish(FamilyGuardedClient(client, source_sha, tag), directory, source_sha, tag, review=review)
+    if client.api('releases/latest')['tag_name'] != latest:
+        raise ValueError('Stable Latest changed during publication; manual review required')
+    return result
 
 
 def paginated(api, path, key):
@@ -124,6 +134,7 @@ def paginated(api, path, key):
 def validate_run(run, jobs, repository):
     if (run.get('repository', {}).get('full_name') != repository
             or run.get('path') != '.github/workflows/native-prerelease.yml'
+            or run.get('head_branch') != 'main'
             or run.get('event') != 'workflow_dispatch'
             or run.get('status') != 'completed' or run.get('conclusion') != 'success'
             or not re.fullmatch(r'[0-9a-f]{40}', run.get('head_sha', ''))):
@@ -157,7 +168,7 @@ def latest_jobs(jobs, run_id, workflow_sha, run_attempt):
 
 
 def validate_jobs(jobs, version):
-    expected = {f'{version} / {p["platform"]}' for p in PLATFORMS} | {'regression', 'plan', 'assemble'}
+    expected = {f'{version} / {p["platform"]}' for p in platforms_for(version)} | {'regression', 'plan', 'assemble'}
     for name in expected:
         matching = [job for job in jobs if job.get('name') == name]
         if (len(matching) != 1 or matching[0].get('status') != 'completed'
@@ -195,7 +206,7 @@ def validate_evidence(evidence, directory, source_sha, tag, run_id, workflow_sha
     if any(evidence.get(k) != value for k, value in exact.items()):
         raise ValueError('Original build evidence identity or manifest mismatch')
     reports = evidence.get('reports', [])
-    if len(reports) != len(PLATFORMS):
+    if len(reports) != len(platforms_for(version)):
         raise ValueError('Evidence must include all five native reports')
     seen = set()
     for report in reports:
@@ -216,6 +227,8 @@ def download_artifact(client, artifact, path):
 
 
 def main():
+    if os.environ.get('GITHUB_REF') != 'refs/heads/main':
+        raise ValueError('Promotion requires the reviewed main workflow')
     source, tag = os.environ['SOURCE_SHA'], os.environ['NEW_TAG']
     version = validate_inputs(source, tag)
     run_id = os.environ['BUILD_RUN_ID']
@@ -228,12 +241,18 @@ def main():
     # unsuccessful attempt to an earlier success.
     history = paginated(client.api, f'actions/runs/{run_id}/jobs?filter=all', 'jobs')
     workflow_sha = validate_run(run, history, client.repository)
+    if str(run.get('id')) != run_id:
+        raise ValueError('Unexpected build run ID')
+    # main 可在目视期间前进，构建工具必须仍在晋级历史上。原包证据绑定原构建提交。
+    promotion_sha = os.environ['GITHUB_SHA']
+    if workflow_sha != promotion_sha:
+        require_api_ancestor(client.api, workflow_sha, promotion_sha)
     jobs = latest_jobs(history, run_id, workflow_sha, run.get('run_attempt'))
     validate_jobs(jobs, version)
     artifacts = paginated(client.api, f'actions/runs/{run_id}/artifacts', 'artifacts')
     workspace = Path('promotion-work'); workspace.mkdir()
     directory = workspace / 'public-assets'
-    expected = {asset_name(version, p['platform']) for p in PLATFORMS} | {'SHA256SUMS.txt'}
+    expected = {asset_name(version, p['platform']) for p in platforms_for(version)} | {'SHA256SUMS.txt'}
     for name, destination, names in (
         ('native-release-assets', directory, expected),
         ('native-release-evidence', workspace / 'evidence', {'release-evidence.json'}),
@@ -249,6 +268,7 @@ def main():
     validate_gui_review(directory, version, review)
     # User-provided review details remain CI-only, separate from public assets.
     record = dict(source_sha=source, tag=tag, build_run_id=run_id, workflow_sha=workflow_sha,
+                  promotion_sha=promotion_sha,
                   build_jobs=[dict(name=job['name'], id=job['id'], run_attempt=job['run_attempt'])
                               for job in jobs], **review)
     Path('gui-review.json').write_text(json.dumps(record, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
