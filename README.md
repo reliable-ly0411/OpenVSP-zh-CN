@@ -1,5 +1,12 @@
+> [!IMPORTANT]
+> **非官方简体中文版 / Unofficial Simplified-Chinese localization**
 > 本仓库基于 OpenVSP 3.57.1，提供非官方简体中文界面，保留原作者和 NOSA 1.3 许可。
-> [3.57.1-zh-CN.rc.2](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.57.1-zh-CN.rc.2) 为五平台测试预发布。请先备份工程。详见[中文安装说明与验收范围](README_zh-CN.md) · [官方源码](https://github.com/OpenVSP/OpenVSP/tree/OpenVSP_3.57.1) · [维护规则](AGENTS.md)
+> [3.57.1-zh-CN.rc.2](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.57.1-zh-CN.rc.2) 为五平台测试预发布。请先备份工程。详见[中文安装说明与验收范围](README_zh-CN.md) · [官方源码](https://github.com/OpenVSP/OpenVSP/tree/OpenVSP_3.57.1) · [维护规则](AGENTS.md) · [官方网站](https://openvsp.org/)
+
+[![领先上游提交](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fapi.github.com%2Frepos%2Freliable-ly0411%2FOpenVSP-zh-CN%2Fcompare%2Fupstream-main...main&query=%24.ahead_by&label=%E9%A2%86%E5%85%88%E4%B8%8A%E6%B8%B8&color=blue&cacheSeconds=300)](https://github.com/reliable-ly0411/OpenVSP-zh-CN/compare/upstream-main...main)
+[![落后上游提交](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fapi.github.com%2Frepos%2Freliable-ly0411%2FOpenVSP-zh-CN%2Fcompare%2Fupstream-main...main&query=%24.behind_by&label=%E8%90%BD%E5%90%8E%E4%B8%8A%E6%B8%B8&color=orange&cacheSeconds=300)](https://github.com/reliable-ly0411/OpenVSP-zh-CN/compare/main...upstream-main)
+
+汉化 `main` 与纯上游镜像的[提交差异和刷新说明](README_zh-CN.md#上游提交差异)。
 
 # Build and Installation Instructions for OpenVSP
 

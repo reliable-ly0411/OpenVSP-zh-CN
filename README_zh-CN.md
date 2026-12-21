@@ -1,13 +1,39 @@
-# OpenVSP 3.57.1 简体中文版
+# OpenVSP 简体中文版
 
-> 非官方简体中文本地化，保留 OpenVSP 原作者、版权和 [NOSA 1.3](LICENSE) 许可。第三方库、字体和整机模型的来源见[第三方说明](THIRD_PARTY_NOTICES.md)。
+> 非官方简体中文本地化，保留 NASA/OpenVSP 原作者、贡献者的署名、版权和 [NOSA 1.3](LICENSE) 许可。第三方库、字体和整机模型的来源见[第三方说明](THIRD_PARTY_NOTICES.md)。
 
 - 当前软件版本：OpenVSP 3.57.1
 - 当前汉化版本：`3.57.1-zh-CN.rc.2`（[五平台预发布](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.57.1-zh-CN.rc.2)） · [上一预发布 rc.1](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.57.1-zh-CN.rc.1)
+- [官方上游](https://github.com/OpenVSP/OpenVSP) · [官方网站](https://openvsp.org/)
 - 官方基线为 [OpenVSP_3.57.1](https://github.com/OpenVSP/OpenVSP/tree/OpenVSP_3.57.1)，提交 [db456f703b28991c9fe269a393a297ef12c030aa](https://github.com/OpenVSP/OpenVSP/commit/db456f703b28991c9fe269a393a297ef12c030aa)。
 - [汉化仓库](https://github.com/reliable-ly0411/OpenVSP-zh-CN) · [上游 3.57.1 版本说明全文](docs/upstream-release-notes/3.57.1.md) · [官方下载记录](https://openvsp.org/download_old.php)
 
+## 当前发布索引（2026-12-21 核对）
+
+下表为各版本族的公开测试预发布。请按标签分目录保存下载件，用同一行的清单校验。
+本页下方保留 [本版预发布说明](#3571-zh-cnrc2)、[安装与使用](#安装与使用)及[源码构建](#从源码构建)说明。
+
+| 版本 | 预发布与下载 | 校验清单 |
+|---|---|---|
+| 3.57.1 | [3.57.1-zh-CN.rc.2](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.57.1-zh-CN.rc.2) | [SHA256SUMS.txt](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/download/3.57.1-zh-CN.rc.2/SHA256SUMS.txt) |
+| 3.57.0 | [3.57.0-zh-CN.rc.2](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.57.0-zh-CN.rc.2) | [SHA256SUMS.txt](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/download/3.57.0-zh-CN.rc.2/SHA256SUMS.txt) |
+| 3.56.0 | [3.56.0-zh-CN.rc.43](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.56.0-zh-CN.rc.43) | [SHA256SUMS.txt](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/download/3.56.0-zh-CN.rc.43/SHA256SUMS.txt) |
+| 3.55.0 | [3.55.0-zh-CN.rc.3](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.55.0-zh-CN.rc.3) | [SHA256SUMS.txt](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/download/3.55.0-zh-CN.rc.3/SHA256SUMS.txt) |
+| 3.54.0 | [3.54.0-zh-CN.rc.3](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.54.0-zh-CN.rc.3) | [SHA256SUMS.txt](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/download/3.54.0-zh-CN.rc.3/SHA256SUMS.txt) |
+| 3.53.0 | [3.53.0-zh-CN.rc.3](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.53.0-zh-CN.rc.3) | [SHA256SUMS.txt](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/download/3.53.0-zh-CN.rc.3/SHA256SUMS.txt) |
+
+## 上游提交差异
+
+[![领先上游提交](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fapi.github.com%2Frepos%2Freliable-ly0411%2FOpenVSP-zh-CN%2Fcompare%2Fupstream-main...main&query=%24.ahead_by&label=%E9%A2%86%E5%85%88%E4%B8%8A%E6%B8%B8&color=blue&cacheSeconds=300)](https://github.com/reliable-ly0411/OpenVSP-zh-CN/compare/upstream-main...main)
+[![落后上游提交](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fapi.github.com%2Frepos%2Freliable-ly0411%2FOpenVSP-zh-CN%2Fcompare%2Fupstream-main...main&query=%24.behind_by&label=%E8%90%BD%E5%90%8E%E4%B8%8A%E6%B8%B8&color=orange&cacheSeconds=300)](https://github.com/reliable-ly0411/OpenVSP-zh-CN/compare/main...upstream-main)
+
+徽章以 `upstream-main` 为基准，分别显示仅汉化 `main` 拥有和仅上游镜像拥有的提交数。
+镜像按[维护工作流](https://github.com/reliable-ly0411/OpenVSP-zh-CN/actions/workflows/upstream-watch.yml)每日或手动同步，徽章缓存 5 分钟。
+同步延迟会影响计数，版本基线和验收范围请查对应标签。
+
 ## 未发布
+
+当前源码沿用上方汉化版本标识。以下变化尚未发布，不包含在已有下载包中。
 
 - 退化几何导出进度、整机备注开关和集合编辑器的内置集合改用中文。保留导出路径及同名用户集合的原文。
 - 修正材料不透明度、人体姿态预设、曲线类型和截面高宽比等标签，区分“应用”“计算”等操作与集合、起始值。
@@ -108,7 +134,7 @@ Windows x64、Ubuntu 24.04 AMD64 和 ARM64、macOS 15 Apple Silicon 和 Intel ·
 
 ## 安装与使用
 
-### Ubuntu 24.04 AMD64 示例
+### Ubuntu 24.04 AMD64 示例（3.57.1-zh-CN.rc.2）
 
 准备 `unzip` 和中文字体（如 `fonts-noto-cjk`）。按上方步骤校验后，在下载目录执行以下命令。
 
@@ -155,4 +181,4 @@ cmake -G Ninja -S src -B build -DCMAKE_BUILD_TYPE=Release \
 cmake --build build --target package --parallel 4
 ```
 
-本地 CPack 的目录名以 `Linux-x86_64` 结尾，公开包以 `Ubuntu-24.04_amd64` 结尾。本地构建的哈希取决于工具链及构建配置，请单独记录校验值。
+本地 CPack 的目录名以 `Linux-x86_64` 结尾，上述 rc.2 公开包以 `Ubuntu-24.04_amd64` 结尾。本地构建的哈希取决于工具链及构建配置，请单独记录校验值。
