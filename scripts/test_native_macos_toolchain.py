@@ -1,6 +1,9 @@
 """Offline regression coverage; no macOS compiler or installer is executed."""
 from copy import deepcopy
 from pathlib import Path
+import shutil
+import subprocess
+import tempfile
 import unittest
 
 from backfill_plan import PLATFORMS as HISTORICAL
@@ -80,6 +83,49 @@ class NativeMacToolchainTests(unittest.TestCase):
                 verify_install(self.contract(), {'poured_from_bottle': True}, '16.0.6_1', compilers)
         with self.assertRaises(ValueError):
             verify_install(self.contract(), {'poured_from_bottle': True}, '16.0.6_1', {})
+
+    def run_mac_setup(self, arch='x86_64', version='3.56.0', native=True, fail_install=False):
+        # 执行实际脚本到创建 venv 之前。空 PATH 隔离宿主工具，只记录依赖和 LLVM 检查顺序。
+        setup = """
+            uname() { if [[ ${1:-} == -m ]]; then echo "$BACKFILL_ARCH"; else echo Darwin; fi; }
+            python() {
+                if [[ $1 == -m && $2 == venv ]]; then exit 0; fi
+                echo "$2"
+            }
+            brew() {
+                if [[ $1 == --prefix ]]; then echo /test; return; fi
+                echo "$*"
+                if [[ $2 == swig && $FAIL_INSTALL == 1 ]]; then return 42; fi
+            }
+            source "$1"
+        """
+        with tempfile.TemporaryDirectory() as root:
+            (Path(root) / 'source').mkdir()
+            env = dict(PATH='', GITHUB_WORKSPACE=root, BACKFILL_ARCH=arch, BACKFILL_VERSION=version,
+                       BACKFILL_LLVM='16', FAIL_INSTALL=str(int(fail_install)))
+            if native:
+                env['NATIVE_RELEASE'] = 'true'
+            script = Path(__file__).resolve().with_name('backfill_build.sh')
+            result = subprocess.run([shutil.which('bash'), '-c', setup, 'setup', script],
+                                    env=env, text=True, capture_output=True)
+        self.assertEqual(result.returncode, 42 if fail_install else 0, result.stderr)
+        return result.stdout.splitlines()
+
+    @unittest.skipUnless(shutil.which('bash'), 'Needs Bash for the macOS build entry point')
+    def test_intel_package_dependencies_and_bottle_checks(self):
+        minimal = 'install swig libomp zstd'
+        full = 'install swig libomp doxygen graphviz pandoc zstd'
+        llvm = 'install llvm@16 --force-bottle --ignore-dependencies'
+        for version in ('3.56.0', '3.57.0', '3.57.1'):
+            with self.subTest(version=version):
+                self.assertEqual(self.run_mac_setup(version=version), ['preflight', minimal, llvm, 'verify'])
+        self.assertEqual(self.run_mac_setup(arch='arm64'), ['preflight', full, llvm, 'verify'])
+        self.assertEqual(self.run_mac_setup(version='3.55.0'), ['preflight', full, llvm, 'verify'])
+        self.assertEqual(self.run_mac_setup(native=False), [full, 'install llvm@16 --ignore-dependencies'])
+
+    @unittest.skipUnless(shutil.which('bash'), 'Needs Bash for the macOS build entry point')
+    def test_intel_required_install_failure_stops_build(self):
+        self.assertEqual(self.run_mac_setup(fail_install=True), ['preflight', 'install swig libomp zstd'])
 
     def test_native_shell_gates_bottle_preflight_and_keeps_ci_evidence(self):
         script = Path(__file__).with_name('backfill_build.sh').read_text()

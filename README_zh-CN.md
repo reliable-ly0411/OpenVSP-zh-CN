@@ -37,6 +37,9 @@ rc.41 的 ZIP 以 `-zh-CN.zip` 结尾。rc.42 和 rc.43 的历史包名含完整
 
 ## 未发布
 
+- 调整 macOS 15 Intel 原生包的构建依赖，直接使用随附的中文 HTML 帮助，不再额外安装 Doxygen、Graphviz 和 Pandoc。
+  保留 Python 3.11、LLVM 16、OpenMP 及原包验收要求。依赖选择和帮助安装已通过本地回归，Intel 原生构建仍待验证。
+
 ## 3.56.0-zh-CN.rc.44
 
 **五平台构建候选，冻结时尚未公开发布二进制包。** 本版基于官方 OpenVSP 3.56.0，接续汉化 rc.41、rc.42 和 rc.43 的历史。

@@ -9,7 +9,14 @@ if [[ $(uname) == Darwin ]]; then
   if [[ ${NATIVE_RELEASE:-false} == true ]]; then
     python "$TOOLS/native_macos_toolchain.py" preflight --report "$ROOT/macos-toolchain.json"
   fi
-  brew install swig libomp doxygen graphviz pandoc zstd
+  # 这三版的 package 安装随附 HTML，不构建 doc 或 pydoc。
+  # Intel 上额外安装文档工具会引入另一套 Homebrew Python 及其构建依赖。
+  if [[ ${NATIVE_RELEASE:-false} == true && $BACKFILL_ARCH == x86_64 &&
+        ( $BACKFILL_VERSION == 3.56.0 || $BACKFILL_VERSION == 3.57.[01] ) ]]; then
+    brew install swig libomp zstd
+  else
+    brew install swig libomp doxygen graphviz pandoc zstd
+  fi
   if [[ ${NATIVE_RELEASE:-false} == true ]]; then
     brew install "llvm@$BACKFILL_LLVM" --force-bottle --ignore-dependencies
     python "$TOOLS/native_macos_toolchain.py" verify --report "$ROOT/macos-toolchain.json"
