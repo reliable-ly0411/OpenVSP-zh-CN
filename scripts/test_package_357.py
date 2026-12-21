@@ -1,4 +1,5 @@
-"""3.57.0 只读来源与合成 ZIP 回归，不运行包中程序或修改 Git 引用。"""
+"""3.57.x 只读来源与合成 ZIP 回归，不运行包中程序或修改 Git 引用。"""
+import json
 from pathlib import Path
 import shutil
 import subprocess
@@ -14,8 +15,11 @@ import native_verify
 
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = '3.57.0'
+# 当前包以源码版本和候选号为准。历史包另用各自版本的元数据和发布说明。
+VERSION = guard.read_version()
 TAG = guard.localized_identity(VERSION, (ROOT / 'src/gui_and_draw/MainVSPScreen.cpp').read_text(encoding='utf-8'))
+TAG_PREFIX, REVISION = TAG.rsplit('.', 1)
+WRONG_TAG = f'{TAG_PREFIX}.{int(REVISION) + 1}'
 CPACK = f'OpenVSP-{TAG}-Linux-x86_64'
 HISTORICAL = f'OpenVSP-{TAG}-Ubuntu-24.04_amd64'
 DOWNLOAD = f'OpenVSP-{VERSION}-Ubuntu-24.04_amd64-zh-CN'
@@ -28,6 +32,12 @@ class Package357Tests(unittest.TestCase):
         self.stage = Path(temporary.name)
 
     def test_official_target_and_five_models(self):
+        for reviewed in ('3.57.0', '3.57.1'):
+            self.assertIn(reviewed, guard.PACKAGE_357_VERSIONS)
+            self.assertIn(reviewed, native_verify.TAGGED_PACKAGE_VERSIONS)
+            self.assertIn(reviewed, guard.AIRSHOW_VERSIONS)
+        self.assertIn(VERSION, guard.PACKAGE_357_VERSIONS)
+        self.assertEqual(json.loads((ROOT / '.github/upstream.json').read_text(encoding='utf-8'))['version'], VERSION)
         self.assertIn(VERSION, guard.AIRSHOW_VERSIONS)
         guard.check_stock_window_resources(ROOT, VERSION)
         guard.check_source_models(ROOT / 'examples/Complete_Aircraft')
@@ -46,7 +56,7 @@ class Package357Tests(unittest.TestCase):
         root = self.stage / CPACK
         root.mkdir()
         with self.assertRaisesRegex(ValueError, 'requested tag'):
-            native_verify.staged_root(self.stage, VERSION, TAG + '1', 'Ubuntu-24.04_amd64')
+            native_verify.staged_root(self.stage, VERSION, WRONG_TAG, 'Ubuntu-24.04_amd64')
         self.assertTrue(root.is_dir())
         final = native_verify.staged_root(self.stage, VERSION, TAG, 'Ubuntu-24.04_amd64')
         self.assertEqual(final, self.stage / DOWNLOAD)
@@ -68,14 +78,14 @@ class Package357Tests(unittest.TestCase):
                     archive.writestr('pkg/licenses/libressl/COPYING', b'notice')
                 backfill_package.graphics_notices(archive, 'pkg/', VERSION)
 
-    def package_files(self):
+    def package_files(self, version=VERSION):
         # 用真实示例与许可字节，模拟只读 Git 输出，不要求创建测试提交。
         data = {name: b'fixture' for name in ('AGENTS.md', 'README.md', 'README_zh-CN.md', 'LICENSE',
                 'CHANGELOG.md', 'vspIcon.png', 'src/help/github-pandoc.css', 'src/help/vsp_help')}
         data['README_zh-CN.md'] = f'当前汉化版本：`{TAG}`'.encode()
-        data['.github/upstream.json'] = b'{"version":"3.57.0"}'
+        data['.github/upstream.json'] = json.dumps({'version': version}).encode()
         for name in ('THIRD_PARTY_NOTICES.md', 'src/external/dejavu/LICENSE',
-                     'docs/upstream-release-notes/3.57.0.md', 'examples/README_zh-CN.md',
+                     f'docs/upstream-release-notes/{version}.md', 'examples/README_zh-CN.md',
                      'examples/Complete_Aircraft/SOURCES_AND_LICENSES.md',
                      'examples/data/manual_fig7.mdc', 'examples/scripts/python/datcom2vsp.py',
                      'examples/scripts/python/VnV/TestInterference.vsp3'):
@@ -93,22 +103,30 @@ class Package357Tests(unittest.TestCase):
             entries[destination.replace('src/external/', 'licenses/')] = content
         return data, entries
 
-    def test_current_example_layout_and_license_bytes(self):
-        data, entries = self.package_files()
+    def test_example_layout_license_and_release_notes_by_version(self):
+        for version in guard.PACKAGE_357_VERSIONS:
+            with self.subTest(version=version):
+                self.check_package_bytes(version)
+
+    def check_package_bytes(self, version):
+        data, entries = self.package_files(version)
+
         def git(command):
             if command[3] == 'ls-tree':
                 return '\0'.join(data).encode()
             return data[command[-1].removeprefix('HEAD:')]
 
-        archive = self.stage / (DOWNLOAD + '.zip')
+        tag = TAG if version == VERSION else version + '-zh-CN.rc.1'
+        download = f'OpenVSP-{tag}-Ubuntu-24.04_amd64'
+        archive = self.stage / (download + '.zip')
+        notes = f'docs/upstream-release-notes/{version}.md'
         with patch.object(backfill_package.subprocess, 'check_output', side_effect=git):
             for changed in (None, 'scripts/python/datcom2vsp.py', 'scripts/python/VnV/TestInterference.vsp3',
-                            'Official_Examples/data/manual_fig7.mdc', 'licenses/dejavu/LICENSE',
-                            'docs/upstream-release-notes/3.57.0.md'):
+                            'Official_Examples/data/manual_fig7.mdc', 'licenses/dejavu/LICENSE', notes):
                 with self.subTest(changed=changed):
                     with zipfile.ZipFile(archive, 'w') as package:
                         for destination, content in entries.items():
-                            package.writestr(DOWNLOAD + '/' + destination,
+                            package.writestr(download + '/' + destination,
                                              b'altered' if destination == changed else content)
                     if changed:
                         with self.assertRaisesRegex(ValueError, 'Package differs'):
@@ -116,6 +134,17 @@ class Package357Tests(unittest.TestCase):
                     else:
                         self.assertEqual(backfill_package.verify(archive, self.stage, runtime_resources=True),
                                          len(entries) - 5)
+
+            # 即便源码和 ZIP 同时遗漏本版说明，也不能让其余版本的说明代替。
+            other = next(v for v in guard.PACKAGE_357_VERSIONS if v != version)
+            other_notes = f'docs/upstream-release-notes/{other}.md'
+            del data[notes], entries[notes]
+            entries[other_notes] = data[other_notes] = (ROOT / other_notes).read_bytes()
+            with zipfile.ZipFile(archive, 'w') as package:
+                for destination, content in entries.items():
+                    package.writestr(download + '/' + destination, content)
+            with self.assertRaisesRegex(ValueError, 'Missing package source: ' + notes):
+                backfill_package.verify(archive, self.stage, runtime_resources=True)
 
     def test_local_checker_accepts_both_platform_names_but_not_a_wrong_rc_or_license(self):
         data, entries = self.package_files()
@@ -130,9 +159,11 @@ class Package357Tests(unittest.TestCase):
             target = self.stage / name
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(content)
+        other = next(v for v in guard.PACKAGE_357_VERSIONS if v != VERSION)
         for prefix, error in ((CPACK, None), (HISTORICAL, None), (DOWNLOAD, None),
                               (DOWNLOAD.replace('amd64', 'wrong'), 'Package root'),
-                              (CPACK.replace(TAG, TAG + '1'), 'Package root'),
+                              (CPACK.replace(TAG, WRONG_TAG), 'Package root'),
+                              (DOWNLOAD.replace(VERSION, other), 'Package root'),
                               (CPACK, 'Missing or changed license')):
             with self.subTest(prefix=prefix, error=error):
                 archive = self.stage / (prefix + '.zip')

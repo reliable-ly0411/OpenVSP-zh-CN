@@ -6,7 +6,7 @@ import subprocess
 import zipfile
 
 from backfill_package import RUNTIME_DIRS, check_packaged_models, graphics_notices
-from check_localization_release import localized_identity, read_version
+from check_localization_release import PACKAGE_357_VERSIONS, localized_identity, package_357_sources, read_version
 
 
 parser = argparse.ArgumentParser()
@@ -41,7 +41,7 @@ with zipfile.ZipFile(args.archive) as archive:
         raise SystemExit('Expected one package root')
     prefix = roots.pop() + '/'
     version = read_version()
-    if version == '3.57.0':
+    if version in PACKAGE_357_VERSIONS:
         # 保留 CPack 与历史标签目录。新版公开 ZIP 须使用精确的五平台名称，并核对随包 README。
         about = (root / 'src/gui_and_draw/MainVSPScreen.cpp').read_text(encoding='utf-8')
         tag = localized_identity(version, about)
@@ -52,6 +52,9 @@ with zipfile.ZipFile(args.archive) as archive:
                 raise SystemExit('Package root differs from the localized source version')
             if f'当前汉化版本：`{tag}`' not in archive.read(prefix + 'README_zh-CN.md').decode('utf-8'):
                 raise SystemExit('Package root has no matching localized revision')
+        for path in package_357_sources(version):
+            if not (root / path).is_file():
+                raise SystemExit(f'Missing package source: {path}')
     suffix = '.exe' if prefix + 'vsp.exe' in names else ''
     for executable in ('vsp', 'vspscript', 'vspaero', 'vspviewer', 'vsploads'):
         if prefix + executable + suffix not in names:

@@ -9,6 +9,11 @@
 int main()
 {
     const std::vector<std::pair<std::string, std::string>> labels = {
+        { "Transparency", "透明度" },
+        { "Alpha Start", "起始迎角 α" },
+        { "Beta Start", "起始侧滑角 β" },
+        { "Mach Start", "起始马赫数" },
+        { "ReCref Start", "起始 ReCref" },
         { "Material Alpha", "不透明度 α" },
         { "PowX", "PowX" },
         { "<multiple>", "<多个>" },

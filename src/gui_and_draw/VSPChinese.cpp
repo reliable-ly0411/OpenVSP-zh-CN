@@ -12,11 +12,18 @@ using Catalog = std::unordered_map<std::string, std::string>;
 const Catalog &ExactTranslations()
 {
     static const Catalog labels = {
+        { "I End Skip", "I 末端跳过" },
+        { "I Start Skip", "I 起端跳过" },
+        { "I Stride", "I 步长" },
+        { "J End Skip", "J 末端跳过" },
+        { "J Start Skip", "J 起端跳过" },
+        { "J Stride", "J 步长" },
+        { "Pick Save Set", "选择要保存的集合" },
         { "Propeller Activity Factor", "桨叶面积因子 AF" },
         { "Alpha Start", "起始迎角 α" },
         { "Beta Start", "起始侧滑角 β" },
         { "Mach Start", "起始马赫数" },
-        { "ReCref Start", "ReCref 起点" },
+        { "ReCref Start", "起始 ReCref" },
         { "Reference Wing Area", "参考面积" },
         { "Area used to normalize aerodynamic coefficients.", "用于对气动力系数进行归一化的参考面积。" },
         { "Reference Wingspan", "参考翼展" },
