@@ -1,5 +1,6 @@
 #include "MaterialPreset.h"
 #include "VSPChinese.h"
+#include <regex>
 
 #include <unordered_map>
 #include <utility>
@@ -1611,6 +1612,14 @@ const Catalog &ExactTranslations()
         // 同一短词在不同控件中含义不同，仅为对应显示位置使用完整词组。
         { "Skin constraint set action", "设定" },
         { "Point cloud projection", "投影" },
+        { "3D point (POINT3D)", "三维点 (POINT3D)" },
+        { "Surface point (SURFPT)", "曲面点 (SURFPT)" },
+        { "U direction (UDIR)", "U 向 (UDIR)" },
+        { "W direction (WDIR)", "W 向 (WDIR)" },
+        { "Normal (NDIR)", "法向 (NDIR)" },
+        { "Compact ideal CL", "理想 CL" },
+        { "Body section alias", "截面别名" },
+        { "r/R Split", "r/R 分割" },
         { "Body end cap treatment", "端盖处理" },
         { "Multiple Data Types", "多种数据类型" },
         { "Cobra profile exponent", "轮廓指数" },
@@ -3067,6 +3076,30 @@ std::string TranslateAnalysisReport( const std::string &report, bool slice )
     }
     return out;
 }
+}
+
+std::string VSPTranslateSplitStitchReason( const std::string &reason )
+{
+    if ( reason == "No surfaces to export" ) return "没有可导出的曲面";
+    if ( reason == "Surface Intersection is running" ) return "正在进行曲面求交";
+    return reason;
+}
+
+std::string VSPTranslateTrimmedSurfaceLog( const std::string &text )
+{
+    if ( text == "Done\n" ) return "完成\n";
+
+    // 只识别完整进度行，保留进度条、计数和终止符。
+    static const std::regex stage(
+        R"(^(Trim Surfaces|Write IGES/STEP)[ ]+\[[= ]{24}\] [0-9]+/[0-9]+[\r\n]$)" );
+    if ( !std::regex_match( text, stage ) ) return text;
+
+    const auto bar = text.find( '[' );
+    const bool trim = text.compare( 0, 13, "Trim Surfaces" ) == 0;
+    const std::string title = trim ? "修剪曲面" : "写入 IGES/STEP";
+    // 等宽终端中每个汉字按两列对齐。
+    const std::size_t cells = trim ? 8 : 14;
+    return title + std::string( 17 - cells, ' ' ) + text.substr( bar );
 }
 
 std::string VSPTranslateMaterialPreset( const std::string &name, bool user_material )

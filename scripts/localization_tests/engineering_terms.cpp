@@ -21,6 +21,14 @@ int main()
         { "Covert", "Covert" },
         { "Skin constraint set action", "设定" },
         { "Point cloud projection", "投影" },
+        { "3D point (POINT3D)", "三维点 (POINT3D)" },
+        { "Surface point (SURFPT)", "曲面点 (SURFPT)" },
+        { "U direction (UDIR)", "U 向 (UDIR)" },
+        { "W direction (WDIR)", "W 向 (WDIR)" },
+        { "Normal (NDIR)", "法向 (NDIR)" },
+        { "Compact ideal CL", "理想 CL" },
+        { "Body section alias", "截面别名" },
+        { "r/R Split", "r/R 分割" },
         { "Body end cap treatment", "端盖处理" },
         { "Multiple Data Types", "多种数据类型" },
         { "Cobra profile exponent", "轮廓指数" },
@@ -112,6 +120,16 @@ int main()
             return 3;
         }
     }
+
+    if ( VSPTranslateSplitStitchReason( "No surfaces to export" ) != "没有可导出的曲面" ||
+         VSPTranslateSplitStitchReason( "Surface Intersection is running" ) != "正在进行曲面求交" ||
+         VSPTranslateSplitStitchReason( "Wing" ) != "Wing" ) return 22;
+    const std::string bar = "[============            ] 1/2";
+    if ( VSPTranslateTrimmedSurfaceLog( "Trim Surfaces    " + bar + "\r" ) != "修剪曲面         " + bar + "\r" ||
+         VSPTranslateTrimmedSurfaceLog( "Write IGES/STEP  " + bar + "\n" ) != "写入 IGES/STEP   " + bar + "\n" ||
+         VSPTranslateTrimmedSurfaceLog( "Done\n" ) != "完成\n" ||
+         VSPTranslateTrimmedSurfaceLog( "Trim Surfaces    Wing\n" ) != "Trim Surfaces    Wing\n" ||
+         VSPTranslateTrimmedSurfaceLog( "Done" ) != "Done" ) return 23;
 
     if ( VSPTranslateMaterialPreset( "Emerald", false ) != "祖母绿" ||
          VSPTranslateMaterialPreset( "Emerald", true ) != "Emerald" ||
