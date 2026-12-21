@@ -73,7 +73,7 @@ ManageTextureScreen::ManageTextureScreen( ScreenMgr * mgr ) : BasicScreen( mgr, 
     m_ActiveTextureLayout.AddSlider( m_WScaleSlider, "W Scale", 1, "%6.5f" );
     m_ActiveTextureLayout.AddYGap();
 
-    m_ActiveTextureLayout.AddSlider( m_TransparencySlider, "Transparency", 1, "%6.5f" );
+    m_ActiveTextureLayout.AddSlider( m_TransparencySlider, "Texture opacity control", 1, "%6.5f" );
     m_ActiveTextureLayout.AddYGap();
 
     m_ActiveTextureLayout.AddDividerBox( "Texture Coords" );

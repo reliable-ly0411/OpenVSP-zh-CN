@@ -12,6 +12,7 @@
 #endif
 
 #include "CurveEditScreen.h"
+#include "VSPChinese.h"
 #include "BORGeom.h"
 #include "WingGeom.h"
 #include "ManageGeomScreen.h"
@@ -236,7 +237,7 @@ CurveEditScreen::CurveEditScreen( ScreenMgr* mgr ) : TabScreen( mgr, 750, 615+17
     m_BackgroundImageLayout.SetButtonWidth( m_BackgroundImageLayout.GetRemainX() / 4 );
     m_BackgroundImageLayout.SetInputWidth( 50 );
 
-    m_BackgroundImageLayout.AddSlider( m_ImageWScale, "W Scale", 1.0, "%7.3f" );
+    m_BackgroundImageLayout.AddSlider( m_ImageWScale, "2D background image width scale", 1.0, "%7.3f" );
     m_BackgroundImageLayout.AddSlider( m_ImageHScale, "H Scale", 1.0, "%7.3f" );
 
     m_BackgroundImageLayout.AddYGap();
@@ -481,13 +482,13 @@ bool CurveEditScreen::Update()
         switch( edit_curve_xs->m_CurveType() )
         {
         case vsp::LINEAR:
-            m_CurveType.Update( "Linear" );
+            m_CurveType.Update( VSPTranslateMessage( "Linear" ).c_str() );
             break;
         case vsp::PCHIP:
-            m_CurveType.Update( "Spline (PCHIP)" );
+            m_CurveType.Update( VSPTranslateMessage( "Spline (PCHIP)" ).c_str() );
             break;
         case vsp::CEDIT:
-            m_CurveType.Update( "Cubic Bezier" );
+            m_CurveType.Update( VSPTranslateMessage( "Cubic Bezier" ).c_str() );
             break;
         }
 
