@@ -113,7 +113,7 @@ void AttributeTree::UpdateLabels()
             NameValData* nvd = AttributeMgr.GetAttributePtr( attr_id );
             if ( nvd )
             {
-                string attr_label = nvd->GetName() + '\t' + AttributeTreeValue( *nvd ) + '\t' + nvd->GetTypeName( nvd->GetType(), true , true );
+                string attr_label = nvd->GetName() + '\t' + AttributeTreeValue( *nvd ) + '\t' + VSPTranslateResultType( nvd->GetTypeName() );
                 tree_item->label( attr_label.c_str() );
             }
         }
@@ -191,7 +191,7 @@ void AttributeTree::RebuildTree()
 
                     if ( nvd )
                     {
-                        row_str += '\t' + AttributeTreeValue( *nvd ) + '\t' + nvd->GetTypeName( nvd->GetType(), true , true );
+                        row_str += '\t' + AttributeTreeValue( *nvd ) + '\t' + VSPTranslateResultType( nvd->GetTypeName() );
                     }
                     else
                     {

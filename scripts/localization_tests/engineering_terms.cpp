@@ -126,6 +126,8 @@ int main()
 
     if ( VSPTranslateMaterialPreset( "Emerald", false ) != "祖母绿" ||
          VSPTranslateMaterialPreset( "Emerald", true ) != "Emerald" ||
+         VSPTranslateMaterialPreset( "Blank", false ) != "空白材质" ||
+         VSPTranslateMaterialPreset( "Gold", true ) != "Gold" ||
          VSPTranslateMaterialPreset( "Wing", false ) != "Wing" )
     {
         std::cerr << "Material preset boundary failed.\n";
@@ -134,6 +136,10 @@ int main()
 
     if ( VSPTranslateResultType( "string" ) != "字符串" ||
          VSPTranslateResultType( "integer" ) != "整数" ||
+         VSPTranslateResultType( "attribute group" ) != "属性组" ||
+         VSPTranslateMessage( "Multiple Data Types" ) != "多种数据类型" ||
+         VSPTranslateMessage( "No Attributes Selected" ) != "未选择属性" ||
+         VSPTranslateMessage( "9 Attributes" ) != "9 Attributes" ||
          VSPTranslateResultType( "double matrix" ) != "双精度矩阵" ||
          VSPTranslateResultType( "Wing" ) != "Wing" )
     {
