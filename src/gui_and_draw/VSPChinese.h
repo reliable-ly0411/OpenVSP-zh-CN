@@ -9,6 +9,10 @@ std::string VSPTranslate( const char *text );
 std::string VSPTranslateMenuPath( const std::string &path );
 std::string VSPTranslateBrowserHeader( const std::string &header );
 
+// 仅用于窗口中的报告副本，保留原始表头、数据和换行。
+std::string VSPTranslateCompGeomReport( const std::string &report );
+std::string VSPTranslatePlanarSliceReport( const std::string &report );
+
 // CompGeom 结果仅翻译内置字段的说明，保留名称和数值。
 std::string VSPTranslateCompGeomDescription( const std::string &field, const std::string &doc );
 

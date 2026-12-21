@@ -2613,3 +2613,70 @@ std::string VSPTranslateBrowserHeader( const std::string &header )
         return item == columns.end() ? field : field.substr( 0, width ) + item->second;
     } );
 }
+
+namespace
+{
+// 两种报告共用前三项计数。按标题和行号匹配，避免误译后续表格中的几何体名。
+std::string TranslateAnalysisReport( const std::string &report, bool slice )
+{
+    const auto first = report.find_first_of( "\r\n" );
+    if ( report.substr( 0, first ) != ( slice ? "...Slice..." : "...Comp Geom..." ) )
+    {
+        return report;
+    }
+
+    static const std::string suffix[] = { " Num Comps", " Total Num Meshes", " Total Num Tris", " Axis Vector" };
+    static const std::string label[] = { " 组件数", " 网格总数", " 三角形总数", " 法向量 (XYZ)" };
+    std::string out = slice ? "…平面切片…" : "…组合几何…";
+    std::size_t pos = first;
+    for ( int row = 0; pos != std::string::npos; ++row )
+    {
+        const std::string newline = report.compare( pos, 2, "\r\n" ) == 0 ? "\r\n" : report.substr( pos, 1 );
+        const auto start = pos + newline.size();
+        pos = report.find_first_of( "\r\n", start );
+        std::string line = report.substr( start, pos - start );
+        out += newline;
+        if ( row < ( slice ? 4 : 3 ) && line.size() > suffix[row].size() )
+        {
+            const auto split = line.size() - suffix[row].size();
+            const auto numbers = line.substr( 0, split );
+            const char *allowed = row == 3 ? " \t+-0123456789.eE" : "0123456789";
+            if ( line.compare( split, std::string::npos, suffix[row] ) == 0 &&
+                 numbers.find_first_not_of( allowed ) == std::string::npos &&
+                 numbers.find_first_of( "0123456789" ) != std::string::npos )
+            {
+                line = numbers + label[row];
+            }
+        }
+        // 追加中文说明，保留与导出文件一致的固定列名和对齐。
+        if ( slice && line == "    Loc    XCenter  YCenter  ZCenter         Area" )
+        {
+            out += "列：位置、X/Y/Z 中心、面积" + newline;
+        }
+        else if ( !slice && line == "Theo_Area   Wet_Area   Theo_Vol    Wet_Vol  Name" )
+        {
+            out += "列：理论面积、湿表面积；" + newline + "理论体积、裁剪后体积、名称" + newline;
+        }
+        else if ( !slice && line == "Tag_Theo_Area   Tag_Wet_Area    Tag_Name" )
+        {
+            out += "标签：理论面积、湿表面积、名称" + newline;
+        }
+        else if ( !slice && line == " SS_Theo_Area    SS_Wet_Area    SS_Name" )
+        {
+            out += "子曲面：理论面积、湿表面积、名称" + newline;
+        }
+        out += line;
+    }
+    return out;
+}
+}
+
+std::string VSPTranslateCompGeomReport( const std::string &report )
+{
+    return TranslateAnalysisReport( report, false );
+}
+
+std::string VSPTranslatePlanarSliceReport( const std::string &report )
+{
+    return TranslateAnalysisReport( report, true );
+}
