@@ -1,0 +1,68 @@
+{
+  "win64": {
+    "official": {
+      "name": "OpenVSP-3.56.0-win64-Python3.11.zip",
+      "size": 79691087,
+      "root": "OpenVSP-3.56.0-win64",
+      "sha256": "1dded266f562209f0885381d17989171c4007e38a57ce104573bbaa8b51a5af4",
+      "url": "https://openvsp.org/zips/old/windows/OpenVSP-3.56.0-win64-Python3.11.zip"
+    },
+    "runner": "windows-2022",
+    "job": 156993712975,
+    "prior": "failure",
+    "artifact_id": 17468030818,
+    "digest": "sha256:d7c63705427abb4f9925374df169b8bea7a55e1ba789a39f7fb36d6bd3faee09",
+    "size": 87119875,
+    "report": "047165904435b91740587092659a3dca08caf91eb9855d39c05cf264ff9d5611",
+    "package": "9b8ee77e2c640c14fb5d787ab256be0fe1371073ba4fc647120f09d83ac16dc3",
+    "historical_model_sha256": "0fe7bb6edc7838f79a5bf92b5247a58775a42219bfa3d61e339e18dd20883b36",
+    "common": {
+      "TR1208.vsp3": "e28f0907950330b2d60f080ce20403d03deab742605050c8bfb4557958229014",
+      "NACA63A012.af": "668d956998256726f6931d60f2f65679d7d4076736506a1cdeec34396b16ad0f"
+    }
+  },
+  "macOS-15-arm64-Python3.11": {
+    "official": {
+      "name": "OpenVSP-3.56.0-macos-15-ARM64-Python3.11.zip",
+      "size": 94645832,
+      "root": "OpenVSP-3.56.0-MacOS",
+      "sha256": "44cab2ac7b186d41f41b3e8265766e9b71e1e2c8da358c89f3118c8ac19a2f9b",
+      "url": "https://openvsp.org/zips/old/mac/OpenVSP-3.56.0-macos-15-ARM64-Python3.11.zip"
+    },
+    "runner": "macos-15",
+    "job": 156993712958,
+    "prior": "success",
+    "artifact_id": 17466148441,
+    "digest": "sha256:b38b9dbe0b991424a8a9e58e7820081fe44034ef9d339dbaa287cd2720fc9c8c",
+    "size": 99468773,
+    "report": "c28a7e80ba1c94f7862956cc02e6460ea8076ed8f114bf48e9bec0e3f2a5f264",
+    "package": "c2e38a87849abc4f0925885e6d7b6038f2affc77f43f12bd8de95be63ca29813",
+    "historical_model_sha256": "9301637c12d0217f010017358062106de7b1a47c4cc1785694fe309dc82a7724",
+    "common": {
+      "TR1208.vsp3": "e28f0907950330b2d60f080ce20403d03deab742605050c8bfb4557958229014",
+      "NACA63A012.af": "85dbb2bf54a186838a502a858d8037eaf90064da0ef7013594c57523a09db7cc"
+    }
+  },
+  "macOS-15-x86_64-Python3.11": {
+    "official": {
+      "name": "OpenVSP-3.56.0-macos-15-intel-X64-Python3.11.zip",
+      "size": 99771897,
+      "root": "OpenVSP-3.56.0-MacOS",
+      "sha256": "152d7b6e7e3eef786125f1680256c3ad57ae5645d1c1468f3c6c819a58231622",
+      "url": "https://openvsp.org/zips/old/mac/OpenVSP-3.56.0-macos-15-intel-X64-Python3.11.zip"
+    },
+    "runner": "macos-15-intel",
+    "job": 156993712974,
+    "prior": "success",
+    "artifact_id": 17470973741,
+    "digest": "sha256:1971762aed02d60a657d9679b8d2a5c49e817fa628f6d3463cc2faa35ccab9c8",
+    "size": 106593208,
+    "report": "81acce78bb2d315c638088b5d83bce1c715b0654745dde137beb1ed0b088977d",
+    "package": "bd6ecd31f9d89b2c9bf669e7fcbbf9c18d7faa8032f5888006ba06db27288282",
+    "historical_model_sha256": "c4563cc12d1fccaa0021819726c969eab26407cc2900125e67ce769c8f7c3b35",
+    "common": {
+      "TR1208.vsp3": "e28f0907950330b2d60f080ce20403d03deab742605050c8bfb4557958229014",
+      "NACA63A012.af": "85dbb2bf54a186838a502a858d8037eaf90064da0ef7013594c57523a09db7cc"
+    }
+  }
+}

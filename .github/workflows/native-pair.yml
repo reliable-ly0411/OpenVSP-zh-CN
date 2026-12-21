@@ -1,0 +1,61 @@
+name: Compare official and localized original ZIPs
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  pair:
+    if: github.repository == 'reliable-ly0411/OpenVSP-zh-CN' && github.ref == 'refs/heads/main'
+    name: Compare original ZIPs / ${{ matrix.key }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {runner: windows-2022, key: win64, arch: x64}
+          - {runner: macos-15, key: macOS-15-arm64-Python3.11, arch: arm64}
+          - {runner: macos-15-intel, key: macOS-15-x86_64-Python3.11, arch: x64}
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.11'
+          architecture: ${{ matrix.arch }}
+      # 仅下载步骤读取固定的跨运行工件，应用进程不继承令牌。
+      - name: Read original workflow and exact platform artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python -B scripts/pair/pair.py fetch "${{ matrix.key }}"
+      - name: Compare both inputs on this runner
+        run: python -B scripts/pair/pair.py observe "${{ matrix.key }}"
+      - name: Record observations even when incomplete
+        if: always() && hashFiles('observations/**') != ''
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: pair-${{ matrix.key }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            observations/status.json
+            observations/seed/stdout.txt
+            observations/seed/stderr.txt
+            observations/seed/record.json
+            observations/seed/new-names.vsp3
+            observations/*/observations.json
+            observations/*/copy.vsp3
+            observations/*/*/stdout.txt
+            observations/*/*/stderr.txt
+            observations/*/*/record.json
+            observations/*/*-images/*.png
+            observations/*/*-images/*.eps
+            observations/*/*-images/snap_manifest.txt
+          if-no-files-found: error
+          retention-days: 14

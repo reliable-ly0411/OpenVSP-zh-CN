@@ -1,0 +1,2 @@
+# 固定配对样例字节，避免 Windows 自动转换行尾后摘要失配。
+wing.as text eol=lf
