@@ -1050,10 +1050,10 @@ void ScreenMgr::SetGeomScreenDisable( int s, bool state )
     }
 }
 
-// 只修改下拉框的显示副本。用户集合即使也叫 Shown 或 None，仍保留原名。
-static vector< string > SetChoiceLabels( Vehicle *vehicle, bool includeNone )
+// 集合编辑器与下拉框共用显示副本。用户集合即使也叫 Shown 或 None，仍保留原名。
+vector< string > ScreenMgr::GetSetDisplayNames( bool includeNone ) const
 {
-    auto labels = vehicle->GetSetNameVec( includeNone );
+    auto labels = m_VehiclePtr->GetSetNameVec( includeNone );
     for ( int i = 0; i < (int)labels.size(); ++i )
     {
         const int index = i - (int)includeNone;
@@ -1075,7 +1075,7 @@ static vector< string > SetChoiceLabels( Vehicle *vehicle, bool includeNone )
 
 void ScreenMgr::LoadSetChoice( const vector < Choice* > &choicevec, const vector <int> &selectedvec, bool includeNone, int istart )
 {
-    const auto set_name_vec = SetChoiceLabels( m_VehiclePtr, includeNone );
+    const auto set_name_vec = GetSetDisplayNames( includeNone );
 
     for ( int ichoice = 0; ichoice < choicevec.size(); ichoice++ )
     {
@@ -1095,7 +1095,7 @@ void ScreenMgr::LoadSetChoice( const vector < Choice* > &choicevec, const vector
 
 void ScreenMgr::LoadSetChoice( const vector < Choice* > &choicevec, const vector <string> &selectedIDvec, bool includeNone, int istart )
 {
-    const auto set_name_vec = SetChoiceLabels( m_VehiclePtr, includeNone );
+    const auto set_name_vec = GetSetDisplayNames( includeNone );
 
     for ( int ichoice = 0; ichoice < choicevec.size(); ichoice++ )
     {

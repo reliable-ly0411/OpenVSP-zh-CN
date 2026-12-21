@@ -167,8 +167,8 @@ bool SetEditorScreen::Update()
 
     //==== Load Set Names and Values ====//
 
-    //This is a vector that has all the names of the sets
-    vector< string > set_name_vec = vehiclePtr->GetSetNameVec();
+    // 仅列表和名称栏使用显示副本，弹出编辑框仍取模型原名。
+    const auto set_name_vec = m_ScreenMgr->GetSetDisplayNames();
     //We iterate thru sets to be checked using ENUM
     for ( int i = SET_SHOWN ; i < ( int )set_name_vec.size() ; i++ )
     {

@@ -10,6 +10,7 @@
 #include <cmath>
 
 #include "WaveDragScreen.h"
+#include "VSPChinese.h"
 #include "ResultsViewer.h"
 #include "SubSurfaceMgr.h"
 #include "StlHelper.h"
@@ -229,6 +230,8 @@ WaveDragScreen::WaveDragScreen( ScreenMgr* mgr ) : TabScreen( mgr, 310 + 470, 45
     m_JustPlotLayout.AddX( 25 );
     m_canvas = new ResultsPlotCanvas( 0, 0, 10, 10 );
     m_JustPlotLayout.AddCanvas( 400, 400, 0, 1, 0, 1, "", "Axis Location", "Area", m_canvas );
+    m_canvas->current_x()->copy_label( VSPTranslate( "Axis Location" ).c_str() );
+    m_canvas->current_y()->copy_label( VSPTranslate( "Area" ).c_str() );
     m_canvas->SetLimitsCallback( staticLimitsCB, this );
     m_canvas->SetPressCallback( staticPressCB, this );
 
@@ -257,7 +260,7 @@ WaveDragScreen::WaveDragScreen( ScreenMgr* mgr ) : TabScreen( mgr, 310 + 470, 45
     m_ExecuteLayout.SetGroupAndScreen( execute_group, this );
 
     m_ExecuteLayout.AddDividerBox( "Execute Wave Drag" );
-    m_ExecuteLayout.AddButton( m_StartSlicingTrigger, "START" );
+    m_ExecuteLayout.AddButton( m_StartSlicingTrigger, "Calculate" );
 
     // Drag Results
     m_ExecuteLayout.AddYGap();
