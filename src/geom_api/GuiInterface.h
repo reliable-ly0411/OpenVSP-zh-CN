@@ -27,7 +27,6 @@ private:
     GuiInterface& operator=( GuiInterface const& copy ) = delete; // Not Implemented
 
     ScreenMgr* m_ScreenMgr;
-    bool m_EventLoopRunning;
 public:
     static GuiInterface& getInstance()
     {
@@ -74,6 +73,9 @@ public:
 
     void HideScreen( int s );
     void ShowScreen( int s );
+
+    void SetWindowMode( int mode );
+    int GetWindowMode();
 };
 
 #endif // !defined(GUIINTERFACE__INCLUDED_)

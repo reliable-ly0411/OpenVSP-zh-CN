@@ -7,8 +7,8 @@
 
 - 官方只读上游：`https://github.com/OpenVSP/OpenVSP.git`。
 - 汉化仓库：`https://github.com/reliable-ly0411/OpenVSP-zh-CN`。
-- 当前官方基线：OpenVSP 3.56.0，提交
-  `ca4958f2cf98d5e787a2a3fa37efb497e4903902`；同步元数据见 `.github/upstream.json`。
+- 当前官方基线：OpenVSP 3.57.0，提交
+  `fc634bd2a78fecacca834448ce028add1caad7ee`；同步元数据见 `.github/upstream.json`。
 - 相对官方 OpenVSP 只保留汉化、目标平台兼容、案例打包和本仓库维护所需的最小差异。
 - OpenVSP 原软件、算法及英文源码的版权和作者归属不变，并遵循 NOSA 1.3；本项目是
   非官方简体中文本地化，不改变原作者归属。
@@ -111,9 +111,6 @@
 - Python 构建与 requirements 使用 NumPy 1.26.4，子包依赖约束 `<2`；从全新 venv 按随包
   requirements 安装后导入两个扩展并核对软件/Python 版本。
 - 工作流 YAML、文档链接和目标标签对应的版本更新说明必须通过校验。
-- 同标签、平台、环境、输入和操作顺序的正常入口出现同类错误，且汉化未加重时，记录上游问题，
-  仅该项汉化对照通过。缺对照记待确认，汉化独有或加重的问题阻止发布。3.56.0 早期 Linux
-  连续运行 Python 时的额外崩溃仍未排除，保留晋级阻止条件。
 
 不要宣称汉化“绝对完整”。发现漏译时记录具体页面、显示路径和验证结果，让后续维护从
 可证实状态继续。

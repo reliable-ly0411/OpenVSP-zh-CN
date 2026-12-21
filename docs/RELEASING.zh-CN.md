@@ -37,21 +37,36 @@
 4. 正确设置正式/预发布和 Latest；开发 SDK 不替换稳定版 Latest。
 5. 发布后重新下载校验附件，并确认旧标签/附件未变。无法验证的项目如实保留为限制。
 
-## OpenVSP 3.56.0 的历史交付与接续
+## 本版历史与检查
 
-本版以官方 [OpenVSP_3.56.0](https://github.com/OpenVSP/OpenVSP/commit/ca4958f2cf98d5e787a2a3fa37efb497e4903902)
-和本族当前公开修订 [rc.43](https://github.com/reliable-ly0411/OpenVSP-zh-CN/commit/0a0ffb05c8564248b0ca2b9fc869ca49643a6924)
-为基线。后续源码须继承两者及届时本族最新公开修订。核对五份整机模型及其哈希。
-同条件对照与未决问题按[本版验收规则](../AGENTS.md#同版本汉化回归判定)判定，保留首次证据。
+### OpenVSP 3.57.0 的发布检查
 
-- [rc.41](https://github.com/reliable-ly0411/OpenVSP-zh-CN/commit/1bdee8d612f790f82fe41f8326fad1f79b3856ef) 是本族首次公开预发布。
-  [rc.42](https://github.com/reliable-ly0411/OpenVSP-zh-CN/commit/07b91d75d98cd5a900e4d76389894553dcf566ea) 从同一官方标签重新移植，只公开 Ubuntu AMD64 测试包，曾为 rc.43 的构建基线。
-- rc.43 经单独授权在完整验收前提供五平台测试包，历史标题为 `OpenVSP 3.56.0-zh-CN.rc.43 简体中文版（预发布）`。
-  rc.42 和 rc.43 当时使用 `OpenVSP-<完整汉化标签>-<平台>.zip`。详见[原包记录](../README_zh-CN.md#3560-zh-cnrc43)。
-  历史例外不延续。主线已接入 rc.41 与 rc.43 的原提交，早期 Linux 汉化独有的连续运行异常仍阻止晋级。
+原生发布计划以官方 [OpenVSP_3.57.0](https://github.com/OpenVSP/OpenVSP/commit/fc634bd2a78fecacca834448ce028add1caad7ee)
+和本族最新公开修订 [3.57.0-zh-CN.rc.2](https://github.com/reliable-ly0411/OpenVSP-zh-CN/commit/df9189dc79db641dbe65a902b8b8ec3a1059e79a)
+为参照。候选须继承这两个提交及届时同族最新已发布修订。本版须先等 3.56.0 完成新标签交付和公开回读，
+再将本版改动合入汉化 `main`，冻结精确候选提交后验收、晋级。
+同条件共同问题和未确认项按 [验收规则](../AGENTS.md) 分类，保留首次证据。
 
-3.56.0 的候选源码仅在汉化 `main` 完成复核后冻结。
-五平台验收、原包晋级与公开回读均以冻结的主线提交为准。
+发布前核对远端标签、草稿及公开 Release。首个公开号为 rc.1，续发按本族最后公开编号加一。
+内部试编和重跑不占号，未公开草稿或孤立标签同号冲突时停止核对，不跳号、不覆盖。
+本族 rc.1 和 rc.2 的标题、原包及下载名均保留历史记录，见[中文说明](../README_zh-CN.md)。
+
+后续标题为 `OpenVSP 3.57.0 简体中文版（RC N）`，标签为 `3.57.0-zh-CN.rc.N`。
+核对 CLI、关于窗口、清单和正文中的修订。五平台 ZIP 统一使用
+`OpenVSP-3.57.0-<平台>-zh-CN.zip`，按标签分目录保存。CPack 中间名称仅供构建使用。
+源码和 `target_commitish` 指向同一精确 40 位提交。五平台必须来自同一次原生工作流，
+每平台完成全部 15 项检查，核对清单和 Linux 原包的 GUI 后按原始字节晋级。
+草稿和公开后均需回读文件名及哈希。预发布保留稳定版 Latest，禁止验收后改包或重建。
+
+| 平台 | 公开包名中的平台部分 |
+|---|---|
+| Ubuntu 24.04 AMD64 | `Ubuntu-24.04_amd64` |
+| Ubuntu 24.04 ARM64 | `Ubuntu-24.04_arm64-Python3.12` |
+| Windows x64 | `win64-Python3.11` |
+| macOS 15 ARM64 | `macos-15-ARM64-Python3.11` |
+| macOS 15 Intel | `macos-15-intel-X64-Python3.11` |
+
+逐包核对五份整机文件及哈希。正文与校验清单使用本族信息，历史回填矩阵和旧附件名称不变。
 
 ## 本仓映射
 
@@ -61,7 +76,7 @@
 每版独立验收并交付后，以该精确源码接续下一版。分版树只用于阶段性整改和复核。
 保留历史分支及其原提交，下表的分支名不表示后续发布来源或相应远端分支仍存在。
 
-汉化 `main` 已从旧开发快照接续官方 3.56.0 标签版本。旧准备工作流从
+2026-12-21 核对时，汉化 `main` 仍为 3.56.0 开发快照。旧准备工作流从
 `develop/3.57.1-zh-CN` 生成候选，不能据此推进主线。须等 3.57.1 标签版完成实交，
 再另审准备流程与基线，追平届时官方 `main`。纯上游镜像保持独立。
 历史稳定 Latest 目前是 `3.53.0-Codex-AI-zh-CN`，预发布不替换它。

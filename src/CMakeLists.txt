@@ -10,8 +10,8 @@ set(CMAKE_MODULE_PATH ${VSP_SOURCE_DIR}/cmake ${CMAKE_MODULE_PATH})
 
 INCLUDE( VSP_Version )
 
-# 按本族最后公开的 RC 加一，例：公开 rc.42 之后使用 43。内部试编不递增。
-SET( VSP_ZH_RC 43 )
+# 按本族最后公开的 RC 加一，例如 rc.1 后使用 2。内部试编不递增。
+SET( VSP_ZH_RC 2 )
 SET( VSP_ZH_VERSION "${VSPVER_MAJOR}.${VSPVER_MINOR}.${VSPVER_PATCH}-zh-CN.rc.${VSP_ZH_RC}" )
 
 MESSAGE( STATUS "CMake version: ${CMAKE_VERSION}" )
@@ -88,6 +88,7 @@ ADD_SUBDIRECTORY( external )
 
 IF( NOT VSP_NO_GRAPHICS )
 	SET ( GUI_AND_DRAW_INCLUDE_DIR ${PROJECT_SOURCE_DIR}/gui_and_draw )
+	ADD_SUBDIRECTORY( vsp_text )
 	ADD_SUBDIRECTORY( vsp_graphic )
 ENDIF()
 
@@ -137,7 +138,6 @@ SET( VSP_COMMON_LIBRARIES
     ${LIBIGES_LIBRARIES}
     ${TRIANGLE_LIBRARIES}
     ${DELABELLA_LIBRARIES}
-    ${PINOCCHIO_LIBRARIES}
     ${CLIPPER2_LIBRARIES}
     OpenABF::OpenABF
 )
@@ -158,7 +158,9 @@ SET( VSP_JUST_G_LIBRARIES
     gui_interface_g
     gui_and_draw
     vsp_graphic
-    glfont2
+    vsp_text
+    dejavu
+    stb_truetype
     ${GL2PS_LIBRARIES}
     ${EXPRPARSE_LIBRARY}
     cartesian
@@ -166,6 +168,7 @@ SET( VSP_JUST_G_LIBRARIES
     fltk::gl
     fltk::images
     ${OPENGL_LIBRARIES}
+    ${OPENAXIS_LIBRARIES}
 )
 
 SET( VSP_G_LIBRARIES_API_FIRST
@@ -447,6 +450,13 @@ ELSEIF ( ${VSP_CPACK_GEN} STREQUAL BUNDLE )
   ADD_CUSTOM_TARGET( openvsp_icns ALL DEPENDS ${ICNS_OUTPUT} )
 
   SET( CPACK_BUNDLE_ICON ${ICNS_OUTPUT} )
+
+  # Without a signature over the whole bundle, the launcher's own linker signature
+  # does not cover the bundle's resources, and Gatekeeper calls a downloaded copy
+  # damaged.  Sign it ad hoc unless a certificate is given.
+  IF( NOT CPACK_BUNDLE_APPLE_CERT_APP )
+    SET( CPACK_BUNDLE_APPLE_CERT_APP "-" )
+  ENDIF()
 ENDIF()
 
 IF( APPLE )
@@ -467,6 +477,20 @@ INSTALL( DIRECTORY ../examples/scripts/ DESTINATION scripts )
 INSTALL( DIRECTORY ../examples/textures/ DESTINATION textures )
 INSTALL( DIRECTORY ../examples/vspaero_ex/ DESTINATION vspaero_ex )
 INSTALL( FILES ../LICENSE DESTINATION . )
+IF( NOT VSP_NO_GRAPHICS )
+    # 图形版将 DejaVu 嵌入程序，安装包随附字体原始许可。
+    INSTALL( FILES external/dejavu/LICENSE DESTINATION licenses/dejavu )
+ENDIF()
+IF( VSP_ENABLE_OPENAXIS AND NOT VSP_NO_GRAPHICS )
+    # Notices for the device support linked into OpenVSP.
+    INSTALL( FILES ${OPENAXIS_SOURCE_DIR}/LICENSE DESTINATION licenses/openaxis )
+    INSTALL( FILES ${OPENAXIS_SOURCE_DIR}/LEGAL.md DESTINATION licenses/openaxis )
+    INSTALL( FILES ${OPENAXIS_SOURCE_DIR}/cpp/third_party/ixwebsocket/LICENSE.txt DESTINATION licenses/ixwebsocket )
+    INSTALL( FILES ${NLOHMANN_JSON_SOURCE_DIR}/LICENSE.MIT DESTINATION licenses/nlohmann_json )
+    IF( NOT WIN32 )
+        INSTALL( FILES ${LIBRESSL_SOURCE_DIR}/COPYING DESTINATION licenses/libressl )
+    ENDIF()
+ENDIF()
 INSTALL( FILES ../README.md DESTINATION . )
 INSTALL( FILES ../CHANGELOG.md DESTINATION . )
 INSTALL( FILES ../vspIcon.png DESTINATION .)

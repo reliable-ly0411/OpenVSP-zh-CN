@@ -72,7 +72,7 @@ MeshGeom::MeshGeom( Vehicle* vehicle_ptr ) : Geom( vehicle_ptr )
     m_ViewSliceFlag.Init( "SliceFlag", "Draw", this, true, 0, 1 );
 
     m_StartColorDegree.Init( "StartColorDegree", "Draw", this, 0, 0, 359 ); 
-    m_StartColorDegree.SetDescript( "Color degree on color wheel for 1st mesh, where 0 degrees is red, 120 degrees is green, 240 degrees is blue" );
+    m_StartColorDegree.SetDescript( "Place in the tag color sequence of the first tag's color" );
 
     // Debug
     m_DrawType.Init( "Draw_Type", "Draw", this, DRAW_XYZ, DRAW_XYZ, DRAW_TAGS );
@@ -181,17 +181,14 @@ int MeshGeom::ReadXSec( const char* file_name )
     }
 
     //==== Read first Line of file and compare against expected header ====//
-    fscanf( fp, "%255s INPUT FILE\n\n", str );
-    if ( strcmp( "HERMITE", str ) != 0 )
+    if ( fscanf( fp, "%255s INPUT FILE\n\n", str ) != 1 || strcmp( "HERMITE", str ) != 0 )
     {
         fclose( fp );
         return 0;
     }
     //==== Read in number of components ====//
-    int num_comps;
-    fscanf( fp, " NUMBER OF COMPONENTS = %d\n", &num_comps );
-
-    if ( num_comps <= 0 )
+    int num_comps = 0;
+    if ( fscanf( fp, " NUMBER OF COMPONENTS = %d\n", &num_comps ) != 1 || num_comps <= 0 )
     {
         fclose( fp );
         return 0;
@@ -206,11 +203,16 @@ int MeshGeom::ReadXSec( const char* file_name )
         unsigned int num_pnts, num_cross;
         vector < vector < vec3d > > crossVec;
 
-        fgets( name_str, 256, fp );
-        fscanf( fp, " GROUP NUMBER = %d\n", &group_num );
-        fscanf( fp, " TYPE = %d\n", &type );
-        fscanf( fp, " CROSS SECTIONS = %u\n", &( num_cross ) );
-        fscanf( fp, " PTS/CROSS SECTION = %u\n", &( num_pnts ) );
+        if ( !fgets( name_str, 256, fp ) ||
+             fscanf( fp, " GROUP NUMBER = %d\n", &group_num ) != 1 ||
+             fscanf( fp, " TYPE = %d\n", &type ) != 1 ||
+             fscanf( fp, " CROSS SECTIONS = %u\n", &( num_cross ) ) != 1 ||
+             fscanf( fp, " PTS/CROSS SECTION = %u\n", &( num_pnts ) ) != 1 )
+        {
+            delete tMesh;
+            fclose( fp );
+            return 0;
+        }
 
         //===== Size Cross Vec ====//
         crossVec.resize( num_cross );
@@ -219,7 +221,12 @@ int MeshGeom::ReadXSec( const char* file_name )
             crossVec[i].resize( num_pnts );
             for ( int j = 0 ; j < num_pnts ; j++ )
             {
-                fscanf( fp, "%f %f %f\n", &x, &y, &z );
+                if ( fscanf( fp, "%f %f %f\n", &x, &y, &z ) != 3 )
+                {
+                    delete tMesh;
+                    fclose( fp );
+                    return 0;
+                }
                 crossVec[i][j] = vec3d( x, y, z );
             }
         }
@@ -288,8 +295,7 @@ int MeshGeom::ReadSTL( const char* file_name )
             {
                 char buf[256];
 
-                fgets( buf, 255, file_id );
-                if ( feof( file_id ) )
+                if ( !fgets( buf, 255, file_id ) || feof( file_id ) )
                 {
                     break;
                 }
@@ -297,8 +303,7 @@ int MeshGeom::ReadSTL( const char* file_name )
 
                 if ( strcmp( str, "endsolid" ) == 0 )
                 {
-                    fgets( buf, 255, file_id );
-                    if ( feof( file_id ) )
+                    if ( !fgets( buf, 255, file_id ) || feof( file_id ) )
                     {
                         break;
                     }
@@ -307,8 +312,7 @@ int MeshGeom::ReadSTL( const char* file_name )
 
                 if ( strcmp( str, "solid" ) == 0 )
                 {
-                    fgets( buf, 255, file_id );
-                    if ( feof( file_id ) )
+                    if ( !fgets( buf, 255, file_id ) || feof( file_id ) )
                     {
                         break;
                     }
@@ -317,41 +321,35 @@ int MeshGeom::ReadSTL( const char* file_name )
                 // facet normal
                 sscanf( buf, "%*s %*s %f %f %f\n", &nx, &ny, &nz );
 
-                fgets( buf, 255, file_id ); // outer loop
-                if ( feof( file_id ) )
+                if ( !fgets( buf, 255, file_id ) || feof( file_id ) ) // outer loop
                 {
                     break;
                 }
 
-                fgets( buf, 255, file_id );
-                if ( feof( file_id ) )
+                if ( !fgets( buf, 255, file_id ) || feof( file_id ) )
                 {
                     break;
                 }
                 sscanf( buf, "%*s %f %f %f\n", &v0[0], &v0[1], &v0[2] );
 
-                fgets( buf, 255, file_id );
-                if ( feof( file_id ) )
+                if ( !fgets( buf, 255, file_id ) || feof( file_id ) )
                 {
                     break;
                 }
                 sscanf( buf, "%*s %f %f %f\n", &v1[0], &v1[1], &v1[2] );
 
-                fgets( buf, 255, file_id );
-                if ( feof( file_id ) )
+                if ( !fgets( buf, 255, file_id ) || feof( file_id ) )
                 {
                     break;
                 }
                 sscanf( buf, "%*s %f %f %f\n", &v2[0], &v2[1], &v2[2] );
 
-                fgets( buf, 255, file_id ); // endloop
-                if ( feof( file_id ) )
+                if ( !fgets( buf, 255, file_id ) || feof( file_id ) ) // endloop
                 {
                     break;
                 }
 
-                fgets( buf, 255, file_id ); // endfacet
-                if ( feof( file_id ) )
+                if ( !fgets( buf, 255, file_id ) || feof( file_id ) ) // endfacet
                 {
                     break;
                 }
@@ -470,7 +468,10 @@ void MeshGeom::ReadBinSTLBlock( FILE* file_id, TMesh* tMesh, int attSize )
     TTri*  tPtr;
 
     //==== Header ====//
-    fread( str, sizeof( char ), 80, file_id );
+    if ( fread( str, sizeof( char ), 80, file_id ) != 80 )
+    {
+        return;
+    }
 
     int numFacet = ReadBinInt( file_id );
 
@@ -518,7 +519,10 @@ void MeshGeom::ReadBinSTLBlock( FILE* file_id, TMesh* tMesh, int attSize )
 float MeshGeom::ReadBinFloat( FILE* fptr )
 {
     float fval = 0x00;
-    fread( &fval, 4, 1, fptr );
+    if ( fread( &fval, 4, 1, fptr ) != 1 )
+    {
+        return 0;
+    }
 
     if ( m_BigEndianFlag )
     {
@@ -539,7 +543,10 @@ float MeshGeom::ReadBinFloat( FILE* fptr )
 int MeshGeom::ReadBinInt( FILE* fptr )
 {
     int ival = 0x00;
-    fread( &ival, 4, 1, fptr );
+    if ( fread( &ival, 4, 1, fptr ) != 1 )
+    {
+        return 0;
+    }
 
     if ( m_BigEndianFlag )
     {
@@ -609,21 +616,35 @@ int MeshGeom::ReadNascart( const char* file_name )
     float col;
     int num_tris, num_nodes;
 
-    fscanf( file_id, "%d", &num_nodes );
-    fscanf( file_id, "%d", &num_tris  );
+    if ( fscanf( file_id, "%d", &num_nodes ) != 1 || fscanf( file_id, "%d", &num_tris  ) != 1 )
+    {
+        delete tMesh;
+        fclose( file_id );
+        return 0;
+    }
 
     vec3d p;
     vector< vec3d > pVec;
     for ( i = 0 ; i < num_nodes ; i++ )
     {
-        fscanf( file_id, "%f %f %f", &x, &y, &z );
+        if ( fscanf( file_id, "%f %f %f", &x, &y, &z ) != 3 )
+        {
+            delete tMesh;
+            fclose( file_id );
+            return 0;
+        }
         p.set_xyz( x, -z, y );
         pVec.push_back( p );
     }
 
     for ( i = 0 ; i < num_tris ; i++ )
     {
-        fscanf( file_id, "%d %d %d %f", &n0, &n2, &n1, &col );
+        if ( fscanf( file_id, "%d %d %d %f", &n0, &n2, &n1, &col ) != 4 )
+        {
+            delete tMesh;
+            fclose( file_id );
+            return 0;
+        }
 
         //==== Compute Normal ====//
         vec3d p10 = pVec[n1 - 1] - pVec[n0 - 1];
@@ -1105,50 +1126,12 @@ vector< TMesh* > TMeshRole::BuildTMeshVec( const Geom* geom_ptr ) const
     return ret_tmesh_vec;
 }
 
-void TMeshRole::SetTagDrawObjColors( vector< DrawObj > &draw_obj_vec, int startdegree, int num_uniq_tags )
+void TMeshRole::SetTagDrawObjColors( vector< DrawObj > &draw_obj_vec, int startcolor )
 {
-    // Go round the colour wheel ncstep times, offset slightly from ncgrp basic colours.  The
-    // step is set by the number of tags, not the number of draw objects.
-    const int ncgrp = 6;
-    // At least one step, so a mesh with no tags at all does not divide by zero.
-    const int ncstep = std::max( ( int )ceil( ( double )num_uniq_tags / ( double )ncgrp ), 1 );
-    const double nctodeg = 360.0 / ( ncgrp * ncstep );
-
     for ( int i = 0 ; i < ( int )draw_obj_vec.size() ; i++ )
     {
-        // Note, ( i / ncgrp ) uses integer division resulting in floor.
-        double deg = startdegree + ( ( i % ncgrp ) * ncstep + ( i / ncgrp ) ) * nctodeg;
-
-        if ( deg > 360 )
-        {
-            deg = ( int )deg % 360;
-        }
-
-        vec3d rgb = draw_obj_vec[i].ColorWheel( deg );
-        rgb.normalize();
-
-        draw_obj_vec[i].m_MaterialInfo.Ambient[0] = ( float )rgb.x() / 5.0f;
-        draw_obj_vec[i].m_MaterialInfo.Ambient[1] = ( float )rgb.y() / 5.0f;
-        draw_obj_vec[i].m_MaterialInfo.Ambient[2] = ( float )rgb.z() / 5.0f;
-        draw_obj_vec[i].m_MaterialInfo.Ambient[3] = ( float )1.0f;
-
-        draw_obj_vec[i].m_MaterialInfo.Diffuse[0] = 0.4f + ( float )rgb.x() / 10.0f;
-        draw_obj_vec[i].m_MaterialInfo.Diffuse[1] = 0.4f + ( float )rgb.y() / 10.0f;
-        draw_obj_vec[i].m_MaterialInfo.Diffuse[2] = 0.4f + ( float )rgb.z() / 10.0f;
-        draw_obj_vec[i].m_MaterialInfo.Diffuse[3] = 1.0f;
-
-        draw_obj_vec[i].m_MaterialInfo.Specular[0] = 0.04f + 0.7f * ( float )rgb.x();
-        draw_obj_vec[i].m_MaterialInfo.Specular[1] = 0.04f + 0.7f * ( float )rgb.y();
-        draw_obj_vec[i].m_MaterialInfo.Specular[2] = 0.04f + 0.7f * ( float )rgb.z();
-        draw_obj_vec[i].m_MaterialInfo.Specular[3] = 1.0f;
-
-        draw_obj_vec[i].m_MaterialInfo.Emission[0] = ( float )rgb.x() / 20.0f;
-        draw_obj_vec[i].m_MaterialInfo.Emission[1] = ( float )rgb.y() / 20.0f;
-        draw_obj_vec[i].m_MaterialInfo.Emission[2] = ( float )rgb.z() / 20.0f;
-        draw_obj_vec[i].m_MaterialInfo.Emission[3] = 1.0f;
-
-        draw_obj_vec[i].m_MaterialInfo.Shininess = 32.0f;
-
+        vec3d rgb = DrawObj::TagColor( startcolor + i );
+        draw_obj_vec[i].SetTagMaterial( rgb );
         draw_obj_vec[i].m_LineColor = rgb;
     }
 }
@@ -1465,27 +1448,10 @@ void MeshGeom::UpdateDrawObj()
     }
 
 
-    // Calculate constants for color sequence.
-    const int ncgrp = m_PolyVec.size(); // Number of basic colors
-    const int ncstep = 1;
-    const double nctodeg = 360.0/(ncgrp*ncstep);
-
     m_FeatureDrawObj_vec.resize( m_PolyVec.size() );
     for ( int i = 0; i < m_PolyVec.size(); i++ )
     {
-
-        // Color sequence -- go around color wheel ncstep times with slight
-        // offset from ncgrp basic colors.
-        // Note, (cnt/ncgrp) uses integer division resulting in floor.
-        double deg = m_StartColorDegree() + ( ( i % ncgrp ) * ncstep + ( i / ncgrp ) ) * nctodeg;
-
-        if ( deg > 360 )
-        {
-            deg = (int)deg % 360;
-        }
-
-        vec3d rgb = m_FeatureDrawObj_vec[i].ColorWheel( deg );
-        rgb.normalize();
+        vec3d rgb = DrawObj::TagColor( m_StartColorDegree() + i );
 
         m_FeatureDrawObj_vec[i].m_Type = DrawObj::VSP_LINE_STRIP;
         m_FeatureDrawObj_vec[i].m_LineWidth = 5;
@@ -1511,7 +1477,7 @@ void MeshGeom::LoadDrawObjs( vector< DrawObj* > & draw_obj_vec )
     Geom::LoadDrawObjs( draw_obj_vec );
     if ( m_DrawType() == MeshGeom::DRAW_TAGS && m_GuiDraw.GetDispSubSurfFlag() )
     {
-        SetTagDrawObjColors( m_WireShadeDrawObj_vec, m_StartColorDegree(), m_SingleTagMap.size() );
+        SetTagDrawObjColors( m_WireShadeDrawObj_vec, m_StartColorDegree() );
     }
 
     SetTriDrawObjTypes( m_WireShadeDrawObj_vec, m_GuiDraw.GetDrawType() );
@@ -1904,7 +1870,7 @@ void MeshGeom::WaveDragSlice( int numSlices, double sliceAngle, int coneSections
     double size = m_BBox.GetLargestDist() * 1.02;
 
     // Set up theta angles around the cone.
-    WaveDragMgr.SetupTheta( coneSections );
+    WaveDragMgr.SetupTheta( coneSections, Symm );
 
     //==== "Smart" Start/End Slice and Tube Routine ====//
     // Uses Mach and theta angles with aircraft nodes to determine start/end locations for slicing and

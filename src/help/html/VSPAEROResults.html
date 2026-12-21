@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="zh-CN" xml:lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>VSPAERO 结果（VSPAERO Results）</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <link rel="stylesheet" href="github-pandoc.css" />
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">VSPAERO 结果（VSPAERO Results）</h1>
+</header>
+<p><a href="index.html">目录</a></p>
+<p>VSPAERO 结果管理器（Results Manager -
+VSPAERO）可以绘制各算例的收敛过程、展向载荷、不同流动条件下的极曲线、沿物面切片的压力分布，以及非定常计算和旋翼计算的时间历程。管理器会保留本次会话中的每次运行结果。你可以单独查看一次运行，也可以叠加多次运行的曲线，比较修改模型或设置前后的差异。</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">选项卡</th>
+<th style="text-align: left;">绘图内容</th>
+<th style="text-align: left;">可用条件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><a
+href="#convergence">收敛（Convergence）</a></td>
+<td style="text-align: left;">变量或其变化量随尾迹迭代次数的变化</td>
+<td style="text-align: left;">定常计算</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="#load-dist">载荷分布（Load
+Dist.）</a></td>
+<td
+style="text-align: left;">各机翼的展向载荷，或各桨叶站位的计算结果</td>
+<td style="text-align: left;">有载荷结果</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a
+href="#sweep">工况扫描（Sweep）</a></td>
+<td style="text-align: left;">不同流动条件下两个结果变量之间的关系</td>
+<td style="text-align: left;">始终可用</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="#cp-slice">压力系数切片（Cp
+Slice）</a></td>
+<td style="text-align: left;">沿各切片的压力系数分布</td>
+<td style="text-align: left;">运行记录或独立切片集中有切片</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a
+href="#unsteady">非定常（Unsteady）</a></td>
+<td
+style="text-align: left;">总体、各组及各旋翼的计算结果随时间的变化</td>
+<td style="text-align: left;">非定常计算</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="#runs">运行记录（Runs）</a></td>
+<td
+style="text-align: left;">选择其他选项卡要绘制的记录，本页不绘图</td>
+<td style="text-align: left;">始终可用</td>
+</tr>
+</tbody>
+</table>
+<p><a id="opening-the-screen"></a></p>
+<h2 id="打开结果管理器">打开结果管理器</h2>
+<p>VSPAERO
+运行结束后会自动打开结果管理器。定常计算默认显示“载荷分布”（Load
+Dist.），非定常计算默认显示“非定常”（Unsteady）。随时可以在 VSPAERO
+窗口中点击“显示结果管理器”（Show Results Mgr）重新打开此窗口。</p>
+<p>在 VSPAERO 窗口中点击“载入先前结果”（Load Previous
+Results），程序会从文件中读取上一次运行的结果，作为一条新记录添加到列表中，并保留已有记录。</p>
+<p><a id="runs"></a></p>
+<h2 id="运行记录runs">运行记录（Runs）</h2>
+<p>每次 VSPAERO
+运行的结果都会保留，直到手动删除。启动新计算，或用“对最新 *.adb
+文件切片”（Slice Latest *.adb
+File）处理最新结果，都会向列表中添加记录。已有的运行记录和切片仍会保留。</p>
+<p>“运行记录”选项卡按生成顺序列出每次 VSPAERO
+运行和每个单独生成的压力系数切片集。各列依次为复选框、运行编号（Run）、名称（Name）、类型（Kind，取值为
+VSPAERO 或 Cp
+Slice）和生成时间（Made）。运行过程中生成的压力系数切片归入该次运行，不单独列出。</p>
+<p>用复选框选择其他选项卡要绘制的记录。点击复选框，或选中一行后按空格键，即可勾选或取消勾选。若未勾选任何记录，图中就没有曲线。</p>
+<p>新记录生成后，同一类型中只勾选最新一条，这样每次计算完成后都能单独查看本次结果。两类记录分别处理。新的
+VSPAERO 运行会取消勾选其他 VSPAERO
+运行，新的独立切片集会取消勾选其他独立切片集，彼此互不影响。如果已勾选的记录全部被删除，程序会自动勾选最新记录。</p>
+<p>比较结束后，点击“仅最新”（Newest
+Only）即可回到单次运行视图。此时只勾选最新一次运行和最新一个独立切片集。点击“全部”（All）则勾选所有记录。</p>
+<p>无论这里勾选了哪些记录，VSPAERO 窗口中的“导出为 *.csv”（Export to
+*.csv）始终导出最新一次运行的结果。</p>
+<p><a id="names"></a></p>
+<h3 id="命名">命名</h3>
+<p>运行记录在命名前以编号标识。双击某一行，或选中后按 Enter
+键，即可直接编辑名称。再次按 Enter
+键或点击其他位置即可保留新名称。这个名称也是运行记录的别名，在<a
+href="ResultsViewer.html">结果查看器（Results
+Viewer）</a>中同样可见。</p>
+<p>列表中的每一行都参与编号。删除某条记录后，后面的记录会重新编号。建议在比较前给运行记录取名，便于看出每次改动了什么。列表变化时，名称会保持不变。</p>
+<p><a id="deleting-runs"></a></p>
+<h3 id="删除运行记录">删除运行记录</h3>
+<p>在“分析 &gt; 结果...”（Analysis &gt;
+Results...）中打开结果查看器并删除记录。每次 VSPAERO 运行对应一项
+<code>VSPAERO_Wrapper</code>，每个独立切片集对应一项
+<code>CpSlice_Wrapper</code>，并列出各自的别名。删除后，相应记录也会从本页列表中移除。</p>
+<p><a id="flow-conditions"></a></p>
+<h2 id="流动条件flow-condition">流动条件（Flow Condition）</h2>
+<p>每个绘图选项卡都有“流动条件”列表。流动条件包括迎角
+<code>a</code>、侧滑角 <code>b</code>、马赫数 <code>M</code>，以及雷诺数
+<code>Re</code>（若该次计算提供此值）。无论多少条已勾选的记录计算过同一工况，该工况都只列一次。选中某个工况后，程序会绘制所有已勾选且含有该工况的运行结果。如果两次运行扫描了相同的工况，就能逐个工况比较两次运行的结果。</p>
+<p>列表支持多选。单击可选中一个工况，按住 Ctrl
+单击可添加或移除一个工况（macOS 上使用 Cmd），按住 Shift
+单击可选中一段连续的工况。</p>
+<p>列表中的数值只显示两位有效数字，程序则按精确数值区分工况。例如，迎角
+12 和 12.4 分属两个工况，但列表中这两行显示的迎角相同。</p>
+<p>更改勾选的运行记录或加入新记录时，程序会重新选中所有工况，各选项卡也会恢复默认变量。</p>
+<p>每个选项卡可选的变量取自已勾选记录中最新的一次运行。</p>
+<p><a id="comparing-runs"></a></p>
+<h2 id="比较多次运行">比较多次运行</h2>
+<p>只绘制一次运行时，每条曲线都有自己的颜色。绘制多次运行时，颜色用于区分工况和变量，数据点标记和线型用于区分运行。例如，两次运行在同一工况下的同一变量用相同颜色绘制，但标记和线型不同。如果各次运行都只绘制同一工况下的同一个变量，程序还会给每次运行分配不同的颜色。</p>
+<p>程序提供 5 种标记和 5 种线型，单看标记或线型就能区分 5 次运行。10
+种颜色用完后会循环使用，并配合下一组标记和线型。</p>
+<p>图例位于绘图区一角，列出各条曲线的名称。同时绘制两次或更多次运行时，每个图例项都以运行名称开头。在“压力系数切片”选项卡中，开头显示切片所属的运行名称或独立切片集名称。</p>
+<p>每个选项卡的“线条”（Lines）和“点”（Points）开关下方都有“图例”（Legend）选项，位置设置与<a
+href="ResultsViewer.html#style-and-legend">结果查看器</a>相同。</p>
+<ul>
+<li>“自动选择”（Best）为默认值。程序会选择遮挡数据点和曲线最少的角落，并随视图变化调整位置。</li>
+<li>“右上”（Upper Right）、“左上”（Upper Left）、“左下”（Lower
+Left）和“右下”（Lower Right）可将图例固定在指定角落。</li>
+<li>“关”（Off）可隐藏图例。</li>
+</ul>
+<p>图例设置会随模型保存。</p>
+<p>建议一次只勾选两三条运行记录，便于阅读。每多选一次运行，曲线和图例项都会成组增加，标记和线型也更难分辨。</p>
+<p><a id="convergence"></a></p>
+<h2 id="收敛convergence">收敛（Convergence）</h2>
+<p>“收敛”选项卡按所选工况绘制“Y
+轴数据”（Y-Data）中的变量随尾迹迭代次数的变化。默认变量为
+<code>CLtot</code>。</p>
+<p>“残差”（Residual）默认开启。此时纵轴显示相邻两次尾迹迭代中变量差值的绝对值取以
+10 为底的对数，即
+<code>log10(|Y(i)-Y(i-1)|)</code>。第一次迭代没有前值可供比较，变量没有变化的迭代也会略去。残差持续下降表明尾迹正在收敛。关闭“残差”即可查看变量本身及其收敛值。</p>
+<p>非定常计算时此选项卡不可用。请在“非定常”选项卡中查看时间历程。</p>
+<p><a id="load-dist"></a></p>
+<h2 id="载荷分布load-dist">载荷分布（Load Dist.）</h2>
+<p>选择“载荷”（Load）后，横轴为展向位置
+<code>Y</code>，纵轴为机翼的展向载荷。对于每个选中的工况，每个机翼各绘制一条曲线。默认变量
+<code>cl*c/cref</code> 为截面升力系数乘以局部弦长再除以参考弦长。</p>
+<p>选择“桨叶”（Blade）后，程序会根据“组/旋翼选择”（Group/Rotor
+Selection）列表中的选择，绘制桨叶平均结果随桨叶站位的变化。默认变量为
+<code>CT_H</code>。只有计算中包含旋翼时才能选择“桨叶”。这些结果只为第一个工况写出，因此“流动条件”列表只显示该工况，且不可更改。</p>
+<p>对于非定常计算，可通过“时间步”（Time
+Step）选择要绘制哪个时间步的载荷。“时间”（Time）显示该时间步对应的时刻。</p>
+<p><a id="sweep"></a></p>
+<h2 id="工况扫描sweep">工况扫描（Sweep）</h2>
+<p>“工况扫描”（Sweep）选项卡用于比较扫描不同流动条件时两个结果变量之间的关系。每个选中工况的最终结果对应一个点，每次运行的各个点按计算顺序连成一条曲线。默认显示阻力极曲线，横轴为
+<code>CDtot</code>，纵轴为 <code>CLtot</code>。</p>
+<p>“X 轴数据”（X-Data）和“Y
+轴数据”（Y-Data）两个列表中，一个列表可以多选变量，此时另一个列表只能选择一个变量。</p>
+<p>将“X 轴数据”设为
+<code>Alpha</code>，即可绘制升力或力矩随迎角的变化。一次运行中所有选中工况的点都会连成一条曲线。如果同时扫描迎角和马赫数，曲线会在各点之间来回折返。要绘制某个马赫数下的曲线，只需选中该马赫数对应的工况。</p>
+<p><a id="cp-slice"></a></p>
+<h2 id="压力系数切片cp-slice">压力系数切片（Cp Slice）</h2>
+<p>“压力系数切片”选项卡绘制所选工况下沿各个选中切片的压力系数分布。切片有两个来源。一是计算时打开了“启用切片器”（Activate
+Slicer）的已勾选运行记录，二是已勾选的独立切片集。</p>
+<p>“切片”（Slice）列表用坐标轴和位置标识各个截面。例如，<code>Y= 1.50</code>
+表示位于 <code>Y = 1.5</code>
+的截面。对于参与绘图的所有运行记录和切片集，同一截面在“切片”列表中只列一次，同一工况在“流动条件”列表中也只列一次。凡是位置和工况都被选中的切片，都会绘制一条曲线。如果两次运行在相同位置切片，只需选择一个截面和一个工况，就能在同一张图中直接比较两次运行在该处的压力分布。</p>
+<p>“X 轴绘图”（X-Axis
+Plotting）用于指定各类截面以哪个坐标为横轴。只有存在相应类型的切片时，该项才可用。各项初始值均为
+<code>X</code>。对于 <code>Y</code> 或 <code>Z</code> 为常数的截面，选用
+<code>X</code> 适合沿弦向绘图。对于 <code>X</code>
+为常数的截面（例如机身横截面），所有点的 <code>X</code> 值都相同，应将“X
+向截切位置轴”（X Cut Position Axis）设为 <code>Y</code> 或
+<code>Z</code>。</p>
+<p>开启“翻转 Y 轴”（Flip Y Axis）可反转压力系数轴，使负
+<code>Cp</code>（吸力）朝上，符合压力分布图的常用画法。</p>
+<p><a id="unsteady"></a></p>
+<h2 id="非定常unsteady">非定常（Unsteady）</h2>
+<p>“非定常”选项卡绘制非定常计算的时间历程。通过“数据类型选择”（Data Type
+Selection）指定绘图内容。</p>
+<ul>
+<li>“历史”（History）绘制各选中工况的总体结果随时间的变化。对于
+<code>P</code>、<code>Q</code> 或 <code>R</code>
+稳定性计算，默认变量分别为对应的力矩系数
+<code>CMx</code>、<code>CMy</code> 或 <code>CMz</code>。其他情况下默认为
+<code>CLtot</code>。</li>
+<li>“组”（Group）绘制“组/旋翼选择”（Group/Rotor
+Selection）列表中各个选中组的结果，默认变量为 <code>CLtot</code>。</li>
+<li>“旋翼”（Rotor）绘制该列表中各个选中旋翼的结果，默认变量为推力
+<code>Thrust</code>。</li>
+</ul>
+<p>只有计算中包含组时，“组”和“旋翼”才可用。两者的结果都只为第一个工况写出，因此“流动条件”列表只显示该工况，且不可更改。包含组的新非定常计算完成后，默认显示“旋翼”。</p>
+<p>此选项卡仅在非定常计算时可用。程序根据已勾选记录中最早的一次运行判断当前绘制的是定常还是非定常结果，因此请分别勾选定常和非定常运行记录。</p>
+<p><a id="lines-points-and-axis-limits"></a></p>
+<h2 id="线条数据点与坐标轴范围">线条、数据点与坐标轴范围</h2>
+<p>每个绘图选项卡都有各自的“线条”（Lines）和“点”（Points）开关。在“压力系数切片”选项卡中，这两个开关称为“绘制曲线”（Plot
+Lines）和“绘制数据点”（Plot
+Points）。两个开关默认均开启。扫描的工况较为分散时，适合只显示数据点。收敛历程较长时，数据点标记容易挤在一起，适合只显示线条。图例中的示例会随显示方式更新。</p>
+<p>各选项卡分别保存坐标轴范围。“X 最小值”（Xmin）、“X
+最大值”（Xmax）、“Y 最小值”（Ymin）和“Y
+最大值”（Ymax）各有一个开关。开启后可手动设置相应边界。关闭时，程序会根据数据自动确定该边界，向范围外侧取整，并在相应的滑块上显示取值。</p>
+<p><a id="using-the-mouse-in-a-plot"></a></p>
+<h2 id="在绘图区使用鼠标">在绘图区使用鼠标</h2>
+<p>与 OpenVSP
+的其他图表一样，可以用鼠标缩放、平移和读取数据点。缩放或平移后，当前选项卡的四个坐标轴边界都会变为手动设置，取值为当前显示的范围。双击可恢复自动设置。</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">鼠标操作（OpenVSP 自带方案）</th>
+<th style="text-align: left;">在绘图区中的作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">按住左键拖动，或按住 Shift 和左键拖动</td>
+<td style="text-align: left;">放大框选区域</td>
+</tr>
+<tr>
+<td style="text-align: left;">滚动滚轮</td>
+<td style="text-align: left;">以指针为中心缩放，向上滚动时放大</td>
+</tr>
+<tr>
+<td style="text-align: left;">中键拖动，或 Ctrl + 左键拖动，或 Cmd +
+左键拖动</td>
+<td style="text-align: left;">以绘图区中心缩放，向下拖动时放大</td>
+</tr>
+<tr>
+<td style="text-align: left;">按住右键拖动，或按住 Alt 和左键拖动</td>
+<td style="text-align: left;">平移</td>
+</tr>
+<tr>
+<td style="text-align: left;">双击</td>
+<td style="text-align: left;">恢复自动坐标轴范围</td>
+</tr>
+<tr>
+<td style="text-align: left;">悬停</td>
+<td style="text-align: left;">读取指针下方的数据点</td>
+</tr>
+</tbody>
+</table>
+<p>表中列出的是 OpenVSP
+自带方案的操作。各图表遵循“首选项”（Preferences）中选择的操作方案和“三维视图”（3D
+View）设置，详见<a href="MouseKeyboard.html#plots">鼠标与键盘</a>。</p>
+<p>框选区域的宽度不足几个像素时不会触发缩放，因此单击不会改变坐标轴范围。</p>
+<p>指针移到距图中某个数据点几像素以内时，该点会高亮显示。绘图区右上角会显示该点所属曲线的图例项、该点在曲线上的序号（从
+0 开始）以及 <code>x</code>、<code>y</code>
+坐标。指针位于其他位置时，右上角显示指针的坐标。同时关闭“线条”和“点”后，被隐藏的曲线不再提供读数。</p>
+<p><a id="window-size"></a></p>
+<h2 id="窗口大小">窗口大小</h2>
+<p>结果管理器的窗口大小可以调整。加宽窗口会加宽绘图区。增大窗口高度会增加绘图区及其旁边“流动条件”列表的高度，方便查看包含大量工况的扫描结果。“运行记录”选项卡中的列表也会随窗口增高。其他列表和控件的尺寸保持不变。</p>
+</body>
+</html>

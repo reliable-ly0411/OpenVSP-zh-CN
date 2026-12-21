@@ -118,6 +118,8 @@ void CfdMeshMgrSingleton::GenerateMesh()
     m_NumOverConnEdges = 0;
     m_NumTopoSurfs = 0;
 
+    UpdateModelSettings();
+
     addOutputText( "Transfer Mesh Settings\n" );
     TransferMeshSettings();
 
@@ -405,7 +407,8 @@ void CfdMeshMgrSingleton::GUI_Val( const string &name, int val )
         if( geom )
         {
             vector< BaseSource* > sVec = geom->GetCfdMeshMainSourceVec();
-            if ( val >= 0 && val < ( int )sVec.size() )
+            // -1 leaves no source current
+            if ( val >= -1 && val < ( int )sVec.size() )
             {
                 geom->SetCurrSourceID( val );
             }
@@ -574,6 +577,8 @@ void CfdMeshMgrSingleton::Update()
     // sources and wakes only need building again when what they are built from has changed
     if ( !GetMeshInProgress() )
     {
+        UpdateModelSettings();
+
         string state = SourcesAndWakesState();
         if ( state != m_SourcesAndWakesState )
         {
@@ -581,9 +586,46 @@ void CfdMeshMgrSingleton::Update()
             UpdateSourcesAndWakes();
         }
     }
+}
+
+void CfdMeshMgrSingleton::UpdateModelSettings()
+{
+    m_CfdSettings.CopyFrom( m_Vehicle->GetCfdSettingsPtr() );
 
     UpdateDomain();
 
+    CfdMeshSettings* settings = m_Vehicle->GetCfdSettingsPtr();
+    settings->m_FarXScale = m_CfdSettings.m_FarXScale;
+    settings->m_FarYScale = m_CfdSettings.m_FarYScale;
+    settings->m_FarZScale = m_CfdSettings.m_FarZScale;
+    settings->m_FarLength = m_CfdSettings.m_FarLength;
+    settings->m_FarWidth = m_CfdSettings.m_FarWidth;
+    settings->m_FarHeight = m_CfdSettings.m_FarHeight;
+    settings->m_FarXLocation = m_CfdSettings.m_FarXLocation;
+    settings->m_FarYLocation = m_CfdSettings.m_FarYLocation;
+    settings->m_FarZLocation = m_CfdSettings.m_FarZLocation;
+
+    // The form not chosen follows from the other.
+    if ( settings->m_FarAbsSizeFlag() )
+    {
+        settings->m_FarLength.Activate();
+        settings->m_FarWidth.Activate();
+        settings->m_FarHeight.Activate();
+        settings->m_FarXScale.Deactivate();
+        settings->m_FarYScale.Deactivate();
+        settings->m_FarZScale.Deactivate();
+    }
+    else
+    {
+        settings->m_FarXScale.Activate();
+        settings->m_FarYScale.Activate();
+        settings->m_FarZScale.Activate();
+        settings->m_FarLength.Deactivate();
+        settings->m_FarWidth.Deactivate();
+        settings->m_FarHeight.Deactivate();
+    }
+
+    // Taken from the far field just set.
     m_Vehicle->GetCfdGridDensityPtr()->Update( 1.0 );
 }
 
@@ -736,12 +778,24 @@ void CfdMeshMgrSingleton::UpdateDomain()
 
 void CfdMeshMgrSingleton::AddDefaultSources()
 {
-    if ( GetGridDensityPtr()->GetNumSources() == 0 )
+    vector<string> geomVec = m_Vehicle->GetGeomVec();
+
+    // The model's own sources and Max Edge Len, not those of the last run.
+    int nsource = 0;
+    for ( int g = 0 ; g < ( int )geomVec.size() ; g++ )
     {
-        vector<string> geomVec = m_Vehicle->GetGeomVec();
+        Geom* gi = m_Vehicle->FindGeom( geomVec[g] );
+        if ( gi )
+        {
+            nsource += ( int )gi->GetCfdMeshMainSourceVec().size();
+        }
+    }
+
+    if ( nsource == 0 )
+    {
+        double base_len = m_Vehicle->GetCfdGridDensityPtr()->m_BaseLen();
         for ( int g = 0 ; g < ( int )geomVec.size() ; g++ )
         {
-            double base_len = GetGridDensityPtr()->m_BaseLen;
             Geom* gi = m_Vehicle->FindGeom( geomVec[g] );
             if ( gi )
             {
@@ -1320,8 +1374,6 @@ void CfdMeshMgrSingleton::Remesh( int output_type )
         total_num_tris += surftris[i];
     }
 
-    WakeMgr.StretchWakes();
-
     m_NumMeshTris = total_num_tris;
 
     snprintf( str, sizeof( str ), "Total Num Tris = %d\n", total_num_tris );
@@ -1386,6 +1438,9 @@ void CfdMeshMgrSingleton::PostMesh()
         m_BorderFaceLengthRatios.insert( m_BorderFaceLengthRatios.end(), borderratio[i].begin(), borderratio[i].end() );
         SubSurfaceMgr.m_TagCombos.insert( tagcombo[i].begin(), tagcombo[i].end() );
     }
+
+    // The wakes are stretched in the points written, once the faces have been reduced to them.
+    WakeMgr.StretchWakes();
 }
 
 void CfdMeshMgrSingleton::ConvertToQuads()
@@ -8244,26 +8299,50 @@ void CfdMeshMgrSingleton::MatchBorderNodes( const vector< Node* > & nodeVec )
 //   length   the mean of the two edges meeting at that corner over the target length there --
 //            edge data drawn as corner data.  Taken as how far off it is either way, so 0.8
 //            and 1.25 match and sqrt(2) lands halfway up the ramp.
+// Which of the mesh's draw objects a surface's faces go in: a component's surfaces, the wakes,
+// the far field and the symmetry plane each have their own, so each is shown by its own switch.
+static const int NUM_DRAW_KIND = 4;
+
+static int SurfDrawKind( Surf* s )
+{
+    if ( s->GetWakeFlag() )
+    {
+        return 1;
+    }
+    if ( s->GetFarFlag() )
+    {
+        return 2;
+    }
+    if ( s->GetSymPlaneFlag() )
+    {
+        return 3;
+    }
+    return 0;
+}
+
 void CfdMeshMgrSingleton::UpdateQualityDrawObjs()
 {
     m_QualityDO.clear();
-    m_QualityDO.resize( 2 );
+    m_QualityDO.resize( 2 * NUM_DRAW_KIND );
 
     char str[256];
-    snprintf( str, sizeof( str ), "%s_TQUAL", GetID().c_str() );
-    m_QualityDO[0].m_GeomID = string( str );
-    snprintf( str, sizeof( str ), "%s_QQUAL", GetID().c_str() );
-    m_QualityDO[1].m_GeomID = string( str );
+    for ( int kind = 0; kind < NUM_DRAW_KIND; kind++ )
+    {
+        snprintf( str, sizeof( str ), "%s_TQUAL_%d", GetID().c_str(), kind );
+        m_QualityDO[ 2 * kind ].m_GeomID = string( str );
+        snprintf( str, sizeof( str ), "%s_QQUAL_%d", GetID().c_str(), kind );
+        m_QualityDO[ 2 * kind + 1 ].m_GeomID = string( str );
 
-    m_QualityDO[0].m_GeomChanged = true;
-    m_QualityDO[1].m_GeomChanged = true;
+        m_QualityDO[ 2 * kind ].m_GeomChanged = true;
+        m_QualityDO[ 2 * kind + 1 ].m_GeomChanged = true;
+    }
 
     // The material still has to be set even though the color comes per vertex.  Color material
     // only routes the array into ambient and diffuse; specular and emission stay the
     // material's, and DrawObj's default emission is opaque white, which on its own drives any
     // lit surface to white however right the colors underneath are.  Set to no highlight and
     // no glow, which is what a color map wants anyway.
-    for ( int i = 0; i < 2; i++ )
+    for ( int i = 0; i < ( int ) m_QualityDO.size(); i++ )
     {
         for ( int k = 0; k < 4; k++ )
         {
@@ -8286,11 +8365,12 @@ void CfdMeshMgrSingleton::UpdateQualityDrawObjs()
     bool bylen = ( m_QualityDOMetric == vsp::QUALITY_LENGTH );
 
     // What the ramp means, so the picture can be read.  Both ends are fixed rather than taken
-    // from the data, so two meshes colored the same way can be held against each other.
-    for ( int i = 0; i < 2; i++ )
+    // from the data, so two meshes colored the same way can be held against each other.  The
+    // scale is drawn with the components' objects alone, so it is drawn once.
+    for ( int i = 0; i < ( int ) m_QualityDO.size(); i++ )
     {
         m_QualityDO[i].m_VertexColorFlag = true;
-        m_QualityDO[i].m_ColorScaleFlag = true;
+        m_QualityDO[i].m_ColorScaleFlag = ( i < 2 );
 
         if ( bylen )
         {
@@ -8312,6 +8392,7 @@ void CfdMeshMgrSingleton::UpdateQualityDrawObjs()
     {
         const vector< vec3d >& pVec = m_SurfVec[i]->GetMesh()->GetSimpPntVec();
         const vector< SimpFace >& fVec = m_SurfVec[ i ]->GetMesh()->GetSimpFaceVec();
+        int kind = SurfDrawKind( m_SurfVec[i] );
 
         for ( int f = 0 ; f < ( int ) fVec.size() ; f++ )
         {
@@ -8325,11 +8406,11 @@ void CfdMeshMgrSingleton::UpdateQualityDrawObjs()
                 n = 4;
             }
 
-            int ido = 0;
+            int ido = 2 * kind;
 
             if ( sface->m_isQuad )
             {
-                ido = 1;
+                ido++;
             }
 
             vec3d norm = cross( pVec[ind[1]] - pVec[ind[0]], pVec[ind[2]] - pVec[ind[0]] );
@@ -8415,19 +8496,23 @@ void CfdMeshMgrSingleton::UpdateDrawObjs()
     SurfaceIntersectionSingleton::UpdateDrawObjs();
 
     unsigned int num_reason = vsp::NUM_MESH_REASON + 1;
-    m_ReasonDO.resize( num_reason * 2 );
+    m_ReasonDO.resize( num_reason * 2 * NUM_DRAW_KIND );
 
     char str[256];
-    for ( int i = 0; i < num_reason; i++ )
+    for ( int kind = 0; kind < NUM_DRAW_KIND; kind++ )
     {
-        snprintf( str, sizeof( str ), "%s_TREASON_%d", GetID().c_str(), i );
-        m_ReasonDO[i].m_GeomID = string( str );
+        int base = kind * 2 * num_reason;
+        for ( int i = 0; i < num_reason; i++ )
+        {
+            snprintf( str, sizeof( str ), "%s_TREASON_%d_%d", GetID().c_str(), kind, i );
+            m_ReasonDO[ base + i ].m_GeomID = string( str );
 
-        snprintf( str, sizeof( str ), "%s_QREASON_%d", GetID().c_str(), i + num_reason );
-        m_ReasonDO[ i + num_reason ].m_GeomID = string( str );
+            snprintf( str, sizeof( str ), "%s_QREASON_%d_%d", GetID().c_str(), kind, i + num_reason );
+            m_ReasonDO[ base + i + num_reason ].m_GeomID = string( str );
 
-        m_ReasonDO[i].m_GeomChanged = true;
-        m_ReasonDO[ i + num_reason ].m_GeomChanged = true;
+            m_ReasonDO[ base + i ].m_GeomChanged = true;
+            m_ReasonDO[ base + i + num_reason ].m_GeomChanged = true;
+        }
     }
 
     UpdateQualityDrawObjs();
@@ -8436,13 +8521,14 @@ void CfdMeshMgrSingleton::UpdateDrawObjs()
     {
         const vector< vec3d >& pVec = m_SurfVec[i]->GetMesh()->GetSimpPntVec();
         const vector< SimpFace >& fVec = m_SurfVec[ i ]->GetMesh()->GetSimpFaceVec();
+        int base = SurfDrawKind( m_SurfVec[i] ) * 2 * num_reason;
         for ( int f = 0 ; f < ( int ) fVec.size() ; f++ )
         {
             const SimpFace* sface = &fVec[f];
 
             if ( sface->m_reason >= 0 && sface->m_reason < num_reason )
             {
-                int ido = sface->m_reason;
+                int ido = base + sface->m_reason;
                 if ( sface->m_isQuad )
                 {
                     ido += num_reason;
@@ -8656,8 +8742,15 @@ void CfdMeshMgrSingleton::LoadDrawObjs( vector< DrawObj* > &draw_obj_vec )
     m_BBoxLineSymSplit.m_Visible = m_BBoxLineStripSymSplit.m_Visible;
     draw_obj_vec.push_back( &m_BBoxLineSymSplit );
 
-    // The two quality objects.  Their color is per vertex, so no material is set on them --
-    // see UpdateQualityDrawObjs.
+    // Whether each kind of surface is shown: components always, the rest by their own switches.
+    bool kind_shown[ NUM_DRAW_KIND ];
+    kind_shown[0] = true;
+    kind_shown[1] = GetCfdSettingsPtr()->m_DrawWakeFlag;
+    kind_shown[2] = GetCfdSettingsPtr()->m_DrawFarFlag;
+    kind_shown[3] = GetCfdSettingsPtr()->m_DrawSymmFlag;
+
+    // The quality objects, two for each kind of surface.  Their color is per vertex, so no
+    // material is set on them -- see UpdateQualityDrawObjs.
     if ( m_QualityDOMetric != GetCfdSettingsPtr()->m_ColorTagReason &&
          ( GetCfdSettingsPtr()->m_ColorTagReason == vsp::QUALITY_ANGLE ||
            GetCfdSettingsPtr()->m_ColorTagReason == vsp::QUALITY_LENGTH ) )
@@ -8665,70 +8758,85 @@ void CfdMeshMgrSingleton::LoadDrawObjs( vector< DrawObj* > &draw_obj_vec )
         UpdateQualityDrawObjs();
     }
 
-    if ( m_QualityDO.size() == 2 )
+    if ( m_QualityDO.size() == 2 * NUM_DRAW_KIND )
     {
         bool onqual = GetCfdSettingsPtr()->m_ColorFacesFlag &&
                       ( GetCfdSettingsPtr()->m_ColorTagReason == vsp::QUALITY_ANGLE ||
                         GetCfdSettingsPtr()->m_ColorTagReason == vsp::QUALITY_LENGTH );
 
-        m_QualityDO[0].m_Visible = onqual;
-        m_QualityDO[1].m_Visible = onqual;
-
-        m_QualityDO[0].m_LineColor = vec3d( 0.4, 0.4, 0.4 );
-        m_QualityDO[1].m_LineColor = vec3d( 0.4, 0.4, 0.4 );
-
-        if ( onqual && !GetCfdSettingsPtr()->m_DrawMeshFlag )
+        for ( int i = 0; i < ( int ) m_QualityDO.size(); i++ )
         {
-            m_QualityDO[0].m_Type = DrawObj::VSP_SHADED_TRIS;
-            m_QualityDO[1].m_Type = DrawObj::VSP_SHADED_QUADS;
-        }
-        else
-        {
-            m_QualityDO[0].m_Type = DrawObj::VSP_CFD_HIDDEN_TRIS;
-            m_QualityDO[1].m_Type = DrawObj::VSP_CFD_HIDDEN_QUADS;
-        }
+            m_QualityDO[i].m_Visible = onqual && kind_shown[ i / 2 ];
+            m_QualityDO[i].m_LineColor = vec3d( 0.4, 0.4, 0.4 );
 
-        draw_obj_vec.push_back( &m_QualityDO[0] );
-        draw_obj_vec.push_back( &m_QualityDO[1] );
+            bool quad = ( i % 2 == 1 );
+            if ( onqual && !GetCfdSettingsPtr()->m_DrawMeshFlag )
+            {
+                m_QualityDO[i].m_Type = DrawObj::VSP_SHADED_TRIS;
+                if ( quad )
+                {
+                    m_QualityDO[i].m_Type = DrawObj::VSP_SHADED_QUADS;
+                }
+            }
+            else
+            {
+                m_QualityDO[i].m_Type = DrawObj::VSP_CFD_HIDDEN_TRIS;
+                if ( quad )
+                {
+                    m_QualityDO[i].m_Type = DrawObj::VSP_CFD_HIDDEN_QUADS;
+                }
+            }
+
+            draw_obj_vec.push_back( &m_QualityDO[i] );
+        }
     }
 
     unsigned int num_reason = vsp::NUM_MESH_REASON + 1;
 
-    if ( m_ReasonDO.size() == 2 * num_reason )
+    if ( m_ReasonDO.size() == 2 * num_reason * NUM_DRAW_KIND )
     {
-        for ( int i = 0; i < num_reason; i++ )
+        for ( int j = 0; j < ( int ) m_ReasonDO.size(); j++ )
         {
+            int i = j % ( 2 * num_reason );
+            if ( i >= num_reason )
+            {
+                continue;
+            }
+            int base = j - i;
+            int kind = base / ( 2 * num_reason );
+            DrawObj* tdo = &m_ReasonDO[ base + i ];
+            DrawObj* qdo = &m_ReasonDO[ base + i + num_reason ];
 
             if ( GetCfdSettingsPtr()->m_ColorFacesFlag && GetCfdSettingsPtr()->m_ColorTagReason == vsp::REASON )
             {
-                m_ReasonDO[i].m_Visible = true;
-                m_ReasonDO[i + num_reason].m_Visible = true;
+                tdo->m_Visible = kind_shown[ kind ];
+                qdo->m_Visible = kind_shown[ kind ];
 
                 if ( GetCfdSettingsPtr()->m_DrawMeshFlag &&
                      GetCfdSettingsPtr()->m_ColorFacesFlag ) // Both are visible.
                 {
-                    m_ReasonDO[i].m_Type = DrawObj::VSP_CFD_HIDDEN_TRIS;
-                    m_ReasonDO[i].m_LineColor = vec3d( 0.4, 0.4, 0.4 );
+                    tdo->m_Type = DrawObj::VSP_CFD_HIDDEN_TRIS;
+                    tdo->m_LineColor = vec3d( 0.4, 0.4, 0.4 );
 
-                    m_ReasonDO[i + num_reason].m_Type = DrawObj::VSP_CFD_HIDDEN_QUADS;
-                    m_ReasonDO[i + num_reason].m_LineColor = vec3d( 0.4, 0.4, 0.4 );
+                    qdo->m_Type = DrawObj::VSP_CFD_HIDDEN_QUADS;
+                    qdo->m_LineColor = vec3d( 0.4, 0.4, 0.4 );
                 }
                 else
                 {
-                    m_ReasonDO[i].m_Type = DrawObj::VSP_SHADED_TRIS;
-                    m_ReasonDO[i + num_reason].m_Type = DrawObj::VSP_SHADED_QUADS;
+                    tdo->m_Type = DrawObj::VSP_SHADED_TRIS;
+                    qdo->m_Type = DrawObj::VSP_SHADED_QUADS;
                 }
             }
             else
             {
                 // Need to set some m_Type so objects are created in vsp_graphic on first time through.
-                m_ReasonDO[i].m_Type = DrawObj::VSP_CFD_HIDDEN_TRIS;
-                m_ReasonDO[i].m_LineColor = vec3d( 0.4, 0.4, 0.4 );
-                m_ReasonDO[i].m_Visible = false;
+                tdo->m_Type = DrawObj::VSP_CFD_HIDDEN_TRIS;
+                tdo->m_LineColor = vec3d( 0.4, 0.4, 0.4 );
+                tdo->m_Visible = false;
 
-                m_ReasonDO[i + num_reason].m_Type = DrawObj::VSP_CFD_HIDDEN_QUADS;
-                m_ReasonDO[i + num_reason].m_LineColor = vec3d( 0.4, 0.4, 0.4 );
-                m_ReasonDO[i + num_reason].m_Visible = false;
+                qdo->m_Type = DrawObj::VSP_CFD_HIDDEN_QUADS;
+                qdo->m_LineColor = vec3d( 0.4, 0.4, 0.4 );
+                qdo->m_Visible = false;
             }
 
             if ( GetCfdSettingsPtr()->m_ColorFacesFlag && GetCfdSettingsPtr()->m_ColorTagReason == vsp::REASON  )
@@ -8737,60 +8845,56 @@ void CfdMeshMgrSingleton::LoadDrawObjs( vector< DrawObj* > &draw_obj_vec )
 
                 for ( int icomp = 0; icomp < 3; icomp++ )
                 {
-                    m_ReasonDO[i].m_MaterialInfo.Ambient[icomp] = (float)rgb.v[icomp];
-                    m_ReasonDO[i].m_MaterialInfo.Diffuse[icomp] = 0;
-                    m_ReasonDO[i].m_MaterialInfo.Specular[icomp] = 0;
-                    m_ReasonDO[i].m_MaterialInfo.Emission[icomp] = 0;
+                    tdo->m_MaterialInfo.Ambient[icomp] = (float)rgb.v[icomp];
+                    tdo->m_MaterialInfo.Diffuse[icomp] = 0;
+                    tdo->m_MaterialInfo.Specular[icomp] = 0;
+                    tdo->m_MaterialInfo.Emission[icomp] = 0;
 
-                    m_ReasonDO[i + num_reason].m_MaterialInfo.Ambient[icomp] = (float)rgb.v[icomp];
-                    m_ReasonDO[i + num_reason].m_MaterialInfo.Diffuse[icomp] = 0;
-                    m_ReasonDO[i + num_reason].m_MaterialInfo.Specular[icomp] = 0;
-                    m_ReasonDO[i + num_reason].m_MaterialInfo.Emission[icomp] = 0;
+                    qdo->m_MaterialInfo.Ambient[icomp] = (float)rgb.v[icomp];
+                    qdo->m_MaterialInfo.Diffuse[icomp] = 0;
+                    qdo->m_MaterialInfo.Specular[icomp] = 0;
+                    qdo->m_MaterialInfo.Emission[icomp] = 0;
                 }
-                m_ReasonDO[i].m_MaterialInfo.Ambient[3] = 1.0f;
-                m_ReasonDO[i].m_MaterialInfo.Diffuse[3] = 1.0f;
-                m_ReasonDO[i].m_MaterialInfo.Specular[3] = 1.0f;
-                m_ReasonDO[i].m_MaterialInfo.Emission[3] = 1.0f;
+                tdo->m_MaterialInfo.Ambient[3] = 1.0f;
+                tdo->m_MaterialInfo.Diffuse[3] = 1.0f;
+                tdo->m_MaterialInfo.Specular[3] = 1.0f;
+                tdo->m_MaterialInfo.Emission[3] = 1.0f;
 
-                m_ReasonDO[i].m_MaterialInfo.Shininess = 0; // 32.0f;
+                tdo->m_MaterialInfo.Shininess = 0; // 32.0f;
 
 
-                m_ReasonDO[i + num_reason].m_MaterialInfo.Ambient[3] = 1.0f;
-                m_ReasonDO[i + num_reason].m_MaterialInfo.Diffuse[3] = 1.0f;
-                m_ReasonDO[i + num_reason].m_MaterialInfo.Specular[3] = 1.0f;
-                m_ReasonDO[i + num_reason].m_MaterialInfo.Emission[3] = 1.0f;
+                qdo->m_MaterialInfo.Ambient[3] = 1.0f;
+                qdo->m_MaterialInfo.Diffuse[3] = 1.0f;
+                qdo->m_MaterialInfo.Specular[3] = 1.0f;
+                qdo->m_MaterialInfo.Emission[3] = 1.0f;
 
-                m_ReasonDO[i + num_reason].m_MaterialInfo.Shininess = 0; // 32.0f;
+                qdo->m_MaterialInfo.Shininess = 0; // 32.0f;
             }
             else
             {
                 for ( int icomp = 0; icomp < 4; icomp++ )
                 {
-                    m_ReasonDO[i].m_MaterialInfo.Ambient[icomp] = 1.0f;
-                    m_ReasonDO[i].m_MaterialInfo.Diffuse[icomp] = 1.0f;
-                    m_ReasonDO[i].m_MaterialInfo.Specular[icomp] = 1.0f;
-                    m_ReasonDO[i].m_MaterialInfo.Emission[icomp] = 1.0f;
+                    tdo->m_MaterialInfo.Ambient[icomp] = 1.0f;
+                    tdo->m_MaterialInfo.Diffuse[icomp] = 1.0f;
+                    tdo->m_MaterialInfo.Specular[icomp] = 1.0f;
+                    tdo->m_MaterialInfo.Emission[icomp] = 1.0f;
 
-                    m_ReasonDO[i + num_reason].m_MaterialInfo.Ambient[icomp] = 1.0f;
-                    m_ReasonDO[i + num_reason].m_MaterialInfo.Diffuse[icomp] = 1.0f;
-                    m_ReasonDO[i + num_reason].m_MaterialInfo.Specular[icomp] = 1.0f;
-                    m_ReasonDO[i + num_reason].m_MaterialInfo.Emission[icomp] = 1.0f;
+                    qdo->m_MaterialInfo.Ambient[icomp] = 1.0f;
+                    qdo->m_MaterialInfo.Diffuse[icomp] = 1.0f;
+                    qdo->m_MaterialInfo.Specular[icomp] = 1.0f;
+                    qdo->m_MaterialInfo.Emission[icomp] = 1.0f;
                 }
-                m_ReasonDO[i].m_MaterialInfo.Shininess = 1.0f;
-                m_ReasonDO[i + num_reason].m_MaterialInfo.Shininess = 1.0f;
+                tdo->m_MaterialInfo.Shininess = 1.0f;
+                qdo->m_MaterialInfo.Shininess = 1.0f;
             }
 
 
-            draw_obj_vec.push_back( &m_ReasonDO[i] );
-            draw_obj_vec.push_back( &m_ReasonDO[i + num_reason] );
+            draw_obj_vec.push_back( tdo );
+            draw_obj_vec.push_back( qdo );
         }
     }
 
     unsigned int num_tags = SubSurfaceMgr.GetNumTags();
-    // Calculate constants for color sequence.
-    const int ncgrp = 6; // Number of basic colors
-    const int ncstep = (int)ceil((double)num_tags/(double)ncgrp);
-    const double nctodeg = 360.0/(ncgrp*ncstep);
 
     if ( m_TagDO.size() == 2 * num_tags )
     {
@@ -8842,39 +8946,9 @@ void CfdMeshMgrSingleton::LoadDrawObjs( vector< DrawObj* > &draw_obj_vec )
 
             if ( GetCfdSettingsPtr()->m_ColorFacesFlag && GetCfdSettingsPtr()->m_ColorTagReason == vsp::TAG )
             {
-                // Color sequence -- go around color wheel ncstep times with slight
-                // offset from ncgrp basic colors.
-                // Note, (cnt/ncgrp) uses integer division resulting in floor.
-                double deg = ((i % ncgrp) * ncstep + (i / ncgrp)) * nctodeg;
-                vec3d rgb = m_TagDO[i].ColorWheel( deg );
-                rgb.normalize();
-
-                for ( int icomp = 0; icomp < 3; icomp++ )
-                {
-                    m_TagDO[i].m_MaterialInfo.Ambient[icomp] = (float)rgb.v[icomp]/5.0f;
-                    m_TagDO[i].m_MaterialInfo.Diffuse[icomp] = 0.4f + (float)rgb.v[icomp]/10.0f;
-                    m_TagDO[i].m_MaterialInfo.Specular[icomp] = 0.04f + 0.7f * (float)rgb.v[icomp];
-                    m_TagDO[i].m_MaterialInfo.Emission[icomp] = (float)rgb.v[icomp]/20.0f;
-
-                    m_TagDO[i + num_tags].m_MaterialInfo.Ambient[icomp] = (float)rgb.v[icomp]/5.0f;
-                    m_TagDO[i + num_tags].m_MaterialInfo.Diffuse[icomp] = 0.4f + (float)rgb.v[icomp]/10.0f;
-                    m_TagDO[i + num_tags].m_MaterialInfo.Specular[icomp] = 0.04f + 0.7f * (float)rgb.v[icomp];
-                    m_TagDO[i + num_tags].m_MaterialInfo.Emission[icomp] = (float)rgb.v[icomp]/20.0f;
-                }
-                m_TagDO[i].m_MaterialInfo.Ambient[3] = 1.0f;
-                m_TagDO[i].m_MaterialInfo.Diffuse[3] = 1.0f;
-                m_TagDO[i].m_MaterialInfo.Specular[3] = 1.0f;
-                m_TagDO[i].m_MaterialInfo.Emission[3] = 1.0f;
-
-                m_TagDO[i].m_MaterialInfo.Shininess = 32.0f;
-
-
-                m_TagDO[i + num_tags].m_MaterialInfo.Ambient[3] = 1.0f;
-                m_TagDO[i + num_tags].m_MaterialInfo.Diffuse[3] = 1.0f;
-                m_TagDO[i + num_tags].m_MaterialInfo.Specular[3] = 1.0f;
-                m_TagDO[i + num_tags].m_MaterialInfo.Emission[3] = 1.0f;
-
-                m_TagDO[i + num_tags].m_MaterialInfo.Shininess = 32.0f;
+                vec3d rgb = DrawObj::TagColor( i );
+                m_TagDO[i].SetTagMaterial( rgb );
+                m_TagDO[i + num_tags].SetTagMaterial( rgb );
             }
             else
             {
@@ -8927,11 +9001,11 @@ void CfdMeshMgrSingleton::LoadDrawObjs( vector< DrawObj* > &draw_obj_vec )
 
                 dmit = tag_tri_dobj_map.find( SubSurfaceMgr.GetTag( sface->m_Tags ) );
                 obj = dmit->second;
-                obj->m_Visible = GetCfdSettingsPtr()->m_DrawWakeFlag ;
+                obj->m_Visible = obj->m_Visible && GetCfdSettingsPtr()->m_DrawWakeFlag;
 
                 dmit = tag_quad_dobj_map.find( SubSurfaceMgr.GetTag( sface->m_Tags ) );
                 obj = dmit->second;
-                obj->m_Visible = GetCfdSettingsPtr()->m_DrawWakeFlag ;
+                obj->m_Visible = obj->m_Visible && GetCfdSettingsPtr()->m_DrawWakeFlag;
             }
         }
         else if ( m_SurfVec[ i ]->GetFarFlag() )
@@ -8943,11 +9017,11 @@ void CfdMeshMgrSingleton::LoadDrawObjs( vector< DrawObj* > &draw_obj_vec )
 
                 dmit = tag_tri_dobj_map.find( SubSurfaceMgr.GetTag( sface->m_Tags ) );
                 obj = dmit->second;
-                obj->m_Visible = GetCfdSettingsPtr()->m_DrawFarFlag ;
+                obj->m_Visible = obj->m_Visible && GetCfdSettingsPtr()->m_DrawFarFlag;
 
                 dmit = tag_quad_dobj_map.find( SubSurfaceMgr.GetTag( sface->m_Tags ) );
                 obj = dmit->second;
-                obj->m_Visible = GetCfdSettingsPtr()->m_DrawFarFlag ;
+                obj->m_Visible = obj->m_Visible && GetCfdSettingsPtr()->m_DrawFarFlag;
             }
         }
         else if ( m_SurfVec[ i ]->GetSymPlaneFlag() )
@@ -8959,11 +9033,11 @@ void CfdMeshMgrSingleton::LoadDrawObjs( vector< DrawObj* > &draw_obj_vec )
 
                 dmit = tag_tri_dobj_map.find( SubSurfaceMgr.GetTag( sface->m_Tags ) );
                 obj = dmit->second;
-                obj->m_Visible = GetCfdSettingsPtr()->m_DrawSymmFlag ;
+                obj->m_Visible = obj->m_Visible && GetCfdSettingsPtr()->m_DrawSymmFlag;
 
                 dmit = tag_quad_dobj_map.find( SubSurfaceMgr.GetTag( sface->m_Tags ) );
                 obj = dmit->second;
-                obj->m_Visible = GetCfdSettingsPtr()->m_DrawSymmFlag ;
+                obj->m_Visible = obj->m_Visible && GetCfdSettingsPtr()->m_DrawSymmFlag;
             }
         }
     }

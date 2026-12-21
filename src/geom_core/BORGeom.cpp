@@ -65,7 +65,7 @@ BORGeom::BORGeom( Vehicle* vehicle_ptr ) : Geom( vehicle_ptr )
 //==== Destructor ====//
 BORGeom::~BORGeom()
 {
-
+    delete m_XSCurve;
 }
 
 // One section is revolved, so the chord is constant: the section's width
@@ -338,20 +338,7 @@ void BORGeom::CopyXSecCurve()
         return;
     }
 
-    if ( veh->GetSavedXSecCurve() && veh->GetSavedXSecCurve()->GetType() != m_XSCurve->GetType() )
-    {
-        veh->DeleteSavedXSecCurve();
-    }
-
-    if ( !veh->GetSavedXSecCurve() )
-    {
-        veh->SetSavedXSecCurve( XSecSurf::CreateXSecCurve( m_XSCurve->GetType() ) );
-    }
-
-    if ( veh->GetSavedXSecCurve() )
-    {
-        veh->GetSavedXSecCurve()->CopyFrom( m_XSCurve );
-    }
+    veh->SaveXSecCurve( m_XSCurve );
 }
 
 void BORGeom::PasteXSecCurve()
@@ -363,17 +350,7 @@ void BORGeom::PasteXSecCurve()
         return;
     }
 
-    XSecCurve* source = nullptr;
-
-    if ( veh->GetSavedXSecCurve() )
-    {
-        source = veh->GetSavedXSecCurve();
-    }
-    else if ( veh->GetSavedXSec() ) // Fall back to XSecCurve in saved XSec
-    {
-        source = veh->GetSavedXSec()->GetXSecCurve();
-    }
-
+    XSecCurve* source = veh->GetXSecCurveToPaste();
     if ( source )
     {
         if ( source->GetType() != m_XSCurve->GetType() )
@@ -433,17 +410,6 @@ xmlNodePtr BORGeom::DecodeXml(  xmlNodePtr & node  )
         }
     }
     return xscrv_node;
-}
-
-//==== Look Though All Parms and Load Linkable Ones ===//
-void BORGeom::AddLinkableParms( vector< string > & parm_vec, const string & link_container_id )
-{
-    Geom::AddLinkableParms( parm_vec );
-
-    if ( m_XSCurve  )
-    {
-        m_XSCurve->AddLinkableParms( parm_vec, m_ID );
-    }
 }
 
 EditCurveXSec* BORGeom::ConvertToEdit()

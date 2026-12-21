@@ -165,7 +165,7 @@ AuxiliaryGeom::AuxiliaryGeom( Vehicle* vehicle_ptr ) : Geom( vehicle_ptr )
 //==== Destructor ====//
 AuxiliaryGeom::~AuxiliaryGeom()
 {
-
+    delete m_XSCurve;
 }
 
 void AuxiliaryGeom::ComputeCenter()
@@ -806,8 +806,8 @@ void AuxiliaryGeom::UpdateSurf()
                         clear_fwd.SetMagicVParm( false );
                         clear_fwd.SetSurfCfdType( vsp::CFD_NEGATIVE );
 
-                        clear_fwd.CapUMin( POINT_END_CAP, 1.0, 0.0, 0.5, zero, false );
-                        clear_fwd.CapUMax( POINT_END_CAP, 1.0, 0.0, 0.5, zero, false );
+                        clear_fwd.CapUMin( POINT_END_CAP, 0.0, 0.0, 0.0, zero, false );
+                        clear_fwd.CapUMax( POINT_END_CAP, 0.0, 0.0, 0.0, zero, false );
 
 
                         double k = sqrt( 0.5 );
@@ -846,8 +846,8 @@ void AuxiliaryGeom::UpdateSurf()
                         clear_aft.FlipNormal();
                         clear_aft.SetSurfCfdType( vsp::CFD_NEGATIVE );
 
-                        clear_aft.CapUMin( POINT_END_CAP, 1.0, 0.0, 0.5, zero, false );
-                        clear_aft.CapUMax( POINT_END_CAP, 1.0, 0.0, 0.5, zero, false );
+                        clear_aft.CapUMin( POINT_END_CAP, 0.0, 0.0, 0.0, zero, false );
+                        clear_aft.CapUMax( POINT_END_CAP, 0.0, 0.0, 0.0, zero, false );
 
 
                         m_MainSurfVec.push_back( zone );
@@ -1460,11 +1460,17 @@ void AuxiliaryGeom::UpdateCopySurfParms()
     m_CapUMinOffset.Deactivate();
     m_CapUMinStrength.Deactivate();
     m_CapUMinSweepFlag.Deactivate();
+    m_CapUMinRelFlag.Deactivate();
+    m_CapUMinLengthDim.Deactivate();
+    m_CapUMinOffsetDim.Deactivate();
 
     m_CapUMaxLength.Deactivate();
     m_CapUMaxOffset.Deactivate();
     m_CapUMaxStrength.Deactivate();
     m_CapUMaxSweepFlag.Deactivate();
+    m_CapUMaxRelFlag.Deactivate();
+    m_CapUMaxLengthDim.Deactivate();
+    m_CapUMaxOffsetDim.Deactivate();
 }
 
 void AuxiliaryGeom::UpdateCopyTessParms()
@@ -1661,20 +1667,7 @@ void AuxiliaryGeom::CopyXSecCurve()
         return;
     }
 
-    if ( veh->GetSavedXSecCurve() && veh->GetSavedXSecCurve()->GetType() != m_XSCurve->GetType() )
-    {
-        veh->DeleteSavedXSecCurve();
-    }
-
-    if ( !veh->GetSavedXSecCurve() )
-    {
-        veh->SetSavedXSecCurve( XSecSurf::CreateXSecCurve( m_XSCurve->GetType() ) );
-    }
-
-    if ( veh->GetSavedXSecCurve() )
-    {
-        veh->GetSavedXSecCurve()->CopyFrom( m_XSCurve );
-    }
+    veh->SaveXSecCurve( m_XSCurve );
 }
 
 void AuxiliaryGeom::PasteXSecCurve()
@@ -1686,17 +1679,7 @@ void AuxiliaryGeom::PasteXSecCurve()
         return;
     }
 
-    XSecCurve* source = nullptr;
-
-    if ( veh->GetSavedXSecCurve() )
-    {
-        source = veh->GetSavedXSecCurve();
-    }
-    else if ( veh->GetSavedXSec() ) // Fall back to XSecCurve in saved XSec
-    {
-        source = veh->GetSavedXSec()->GetXSecCurve();
-    }
-
+    XSecCurve* source = veh->GetXSecCurveToPaste();
     if ( source )
     {
         if ( source->GetType() != m_XSCurve->GetType() )
@@ -2176,17 +2159,6 @@ xmlNodePtr AuxiliaryGeom::DecodeXml( xmlNodePtr & node )
     }
 
     return child_node;
-}
-
-//==== Look Though All Parms and Load Linkable Ones ===//
-void AuxiliaryGeom::AddLinkableParms( vector< string > & parm_vec, const string & link_container_id )
-{
-    Geom::AddLinkableParms( parm_vec );
-
-    if ( m_XSCurve  )
-    {
-        m_XSCurve->AddLinkableParms( parm_vec, m_ID );
-    }
 }
 
 void AuxiliaryGeom::SetContactPt1ID( const std::string& id )

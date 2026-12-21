@@ -26,6 +26,22 @@ double Sdisk = GrossWeight / DiskLoading;
 Diameter = 2.0 * sqrt( Sdisk / 3.1415926 );
 ```
 
+<a id="building-a-link-in-the-window"></a>
+
+## 在窗口中建立链接
+
+点击 Add 新建链接。双击链接名称，或选中后按 Enter 或 F2，即可重命名。
+
+要将参数设为输入或输出变量，可在参数选择器中选中参数，再点 Add Input Var 或 Add Output Var。
+也可以从任一窗口拖动滑块旁带参数名的按钮，放到 Input Parms 或 Output Parms 区域。
+变量名取自 Var Name。开启 Auto 时，程序根据旁边选中的容器、组、别名和参数名组合生成名称。
+如果名称已占用，程序会建议其他名称。每个参数在同一链接中只能用一次，用作一个输入或一个输出。
+其他链接仍可使用这个参数。
+
+双击输入或输出变量即可将变量名复制到剪贴板，方便粘贴到代码中。
+
+有关其他可接收拖入参数的位置和更多鼠标、键盘操作，请参见[鼠标与键盘](MouseKeyboard.md)。
+
 <a id="math-with-semicolons"></a>
 
 ## 带分号的数学表达式
@@ -58,13 +74,13 @@ OpenVSP 会自动把输入和输出变量定义为 `double`，可用常见数学
 | `Min(x,y) Max(x,y)` | 两个值的最小值和最大值 |
 | `Rad2Deg(x) Deg2Rad(x)` | 角度单位转换 |
 
-支持 C++ 风格的 `//` 行注释和 C 风格的 `/* ... */` 块注释。
+支持 C++ 风格的 `//` 行注释和 C 风格的 `/*    */` 块注释。
 
 <a id="troubleshooting"></a>
 
 ## 故障排查
 
-可以使用 `Print()` 函数（注意大写 P）向控制台输出信息。该函数由 OpenVSP API 提供，可直接
+可以使用 `Print()` 函数（注意大写 P）向控制台输出信息。`Print()` 由 OpenVSP API 提供，可直接
 处理多种数据类型。小写的 `print()` 是 AngelScript 原生函数，输出数值时需要额外格式化。
 调试示例脚本时，可以加入以下语句显示每一步的中间值：
 
@@ -84,7 +100,7 @@ Print( Diameter );
 
 ## AngelScript 通用编程
 
-如果“带分号的数学表达式”不能满足需求，可以使用 AngelScript 的全部语言功能。
+如果“带分号的数学表达式”（`Math with Semicolons`）不能满足需求，可以使用 AngelScript 的全部语言功能。
 AngelScript 与 C++ 相似，专门设计为嵌入其他 C++ 程序。其
 [官方语言文档](https://www.angelcode.com/angelscript/sdk/docs/manual/doc_script.html)可在线查阅。
 
@@ -193,7 +209,7 @@ for ( int i = 0; i < n; i++ )
 
 ### 数组
 
-AngelScript 的 `array` 与 C++ STL 的 `vector` 很相似，是支持随机访问的动态容器。
+AngelScript 的 `array` 与 C++ STL 的 `vector` 很相似，是支持随机访问的动态容器。下表列出 `array` 的常用方法。
 
 | 方法 | 含义 |
 |:-----|:-----|
@@ -250,4 +266,4 @@ OpenVSP 安装的可选模块如下：
 注意：OpenVSP 编译 AngelScript 时启用了 `#define AS_USE_STLNAMES=1`，使 `stdstring` 和
 `array` 的行为更接近 C++ STL。
 
-注意：OpenVSP 注册 `array` 包时启用了 `defaultArray=true`，因此可以使用 `T[] arr;` 形式声明数组。
+注意：OpenVSP 注册 `array` 包时启用了 `defaultArray=true`，因此 `array` 接受 `T[] arr;` 形式的数组声明。

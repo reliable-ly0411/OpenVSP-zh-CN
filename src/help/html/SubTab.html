@@ -92,7 +92,7 @@ alt="图 1. U-W 中的子曲面" /></p>
 只加到指定曲面（图 2）。此选择在创建时生效，Sub
 选项卡之后不能修改。某曲面上的子曲面也会出现在该曲面的全部对称副本上。</p>
 <p><img src="images/SubTab_gui_list.png" title="图 2. 子曲面列表"
-alt="图 2. 子曲面列表" /></p>
+style="max-width: none" width="502" alt="图 2. 子曲面列表" /></p>
 <p><em>图 2. 默认 Propeller 的 Sub 顶部，包含以 Surface ALL 添加的
 Line，以及以 Surface Surf_1 添加的 Rectangle。SURF
 列显示各子曲面所属曲面。</em></p>
@@ -194,7 +194,7 @@ alt="图 3. Ellipse 多边形" /></p>
 Rectangle：Rectangle 虽可做出类似外观，其边界却沿 U/W
 而非按边缘深度定义，且 VSPAERO 只偏转 Control_Surf。</p>
 <p><img src="images/SubTab_gui_control.png" title="图 4. 控制面面板"
-alt="图 4. 控制面面板" /></p>
+style="max-width: none" width="502" alt="图 4. 控制面面板" /></p>
 <p><em>图 4. 默认机翼的默认控制面：Start U 0.4 至 End U
 0.6，恒定深度为弦长的 0.25，位于 Both
 表面。当前选项未使用的控件为灰色。</em></p>
@@ -365,5 +365,19 @@ SS_XsecCurve</td>
 </tr>
 </tbody>
 </table>
+<p>上表给出了通过子曲面自身 ID 查找的参数组。可用
+<code>AddSubSurf</code> 或 <code>GetSubSurfIDVec</code> 取得该 ID。
+通过几何体 ID 查找时，参数组从 1
+开始编号，使每个子曲面的参数名互不重复。 各类子曲面共有的
+SubSurface、ParasiteDragProps 和 FeaSubSurface
+组按子曲面在几何体中的顺序编号。 例如，<code>SubSurface_2</code>
+属于第二个子曲面。类型专用组则按同类子曲面的顺序编号， 例如
+<code>SS_Rectangle_1</code> 属于第一个矩形。</p>
+<p>Intersect 的 SS_XsecCurve 组与 XSec_Curve
+子曲面一起编号。两者的曲线参数组均沿用该编号并加上 <code>SS_</code>
+前缀，例如
+<code>SS_XSecCurve_1</code>、<code>SS_Close_1</code>。移动、添加或删除子曲面后会重新编号。
+通过子曲面自身 ID 查找时，曲线参数仍属于 XSecCurve、Close
+等曲线自身的组。</p>
 </body>
 </html>
