@@ -76,11 +76,11 @@ HingeScreen::HingeScreen( ScreenMgr* mgr ) : GeomScreen( mgr, 400, 800, "Hinge",
     m_VectorLayout.AddDividerBox( "Axis" );
 
     m_PrimTypeChoice.AddItem( "3D vector (VECTOR3D)" );
-    m_PrimTypeChoice.AddItem( "POINT3D" );
-    m_PrimTypeChoice.AddItem( "SURFPT" );
-    m_PrimTypeChoice.AddItem( "UDIR" );
-    m_PrimTypeChoice.AddItem( "WDIR" );
-    m_PrimTypeChoice.AddItem( "NDIR" );
+    m_PrimTypeChoice.AddItem( "3D point (POINT3D)" );
+    m_PrimTypeChoice.AddItem( "Surface point (SURFPT)" );
+    m_PrimTypeChoice.AddItem( "U direction (UDIR)" );
+    m_PrimTypeChoice.AddItem( "W direction (WDIR)" );
+    m_PrimTypeChoice.AddItem( "Normal (NDIR)" );
     m_VectorLayout.AddChoice( m_PrimTypeChoice, "Type" );
 
     m_VectorLayout.AddYGap();

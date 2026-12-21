@@ -1639,7 +1639,7 @@ GeomScreen::GeomScreen( ScreenMgr* mgr, int w, int h, const string & title, cons
     m_SSXSCFourSeriesGroup.AddButton( m_SSXSCFourCLiButton, "" );
     m_SSXSCFourSeriesGroup.SetButtonWidth( actionSliderButtonWidth );
     m_SSXSCFourSeriesGroup.SetFitWidthFlag( true );
-    m_SSXSCFourSeriesGroup.AddSlider( m_SSXSCFourCLiSlider, "Ideal CL", 1, "%7.5f" );
+    m_SSXSCFourSeriesGroup.AddSlider( m_SSXSCFourCLiSlider, "Compact ideal CL", 1, "%7.5f" );
 
     m_SSXSCFourSeriesGroup.ForceNewLine();
 
@@ -1690,7 +1690,7 @@ GeomScreen::GeomScreen( ScreenMgr* mgr, int w, int h, const string & title, cons
     m_SSXSCSixSeriesGroup.AddSlider( m_SSXSCSixChordSlider, "Chord", 10, "%7.3f" );
     m_SSXSCSixSeriesGroup.AddSlider( m_SSXSCSixThickChordSlider, "T/C", 1, "%7.5f" );
     m_SSXSCSixSeriesGroup.AddYGap();
-    m_SSXSCSixSeriesGroup.AddSlider( m_SSXSCSixIdealClSlider, "Ideal CL", 1, "%7.5f" );
+    m_SSXSCSixSeriesGroup.AddSlider( m_SSXSCSixIdealClSlider, "Compact ideal CL", 1, "%7.5f" );
     m_SSXSCSixSeriesGroup.AddSlider( m_SSXSCSixASlider, "a", 1, "%7.5f" );
     m_SSXSCSixSeriesGroup.AddYGap();
     m_SSXSCSixSeriesGroup.AddButton( m_SSXSCSixInvertButton, "Invert Airfoil" );
@@ -1872,7 +1872,7 @@ GeomScreen::GeomScreen( ScreenMgr* mgr, int w, int h, const string & title, cons
     m_SSXSCFourDigitModGroup.AddButton( m_SSXSCFourModCLiButton, "" );
     m_SSXSCFourDigitModGroup.SetButtonWidth( actionSliderButtonWidth );
     m_SSXSCFourDigitModGroup.SetFitWidthFlag( true );
-    m_SSXSCFourDigitModGroup.AddSlider( m_SSXSCFourModCLiSlider, "Ideal CL", 1, "%7.5f" );
+    m_SSXSCFourDigitModGroup.AddSlider( m_SSXSCFourModCLiSlider, "Compact ideal CL", 1, "%7.5f" );
 
     m_SSXSCFourDigitModGroup.ForceNewLine();
 
@@ -1909,7 +1909,7 @@ GeomScreen::GeomScreen( ScreenMgr* mgr, int w, int h, const string & title, cons
     m_SSXSCFiveDigitGroup.AddSlider( m_SSXSCFiveChordSlider, "Chord", 10, "%7.3f" );
     m_SSXSCFiveDigitGroup.AddSlider( m_SSXSCFiveThickChordSlider, "T/C", 1, "%7.5f" );
     m_SSXSCFiveDigitGroup.AddYGap();
-    m_SSXSCFiveDigitGroup.AddSlider( m_SSXSCFiveCLiSlider, "Ideal CL", 1, "%7.5f" );
+    m_SSXSCFiveDigitGroup.AddSlider( m_SSXSCFiveCLiSlider, "Compact ideal CL", 1, "%7.5f" );
     m_SSXSCFiveDigitGroup.AddSlider( m_SSXSCFiveCamberLocSlider, "CamberLoc", 1, "%7.5f" );
     m_SSXSCFiveDigitGroup.AddYGap();
     m_SSXSCFiveDigitGroup.AddButton( m_SSXSCFiveInvertButton, "Invert Airfoil" );
@@ -1931,7 +1931,7 @@ GeomScreen::GeomScreen( ScreenMgr* mgr, int w, int h, const string & title, cons
     m_SSXSCFiveDigitModGroup.AddSlider( m_SSXSCFiveModChordSlider, "Chord", 10, "%7.3f" );
     m_SSXSCFiveDigitModGroup.AddSlider( m_SSXSCFiveModThickChordSlider, "T/C", 1, "%7.5f" );
     m_SSXSCFiveDigitModGroup.AddYGap();
-    m_SSXSCFiveDigitModGroup.AddSlider( m_SSXSCFiveModCLiSlider, "Ideal CL", 1, "%7.5f" );
+    m_SSXSCFiveDigitModGroup.AddSlider( m_SSXSCFiveModCLiSlider, "Compact ideal CL", 1, "%7.5f" );
     m_SSXSCFiveDigitModGroup.AddSlider( m_SSXSCFiveModCamberLocSlider, "CamberLoc", 1, "%7.5f" );
     m_SSXSCFiveDigitModGroup.AddYGap();
     m_SSXSCFiveDigitModGroup.AddSlider( m_SSXSCFiveModThicknessLocSlider, "T/CLoc", 0.5, "%7.5f" );
@@ -1956,7 +1956,7 @@ GeomScreen::GeomScreen( ScreenMgr* mgr, int w, int h, const string & title, cons
     m_SSXSCOneSixSeriesGroup.AddSlider( m_SSXSCOneSixSeriesChordSlider, "Chord", 10, "%7.3f" );
     m_SSXSCOneSixSeriesGroup.AddSlider( m_SSXSCOneSixSeriesThickChordSlider, "T/C", 1, "%7.5f" );
     m_SSXSCOneSixSeriesGroup.AddYGap();
-    m_SSXSCOneSixSeriesGroup.AddSlider( m_SSXSCOneSixSeriesCLiSlider, "Ideal CL", 1, "%7.5f" );
+    m_SSXSCOneSixSeriesGroup.AddSlider( m_SSXSCOneSixSeriesCLiSlider, "Compact ideal CL", 1, "%7.5f" );
     m_SSXSCOneSixSeriesGroup.AddYGap();
     m_SSXSCOneSixSeriesGroup.AddButton( m_SSXSCOneSixSeriesInvertButton, "Invert Airfoil" );
     m_SSXSCOneSixSeriesGroup.AddYGap();
@@ -4931,7 +4931,7 @@ void XSecScreen::AddXSecLayout(bool include_point_type)
     m_FourSeriesGroup.AddButton( m_FourCLiButton, "" );
     m_FourSeriesGroup.SetButtonWidth( actionSliderButtonWidth );
     m_FourSeriesGroup.SetFitWidthFlag( true );
-    m_FourSeriesGroup.AddSlider( m_FourCLiSlider, "Ideal CL", 1, "%7.5f" );
+    m_FourSeriesGroup.AddSlider( m_FourCLiSlider, "Compact ideal CL", 1, "%7.5f" );
 
     m_FourSeriesGroup.ForceNewLine();
 
@@ -4981,7 +4981,7 @@ void XSecScreen::AddXSecLayout(bool include_point_type)
     m_SixSeriesGroup.AddSlider( m_SixChordSlider, "Chord", 10, "%7.3f" );
     m_SixSeriesGroup.AddSlider( m_SixThickChordSlider, "T/C", 1, "%7.5f" );
     m_SixSeriesGroup.AddYGap();
-    m_SixSeriesGroup.AddSlider( m_SixIdealClSlider, "Ideal CL", 1, "%7.5f" );
+    m_SixSeriesGroup.AddSlider( m_SixIdealClSlider, "Compact ideal CL", 1, "%7.5f" );
     m_SixSeriesGroup.AddSlider( m_SixASlider, "a", 1, "%7.5f" );
     m_SixSeriesGroup.AddYGap();
     m_SixSeriesGroup.AddButton( m_SixInvertButton, "Invert Airfoil" );
@@ -5172,7 +5172,7 @@ void XSecScreen::AddXSecLayout(bool include_point_type)
     m_FourDigitModGroup.AddButton( m_FourModCLiButton, "" );
     m_FourDigitModGroup.SetButtonWidth( actionSliderButtonWidth );
     m_FourDigitModGroup.SetFitWidthFlag( true );
-    m_FourDigitModGroup.AddSlider( m_FourModCLiSlider, "Ideal CL", 1, "%7.5f" );
+    m_FourDigitModGroup.AddSlider( m_FourModCLiSlider, "Compact ideal CL", 1, "%7.5f" );
 
     m_FourDigitModGroup.ForceNewLine();
 
@@ -5209,7 +5209,7 @@ void XSecScreen::AddXSecLayout(bool include_point_type)
     m_FiveDigitGroup.AddSlider( m_FiveChordSlider, "Chord", 10, "%7.3f" );
     m_FiveDigitGroup.AddSlider( m_FiveThickChordSlider, "T/C", 1, "%7.5f" );
     m_FiveDigitGroup.AddYGap();
-    m_FiveDigitGroup.AddSlider( m_FiveCLiSlider, "Ideal CL", 1, "%7.5f" );
+    m_FiveDigitGroup.AddSlider( m_FiveCLiSlider, "Compact ideal CL", 1, "%7.5f" );
     m_FiveDigitGroup.AddSlider( m_FiveCamberLocSlider, "CamberLoc", 1, "%7.5f" );
     m_FiveDigitGroup.AddYGap();
     m_FiveDigitGroup.AddButton( m_FiveInvertButton, "Invert Airfoil" );
@@ -5231,7 +5231,7 @@ void XSecScreen::AddXSecLayout(bool include_point_type)
     m_FiveDigitModGroup.AddSlider( m_FiveModChordSlider, "Chord", 10, "%7.3f" );
     m_FiveDigitModGroup.AddSlider( m_FiveModThickChordSlider, "T/C", 1, "%7.5f" );
     m_FiveDigitModGroup.AddYGap();
-    m_FiveDigitModGroup.AddSlider( m_FiveModCLiSlider, "Ideal CL", 1, "%7.5f" );
+    m_FiveDigitModGroup.AddSlider( m_FiveModCLiSlider, "Compact ideal CL", 1, "%7.5f" );
     m_FiveDigitModGroup.AddSlider( m_FiveModCamberLocSlider, "CamberLoc", 1, "%7.5f" );
     m_FiveDigitModGroup.AddYGap();
     m_FiveDigitModGroup.AddSlider( m_FiveModThicknessLocSlider, "T/CLoc", 0.5, "%7.5f" );
@@ -5256,7 +5256,7 @@ void XSecScreen::AddXSecLayout(bool include_point_type)
     m_OneSixSeriesGroup.AddSlider( m_OneSixSeriesChordSlider, "Chord", 10, "%7.3f" );
     m_OneSixSeriesGroup.AddSlider( m_OneSixSeriesThickChordSlider, "T/C", 1, "%7.5f" );
     m_OneSixSeriesGroup.AddYGap();
-    m_OneSixSeriesGroup.AddSlider( m_OneSixSeriesCLiSlider, "Ideal CL", 1, "%7.5f" );
+    m_OneSixSeriesGroup.AddSlider( m_OneSixSeriesCLiSlider, "Compact ideal CL", 1, "%7.5f" );
     m_OneSixSeriesGroup.AddYGap();
     m_OneSixSeriesGroup.AddButton( m_OneSixSeriesInvertButton, "Invert Airfoil" );
     m_OneSixSeriesGroup.AddYGap();
@@ -6261,7 +6261,7 @@ Fl_Color DrawObjKeyColor( int drawobjcolor )
 }
 
 SkinScreen::SkinScreen( ScreenMgr* mgr, int w, int h, const string & title, const string & helpfile ) :
-    XSecScreen( mgr, w, h, title, helpfile, "Sect Alias", "Curve Alias" ) // do not combine xs and xsc
+    XSecScreen( mgr, w, h, title, helpfile, "Body section alias", "Curve Alias" ) // do not combine xs and xsc
 {
     const char* angleFmt = "%5.2f";
     const char* strengthFmt = "%5.2f";

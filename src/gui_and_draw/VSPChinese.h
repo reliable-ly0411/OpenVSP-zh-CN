@@ -10,6 +10,10 @@ std::string VSPTranslateViewLabel( const std::string &label );
 std::string VSPTranslateMenuPath( const std::string &path );
 std::string VSPTranslateBrowserHeader( const std::string &header );
 
+// 严格匹配固定原因和完整进度行，不处理路径或自由文本。
+std::string VSPTranslateSplitStitchReason( const std::string &reason );
+std::string VSPTranslateTrimmedSurfaceLog( const std::string &text );
+
 // 仅传入内置数据类型名，未知类型保留原文。
 std::string VSPTranslateResultType( const std::string &type );
 

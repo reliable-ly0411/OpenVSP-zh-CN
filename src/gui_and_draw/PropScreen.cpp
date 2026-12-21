@@ -44,7 +44,7 @@ PropScreen::PropScreen( ScreenMgr* mgr ) : XSecScreen( mgr, 510, 800, "Propeller
     m_DesignLayout.SetSliderWidth( m_DesignLayout.GetW() - m_DesignLayout.GetChoiceButtonWidth() - 50 );
     m_DesignLayout.AddChoice( m_PresetChoice, "Preset" );
     m_DesignLayout.SetButtonWidth( m_DesignLayout.GetRemainX() );
-    m_DesignLayout.AddButton( m_PresetButton, "Set" );
+    m_DesignLayout.AddButton( m_PresetButton, "Apply" );
     m_DesignLayout.ForceNewLine();
     m_DesignLayout.SetButtonWidth( std_btn );
     m_DesignLayout.SetSliderWidth( std_slider );
