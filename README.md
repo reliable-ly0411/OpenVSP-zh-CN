@@ -1,5 +1,10 @@
 > 本仓库基于 OpenVSP 3.56.0，提供非官方简体中文界面，原作者与 NOSA 1.3 许可不变。
-> [3.56.0-zh-CN.rc.43](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.56.0-zh-CN.rc.43) 为五平台测试预发布，完整验收尚未通过。早期 Linux 汉化版额外崩溃尚未排除。请先阅读[中文安装说明与验收范围](README_zh-CN.md) · [上游仓库](https://github.com/OpenVSP/OpenVSP) · [维护规则](AGENTS.md)
+> [3.56.0-zh-CN.rc.43](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.56.0-zh-CN.rc.43) 为五平台测试预发布，完整验收尚未通过。早期 Linux 汉化版额外崩溃尚未排除。请先阅读[中文安装说明与验收范围](README_zh-CN.md) · [上游仓库](https://github.com/OpenVSP/OpenVSP) · [官方网站](https://openvsp.org/) · [维护规则](AGENTS.md)
+
+汉化仓库 `main` 与官方镜像 `upstream-main` 的实时对比（不代表本版本的验收进度）
+
+[![领先上游提交](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fapi.github.com%2Frepos%2Freliable-ly0411%2FOpenVSP-zh-CN%2Fcompare%2Fupstream-main...main&query=%24.ahead_by&label=%E9%A2%86%E5%85%88%E4%B8%8A%E6%B8%B8&color=blue&cacheSeconds=300)](https://github.com/reliable-ly0411/OpenVSP-zh-CN/compare/upstream-main...main)
+[![落后上游提交](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fapi.github.com%2Frepos%2Freliable-ly0411%2FOpenVSP-zh-CN%2Fcompare%2Fupstream-main...main&query=%24.behind_by&label=%E8%90%BD%E5%90%8E%E4%B8%8A%E6%B8%B8&color=orange&cacheSeconds=300)](https://github.com/reliable-ly0411/OpenVSP-zh-CN/compare/main...upstream-main)
 
 # Build and Installation Instructions for OpenVSP
 
