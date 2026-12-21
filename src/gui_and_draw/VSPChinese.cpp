@@ -13,6 +13,9 @@ const Catalog &ExactTranslations()
 {
     static const Catalog labels = {
         { "Propeller Activity Factor", "桨叶面积因子 AF" },
+        { "Alpha Start", "起始迎角 α" },
+        { "Beta Start", "起始侧滑角 β" },
+        { "Mach Start", "起始马赫数" },
         { "ReCref Start", "ReCref 起点" },
         { "Reference Wing Area", "参考面积" },
         { "Area used to normalize aerodynamic coefficients.", "用于对气动力系数进行归一化的参考面积。" },
