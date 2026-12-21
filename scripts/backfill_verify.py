@@ -28,7 +28,7 @@ def run(*args, **kwargs):
 
 
 
-def cli_help(executable, version, scratch, env, diagnostics, linux):
+def cli_help(executable, version, scratch, env, diagnostics, linux, expected_tag=None):
     """Never accept a failed help command; exact old X11 startup error may retry in Xvfb."""
     evidence = {'display': 'none', 'initial_exit_code': 0}
     def unavailable(exc, phase):
@@ -66,6 +66,8 @@ def cli_help(executable, version, scratch, env, diagnostics, linux):
         evidence['retry_exit_code'] = 0
     if '用法' not in text:
         raise ValueError('Packaged Chinese CLI help failed')
+    if expected_tag and f'OpenVSP 简体中文 {expected_tag}' not in text.splitlines():
+        raise ValueError('Packaged CLI revision differs from the requested tag')
     return evidence
 
 

@@ -13,6 +13,7 @@ import xml.etree.ElementTree as ET
 import zipfile
 
 from check_source_worktree import require_clean_source
+from check_localization_release import AIRSHOW_VERSIONS
 from backfill_package import verify as verify_package
 from backfill_verify import (EXECUTABLES, audit_native, bundle_mac, cli_help, digest,
                              install_legacy_fonts, minimum_macos, privacy_scan,
@@ -21,6 +22,10 @@ from native_functional import (CLI_BASENAME, CLI_INPUT_SUFFIXES, FAILURE_REASONS
                                FUNCTIONAL_SCRIPT, PASS_MARKERS, FunctionalCheckError,
                                verify_cli_history, verify_functional_outputs)
 from native_plan import REQUIRED_CHECKS, asset_name, validate_source
+
+
+# 这些版本在 CPack 根目录和命令行帮助中都包含完整的汉化标签。
+TAGGED_PACKAGE_VERSIONS = AIRSHOW_VERSIONS
 
 
 # Cross-process contract for the version-independent AngelScript boundary smoke.
@@ -315,16 +320,29 @@ def make_archive(root, archive):
         run('zip', '-q', '-r', '-y', archive, root.name, cwd=root.parent)
 
 
-def main():
-    stage, source, output = map(lambda x: Path(x).resolve(), sys.argv[1:])
-    source_sha, tag = os.environ['BACKFILL_SHA'], os.environ['BACKFILL_TAG']
-    version = validate_source(source, source_sha, tag)
+def staged_root(stage, version, tag, platform_id):
     roots = list(stage.iterdir())
     if len(roots) != 1 or not roots[0].is_dir():
         raise ValueError('Expected one extracted package root')
     root = roots[0]
+    if version in TAGGED_PACKAGE_VERSIONS:
+        # CPack 使用系统默认平台名。先核对版本，只调整解压副本的目录名。
+        if not root.name.startswith(f'OpenVSP-{tag}-'):
+            raise ValueError('Package root differs from the requested tag')
+        name = Path(asset_name(version, platform_id)).stem
+        if root.name != name:
+            root = root.rename(stage / name)
+    return root
+
+
+def main():
+    stage, source, output = map(lambda x: Path(x).resolve(), sys.argv[1:])
+    source_sha, tag = os.environ['BACKFILL_SHA'], os.environ['BACKFILL_TAG']
+    version = validate_source(source, source_sha, tag)
+    expected_tag = tag if version in TAGGED_PACKAGE_VERSIONS else None
     mac, windows = sys.platform == 'darwin', os.name == 'nt'
     native_platform, arch = os.environ['BACKFILL_PLATFORM'], os.environ['BACKFILL_ARCH']
+    root = staged_root(stage, version, tag, native_platform)
     expected_python = os.environ['BACKFILL_PYTHON']
     if '.'.join(map(str, sys.version_info[:2])) != expected_python:
         raise ValueError('Build interpreter does not match package contract')
@@ -350,7 +368,8 @@ def main():
         clean_home = scratch / 'home'; clean_home.mkdir()
         env.update(HOME=str(clean_home), USERPROFILE=str(clean_home))
         suffix = '.exe' if windows else ''
-        cli = cli_help(root / ('vsp' + suffix), version, scratch, env, diagnostics, not (mac or windows))
+        cli = cli_help(root / ('vsp' + suffix), version, scratch, env, diagnostics, not (mac or windows),
+                       expected_tag=expected_tag)
         for name in SMOKE_SCRIPTS:
             if name == FUNCTIONAL_SCRIPT:
                 continue
