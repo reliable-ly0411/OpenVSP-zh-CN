@@ -83,7 +83,7 @@ struct Fl_Tabs : Fl_Group {
 struct TestWindow : Fl_Group {
     void position(int, int) {}
     void show() {}
-    int w() { return 2; } int h() { return 3; } };
+    int w() { return 2; } int h() { return 4; } };
 struct Fl_RGB_Image {
     unsigned char array[18] = {};
     int data_w() { return 2; }
@@ -119,6 +119,8 @@ Vsp_Group::Vsp_Group(int, int, int, int) {}
 struct VspScreen {
     TestWindow window;
     TestWindow* m_FLTK_Window = &window;
+    // 模拟 3.57 窗口底部的伸缩区，4 像素窗口应输出 3 像素高的图像。
+    int m_SpacerH = 1;
     bool IsShown() { return true; }
     void PrepareDump() {}
     void Show() {}
