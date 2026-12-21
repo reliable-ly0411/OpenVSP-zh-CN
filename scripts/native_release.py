@@ -16,8 +16,8 @@ from urllib.parse import quote
 import zipfile
 
 from backfill_verify import digest
-from check_localization_release import check_archive_models
 from native_functional import validate_functional_summary
+from check_localization_release import AIRSHOW_VERSIONS, check_archive_models
 from native_plan import REQUIRED_CHECKS, asset_name, platforms_for, validate_inputs
 from upstream_release_notes import upstream_release_notes
 
@@ -34,7 +34,8 @@ def validate_report(report, package, source_sha, tag, run_id, workflow_sha):
                  source_tracked_files_clean=True)
     if any(report.get(k) != value for k, value in exact.items()):
         raise ValueError('Verification report source/platform/run does not match')
-    if set(report.get('checks', [])) != REQUIRED_CHECKS:
+    checks = report.get('checks', [])
+    if not isinstance(checks, list) or len(checks) != len(REQUIRED_CHECKS) or set(checks) != REQUIRED_CHECKS:
         raise ValueError('Required native checks are missing or unknown')
     validate_functional_summary(report.get('functional_smoke'))
     if report.get('requirements_install', {}).get('numpy') != '1.26.4':
@@ -44,10 +45,10 @@ def validate_report(report, package, source_sha, tag, run_id, workflow_sha):
     with zipfile.ZipFile(package) as archive:
         if archive.testzip():
             raise ValueError('Package ZIP integrity failed')
-        if version == '3.56.0':
+        if version in AIRSHOW_VERSIONS:
             if package.name != exact['archive'] or any(not name.startswith(package.stem + '/')
                                                        for name in archive.namelist()):
-                raise ValueError('Release ZIP name and extracted root must match the tag and platform')
+                raise ValueError('Release ZIP name and extracted root must match the version and platform')
             check_archive_models(archive)
     return native_platform
 
@@ -74,7 +75,7 @@ def prepare_assets(artifacts, output, source_sha, tag, run_id, workflow_sha):
     for package in selected.values():
         shutil.copyfile(package, output / package.name)
     manifest = ''.join(f'{digest(path)}  {path.name}\n' for path in sorted(output.glob('*.zip')))
-    (output / 'SHA256SUMS.txt').write_text(manifest, encoding='utf-8')
+    (output / 'SHA256SUMS.txt').write_bytes(manifest.encode('utf-8'))
     verify_manifest(output, version)
     return selected
 
@@ -84,13 +85,17 @@ def verify_manifest(directory, version):
     if {p.name for p in directory.iterdir()} != expected | {'SHA256SUMS.txt'}:
         raise ValueError('Public assets must be exactly five ZIPs and SHA256SUMS.txt')
     sums = {}
-    for line in (directory / 'SHA256SUMS.txt').read_text(encoding='utf-8').splitlines():
+    manifest = (directory / 'SHA256SUMS.txt').read_bytes()
+    for line in manifest.decode('utf-8').splitlines():
         match = re.fullmatch(r'([0-9a-f]{64})  ([^/\\]+\.zip)', line)
         if not match or match[2] in sums:
             raise ValueError('Noncanonical or duplicate checksum entry')
         sums[match[2]] = match[1]
     if set(sums) != expected:
         raise ValueError('Checksum manifest must cover every published ZIP exactly once')
+    canonical = ''.join(f'{sums[name]}  {name}\n' for name in sorted(expected))
+    if manifest != canonical.encode('utf-8'):
+        raise ValueError('Checksum manifest must use sorted filenames and LF endings')
     for name, checksum in sums.items():
         if digest(directory / name) != checksum:
             raise ValueError('Package checksum mismatch: ' + name)
@@ -111,19 +116,12 @@ def find_release(api, tag):
 
 
 def localized_changes(version, revision):
-    # 同一序号在各版本族有不同含义，3.56.0 不沿用旧族的 rc.2 / rc.3 说明。
-    if version == '3.56.0':
-        changes = [
-            '基于 OpenVSP 3.56.0 的简体中文界面与离线帮助，部分帮助页仍为英文。',
-            '附带五份 VSP Airshow 整机模型，保留上游示例与运行资源。',
+    # 分开版本族，避免旧 rc.2/3 的修复说明随序号误入新版。
+    if version in AIRSHOW_VERSIONS:
+        return [
+            f'基于 OpenVSP {version} 的简体中文界面和离线帮助，保留参数 ID、用户名称和文件格式。',
+            '统一五平台下载名和校验清单，按汉化标签区分同名包。各项修改及未验范围见本版中文说明。',
         ]
-        if revision >= 42:
-            changes.append('“窗口”菜单直接列出“显示坐标轴”和“显示边框”，勾选表示可见。补译“矢量截图...”及颜色标签。')
-            changes.append('修正参数链接的上下限、铰链限位取值和转向架纵向轮距。按构建解释器生成 Python 环境版本。')
-            changes.append('参数链接的内置属性根集合显示“属性”。补译起落架收放选项、辅助几何提示和 CompGeom 固定说明。'
-                           '铰链方向类型显示“三维向量 (VECTOR3D)”。保留用户名称和结果标识。')
-            changes.append('补译几何体和参数页的内置属性集合及参数分组。吊舱长度说明使用中文，保留参数名和组名。')
-        return changes
     changes = [
         '界面显示本地化、模型名称持久化边界、中文帮助和运行资源布局修复。',
         '固定 Python/NumPy ABI；Windows 中文 STL 导出和 VSPAERO 路径扫描修复。',
@@ -150,61 +148,50 @@ def release_body(tag, source_sha, repository, linux_gui_reviewed=False):
     upstream, original = upstream_release_notes(version)
     revision = int(tag.rsplit('.', 1)[1])
     source_url = f'https://github.com/{repository}/blob/{source_sha}'
-    commit_url = f'https://github.com/{repository}/commit/{source_sha}'
     changes = localized_changes(version, revision)
+    announcement = (f'[官网公告]({upstream["announcement_url"]})' if upstream['announcement_url'] else
+                    f'[官网历史下载页]({upstream["download_url"]})（本版独立公告尚未核实）')
     gui = ('五个平台均经原生构建和包内 CLI、模型读写、分析、Python 导入、依赖与校验检查。'
            'Linux AMD64 原始 ZIP 的主界面、机翼页及模型名称/路径回归已人工抽查；'
            'Windows、macOS 和 Linux ARM64 GUI 未作同范围人工验收。'
            if linux_gui_reviewed else
            '原生构建和 GUI 截图待目视及原包复核；此准备文本本身不代表发布验收通过。')
+    launcher = '3.51.x 使用随包 `vsp-zh-CN` 启动器。' if version.startswith('3.51.') else ''
     family_note = ('3.51.2 源码保留早期独立导入历史；对应官方版本的 CHANGELOG 字节一致，'
                    '尚未接续该官方标签的 Git 祖先。\n\n' if version == '3.51.2' else '')
     mac_difference = ('官方此版本 ARM64 下载名使用 macOS 15；本仓按实际 macOS 14 原生目标命名，'
                       '不把二者视为相同二进制。' if version in ('3.54.0', '3.55.0') else
                       'macOS 下载名沿用对应官方版本的平台拼写。')
-    models = ('- 八个整机示例全部保留。其中三个社区模型的来源标注为 CC BY-SA，具体许可版本尚未查明；'
-              '再分发或商用前须另行核对，不能据本说明推断已补齐授权。')
-    issues = ''
-    python_install = '使用 Python API 前按随包 requirements 配置独立环境。'
-    launcher = '3.51.x 使用随包 `vsp-zh-CN` 启动器。' if version.startswith('3.51.') else ''
-    download_note = ('同一软件版本的不同 rc 可能使用相同 ZIP 基名，'
-                     '请按标签分目录保存，只与同一 Release 的清单配对。')
-    platform_note = ('对照[官方旧版下载页](https://openvsp.org/download_old.php)：'
-                     'Windows 与 Intel Mac 沿用上游文件名结构并加 `-zh-CN`；')
-    if version == '3.56.0':
-        download_note = '文件名包含完整汉化版本和平台，解压目录与去掉 `.zip` 的文件名相同。请使用本次发布的清单核对。'
-        platform_note = '平台名称参照[官方旧版下载页](https://openvsp.org/download_old.php)。'
-        python_install = '进入 `python/` 后在独立环境运行 `python -m pip install -r requirements.txt`。'
+    models = '- 八个整机示例全部保留。其中三个社区模型的来源标注为 CC BY-SA，具体许可版本尚未查明；再分发或商用前须另行核对，不能据本说明推断已补齐授权。\n\n'
+    if version in AIRSHOW_VERSIONS:
+        models = '- 五份社区整机示例标注为 CC0，来源见 `Official_Examples/Complete_Aircraft/SOURCES_AND_LICENSES.md`。\n\n'
         mac_difference = '本版 macOS ARM64 与 Intel 构建目标均为 macOS 15。'
-        models = ('- 五份社区整机模型的来源记录均标注 CC0，作者、链接和校验值见 '
-                  '`Official_Examples/Complete_Aircraft/SOURCES_AND_LICENSES.md`。')
-        issues = ('## 已知问题\n\n'
-                  '- 3.56.0 早期 Linux 对照中，长路径显示不全、机翼数值框裁切在两版表现一致。'
-                  '相交立方体、Capsule、VSPAERO 和 DLB/TRI 参考值等共同问题详见随包记录。\n'
-                  '- 已核对的共同问题通过对应汉化回归。原始错误、验证平台与未验范围按各次构建分别记录。\n\n')
-        # GUI 抽查和修订号递增均不能消除 Python 连续运行的独立阻塞。
-        issues += '**待确认，阻塞发布**　Linux 汉化候选额外发生过一次未解释的崩溃，未归入上游共同问题。\n\n'
-        if not linux_gui_reviewed:
-            gui += 'CompGeom 固定说明已核对词典，实际结果行仍待 GUI 复核。'
+    if version == '3.56.0':
+        family_note = ('**待确认，阻塞发布**　早期 Linux 汉化候选在连续运行 Python 用例时额外出现过一次未解释的崩溃。'
+                       '两版单项通过不能排除该问题。详见本版中文说明。\n\n')
+    if version == '3.57.1':
+        family_note = ('官方版本说明列出了 Windows 内嵌窗口遮挡问题的修正。'
+                       '汉化界面抽查范围见下文。\n\n')
     rows = '\n'.join(f'| {p["platform"]} | `{asset_name(version, p["platform"])}` |' for p in platforms_for(version))
     return (
         f'OpenVSP {version} 非官方简体中文预发布，汉化修订 `{tag}`。'
         'OpenVSP 原软件版权、作者归属及 NOSA 1.3 许可不变。\n\n'
-        f'源码 [`{source_sha}`]({commit_url}) · 官方版本 '
+        f'源码：[`{source_sha}`](https://github.com/{repository}/commit/{source_sha})；官方版本参考：'
         f'[`{upstream["upstream_tag"]}`](https://github.com/OpenVSP/OpenVSP/commit/{upstream["upstream_sha"]})。\n\n'
         + family_note + '## 本地变化\n\n' + ''.join('- ' + change + '\n' for change in changes)
         + '\n## 下载与校验\n\n| 实际目标 | 文件名 |\n|---|---|\n' + rows + '\n\n'
-        '附件仅五个 ZIP 和 `SHA256SUMS.txt`。' + download_note + '下载全部五包可运行 '
+        '附件仅五个 ZIP 和 `SHA256SUMS.txt`。同一软件版本的不同 rc 可能使用相同 ZIP 基名，'
+        '请按标签分目录保存，只与同一 Release 的清单配对。下载全部五包可运行 '
         '`sha256sum -c SHA256SUMS.txt`；只下载一包时计算该文件 SHA-256 并与清单同名行逐字核对。'
         'macOS 可用 `shasum -a 256`，Windows 可用 `Get-FileHash -Algorithm SHA256`。\n\n'
-        + platform_note + '官方 Ubuntu AMD64 为 `.deb`，本仓提供便携 ZIP；Ubuntu ARM64 是本仓新增目标。'
+        '对照[官方旧版下载页](https://openvsp.org/download_old.php)：Windows 与 Intel Mac 沿用上游文件名结构并加 `-zh-CN`；'
+        '官方 Ubuntu AMD64 为 `.deb`，本仓提供便携 ZIP；Ubuntu ARM64 是本仓新增目标。'
         + mac_difference + '\n\n'
         '## 安装、兼容性与限制\n\n'
         f'- 校验后完整解压，保留运行资源目录。Linux 需要中文字体。{launcher}\n'
-        '- Linux Python 3.12，Windows/macOS Python 3.11；NumPy 1.26.4，依赖约束 `<2`。' + python_install + '\n'
+        '- Linux Python 3.12，Windows/macOS Python 3.11；NumPy 1.26.4，依赖约束 `<2`。使用 Python API 前按随包 requirements 配置独立环境。\n'
         '- macOS 使用本地 ad-hoc 签名，尚未公证。平台名描述实际构建目标，不额外宣称未测试的旧系统兼容性。\n'
-        + models + '\n\n'
-        + issues + '## 验证范围\n\n' + gui + '\n\n'
+        + models + '## 验证范围\n\n' + gui + '\n\n'
         f'[使用说明与技术验证]({source_url}/README_zh-CN.md)。'
         + (f'[第三方内容与社区模型来源]({source_url}/THIRD_PARTY_NOTICES.md)。' if revision >= 2 else
            f'[社区模型来源记录]({source_url}/examples/Complete_Aircraft/SOURCES_AND_LICENSES.md)。')
@@ -212,7 +199,7 @@ def release_body(tag, source_sha, repository, linux_gui_reviewed=False):
         '官方仓库在本次核查时没有 GitHub Release 条目；以下完整保留对应官方标签 `CHANGELOG.md` 的版本章节。'
         '其中作者口吻、工具及 AI 开发叙述均为上游作者原文，不是本地化维护者的成果声明。'
         '原文中指向不存在 GitHub Release 的历史链接也原样保留，请使用下列官网公告和固定源码链接核对。\n\n'
-        f'[官网公告]({upstream["announcement_url"]}) · '
+        f'{announcement} · '
         f'[完整原始 CHANGELOG 与精确提交]({upstream["source_url"]}) · '
         f'[上游 NOSA 1.3 许可]({upstream["license_url"]})\n\n'
         '<details>\n<summary>展开上游作者原文</summary>\n\n' + original + '\n</details>\n'
@@ -266,8 +253,13 @@ def validate_gui_review(directory, version, review):
 
 def publish(client, directory, source_sha, tag, review=None):
     version = validate_inputs(source_sha, tag)
+    # 仅阻止晋级，保留计划、构建和原包核验。须另行审查同条件证据后才能解除。
+    if version == '3.56.0':
+        raise ValueError('3.56.0 暂停晋级：早期 Linux 汉化候选连续运行 Python 时额外崩溃，尚未排除')
     verify_manifest(directory, version)
     validate_gui_review(directory, version, review)
+    title = f'OpenVSP {version} 简体中文版（RC {tag.rsplit(".", 1)[1]}）'
+    body = release_body(tag, source_sha, client.repository, linux_gui_reviewed=True)
     files = {p.name: p for p in directory.iterdir()}
     release = find_release(client.api, tag)
     if release and (not release.get('draft') or not release.get('prerelease')):
@@ -281,25 +273,39 @@ def publish(client, directory, source_sha, tag, review=None):
         if release:
             raise ValueError('Existing draft has lost its source tag')
         client.api('git/refs', 'POST', {'ref': 'refs/tags/' + tag, 'sha': source_sha})
-    title = f'OpenVSP {version} 简体中文版（RC {tag.rsplit(".", 1)[1]}）'
-    if version == '3.56.0':
-        title = f'OpenVSP {tag} 简体中文版（预发布）'
-    body = release_body(tag, source_sha, client.repository, linux_gui_reviewed=True)
     if release is None:
         release = client.api('releases', 'POST', dict(tag_name=tag, target_commitish=source_sha,
                                                      name=title, body=body, draft=True,
                                                      prerelease=True, make_latest='false'))
-    def guarded():
+    def guarded(draft=True):
         current = client.api(f'releases/{release["id"]}')
         ref_now = client.api(ref_path)
-        if (not current.get('draft') or not current.get('prerelease') or current.get('tag_name') != tag
+        if (current.get('draft') is not draft or current.get('prerelease') is not True or current.get('tag_name') != tag
                 or current.get('target_commitish') != source_sha
                 or ref_now.get('object', {}).get('type') != 'commit'
                 or ref_now.get('object', {}).get('sha') != source_sha):
             raise ValueError('Draft/source identity changed; refusing further mutations')
-        if version == '3.56.0' and (current.get('name') != title or current.get('body') != body):
-            raise ValueError('Conflicting draft title or notes; refusing to replace the reserved revision')
+        if current.get('name') != title or (current.get('body') or '').replace('\r\n', '\n') != body:
+            raise ValueError('Conflicting draft or public title and notes')
         return current
+
+    def asset_ids(current):
+        # 下载次数会随回读变化，比较附件身份而非整个 API 响应。
+        return sorted((a['name'], a['id']) for a in current['assets'])
+
+    def read_back(checked, current):
+        # 只读取预期的六件附件。草稿和公开页都用原始构建字节验收。
+        names = [asset['name'] for asset in current['assets']]
+        if len(names) != len(files) or set(names) != files.keys():
+            raise ValueError('Uploaded asset set is incomplete or unexpected')
+        for asset in current['assets']:
+            path = checked / asset['name']
+            client.download(asset, path)
+            if digest(path) != digest(files[asset['name']]):
+                raise ValueError('Downloaded asset differs from the verified build')
+        verify_manifest(checked, version)
+        subprocess.run(['sha256sum', '-c', 'SHA256SUMS.txt'], cwd=checked, check=True)
+
     with tempfile.TemporaryDirectory(prefix='native-release-readback-') as temp:
         checked = Path(temp)
         current = guarded()
@@ -311,28 +317,24 @@ def publish(client, directory, source_sha, tag, review=None):
             path = checked / asset['name']
             client.download(asset, path)
             if digest(path) != digest(files[asset['name']]):
-                raise ValueError('Draft bytes differ; refusing to overwrite or skip the reserved revision')
+                raise ValueError('Draft bytes differ; refusing to replace assets or skip the reserved revision')
         for name in sorted(files.keys() - set(names)):
             guarded()
             client.upload(release, files[name])
         current = guarded()
-        names = [asset['name'] for asset in current['assets']]
-        if len(names) != len(files) or set(names) != files.keys():
-            raise ValueError('Uploaded asset set is incomplete or unexpected')
-        for asset in current['assets']:
-            path = checked / asset['name']
-            client.download(asset, path)
-            if digest(path) != digest(files[asset['name']]):
-                raise ValueError('Downloaded asset differs from the verified build')
-        verify_manifest(checked, version)
-        subprocess.run(['sha256sum', '-c', 'SHA256SUMS.txt'], cwd=checked, check=True)
-        guarded()
+        read_back(checked, current)
+        if asset_ids(guarded()) != asset_ids(current):
+            raise ValueError('Draft assets changed during read-back')
         # This is the sole publication mutation, after complete remote read-back.
         result = client.api(f'releases/{release["id"]}', 'PATCH',
                             dict(name=title, body=body, draft=False, prerelease=True, make_latest='false'))
         if result.get('draft') or not result.get('prerelease'):
             raise ValueError('Publication state is unconfirmed; inspect the release before retrying')
-        return result
+        public = guarded(draft=False)
+        if asset_ids(public) != asset_ids(current):
+            raise ValueError('Public assets changed after publication')
+        read_back(checked, public)
+        return public
 
 
 def main():

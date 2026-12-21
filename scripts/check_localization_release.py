@@ -19,7 +19,15 @@ TAG_RE = re.compile(
 )
 
 
-# Keep official upstream examples outside this supplemental directory unchanged.
+# 只列已逐标签核对过的安装布局。新补丁版先核对官方示例、许可和窗口资源。
+PACKAGE_357_VERSIONS = ("3.57.0", "3.57.1")
+# 同步时此脚本会被单独复制并以 -I 运行，可信提交不能从待检查树读取。
+RELEASE_BASES = {
+    "3.56.0": "ca4958f2cf98d5e787a2a3fa37efb497e4903902",
+    "3.57.0": "fc634bd2a78fecacca834448ce028add1caad7ee",
+    "3.57.1": "db456f703b28991c9fe269a393a297ef12c030aa",
+}
+AIRSHOW_VERSIONS = tuple(RELEASE_BASES)
 AIRSHOW_356_MODELS = {
     'Community_Vans_RV-12.vsp3': '289590c6090a2e9b25578c4330b0aeaa1c5fd2a4e11de824caa1786b32f68e80',
     'NASA_N2A_Hybrid_Wing_Body.vsp3': '542d720d0131f0c46e8438c566ef878da5b4ce1091ea65bf3a6ac702e34ec2c3',
@@ -27,6 +35,31 @@ AIRSHOW_356_MODELS = {
     'NASA_X-57_Maxwell_Simplified_CRM_v4.4.1.vsp3': '4ff64f38baf3648806d99855b2f26519ad643f5fc6272617950921f78e8fe3b6',
     'Uber_eCRM-002_Lift-Plus-Cruise.vsp3': 'a5221c9ce64b3fdaaf4df6e9b7df96371be205ff2e640050b0a8fb95a16c421d',
 }
+
+
+def check_release_origin(version: str, metadata: dict) -> None:
+    tag = f"OpenVSP_{version}"
+    expected = {
+        "repository": "OpenVSP/OpenVSP",
+        "base_commit": RELEASE_BASES[version],
+        "source_kind": "version-tag",
+    }
+    for field, value in expected.items():
+        if metadata.get(field) != value:
+            raise SystemExit(f"候选来源不符：{field} 应为 {value}")
+    if metadata.get("source_ref") not in (tag, f"refs/tags/{tag}"):
+        raise SystemExit(f"候选来源不符：source_ref 应指向官方标签 {tag}")
+
+
+def package_357_sources(version):
+    """逐版核对包中必须有对应来源的文件，旧版说明不能替代本版说明。"""
+    return (
+        "src/external/dejavu/LICENSE", "THIRD_PARTY_NOTICES.md",
+        f"docs/upstream-release-notes/{version}.md",
+        "examples/README_zh-CN.md", "examples/Complete_Aircraft/SOURCES_AND_LICENSES.md",
+        "examples/data/manual_fig7.mdc", "examples/scripts/python/datcom2vsp.py",
+        "examples/scripts/python/VnV/TestInterference.vsp3",
+    )
 
 
 def check_model_bytes(files):
@@ -59,13 +92,15 @@ def check_archive_models(archive):
 # Each entry is the Git blob ID of src/vsp/CMakeLists.txt at its official version tag.
 STOCK_WINDOW_RESOURCE_BLOBS = {
     "3.56.0": "1cad6c9de584d302eb6c23a0240ba879c61e20d2",
+    "3.57.0": "5947fa110b763a439a824217b1ce455736917589",
     "3.57.1": "5947fa110b763a439a824217b1ce455736917589",
 }
 
 
-def check_stock_window_resources(root, version):
+def check_stock_window_resources(root: Path, version: str) -> None:
     """Require the exact official target and no downstream resource template."""
-    cmake = (root / "src/vsp/CMakeLists.txt").read_bytes()
+    # Windows 检出可能转换换行，按 Git 中的 LF 内容核对。
+    cmake = (root / "src/vsp/CMakeLists.txt").read_bytes().replace(b"\r\n", b"\n")
     blob = b"blob " + str(len(cmake)).encode("ascii") + b"\0" + cmake
     if hashlib.sha1(blob).hexdigest() != STOCK_WINDOW_RESOURCE_BLOBS[version]:
         raise SystemExit(f"{version} 原版窗口资源校验失败：src/vsp/CMakeLists.txt")
@@ -140,12 +175,12 @@ def localized_identity(version: str, about: str) -> str:
 
 def verify_release_notes(tag: str) -> None:
     text = RELEASE_NOTES_FILE.read_text(encoding="utf-8")
-    section = re.search(
-        rf"^## {re.escape(tag)}\s*$\n(?P<body>.*?)(?=^## |\Z)",
+    section = re.findall(
+        rf"^## {re.escape(tag)}[ \t]*$\n(?P<body>.*?)(?=^## |\Z)",
         text,
         flags=re.MULTILINE | re.DOTALL,
     )
-    if not section or not section.group("body").strip():
+    if len(section) != 1 or not section[0].strip():
         raise SystemExit(
             f"发布更新说明缺失：请在 {RELEASE_NOTES_FILE.name} 添加“## {tag}”章节"
         )
@@ -156,13 +191,23 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--source", type=Path, default=ROOT, help="Source tree to inspect with trusted tooling")
     parser.add_argument("--expected-tag")
+    # 兼容开发线现有命令，目标选择不会放宽窗口资源校验。
     parser.add_argument("--packaging-target", choices=("windows", "ubuntu-24.04-amd64"),
-                        help="Explicit package target; omission keeps all original checks")
+                        help="兼容旧打包命令，仍按实际来源核对资源")
+    parser.add_argument("--release-candidate", action="store_true",
+                        help="新构建须有唯一未发布章节，历史标签只读复核时省略")
     parser.add_argument("--print-version", action="store_true")
     args = parser.parse_args()
     ROOT = args.source.resolve()
     VERSION_FILE = ROOT / "src" / "cmake" / "VSP_Version.cmake"
     RELEASE_NOTES_FILE = ROOT / "README_zh-CN.md"
+
+    if args.release_candidate:
+        if not args.expected_tag or not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+-zh-CN\.rc\.[1-9][0-9]*", args.expected_tag):
+            parser.error("--release-candidate 需要精确 RC 标签")
+        notes = RELEASE_NOTES_FILE.read_text(encoding="utf-8")
+        if len(re.findall(r"^## 未发布[ \t]*$", notes, re.MULTILINE)) != 1:
+            raise SystemExit("新候选必须保留唯一的“## 未发布”章节")
 
     version = read_version()
     metadata = json.loads((ROOT / ".github" / "upstream.json").read_text(encoding="utf-8"))
@@ -171,20 +216,30 @@ def main() -> None:
             f"上游基线版本 {metadata.get('version')!r} 与源码版本 {version!r} 不一致"
         )
 
+    if args.release_candidate and version in RELEASE_BASES:
+        check_release_origin(version, metadata)
+
     required = [
         "AGENTS.md",
         "README.md",
         "README_zh-CN.md",
         "src/gui_and_draw/VSPChinese.cpp",
         "src/gui_and_draw/VSPChinese.h",
-        "vspIcon.ico",
         "vspIcon.png",
     ]
-    stock_resources = version in STOCK_WINDOW_RESOURCE_BLOBS
-    windows_resource_required = not stock_resources and args.packaging_target != "ubuntu-24.04-amd64"
+    if version in PACKAGE_357_VERSIONS:
+        # 官方图形目标不引用旧版 .ico。
+        required.extend(package_357_sources(version))
+    else:
+        required.append("vspIcon.ico")
+    # main 的旧 3.56 开发快照仍保留下游模板和八份示例，仅允许做源码检查。
+    legacy_snapshot = (version == "3.56.0" and metadata.get("source_kind") == "development-snapshot"
+                       and metadata.get("base_commit") == RELEASE_BASES[version]
+                       and (not args.expected_tag or args.expected_tag == "3.56.0-zh-CN.dev.ca4958f2cf98"))
+    stock_resources = version in STOCK_WINDOW_RESOURCE_BLOBS and not legacy_snapshot
     if stock_resources:
         check_stock_window_resources(ROOT, version)
-    if windows_resource_required:
+    if not stock_resources:
         required.append("src/vsp/vsp.rc.in")
     missing = [path for path in required if not (ROOT / path).is_file()]
     if missing:
@@ -200,13 +255,13 @@ def main() -> None:
         "https://github.com/reliable-ly0411/OpenVSP-zh-CN",
     )
     require_text("src/gui_and_draw/VSPChinese.cpp", "VSPTranslate")
-    if windows_resource_required:
+    if not stock_resources:
         require_text("src/vsp/CMakeLists.txt", "vsp.rc.in")
     about = (ROOT / "src/gui_and_draw/MainVSPScreen.cpp").read_text(encoding="utf-8")
     if "【显著声明】" in about:
         raise SystemExit("本地化守卫失败：关于窗口仍包含旧的【显著声明】")
 
-    if version in ("3.56.0", "3.57.1"):
+    if stock_resources:
         try:
             check_source_models(ROOT / "examples" / "Complete_Aircraft")
         except (OSError, ValueError) as error:
@@ -232,8 +287,8 @@ def main() -> None:
     if args.expected_tag and identity != args.expected_tag:
         raise SystemExit(f"MainVSPScreen.cpp 汉化版本 {identity} 与标签 {args.expected_tag} 不一致")
     # 正文中可能保留旧版文档，只有首个版本标识代表当前源码。
-    marker = re.search(r"当前汉化版本：`([^`]+)`", RELEASE_NOTES_FILE.read_text(encoding="utf-8"))
-    if not marker or marker[1] != identity:
+    markers = re.findall(r"当前汉化版本：`([^`]+)`", RELEASE_NOTES_FILE.read_text(encoding="utf-8"))
+    if not markers or markers[0] != identity or (args.release_candidate and len(markers) != 1):
         raise SystemExit(f"README_zh-CN.md 当前汉化版本应为 {identity}")
 
     if args.print_version:

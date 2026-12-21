@@ -6,7 +6,8 @@ import subprocess
 import sys
 import zipfile
 
-from check_localization_release import AIRSHOW_356_MODELS, check_archive_models
+from check_localization_release import (AIRSHOW_356_MODELS, AIRSHOW_VERSIONS, PACKAGE_357_VERSIONS,
+                                        check_archive_models, package_357_sources)
 
 
 RUNTIME_DIRS = ('airfoil', 'CustomScripts', 'scripts', 'textures', 'vspaero_ex', 'CCE', 'matlab')
@@ -14,7 +15,7 @@ RUNTIME_DIRS = ('airfoil', 'CustomScripts', 'scripts', 'textures', 'vspaero_ex',
 
 def check_packaged_models(archive, version, source_names):
     # 旧标签继续按各自提交核对八份模型，不能套用新版清单。
-    if version not in ('3.56.0', '3.57.1'):
+    if version not in AIRSHOW_VERSIONS:
         return
     check_archive_models(archive)
     # 附加整机只能安装一次。其余 .vsp3 必须对应上游示例、运行资源或 Python 包。
@@ -35,6 +36,25 @@ def check_packaged_models(archive, version, source_names):
     for entry in archive.namelist():
         if entry.lower().endswith('.vsp3') and entry.partition('/')[2] not in allowed:
             raise ValueError('Unexpected packaged model: ' + entry)
+
+
+def graphics_notices(archive, prefix, version):
+    """核对可选 SDK 通知是否齐备，返回需与源码逐字节比对的字体许可。"""
+    if version not in PACKAGE_357_VERSIONS:
+        return {}
+    # OpenAxis 可关闭。出现任一相关许可时，要求该平台的全套声明。
+    required = ['openaxis/LICENSE', 'openaxis/LEGAL.md', 'ixwebsocket/LICENSE.txt',
+                'nlohmann_json/LICENSE.MIT']
+    if prefix + 'vsp.exe' not in archive.namelist():
+        required.append('libressl/COPYING')
+    base = prefix + 'licenses/'
+    notices = {info.filename.removeprefix(base): info.file_size for info in archive.infolist()
+               if info.filename.startswith(base)}
+    if any(name in notices for name in required):
+        for name in required:
+            if not notices.get(name):
+                raise ValueError('Missing or empty OpenAxis notice: ' + name)
+    return {'licenses/dejavu/LICENSE': 'src/external/dejavu/LICENSE'}
 
 
 def verify(archive_path, source, runtime_resources=False):
@@ -79,7 +99,13 @@ def verify(archive_path, source, runtime_resources=False):
         # 工具检出与待核对标签可属于不同版本，按标签提交中的基线选取清单。
         if '.github/upstream.json' in tracked:
             metadata = subprocess.check_output(['git', '-C', str(source), 'show', 'HEAD:.github/upstream.json'])
-            check_packaged_models(archive, json.loads(metadata)['version'], tracked)
+            version = json.loads(metadata)['version']
+            if version in PACKAGE_357_VERSIONS:
+                missing = set(package_357_sources(version)).difference(tracked)
+                if missing:
+                    raise ValueError('Missing package source: ' + ', '.join(sorted(missing)))
+            check_packaged_models(archive, version, tracked)
+            expected.update(graphics_notices(archive, prefix, version))
         windows = prefix + 'vsp.exe' in names
         for program in ('vsp', 'vspscript', 'vspaero', 'vspviewer', 'vsploads'):
             if prefix + program + ('.exe' if windows else '') not in names:

@@ -113,7 +113,11 @@ class FamilyGuardedClient:
 
 def publish_with_family_guard(client, directory, source_sha, tag, review):
     validate_promotion_source(client.api, source_sha, tag)
-    return publish(FamilyGuardedClient(client, source_sha, tag), directory, source_sha, tag, review=review)
+    latest = client.api('releases/latest')['tag_name']
+    result = publish(FamilyGuardedClient(client, source_sha, tag), directory, source_sha, tag, review=review)
+    if client.api('releases/latest')['tag_name'] != latest:
+        raise ValueError('Stable Latest changed during publication; manual review required')
+    return result
 
 
 def paginated(api, path, key):
@@ -130,6 +134,7 @@ def paginated(api, path, key):
 def validate_run(run, jobs, repository):
     if (run.get('repository', {}).get('full_name') != repository
             or run.get('path') != '.github/workflows/native-prerelease.yml'
+            or run.get('head_branch') != 'main'
             or run.get('event') != 'workflow_dispatch'
             or run.get('status') != 'completed' or run.get('conclusion') != 'success'
             or not re.fullmatch(r'[0-9a-f]{40}', run.get('head_sha', ''))):
@@ -222,6 +227,8 @@ def download_artifact(client, artifact, path):
 
 
 def main():
+    if os.environ.get('GITHUB_REF') != 'refs/heads/main':
+        raise ValueError('Promotion requires the reviewed main workflow')
     source, tag = os.environ['SOURCE_SHA'], os.environ['NEW_TAG']
     version = validate_inputs(source, tag)
     run_id = os.environ['BUILD_RUN_ID']
@@ -234,6 +241,12 @@ def main():
     # unsuccessful attempt to an earlier success.
     history = paginated(client.api, f'actions/runs/{run_id}/jobs?filter=all', 'jobs')
     workflow_sha = validate_run(run, history, client.repository)
+    if str(run.get('id')) != run_id:
+        raise ValueError('Unexpected build run ID')
+    # main 可在目视期间前进，构建工具必须仍在晋级历史上。原包证据绑定原构建提交。
+    promotion_sha = os.environ['GITHUB_SHA']
+    if workflow_sha != promotion_sha:
+        require_api_ancestor(client.api, workflow_sha, promotion_sha)
     jobs = latest_jobs(history, run_id, workflow_sha, run.get('run_attempt'))
     validate_jobs(jobs, version)
     artifacts = paginated(client.api, f'actions/runs/{run_id}/artifacts', 'artifacts')
@@ -255,6 +268,7 @@ def main():
     validate_gui_review(directory, version, review)
     # User-provided review details remain CI-only, separate from public assets.
     record = dict(source_sha=source, tag=tag, build_run_id=run_id, workflow_sha=workflow_sha,
+                  promotion_sha=promotion_sha,
                   build_jobs=[dict(name=job['name'], id=job['id'], run_attempt=job['run_attempt'])
                               for job in jobs], **review)
     Path('gui-review.json').write_text(json.dumps(record, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')

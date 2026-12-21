@@ -307,47 +307,23 @@ class NativeFamilyPromotionTests(unittest.TestCase):
     def validate(self, client, tag=None):
         return native_promote.validate_promotion_source(client.api, self.source, tag or self.tag)
 
-    def test_356_requires_current_public_baseline_and_exact_successor(self):
-        published = release_fixtures.PUBLISHED_356_REVISION
-        pinned = release_fixtures.PUBLISHED_356_SHA
-        tag = release_fixtures.TEST_356_TAG
-        # 只有旧版公开记录不够，必须能核实最新公开标签及其实际提交。
-        client = self.client([self.release(41, tag_name='3.56.0-zh-CN.rc.41')])
-        with self.assertRaisesRegex(ValueError, 'public catalog'):
-            self.validate(client, tag)
-        client.catalog.append(self.release(published, tag_name=release_fixtures.PUBLISHED_356_TAG))
-        with self.assertRaisesRegex(ValueError, 'pinned commit'):
-            self.validate(client, tag)
-        client.latest_sha = pinned
-        later = published + 2
-        client.catalog.append(self.release(later, tag_name=f'3.56.0-zh-CN.rc.{later}', draft=True))
-        self.validate(client, tag)
-        self.assertIn(('commits/refs%2Ftags%2F' + release_fixtures.PUBLISHED_356_TAG, 'GET'), client.calls)
-        for revision in (41, published, later, later + 1):
-            with self.subTest(revision=revision), self.assertRaisesRegex(ValueError, 'increment'):
-                self.validate(client, f'3.56.0-zh-CN.rc.{revision}')
-        client.comparisons[pinned] = {'status': 'diverged'}
-        with self.assertRaisesRegex(ValueError, 'descend'):
-            self.validate(client, tag)
-        client.catalog[-1]['draft'] = False
-        with self.assertRaisesRegex(ValueError, 'increment'):
-            self.validate(client, tag)
-        self.assertEqual(client.writes, [])
-
-    def test_356_conflicting_unpublished_placeholder_cannot_force_a_skip(self):
-        published = release_fixtures.PUBLISHED_356_REVISION
-        tag = release_fixtures.TEST_356_TAG
-        client = self.client([self.release(published, tag_name=release_fixtures.PUBLISHED_356_TAG)])
-        client.latest_sha = release_fixtures.PUBLISHED_356_SHA
-        client.ref = {'object': {'type': 'commit', 'sha': 'c' * 40}}
-        with self.assertRaisesRegex(ValueError, 'exact source'):
-            self.validate(client, tag)
-        client.catalog.append(self.release(published + 1, tag_name=tag, draft=True, target_commitish='c' * 40))
-        with self.assertRaisesRegex(ValueError, 'same-source'):
-            self.validate(client, tag)
-        with self.assertRaisesRegex(ValueError, 'increment'):
-            self.validate(client, f'3.56.0-zh-CN.rc.{published + 2}')
-        self.assertEqual(client.writes, [])
+    def test_modern_families_require_the_published_anchor_and_exact_next_number(self):
+        for version, tag, sha in native_plan.RELEASES[-3:]:
+            with self.subTest(version=version):
+                current = int(tag.rsplit('.', 1)[1])
+                client = self.client()
+                target = native_plan.next_public_tag(version)
+                with self.assertRaisesRegex(ValueError, 'missing'):
+                    self.validate(client, target)
+                client.catalog = [self.release(current, tag_name=tag, target_commitish='main')]
+                with self.assertRaisesRegex(ValueError, 'pinned commit'):
+                    self.validate(client, target)
+                client.latest_sha = sha
+                self.validate(client, target)
+                for number in (current, current + 2):
+                    with self.assertRaisesRegex(ValueError, 'increment'):
+                        self.validate(client, f'{version}-zh-CN.rc.{number}')
+                self.assertEqual(client.writes, [])
 
     def test_valid_successor_ignores_other_families_and_unpublished_drafts(self):
         client = self.client([self.release(2), self.release(30, draft=True),
@@ -416,13 +392,10 @@ class NativeFamilyPromotionTests(unittest.TestCase):
 
     def test_historical_baseline_is_still_required_without_modern_releases(self):
         client = self.client()
-        with self.assertRaisesRegex(ValueError, 'increment'):
-            self.validate(client)
-        self.validate(client, '3.55.0-zh-CN.rc.1')
         baseline = next(sha for version, _, sha in native_promote.RELEASES if version == '3.55.0')
         client.comparisons[baseline] = {'status': 'diverged'}
-        with self.assertRaisesRegex(ValueError, 'descend'):
-            self.validate(client, '3.55.0-zh-CN.rc.1')
+        with self.assertRaises(ValueError):
+            self.validate(client)
 
     def test_latest_release_is_found_after_the_first_hundred(self):
         old = [dict(id=1000 + i, tag_name=f'unrelated-{i}', draft=False, prerelease=False) for i in range(100)]

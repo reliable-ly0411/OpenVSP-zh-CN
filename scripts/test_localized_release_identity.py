@@ -44,17 +44,30 @@ class LocalizedReleaseIdentityTests(unittest.TestCase):
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(text)
 
-    def check(self):
+    def check(self, *args):
         with patch.object(guard, 'ROOT', self.root), \
              patch.object(guard, 'VERSION_FILE', self.root / 'src/cmake/VSP_Version.cmake'), \
              patch.object(guard, 'RELEASE_NOTES_FILE', self.root / 'README_zh-CN.md'), \
              patch.object(guard, 'read_version', return_value='3.55.0'), \
-             patch('sys.argv', ['check_localization_release.py', '--expected-tag', self.tag]), \
+             patch('sys.argv', ['check_localization_release.py', '--expected-tag', self.tag, *args]), \
              contextlib.redirect_stdout(io.StringIO()):
             guard.main()
 
     def test_matching_marker_heading_and_about_are_accepted(self):
         self.check()
+
+    def test_build_requires_one_unreleased_heading_and_one_release_section(self):
+        path = self.root / 'README_zh-CN.md'
+        notes = path.read_text()
+        for count in (0, 2):
+            path.write_text('## 未发布\n' * count + notes)
+            with self.assertRaisesRegex(SystemExit, '未发布'):
+                self.check('--release-candidate')
+        path.write_text(notes + '## 未发布\n')
+        self.check('--release-candidate')
+        path.write_text(notes + '## 未发布\n' + notes)
+        with self.assertRaisesRegex(SystemExit, '更新说明'):
+            self.check('--release-candidate')
 
     def generated_source(self, revision='2'):
         (self.root / 'src/CMakeLists.txt').write_text(
@@ -89,8 +102,7 @@ class LocalizedReleaseIdentityTests(unittest.TestCase):
     def test_stale_readme_marker_is_rejected(self):
         path = self.root / 'README_zh-CN.md'
         path.write_text(path.read_text().replace(f'当前汉化版本：`{self.tag}`',
-                                                '当前汉化版本：`3.55.0-zh-CN.rc.1`')
-                        + f'\n当前汉化版本：`{self.tag}`\n')
+                                                '当前汉化版本：`3.55.0-zh-CN.rc.1`'))
         with self.assertRaisesRegex(SystemExit, '当前汉化版本'):
             self.check()
 

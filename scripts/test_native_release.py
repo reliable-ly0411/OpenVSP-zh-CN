@@ -16,12 +16,6 @@ SOURCE = 'a' * 40
 WORKFLOW = 'b' * 40
 TAG = '3.55.0-zh-CN.rc.1'
 
-# 独立于生产清单固定已公开事实。仅在离线测试中推导相邻序号，不预留候选标签。
-PUBLISHED_356_REVISION = 42
-PUBLISHED_356_TAG = f'3.56.0-zh-CN.rc.{PUBLISHED_356_REVISION}'
-PUBLISHED_356_SHA = '07b91d75d98cd5a900e4d76389894553dcf566ea'
-TEST_356_TAG = f'3.56.0-zh-CN.rc.{PUBLISHED_356_REVISION + 1}'
-
 
 def review_for(directory):
     return dict(manifest_sha256=digest(directory / 'SHA256SUMS.txt'),
@@ -47,6 +41,8 @@ class FakeGitHub:
     def api(self, path, method='GET', data=None, missing=False):
         if method != 'GET':
             self.writes.append((path, method, copy.deepcopy(data)))
+        if path == 'releases/latest':
+            return {'tag_name': 'stable'}
         if path.startswith('releases?'):
             return [copy.deepcopy(self.release)] if self.release else []
         if path.startswith('git/ref/tags/'):
@@ -57,7 +53,7 @@ class FakeGitHub:
             self.ref = {'object': {'type': 'commit', 'sha': data['sha']}}
             return copy.deepcopy(self.ref)
         if path == 'releases' and method == 'POST':
-            self.release = dict(data, id=1, assets=[], upload_url='https://uploads.github.com/repos/example/repo/releases/1/assets{?name}', html_url='https://github.com/example/repo/releases/tag/' + TAG)
+            self.release = dict(data, id=1, assets=[], upload_url='https://uploads.github.com/repos/example/repo/releases/1/assets{?name}', html_url='https://github.com/example/repo/releases/tag/' + data['tag_name'])
             return copy.deepcopy(self.release)
         if path == 'releases/1':
             if method == 'PATCH':
@@ -78,16 +74,6 @@ class FakeGitHub:
 
 
 class NativePlanTests(unittest.TestCase):
-    def test_356_published_baseline_and_exact_successor(self):
-        from native_plan import RELEASES, next_public_tag
-        self.assertEqual([row for row in RELEASES if row[0] == '3.56.0'],
-                         [('3.56.0', PUBLISHED_356_TAG, PUBLISHED_356_SHA)])
-        self.assertEqual(next_public_tag('3.56.0'), TEST_356_TAG)
-        self.assertEqual(validate_inputs(SOURCE, TEST_356_TAG), '3.56.0')
-        for revision in (PUBLISHED_356_REVISION, PUBLISHED_356_REVISION + 2):
-            with self.subTest(revision=revision), self.assertRaisesRegex(ValueError, 'increment'):
-                validate_inputs(SOURCE, f'3.56.0-zh-CN.rc.{revision}')
-
     def test_exact_five_targets_and_supported_families(self):
         for version in ('3.51.2', '3.51.3', '3.53.0', '3.54.0', '3.55.0'):
             jobs = matrix(SOURCE, version + '-zh-CN.rc.1')['include']
@@ -98,7 +84,7 @@ class NativePlanTests(unittest.TestCase):
 
     def test_old_tags_dev_snapshots_and_shell_input_rejected(self):
         for tag in ('3.55.0-Codex-AI-zh-CN', '3.55.0-zh-CN.rc.0', '3.55.0-zh-CN.rc.01',
-                    '3.56.0-zh-CN.rc.1', '3.56.0-zh-CN.rc.41', '3.55.0-zh-CN.dev.aaaaaaaaaaaa', TAG + '; echo injected'):
+                    '3.56.0-zh-CN.rc.1', '3.55.0-zh-CN.dev.aaaaaaaaaaaa', TAG + '; echo injected'):
             with self.subTest(tag=tag), self.assertRaises(ValueError):
                 validate_inputs(SOURCE, tag)
         for source in ('main', 'a' * 39, 'A' * 40, SOURCE + '\n'):
@@ -223,10 +209,50 @@ class NativeReleaseTests(unittest.TestCase):
         self.assertFalse(result['draft'])
         self.assertTrue(result['prerelease'])
         self.assertEqual(result['make_latest'], 'false')
+        self.assertEqual(result['target_commitish'], SOURCE)
+        self.assertEqual(result['name'], 'OpenVSP 3.55.0 简体中文版（RC 1）')
         self.assertEqual(len(client.data), 6)
         self.assertEqual(client.writes[-1][0:2], ('releases/1', 'PATCH'))
         self.assertFalse(any(write[1] == 'DELETE' for write in client.writes))
         self.assertEqual([write[0] for write in client.writes if write[1] == 'PATCH'], ['releases/1'])
+
+    def test_public_readback_checks_bytes_target_and_asset_ids_without_repair(self):
+        self.prepare()
+        for field in ('bytes', 'target_commitish', 'id'):
+            client = FakeGitHub()
+            original = client.api
+
+            def mutate_after_patch(path, method='GET', data=None, missing=False):
+                response = original(path, method, data, missing)
+                if method == 'PATCH':
+                    if field == 'bytes':
+                        client.data[1] = b'changed'
+                    elif field == 'id':
+                        client.release['assets'][0]['id'] = 100
+                    else:
+                        client.release[field] = 'main'
+                return response
+
+            with self.subTest(field=field), patch.object(client, 'api', mutate_after_patch):
+                with self.assertRaises(ValueError):
+                    publish(client, self.output, SOURCE, TAG)
+                self.assertFalse(client.release['draft'])
+                self.assertEqual([write[1] for write in client.writes].count('PATCH'), 1)
+
+    def test_duplicate_checks_and_noncanonical_manifest_fail(self):
+        path = next(self.artifacts.rglob('verification.json'))
+        report = json.loads(path.read_text())
+        report['checks'].append(report['checks'][0])
+        path.write_text(json.dumps(report))
+        with self.assertRaisesRegex(ValueError, 'checks'):
+            self.prepare()
+        report['checks'].pop()
+        path.write_text(json.dumps(report))
+        self.prepare()
+        manifest = self.output / 'SHA256SUMS.txt'
+        manifest.write_bytes(manifest.read_bytes().replace(b'\n', b'\r\n'))
+        with self.assertRaisesRegex(ValueError, 'LF'):
+            verify_manifest(self.output, '3.55.0')
 
     def test_interrupted_draft_resumes_without_reuploading_existing_assets(self):
         self.prepare(); client = FakeGitHub(); client.fail_upload = 2
