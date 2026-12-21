@@ -115,13 +115,20 @@ class NativeAssetNameTests(unittest.TestCase):
         }
         root = Path('source')
         cmake = 'SET(VSPVER_MAJOR 3)\nSET(VSPVER_MINOR 56)\nSET(VSPVER_PATCH 0)\n'
-        with patch.object(Path, 'read_text', return_value=cmake), \
+        notes = native_plan.upstream_release_notes('3.56.0')
+        with patch.object(native_plan, 'check_mainline') as lineage, \
+             patch.object(native_plan, 'upstream_release_notes', return_value=notes), \
+             patch.object(Path, 'read_text', return_value=cmake), \
              patch.object(native_plan.subprocess, 'check_output',
                           side_effect=lambda args, **kw: replies[tuple(args[3:])]), \
              patch.object(native_plan.subprocess, 'run') as ancestor:
             self.assertEqual(native_plan.validate_source(root, SOURCE, tag), '3.56.0')
-            ancestor.assert_called_once_with(
+            ancestor.assert_any_call(
                 ['git', '-C', str(root), 'merge-base', '--is-ancestor', pinned, SOURCE], check=True)
+            official = 'ca4958f2cf98d5e787a2a3fa37efb497e4903902'
+            ancestor.assert_any_call(
+                ['git', '-C', str(root), 'merge-base', '--is-ancestor', official, SOURCE], check=True)
+            lineage.assert_called_once_with(unittest.mock.ANY, '3.56.0', SOURCE, pinned, official)
             replies['tag', '--list', tag] = tag
             replies['rev-parse', f'refs/tags/{tag}^{{commit}}'] = 'c' * 40
             with self.assertRaisesRegex(ValueError, 'exact source'):
@@ -290,7 +297,9 @@ class NativeAssetGateTests(unittest.TestCase):
                 native_release.publish(client, output, SOURCE, tag, review)
             self.assertEqual(client.writes, [])
 
-    def test_3571_fake_release_title_body_and_assets_share_one_tag(self):
+    @patch.object(native_release, 'previous_delivery')
+    def test_3571_fake_release_title_body_and_assets_share_one_tag(self, delivery):
+        # 独立测试已完成接续后的草稿恢复，不给尚未交付的版本设置真实基线。
         with tempfile.TemporaryDirectory() as temp:
             tag, artifacts, output, _ = self.fixture(Path(temp), '3.57.1')
             native_release.prepare_assets(artifacts, output, SOURCE, tag, RUN, WORKFLOW)
@@ -310,6 +319,7 @@ class NativeAssetGateTests(unittest.TestCase):
             client.release['name'] = title
             client.fail_upload = None
             result = native_release.publish(client, output, SOURCE, tag, review)
+            delivery.assert_called_with('3.57.1')
             self.assertEqual(result['name'], 'OpenVSP 3.57.1 简体中文版（RC 3）')
             self.assertEqual(result['tag_name'], tag)
             for name in EXPECTED_NAMES['3.57.1']:
