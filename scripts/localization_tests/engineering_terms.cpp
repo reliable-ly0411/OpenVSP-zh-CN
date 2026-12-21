@@ -15,6 +15,8 @@ int main()
         { "Average reference chord (Cave)", "平均弦长" },
         { "Load design variables file", "加载" },
         { "Manual", "手动" },
+        { "Chosen", "已选" },
+        { "The curve being edited does not plot chosen Results", "当前曲线未使用选定的运行记录" },
         { "Skin constraint set action", "设定" },
         { "Set", "集合" },
         { "Load", "载荷" },
