@@ -29,8 +29,11 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Dependency build failed' }
     cmake -S src -B build -A x64 -DCMAKE_BUILD_TYPE=Release -DVSP_CPACK_GEN=ZIP -DVSP_NO_PYDOC=ON `
         -DPANDOC_EXECUTABLE=O:/unavailable/pandoc -DVSP_LIBRARY_PATH=O:/source/buildlibs `
-        -DPython3_EXECUTABLE=O:/venv/Scripts/python.exe -DPYTHON_EXECUTABLE=O:/venv/Scripts/python.exe
+        -DPython3_EXECUTABLE=O:/venv/Scripts/python.exe -DPYTHON_EXECUTABLE=O:/venv/Scripts/python.exe |
+        Tee-Object -FilePath O:\native-configure.log
     if ($LASTEXITCODE -ne 0) { throw 'OpenVSP configure failed' }
+    python -X utf8 O:\tooling\scripts\native_abi.py
+    if ($LASTEXITCODE -ne 0) { throw 'CMake NumPy ABI check failed' }
     cmake --build build --target package --config Release --parallel 2
     if ($LASTEXITCODE -ne 0) { throw 'OpenVSP package build failed' }
     git diff --quiet --exit-code

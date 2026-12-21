@@ -66,7 +66,10 @@ fi
 cmake -S src -B build -DCMAKE_BUILD_TYPE=Release -DVSP_CPACK_GEN=ZIP -DVSP_NO_PYDOC=ON -DPANDOC_EXECUTABLE=/nonexistent/pandoc \
   -DCMAKE_POSITION_INDEPENDENT_CODE=ON -DCMAKE_INSTALL_PREFIX=/opt/OpenVSP \
   "-DVSP_LIBRARY_PATH=$SOURCE/buildlibs" "-DPython3_EXECUTABLE=$(command -v python)" \
-  "-DPYTHON_EXECUTABLE=$(command -v python)" "${args[@]}"
+  "-DPYTHON_EXECUTABLE=$(command -v python)" "${args[@]}" | tee "$ROOT/native-configure.log"
+if [[ ${NATIVE_RELEASE:-false} == true ]]; then
+  python "$TOOLS/native_abi.py"
+fi
 cmake --build build --target package --parallel 2
 # Build options must not rewrite the immutable historical source.
 git diff --quiet --exit-code
