@@ -1,4 +1,5 @@
 #include "VSPChinese.h"
+#include "DegenGeomWriteStatus.h"
 #include <cstdio>
 #include <iostream>
 #include <string>
@@ -14,6 +15,20 @@ int main()
         "C:\\Users\\Example\\Fuselage Test\\Model Final.vsp3",
         "/模型/Left Wing 100%/#main.vsp3", "*.vsp3", ""
     };
+    // 路径本身也可能出现报告的固定前缀，不能按行或关键字全局替换。
+    const std::vector<std::string> paths = { "FAILED TO OPEN: Wing 100% 中文.csv", "Done!\nWing.m" };
+    const std::string report = "\nWrote 12 components and 0 blank geoms\nto the following files:\n\n"
+        "\t" + paths[0] + "\n\tFAILED TO OPEN: " + paths[1] + "\n";
+    const std::string expected = "\n退化几何导出：12 个组件和 0 个空白几何\n输出文件：\n\n"
+        "\t" + paths[0] + "\n\t无法打开：" + paths[1] + "\n";
+    if (FormatDegenGeomWriteStatus(report, paths) != expected ||
+        FormatDegenGeomWriteStatus(report, { paths[1] }) != report ||
+        FormatDegenGeomWriteStatus(report + "extra", paths) != report + "extra" ||
+        FormatDegenGeomWriteStatus("Done!", paths) != "Done!")
+    {
+        std::cerr << "DegenGeom status or path changed unexpectedly\n";
+        return 10;
+    }
     const std::string export_template = VSPTranslateMessage("%s, %s not written");
     if (export_template != "%s，未写入 %s") return 5;
     // Check the exact formatter used by ExportScreen, including '%' in values.
