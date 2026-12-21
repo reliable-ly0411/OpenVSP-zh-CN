@@ -37,6 +37,8 @@
 #include "FL/Fl_Image_Surface.H"
 #include "FL/Fl_PostScript.H"
 
+#include <set>
+
 using namespace vsp;
 
 
@@ -222,6 +224,69 @@ void VspScreen::ScreenDump( ScreenDumpLog &log )
     }
 }
 
+#ifdef __APPLE__
+// macOS 的 EPS 中，机翼页粗体“量”“属”等会糊成实块。只调整已核实的固定标签，
+// 不处理窗口标题、输入值和动态名称，也不改变下一页 PNG 使用的字体。
+struct WingEpsLabels
+{
+    vector< Fl_Widget* > changed;
+
+    static bool IsFixedLabel( Fl_Widget* w )
+    {
+        if ( auto* tab = dynamic_cast< Vsp_Group* >( w ) )
+        {
+            const string& title = tab->GetTabTitle();
+            return ( title == "Mass" || title == "Airfoil" ) && VSPTranslate( title ) == w->label();
+        }
+        if ( dynamic_cast< VspButton* >( w ) )
+        {
+            static const std::set< string > buttons = {
+                VSPTranslate( "Mass " ), VSPTranslate( "Mass/Area" ), VSPTranslate( "Num_U" ), VSPTranslate( "Num_W" ),
+                VSPTranslate( "X CG" ), VSPTranslate( "Y CG" ), VSPTranslate( "Z CG" ),
+                VSPTranslate( "Airfoil Alias" ), VSPTranslate( "Sect Alias" )
+            };
+            return buttons.count( w->label() );
+        }
+        if ( dynamic_cast< Fl_Box* >( w ) && w->box() == FL_BORDER_BOX )
+        {
+            static const std::set< string > dividers = {
+                VSPTranslate( "Volume-Based Mass Properties" ), VSPTranslate( "OML-Based Mass Properties" ),
+                VSPTranslate( "Specified Mass Properties" ), VSPTranslate( "Set Export/Analysis" ),
+                VSPTranslate( "Attributes (Double Click For Explorer)" ), VSPTranslate( "Wing Section" ),
+                VSPTranslate( "Airfoil Section" ), VSPTranslate( "Blend Airfoil" )
+            };
+            return dividers.count( w->label() );
+        }
+        return false;
+    }
+
+    void Apply( Fl_Group* group )
+    {
+        for ( int i = 0; i < group->children(); ++i )
+        {
+            Fl_Widget* w = group->child( i );
+            if ( w->labelfont() == FL_HELVETICA_BOLD && w->label() && IsFixedLabel( w ) )
+            {
+                changed.push_back( w );
+                w->labelfont( FL_HELVETICA );
+            }
+            if ( w->as_group() && w->visible() )
+            {
+                Apply( w->as_group() );
+            }
+        }
+    }
+
+    ~WingEpsLabels()
+    {
+        for ( Fl_Widget* w : changed )
+        {
+            w->labelfont( FL_HELVETICA_BOLD );
+        }
+    }
+};
+#endif
+
 // Writes a PNG and an EPS of the window's contents, without the frame the system draws around it
 void VspScreen::DumpWindow( const string &name, ScreenDumpLog &log )
 {
@@ -273,6 +338,13 @@ void VspScreen::DumpWindow( const string &name, ScreenDumpLog &log )
     if ( eps )
     {
         Fl_EPS_File_Surface eps_surf( w, h, eps );
+#ifdef __APPLE__
+        WingEpsLabels labels;
+        if ( GetDumpName() == "Wing" )
+        {
+            labels.Apply( m_FLTK_Window );
+        }
+#endif
         eps_surf.draw( m_FLTK_Window );
         if ( eps_surf.close() == 0 )
         {

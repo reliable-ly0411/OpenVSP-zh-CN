@@ -43,6 +43,7 @@ class ScreenDumpNameTests(unittest.TestCase):
         group = definition((GUI / 'GuiDevice.h').read_text(encoding='utf-8'),
                            'class Vsp_Group :', struct=True)
         title = definition(source, 'void Vsp_Group::SetTabTitle(')
+        eps_labels = definition(source, 'struct WingEpsLabels', struct=True)
         prepare_tree = definition((GUI / 'ManageGeomScreen.cpp').read_text(encoding='utf-8'),
                                   'void ManageGeomScreen::PrepareDump(')
         dump = '\n'.join(definition(source, prefix) for prefix in (
@@ -52,6 +53,7 @@ class ScreenDumpNameTests(unittest.TestCase):
 #include <cmath>
 #include <cstdio>
 #include <iostream>
+#include <set>
 #include <string>
 #include <vector>
 using std::string;
@@ -59,16 +61,31 @@ using std::vector;
 using std::to_string;
 static int shot = 0;
 static string mode;
+enum { FL_HELVETICA, FL_HELVETICA_BOLD, FL_BORDER_BOX };
 struct Fl { static void screen_work_area(int& x, int& y, int&, int&, int) { x=y=0; } };
 struct Fl_Group;
 struct Fl_Widget {
     Fl_Group* owner = nullptr;
     string text;
+    int font = FL_HELVETICA_BOLD;
+    int labelfont() { return font; }
+    void labelfont(int value) { font = value; }
+    virtual int box() { return 0; }
+    bool visible() { return true; }
     Fl_Group* parent() { return owner; }
     virtual Fl_Group* as_group() { return nullptr; }
     const char* label() { return text.c_str(); }
     void copy_label(const char* s) { text = s; }
 };
+struct Fl_Box : Fl_Widget { int box() override { return FL_BORDER_BOX; } };
+struct VspButton : Fl_Widget {};
+static vector<Fl_Widget*> samples;
+static void fonts(const char* stage) {
+    if (samples.empty()) { return; }
+    std::cout << stage << " ";
+    for (auto* w : samples) { std::cout << w->labelfont(); }
+    std::cout << "\n";
+}
 struct Fl_Group : Fl_Widget {
     vector<Fl_Widget*> pages;
     Fl_Group* as_group() override { return this; }
@@ -98,7 +115,7 @@ struct Fl_RGB_Image {
 };
 struct Fl_Image_Surface {
     Fl_Image_Surface(int, int, int) {}
-    void draw(TestWindow*) {}
+    void draw(TestWindow*) { fonts("PNG"); }
     Fl_RGB_Image* image() { return new Fl_RGB_Image; }
 };
 static int stbi_write_png(const char* name, int, int, int, const void*, int) {
@@ -115,11 +132,11 @@ static FILE* fl_fopen(const char* name, const char* flags) {
 struct Fl_EPS_File_Surface {
     FILE* out;
     Fl_EPS_File_Surface(int, int, FILE* f) : out(f) {}
-    void draw(TestWindow*) { std::fprintf(out, "eps fixture %d\n", shot); }
+    void draw(TestWindow*) { fonts("EPS"); std::fprintf(out, "eps fixture %d\n", shot); }
     int close() { return std::fclose(out); }
 };
 '''
-        driver += group + title + log + r'''
+        driver += group + title + log + eps_labels + r'''
 Vsp_Group::Vsp_Group(int, int, int, int) {}
 struct VspScreen {
     TestWindow window;
@@ -129,13 +146,14 @@ struct VspScreen {
     void Show() {}
     void Update() {}
     void Hide() {}
-    string GetDumpName() { return "Wing"; }
+    string GetDumpName() { return mode == "other-fonts" ? "Other" : "Wing"; }
     void ScreenDump(ScreenDumpLog& log);
     void DumpWindow(const string& name, ScreenDumpLog& log);
 };
 struct ManageGeomScreen : VspScreen { void PrepareDump(); };
 '''
-        driver += prepare_tree + '\n' + dump + r'''
+        # 仅让替身执行 macOS 绘制分支，不改变编译器和系统头文件的平台选择。
+        driver += prepare_tree + '\n' + dump.replace('#ifdef __APPLE__', '#if 1') + r'''
 int main(int argc, char** argv) {
     if (argc < 3) { return 2; }
     mode = argv[1];
@@ -148,6 +166,31 @@ int main(int argc, char** argv) {
     }
     ScreenDumpLog log;
     log.m_Dir = argv[2];
+    if (mode == "wing-fonts" || mode == "other-fonts") {
+        VspScreen screen;
+        Fl_Tabs tabs;
+        Vsp_Group page(0,0,0,0);
+        screen.window.add(tabs);
+        tabs.add(page);
+        page.SetTabTitle("Mass");
+        Fl_Box divider;
+        divider.copy_label("指定质量特性");
+        VspButton area, alias, plain, other;
+        area.copy_label("质量/面积");
+        alias.copy_label("翼型别名");
+        plain.copy_label("X 重心");
+        plain.labelfont(FL_HELVETICA);
+        other.copy_label("Ixx");
+        Fl_Widget user;
+        user.copy_label("翼型别名");
+        samples = {&divider, &area, &alias, &plain, &other, &user};
+        for (auto* w : samples) { page.add(*w); }
+        samples.push_back(&page);
+        screen.ScreenDump(log);
+        fonts("after");
+        std::cout << user.label() << "\n";
+        return 0;
+    }
     VspScreen screens[2];
     for (int i = 3; i < argc; ++i, ++shot) {
         VspScreen& screen = screens[shot % 2];
@@ -201,6 +244,13 @@ int main(int argc, char** argv) {
     def test_tree_dump_leaves_room_for_names_and_keeps_wider_windows(self):
         self.assertEqual(self.run_fixture('tree-width', '275'), ['360x671'])
         self.assertEqual(self.run_fixture('tree-width', '490'), ['490x671'])
+
+    def test_mac_eps_changes_only_fixed_wing_labels_during_draw(self):
+        # 顺序为分组、质量/面积、别名、原常规字重、Ixx、同名用户值、质量页签。0 常规，1 粗体。
+        for mode, weights in [('wing-fonts', '0000110'), ('other-fonts', '1110111')]:
+            with self.subTest(mode=mode), tempfile.TemporaryDirectory(dir=self.root) as directory:
+                self.assertEqual(self.run_fixture(mode, directory),
+                                 ['PNG 1110111', 'EPS ' + weights, 'after 1110111', '翼型别名'])
 
     def test_same_length_chinese_labels_keep_distinct_original_names(self):
         with tempfile.TemporaryDirectory(dir=self.root) as directory:
