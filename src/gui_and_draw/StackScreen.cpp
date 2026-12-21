@@ -49,7 +49,7 @@ StackScreen::StackScreen( ScreenMgr* mgr ) : ChevronScreen( mgr, 510, 800, "Stac
     m_DesignLayout.SetSliderWidth( 250 );
     m_DesignLayout.AddChoice( m_StackPresetChoice, "Stack Preset: " );
     m_DesignLayout.SetButtonWidth( m_DesignLayout.GetRemainX() );
-    m_DesignLayout.AddButton( m_InitStackPreset, "Set" );
+    m_DesignLayout.AddButton( m_InitStackPreset, "Apply" );
 
     m_DesignLayout.ForceNewLine();
     m_DesignLayout.SetButtonWidth( std_btn );
