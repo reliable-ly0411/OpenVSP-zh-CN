@@ -17,13 +17,13 @@
 
 - 有上游时，输出清单与包名结构应接近对应上游；多版本或多架构可按实际需要扩展。汉化产物在上游风格中添加 `-zh-CN`，不添加 `Codex-AI` 过程标识；非汉化插件不强加语言标识。
 - 架构、操作系统、最低系统版本、Python/SDK ABI 必须真实，未验兼容性不得冒称。
-- 下载附件保留成果和必要校验清单，最多额外一个简介文本。构建记录、截图、过程日志和交接材料放包内、源码技术文档或 CI 工件，不堆进 Release 下载区。
-- 校验清单必须匹配实际文件名、字节数和 SHA-256；手工源码包须与 GitHub 自动 Source code ZIP/TAR 区分。
+- 下载附件保留成果和必要校验清单，简介写入正文。构建记录、截图、过程日志和交接材料放包内、源码技术文档或 CI 工件，不堆进 Release 下载区。
+- 清单记录实际文件名和 SHA-256，原生报告另核对字节数；手工源码包须与 GitHub 自动 Source code ZIP/TAR 区分。
 
 ## 正文与公开沟通
 
 - 同仓库各版本的标题、章节和包名保持相近风格。
-- Release 正文保留对应上游发布说明全文，并给来源链接和版本；然后补本分支差异、安装、兼容性、已知限制、验证范围及校验信息。不能只给上游链接。无对应上游 Release 时明确说明，不编造说明。
+- Release 正文先交代上游来源和版本，再列本分支差异、安装、兼容性、已知限制、验证范围及校验信息，末节保留对应上游发布说明全文。不能只给上游链接。无对应上游 Release 时明确说明，不编造说明。
 - 若采用上游发布后的快照，分别列上游发布基线和新增提交，避免以基础版本号掩盖开发快照。
 - 上游没有 GitHub Release 时核对官网公告或源仓 CHANGELOG 对应章节。全文转载必须符合上游许可；未获转载权时明确报告阻碍，不把链接或摘要冒称全文。软件修改与再分发许可需独立核验。
 - 公开说明只写客观项目事实。去除 AI 完成用户任务、私人审批、内部交接或与复现无关的私人操作过程；产品本身涉及 Codex/AI 的技术名称正常保留。
@@ -37,40 +37,33 @@
 4. 正确设置正式/预发布和 Latest；开发 SDK 不替换稳定版 Latest。
 5. 发布后重新下载校验附件，并确认旧标签/附件未变。无法验证的项目如实保留为限制。
 
+## OpenVSP 3.56.0 的历史交付与接续
+
+本版以官方 [OpenVSP_3.56.0](https://github.com/OpenVSP/OpenVSP/commit/ca4958f2cf98d5e787a2a3fa37efb497e4903902)
+和本族当前公开修订 [rc.43](https://github.com/reliable-ly0411/OpenVSP-zh-CN/commit/0a0ffb05c8564248b0ca2b9fc869ca49643a6924)
+为基线。后续源码须继承两者及届时本族最新公开修订。核对五份整机模型及其哈希。
+同条件对照与未决问题按[本版验收规则](../AGENTS.md#同版本汉化回归判定)判定，保留首次证据。
+
+- [rc.41](https://github.com/reliable-ly0411/OpenVSP-zh-CN/commit/1bdee8d612f790f82fe41f8326fad1f79b3856ef) 是本族首次公开预发布。
+  [rc.42](https://github.com/reliable-ly0411/OpenVSP-zh-CN/commit/07b91d75d98cd5a900e4d76389894553dcf566ea) 从同一官方标签重新移植，只公开 Ubuntu AMD64 测试包，曾为 rc.43 的构建基线。
+- rc.43 经单独授权在完整验收前提供五平台测试包，历史标题为 `OpenVSP 3.56.0-zh-CN.rc.43 简体中文版（预发布）`。
+  rc.42 和 rc.43 当时使用 `OpenVSP-<完整汉化标签>-<平台>.zip`。详见[原包记录](../README_zh-CN.md#3560-zh-cnrc43)。
+  历史例外不延续。rc.41 的祖先缺口和早期 Linux 汉化独有的连续运行异常仍阻止晋级。
+
+各版本分支只作阶段性暂存。依官方实际标签顺序，3.56.0、3.57.0、3.57.1 逐版保留有效修复，
+分别验收后接入同一条汉化主线 `main`，逐版保留精确新标签，最后再追平官方 main。
+3.56.0 接续时还须核实前版实交源码 [3.55.0 rc.3](https://github.com/reliable-ly0411/OpenVSP-zh-CN/commit/c3792211f02f0d25620b3ca72ab1a8c8ef60da89)
+在汉化主线第一父链上。仅从 rc.43 出发的暂存分支不具备该履历。逐版核对引入的实际内容、原包验收和公开回读。
+现有分支、历史标签和原始附件全部保留。后续发布适用下方共用规则。
+
 ## 本仓映射
 
-### OpenVSP 3.56.0 的发布检查
+### OpenVSP 维护线与版本
 
-原生发布计划以官方 [OpenVSP_3.56.0](https://github.com/OpenVSP/OpenVSP/commit/ca4958f2cf98d5e787a2a3fa37efb497e4903902)
-和已发布汉化修订 [3.56.0-zh-CN.rc.42](https://github.com/reliable-ly0411/OpenVSP-zh-CN/commit/07b91d75d98cd5a900e4d76389894553dcf566ea)
-为参照。构建源必须继承该汉化提交及本族最新已发布修订。仅有相同官方祖先不足以放行。
-每个实际存在的官方标签单独验收、纳入对应开发线、打汉化标签并单独预发布。不得跳版或混合版本。
-同条件共同问题和未确认项按 [验收规则](../AGENTS.md) 分类，保留首次证据。
-
-先核对远端所有版本标签和公开 Release。每个版本族的首个公开号为 rc.1，续发严格使用该族最后一个已公开 RC 加一。
-内部试编、重跑、未公开草稿和孤立标签不占用公开号。同号标签或草稿与目标冲突时停止并单列，
-不覆盖、不跳号。历史编号变更须另行确认，旧链接和资产保持不变。
-
-3.56.0 的 rc.42 仅发布了 Ubuntu AMD64 测试包，已占用公开号。本次 `3.56.0-zh-CN.rc.43` 经单独授权，在完整验收前例外提供五平台测试预发布。早期 Linux 汉化额外崩溃未排除。本次例外不改变后续版本的验收要求，发布前仍须核对远端。
-标题为 `OpenVSP 3.56.0-zh-CN.rc.43 简体中文版（预发布）`。五个公开 ZIP 使用
-`OpenVSP-<完整汉化标签>-<平台>.zip`，解压目录与文件名去掉 .zip 后一致。
-CLI、关于窗口、清单和正文均须对应精确修订，工作目录中的 CPack 输出与对外资产分开。
-
-| 平台 | 公开包名中的平台部分 |
-|---|---|
-| Ubuntu 24.04 AMD64 | `Ubuntu-24.04_amd64` |
-| Ubuntu 24.04 ARM64 | `Ubuntu-24.04_arm64-Python3.12` |
-| Windows x64 | `win64-Python3.11` |
-| macOS 15 ARM64 | `macos-15-ARM64-Python3.11` |
-| macOS 15 Intel | `macos-15-intel-X64-Python3.11` |
-
-逐包核对五份整机文件及哈希。正文与校验清单使用本族信息，历史回填矩阵和旧附件名称不变。
-
-### 旧五族维护线与版本（2026-10-20）
-
-截至 2026-10-20，`main` 维护最新 3.55.0 产品代码与共同构建流程；它的存在不代表每次提交均已发布或成为稳定版。
-五个版本族分别使用 `develop/<版本>-zh-CN` 长期开发线，专项分支为 `fix/<版本>-<主题>`，
-通过普通 merge 进入本族开发线。只将最新 3.55.0 产品历史合回 main，不把旧版整库混入新版本。
+2026-12-21 核对时，`main` 是 3.56.0 开发快照，同时提供受审维护工具。上游候选的产品起点是
+`develop/3.57.1-zh-CN`。两者职责独立。现有三条产品开发线为 3.56.0、3.57.0、3.57.1。
+下表较早五族的分支名只表示历史命名，未据此推断相应远端分支仍存在。
+专项修复通过普通合并进入本族。跨版只移植核实过的改动，不混入其他版本产品树。
 当前没有独立的各族稳定分支；已公开的精确标签与 Release 是发布锚点，不能把开发分支当作可安装发布。
 历史稳定 Latest 目前是 `3.53.0-Codex-AI-zh-CN`，预发布不替换它。
 官方只读来源为 [OpenVSP/OpenVSP](https://github.com/OpenVSP/OpenVSP)，不向官方仓库推送本地规范或汉化改动。
@@ -80,18 +73,49 @@ CLI、关于窗口、清单和正文均须对应精确修订，工作目录中�
 
 | 软件版本 | 官方版本参考（OpenVSP_<版本>） | 开发分支 | 新预发布标签 |
 |---|---|---|---|
+| 3.57.1 | [`db456f703b28991c9fe269a393a297ef12c030aa`](https://github.com/OpenVSP/OpenVSP/commit/db456f703b28991c9fe269a393a297ef12c030aa) | `develop/3.57.1-zh-CN` | `3.57.1-zh-CN.rc.N` |
+| 3.57.0 | [`fc634bd2a78fecacca834448ce028add1caad7ee`](https://github.com/OpenVSP/OpenVSP/commit/fc634bd2a78fecacca834448ce028add1caad7ee) | `develop/3.57.0-zh-CN` | `3.57.0-zh-CN.rc.N` |
+| 3.56.0 | [`ca4958f2cf98d5e787a2a3fa37efb497e4903902`](https://github.com/OpenVSP/OpenVSP/commit/ca4958f2cf98d5e787a2a3fa37efb497e4903902) | `develop/3.56.0-zh-CN` | `3.56.0-zh-CN.rc.N` |
 | 3.55.0 | [`5240ef210f41c5d6aeed0ba7687f6fab0ca0cafb`](https://github.com/OpenVSP/OpenVSP/commit/5240ef210f41c5d6aeed0ba7687f6fab0ca0cafb) | `develop/3.55.0-zh-CN` | `3.55.0-zh-CN.rc.N` |
 | 3.54.0 | [`db6c6fe8f4eca27d7517f4ae0b2078abdd3fd927`](https://github.com/OpenVSP/OpenVSP/commit/db6c6fe8f4eca27d7517f4ae0b2078abdd3fd927) | `develop/3.54.0-zh-CN` | `3.54.0-zh-CN.rc.N` |
 | 3.53.0 | [`fbf9afc31d3bf337a75253e403423cb8c8dd86dc`](https://github.com/OpenVSP/OpenVSP/commit/fbf9afc31d3bf337a75253e403423cb8c8dd86dc) | `develop/3.53.0-zh-CN` | `3.53.0-zh-CN.rc.N` |
 | 3.51.3 | [`51bdec01d9a50fa4bdbc960b0def21dcd6330f72`](https://github.com/OpenVSP/OpenVSP/commit/51bdec01d9a50fa4bdbc960b0def21dcd6330f72) | `develop/3.51.3-zh-CN` | `3.51.3-zh-CN.rc.N` |
 | 3.51.2 | [`052e7a98afd4c8f6855c2ec2b8849a2995e9eab1`](https://github.com/OpenVSP/OpenVSP/commit/052e7a98afd4c8f6855c2ec2b8849a2995e9eab1) | `develop/3.51.2-zh-CN` | `3.51.2-zh-CN.rc.N` |
 
-`N` 为同族严格递增正整数。`-zh-CN.rc.N` 整体是 SemVer 预发布标识，不能称为正式稳定版。
+`N` 取同族最新公开 RC 加一，首次为 1。内部试编、草稿和孤立标签不占公开号。
+已公开的单平台预发布和 3.56.0 rc.41 均占用原编号。遇到冲突先核实身份，不跳号、不覆盖。
+三版的已审公开起点分别为 3.56.0 rc.43、3.57.0 rc.2、3.57.1 rc.2。下一编号仅在发布前核定。
+每次发布后复核并更新 `scripts/native_plan.py` 中的公开基线及回归样本，不修改历史补构表。
+`-zh-CN.rc.N` 整体是 SemVer 预发布标识，不能称为正式稳定版。
 上游软件版本取 `src/cmake/VSP_Version.cmake`，保持原值；汉化修订由上述标签、
 `README_zh-CN.md` 当前版本及对应章节、关于窗口共同标识。源码快照、打包版本与发布版本分别记录，
 不因本地化修订篡改上游的版本/API/参数 ID/文件格式。
 
-### 旧五族的五平台下载名映射
+### 两阶段发布
+
+1. 保留两份 README。英文首页保留官方内容、非官方声明及对比徽章。中文首页保留当前软件版本、
+   唯一当前汉化版本、下载与校验、安装、兼容性、构建、验证范围及历史章节。平时更新
+   `## 未发布`，候选冻结时整理到唯一的 `## <完整标签>`，仍保留未发布标题。
+   三版的 `src/CMakeLists.txt` 用 `VSP_ZH_RC` 生成完整汉化标识，核对关于窗口、命令帮助和 CPack。
+2. 在受审的 `main` 派发 `native-prerelease.yml`。用 `source_sha` 固定 40 位小写源码提交，
+   `new_tag` 指定本族下一 RC。先用可信工具检查实际源码、官方版本标签及提交、同族公开基线与
+   祖先，再核对候选自带的守卫。三版只允许五份已审 CC0 整机模型，保留上游示例与许可。
+   3.56.0 旧 main 快照仍有八份，不能充当新包输入。五平台全部完成同次构建并各通过
+   `scripts/native_plan.py` 的 15 项检查。禁止用单平台、临时 QA 或本地拼装包替代。
+3. 下载同一 run 的原件，核验报告、清单和全部 ZIP。人工抽查 Linux AMD64 主界面、机翼页、
+   模型名称和特殊路径往返。记录实际结果和未验范围。截图、历史成绩和脚本全绿均不能代替目视。
+   同条件原版和汉化版共同且未加重的错误列为上游问题，保留原始结果。汉化独有、加重或
+   未归因的故障仍须处理。3.56.0 早期 Linux 额外崩溃尚未排除，晋级代码阻止写入。
+   公开 rc.43 不含 rc.41 祖先，逐项复核历史变更，禁止用空合并冒充继承。
+4. 经授权后在 `main` 派发 `native-promote.yml`。输入原 run ID、相同源码 SHA 与标签、
+   清单及 Linux 原包的 SHA-256 和真实目视记录。构建工具提交必须为晋级工具提交或其祖先，
+   分别记录两者。核对同仓手动构建、各作业最新尝试、原始工件、同族最新公开修订及祖先。
+   只晋级原字节，不重建或修改 ZIP。中断仅恢复同一标签、源码、标题、正文和既有附件字节的草稿。
+5. 标签和 `target_commitish` 同指精确源码 SHA。草稿下载全部六件，与原件逐一比对并实际执行
+   `sha256sum -c SHA256SUMS.txt`。确认附件身份未变后再公开。公开后重新读取标签、标题、正文、
+   预发布状态、附件身份及全部内容，核对稳定 Latest。异常时停止并记录，不回写已公开内容。
+
+### 五平台下载名映射
 
 对照 [官方当前下载页](https://openvsp.org/download.php) 和
 [官方旧版下载页](https://openvsp.org/download_old.php) 的拼写风格，当前新包如下：
@@ -101,24 +125,28 @@ CLI、关于窗口、清单和正文均须对应精确修订，工作目录中�
 | Ubuntu 24.04 AMD64 | `OpenVSP-<版本>-Ubuntu-24.04_amd64-zh-CN.zip` | 保留官方 Ubuntu 拼写；本仓使用 ZIP |
 | Ubuntu 24.04 ARM64 | `OpenVSP-<版本>-Ubuntu-24.04_arm64-Python3.12-zh-CN.zip` | 本仓新增原生目标，不称官方预编译包 |
 | Windows x64 | `OpenVSP-<版本>-win64-Python3.11-zh-CN.zip` | Python 3.11 |
-| macOS ARM64 | `OpenVSP-<版本>-macos-14-ARM64-Python3.11-zh-CN.zip` | 实际最低系统与运行证据必须满足 macOS 14 |
+| macOS ARM64（3.51–3.55 历史族） | `OpenVSP-<版本>-macos-14-ARM64-Python3.11-zh-CN.zip` | 实际最低系统与运行证据必须满足 macOS 14 |
+| macOS ARM64（3.56.0、3.57.0、3.57.1） | `OpenVSP-<版本>-macos-15-ARM64-Python3.11-zh-CN.zip` | 与 3.56.0 rc.41 的实际目标一致 |
 | macOS Intel x86_64 | `OpenVSP-<版本>-macos-15-intel-X64-Python3.11-zh-CN.zip` | 本仓实际构建目标为 macOS 15，不冒称更低系统兼容 |
 
-Linux Python 为 3.12，Windows/macOS 为 3.11；NumPy 1.26.4、依赖约束 `<2`。
+每族只选对应的一个 ARM64 Mac 目标。三版在首次封包前核对 CPack 的完整标签，
+公开 ZIP 根目录按下载名去掉 `.zip`。历史包按其实际结构读取。
+新构建 Linux Python 为 3.12，Windows/macOS 为 3.11，NumPy 1.26.4、依赖约束 `<2`。
+3.56.0 rc.41 保留官方 Python requirements，是历史差异。
 2026-10-20 对应官方旧版清单确认：Windows 和 Intel Mac 的 Python 3.11 包采用上述结构；
 官方 Ubuntu AMD64 为 `.deb`，本仓改用便携 ZIP。官方 3.55.0/3.54.0 的 ARM64 Mac 包名为
-`macos-15-ARM64-Python3.11`，本仓实际使用 macOS 14 原生目标；其余三族官方 ARM64 包名为
+`macos-15-ARM64-Python3.11`，本仓实际使用 macOS 14 原生目标；旧五族中其余三族官方 ARM64 包名为
 `macos-14-ARM64-Python3.11`。这些差异必须在 Release 正文写明，不仅添加语言后缀而冒称同一产物。
 同一软件版本的不同 rc 可能采用相同 ZIP 基名，下载 URL 由精确标签区分，必须分目录保存，
 并只配对同一 Release 的 `SHA256SUMS.txt`。发布资产仅五个 ZIP 和这一份完整清单；
-至多再加一个简介文本。源码自动下载入口由 GitHub 提供，不冒充已测试的二进制包。
+简介放正文。源码自动下载入口由 GitHub 提供，不冒充已测试的二进制包。
 标题统一为 `OpenVSP <版本> 简体中文版（RC N）`，`prerelease=true`、`make_latest=false`。
 
 ### 上游说明与本地差异
 
-官方 GitHub 仓库截至 2026-10-20 没有 Release 条目，但官网公告和源仓 `CHANGELOG.md` 有版本说明。
+官方 GitHub 仓库截至 2026-12-21 没有 Release 条目，但官网公告和源仓 `CHANGELOG.md` 有版本说明。
 发布正文应完整保留精确官方标签的 `CHANGELOG.md` 对应版本章节，附固定提交链接及官网公告来源，
-明确这是上游作者原文。该文档随上游源码按 [NOSA 1.3](../LICENSE) 提供，转载保留归属、许可、警告和链接。
+3.57.1 的独立公告尚未核实，使用固定源码和官网历史下载页。明确这是上游作者原文。该文档随上游源码按 [NOSA 1.3](../LICENSE) 提供，转载保留归属、许可、警告和链接。
 原文涉及开发工具或 AI 的叙述属于上游历史，不删改、不转写成汉化维护者自己的成果声明。
 已审全文与固定来源元数据保存在 `docs/upstream-release-notes/`；
 `scripts/upstream_release_notes.py` 校验版本、来源提交、许可链接和完整字节哈希，
