@@ -269,6 +269,7 @@ class ParmButton : public GuiDevice
 public:
 
     ParmButton();
+    VspButton* GetLabelButton() const { return m_Button; }
     virtual void Init( VspScreen* screen, VspButton* button );
     virtual void Update( const string& parm_id );
     virtual void UpdateButtonName( const string & name );
@@ -759,6 +760,7 @@ class SliderAdjRangeInput : public GuiDevice
 {
 public:
     SliderAdjRangeInput();
+    VspButton* GetLabelButton() const { return m_ParmButtonFlag ? m_ParmButton.GetLabelButton() : nullptr; }
     virtual void Init( VspScreen* screen, VspSlider* slider, Fl_Button* lbutton,
                        Fl_Button* rbutton, Fl_Input* input, double range, const char* format,
                        VspButton* parm_button = nullptr, bool log_slider = false );

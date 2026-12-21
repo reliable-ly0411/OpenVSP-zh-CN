@@ -1,5 +1,6 @@
 // Issue #19: execute the production translator, including context boundaries.
 #include "VSPChinese.h"
+#include "MaterialPreset.h"
 #include <iostream>
 #include <string>
 #include <utility>
@@ -19,6 +20,17 @@ int main()
         { "free", "自由" },
         { "Covert", "Covert" },
         { "Skin constraint set action", "设定" },
+        { "Point cloud projection", "投影" },
+        { "Body end cap treatment", "端盖处理" },
+        { "Multiple Data Types", "多种数据类型" },
+        { "Cobra profile exponent", "轮廓指数" },
+        { "Nose exponent for the top and side profiles", "头部俯视、侧视轮廓指数" },
+        { "Cobra upper section exponent", "上截面指数" },
+        { "Nose upper cross-section exponent", "头部上半横截面指数" },
+        { "Cobra lower section exponent", "下截面指数" },
+        { "Nose lower cross-section exponent", "头部下半横截面指数" },
+        { "Aft base upper cross-section exponent", "尾底上半横截面指数" },
+        { "Aft base lower cross-section exponent", "尾底下半横截面指数" },
         { "Texture opacity control", "不透明度" },
         { "2D background image width scale", "宽度缩放" },
         { "3D background in front of model", "模型前方" },
@@ -99,6 +111,23 @@ int main()
             std::cerr << "Opaque user value changed: " << value << '\n';
             return 3;
         }
+    }
+
+    if ( VSPTranslateMaterialPreset( "Emerald", false ) != "祖母绿" ||
+         VSPTranslateMaterialPreset( "Emerald", true ) != "Emerald" ||
+         VSPTranslateMaterialPreset( "Wing", false ) != "Wing" )
+    {
+        std::cerr << "Material preset boundary failed.\n";
+        return 21;
+    }
+
+    if ( VSPTranslateResultType( "string" ) != "字符串" ||
+         VSPTranslateResultType( "integer" ) != "整数" ||
+         VSPTranslateResultType( "double matrix" ) != "双精度矩阵" ||
+         VSPTranslateResultType( "Wing" ) != "Wing" )
+    {
+        std::cerr << "Result type label boundary failed.\n";
+        return 20;
     }
 
     // 字段名称与内置说明必须共同命中，Wing 等用户文本不能落入普通词表。

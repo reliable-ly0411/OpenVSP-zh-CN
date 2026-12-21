@@ -6,6 +6,7 @@
 //////////////////////////////////////////////////////////////////////
 
 #include "PtCloudScreen.h"
+#include "VSPChinese.h"
 #include "PtCloudGeom.h"
 #include "ScreenMgr.h"
 
@@ -17,6 +18,8 @@ PtCloudScreen::PtCloudScreen( ScreenMgr* mgr ) : GeomScreen( mgr, 400, 800, "Poi
     RemoveTab( GetTab( m_MassPropTab_ind ) );
 
     Fl_Group* project_tab = AddTab( "Project" );
+    // 仅覆盖页签显示，截图仍使用登记的原始标题 Project。
+    project_tab->copy_label( VSPTranslate( "Point cloud projection" ).c_str() );
     Fl_Group* project_group = AddSubGroup( project_tab, 5 );
 
     m_ProjectLayout.SetGroupAndScreen( project_group, this );
@@ -42,7 +45,7 @@ PtCloudScreen::PtCloudScreen( ScreenMgr* mgr ) : GeomScreen( mgr, 400, 800, "Poi
     m_DirChoice.UpdateItems();
 
     m_ProjectLayout.AddYGap();
-    m_ProjectLayout.AddButton( m_ProjectButton, "Project" );
+    m_ProjectLayout.AddButton( m_ProjectButton, "Point cloud projection" );
 
     m_ProjectLayout.AddYGap();
 

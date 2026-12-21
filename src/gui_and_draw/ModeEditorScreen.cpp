@@ -209,7 +209,7 @@ bool ModeEditorScreen::Update()
 void ModeEditorScreen::UpdateModeBrowser()
 {
     char str[255];
-    Vehicle* veh = m_ScreenMgr->GetVehiclePtr();
+    const auto set_names = m_ScreenMgr->GetVehiclePtr()->GetSetNameVec( true );
 
     //==== Input and Output Browsers ====//
     int input_h_pos = m_ModeBrowser->hposition();
@@ -231,8 +231,8 @@ void ModeEditorScreen::UpdateModeBrowser()
         if ( mod )
         {
             string mname = mod->GetName();
-            string sname = veh->GetSetNameVec( true )[ mod->m_NormalSet() + 1 ];
-            string dname = veh->GetSetNameVec( true )[ mod->m_DegenSet() + 1 ];
+            string sname = ScreenMgr::SetChoiceLabel( mod->m_NormalSet(), set_names[ mod->m_NormalSet() + 1 ] );
+            string dname = ScreenMgr::SetChoiceLabel( mod->m_DegenSet(), set_names[ mod->m_DegenSet() + 1 ] );
 
             string settingstr;
 

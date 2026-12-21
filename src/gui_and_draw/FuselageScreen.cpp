@@ -39,7 +39,7 @@ FuselageScreen::FuselageScreen( ScreenMgr* mgr ) : ChevronScreen( mgr, 510, 800,
     m_DesignLayout.AddChoice( m_DesignPolicyChoice, "XSec Order: " );
 
     m_DesignLayout.AddYGap();
-    m_DesignLayout.AddDividerBox( "Tip Treatment" );
+    m_DesignLayout.AddDividerBox( "Body end cap treatment" );
 
     int cap_button_w = m_DesignLayout.GetButtonWidth();
 
