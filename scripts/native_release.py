@@ -16,6 +16,7 @@ from urllib.parse import quote
 import zipfile
 
 from backfill_verify import digest
+from native_abi import NUMPY_VERSION, REQUIREMENTS, check_numpy_pin
 from native_functional import validate_functional_summary
 from check_localization_release import AIRSHOW_VERSIONS, check_archive_models
 from native_plan import (REQUIRED_CHECKS, asset_name, next_public_tag, platforms_for,
@@ -31,15 +32,21 @@ def validate_report(report, package, source_sha, tag, run_id, workflow_sha):
         raise ValueError('Unknown native platform report')
     exact = dict(schema=2, tag=tag, source_sha=source_sha, version=version,
                  platform=native_platform, architecture=target['arch'], python=target['python'],
-                 workflow_sha=workflow_sha, run_id=str(run_id), archive=asset_name(version, native_platform),
-                 source_tracked_files_clean=True)
+                 workflow_sha=workflow_sha, run_id=str(run_id), archive=asset_name(version, native_platform))
     if any(report.get(k) != value for k, value in exact.items()):
         raise ValueError('Verification report source/platform/run does not match')
+    if report.get('source_tracked_files_clean') is not True:
+        raise ValueError('Clean tracked source files were not verified')
     checks = report.get('checks', [])
     if not isinstance(checks, list) or len(checks) != len(REQUIRED_CHECKS) or set(checks) != REQUIRED_CHECKS:
         raise ValueError('Required native checks are missing or unknown')
     validate_functional_summary(report.get('functional_smoke'))
-    if report.get('requirements_install', {}).get('numpy') != '1.26.4':
+    if version in AIRSHOW_VERSIONS:
+        if report.get('build_numpy') != NUMPY_VERSION:
+            raise ValueError('CMake build NumPy ABI was not verified')
+        if report.get('source_worktree_clean') is not True:
+            raise ValueError('Clean source worktree was not verified')
+    if report.get('requirements_install', {}).get('numpy') != NUMPY_VERSION:
         raise ValueError('Fresh runtime NumPy ABI was not verified')
     if not package.is_file() or package.stat().st_size != report.get('bytes') or digest(package) != report.get('sha256'):
         raise ValueError('Package bytes differ from native verification report')
@@ -51,6 +58,11 @@ def validate_report(report, package, source_sha, tag, run_id, workflow_sha):
                                                        for name in archive.namelist()):
                 raise ValueError('Release ZIP name and extracted root must match the version and platform')
             check_archive_models(archive)
+            for name in REQUIREMENTS:
+                member = f'{package.stem}/python/{name}'
+                if archive.namelist().count(member) != 1:
+                    raise ValueError(f'Expected exactly one {member}')
+                check_numpy_pin(archive.read(member), name)
     return native_platform
 
 

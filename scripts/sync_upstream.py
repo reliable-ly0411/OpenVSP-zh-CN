@@ -22,7 +22,7 @@ TRUSTED_POLICY_PATHS = (
     "scripts/test_upstream_candidate.py", "scripts/test_workflow_policy.py",
     # Preserve the manual publisher's GUI, immutable-artifact and family gates
     # (including their local imports) even if a future upstream adds same names.
-    "scripts/native_promote.py", "scripts/native_release.py", "scripts/native_plan.py",
+    "scripts/native_promote.py", "scripts/native_release.py", "scripts/native_plan.py", "scripts/native_abi.py",
     "scripts/native_functional.py", "scripts/backfill_plan.py", "scripts/backfill_verify.py",
     "scripts/backfill_diagnostics.py", "scripts/upstream_release_notes.py",
     "scripts/test_native_promote.py", "scripts/test_native_release.py",

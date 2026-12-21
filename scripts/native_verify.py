@@ -14,6 +14,7 @@ import zipfile
 
 from check_source_worktree import require_clean_source
 from check_localization_release import AIRSHOW_VERSIONS
+from native_abi import NUMPY_VERSION, REQUIREMENTS, build_numpy, check_numpy_pin
 from backfill_package import verify as verify_package
 from backfill_verify import (EXECUTABLES, audit_native, bundle_mac, cli_help, digest,
                              install_legacy_fonts, minimum_macos, privacy_scan,
@@ -286,13 +287,21 @@ def installed_module_directory(module, venv):
     return installed
 
 
+def check_packaged_requirements(root, source):
+    # CPack 直接安装这两份文件，在交给 pip 前先与本次检出的源码逐字节核对。
+    for name in REQUIREMENTS:
+        data = (root / 'python' / name).read_bytes()
+        check_numpy_pin(data, name)
+        if data != (source / 'src/python_api/packages' / name).read_bytes():
+            raise ValueError(f'Packaged {name} differs from source')
+
+
 def fresh_requirements(root, version, scratch, env):
     # Building wheels is allowed to create metadata only in this disposable copy.
     installation = Path(scratch) / 'install-source'
     shutil.copytree(root / 'python', installation)
     requirements = installation / 'requirements.txt'
-    if 'numpy==1.26.4' not in requirements.read_text(encoding='utf-8'):
-        raise ValueError('Packaged requirements do not pin the build NumPy ABI')
+    check_numpy_pin(requirements.read_bytes(), requirements.name)
     venv = Path(scratch) / 'runtime-venv'
     subprocess.run([sys.executable, '-m', 'venv', str(venv)], check=True, env=env, timeout=180)
     interpreter = venv / ('Scripts/python.exe' if os.name == 'nt' else 'bin/python')
@@ -303,7 +312,7 @@ def fresh_requirements(root, version, scratch, env):
             'print(json.dumps(dict(version=openvsp.GetVSPVersion(),numpy=numpy.__version__, '
             'python=sys.version.split()[0],module=openvsp.__file__)))')
     checked = json.loads(run(interpreter, '-c', code, cwd=scratch, env=env).strip().splitlines()[-1])
-    if version not in checked['version'] or checked['numpy'] != '1.26.4':
+    if version not in checked['version'] or checked['numpy'] != NUMPY_VERSION:
         raise ValueError('Fresh requirements installation imports the wrong ABI/version')
     installed = installed_module_directory(checked.pop('module'), venv)
     extensions = python_smoke(installed, version, scratch, env, interpreter=interpreter)
@@ -343,6 +352,9 @@ def main():
     mac, windows = sys.platform == 'darwin', os.name == 'nt'
     native_platform, arch = os.environ['BACKFILL_PLATFORM'], os.environ['BACKFILL_ARCH']
     root = staged_root(stage, version, tag, native_platform)
+    configured_numpy = build_numpy(version)
+    if version in TAGGED_PACKAGE_VERSIONS:
+        check_packaged_requirements(root, source)
     expected_python = os.environ['BACKFILL_PYTHON']
     if '.'.join(map(str, sys.version_info[:2])) != expected_python:
         raise ValueError('Build interpreter does not match package contract')
@@ -413,6 +425,8 @@ def main():
                   source_worktree_clean=worktree_clean,
                   gui_review='pending visual review; screenshots alone do not establish acceptance',
                   macos_signing='ad-hoc only; not Developer ID signed or notarized' if mac else None)
+    if configured_numpy is not None:
+        report['build_numpy'] = configured_numpy
     (output / 'verification.json').write_text(json.dumps(report, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
     print(f'Native checks passed for {name}; SHA-256 {report["sha256"]}; GUI review remains pending')
 

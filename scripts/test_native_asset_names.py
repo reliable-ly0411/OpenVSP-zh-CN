@@ -225,6 +225,8 @@ class NativeAssetGateTests(unittest.TestCase):
             with zipfile.ZipFile(package, 'w') as z:
                 z.writestr(prefix + '/fixture.txt', 'Inert fixture for ' + target['platform'])
                 if version in ('3.56.0', '3.57.0', '3.57.1'):
+                    for filename in ('requirements.txt', 'requirements-dev.txt'):
+                        z.writestr(prefix + '/python/' + filename, 'numpy==1.26.4\n')
                     for model in AIRSHOW_356_MODELS:
                         path = Path(__file__).resolve().parents[1] / 'examples/Complete_Aircraft' / model
                         z.write(path, prefix + '/Official_Examples/Complete_Aircraft/' + path.name, zipfile.ZIP_DEFLATED)
@@ -234,6 +236,8 @@ class NativeAssetGateTests(unittest.TestCase):
                           sha256=digest(package), source_tracked_files_clean=True,
                           checks=sorted(native_plan.REQUIRED_CHECKS), requirements_install={'numpy': '1.26.4'},
                           functional_smoke=functional_summary())
+            if version in ('3.56.0', '3.57.0', '3.57.1'):
+                report.update(build_numpy='1.26.4', source_worktree_clean=True)
             reports.append(report)
             (folder / 'verification.json').write_text(json.dumps(report), encoding='utf-8')
         return tag, artifacts, output, reports
@@ -260,6 +264,53 @@ class NativeAssetGateTests(unittest.TestCase):
                 native_release.validate_gui_review(extracted, version, review)
                 with self.assertRaises(ValueError):
                     native_release.validate_gui_review(extracted, version, dict(review, linux_gui_sha256=digest(extracted / names[2])))
+
+    def test_new_reports_need_independent_build_runtime_and_worktree_evidence(self):
+        with tempfile.TemporaryDirectory() as temp:
+            tag, artifacts, output, reports = self.fixture(Path(temp), '3.57.0')
+            native_release.prepare_assets(artifacts, output, SOURCE, tag, RUN, WORKFLOW)
+            evidence = dict(schema=1, source_sha=SOURCE, tag=tag, run_id=RUN, workflow_sha=WORKFLOW,
+                            manifest_sha256=digest(output / 'SHA256SUMS.txt'), reports=reports)
+            original = reports[0]
+            path = artifacts / original['platform'] / 'verification.json'
+            for key, value, error in (
+                ('build_numpy', None, 'build NumPy'), ('build_numpy', '1.26.5', 'build NumPy'),
+                ('requirements_install', {'numpy': '2.0.0'}, 'runtime NumPy'),
+                ('source_tracked_files_clean', 1, 'tracked source'),
+                ('source_worktree_clean', None, 'worktree'), ('source_worktree_clean', False, 'worktree'),
+                ('source_worktree_clean', 1, 'worktree'),
+            ):
+                with self.subTest(key=key, value=value):
+                    reports[0] = dict(original, **{key: value})
+                    if value is None:
+                        del reports[0][key]
+                    path.write_text(json.dumps(reports[0]), encoding='utf-8')
+                    with self.assertRaisesRegex(ValueError, error):
+                        native_release.prepare_assets(artifacts, Path(temp) / 'rejected', SOURCE, tag, RUN, WORKFLOW)
+                    with self.assertRaisesRegex(ValueError, error):
+                        native_promote.validate_evidence(evidence, output, SOURCE, tag, RUN, WORKFLOW)
+
+    def test_package_pins_are_rechecked_even_with_matching_zip_hash(self):
+        with tempfile.TemporaryDirectory() as temp:
+            tag, artifacts, _, reports = self.fixture(Path(temp), '3.57.1')
+            report = reports[0]
+            package = artifacts / report['platform'] / report['archive']
+            with zipfile.ZipFile(package) as archive:
+                files = {name: archive.read(name) for name in archive.namelist()}
+            for name, bad in (('requirements.txt', b'# numpy==1.26.4\n'),
+                              ('requirements-dev.txt', b'numpy==2.0.0\n'),
+                              ('requirements-dev.txt', None)):
+                with self.subTest(name=name, bad=bad):
+                    member = f'{package.stem}/python/{name}'
+                    with zipfile.ZipFile(package, 'w') as archive:
+                        for path, data in files.items():
+                            if path != member:
+                                archive.writestr(path, data)
+                        if bad is not None:
+                            archive.writestr(member, bad)
+                    report.update(bytes=package.stat().st_size, sha256=digest(package))
+                    with self.assertRaisesRegex(ValueError, name):
+                        native_release.validate_report(report, package, SOURCE, tag, RUN, WORKFLOW)
 
     def test_356_bad_models_block_assembly_even_with_matching_report_hash(self):
         with tempfile.TemporaryDirectory() as temp:
