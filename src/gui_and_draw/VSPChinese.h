@@ -13,6 +13,12 @@ std::string VSPTranslateBrowserHeader( const std::string &header );
 std::string VSPTranslateCompGeomReport( const std::string &report );
 std::string VSPTranslatePlanarSliceReport( const std::string &report );
 
+std::string VSPTranslateResultType( const std::string &type );
+
+std::string VSPTranslateSplitStitchReason( const std::string &reason );
+
+std::string VSPTranslateTrimmedSurfaceLog( const std::string &text );
+
 // CompGeom 结果仅翻译内置字段的说明，保留名称和数值。
 std::string VSPTranslateCompGeomDescription( const std::string &field, const std::string &doc );
 

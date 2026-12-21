@@ -6,6 +6,7 @@
 //////////////////////////////////////////////////////////////////////
 
 #include "CustomScreen.h"
+#include "VSPChinese.h"
 #include "ScreenMgr.h"
 #include "ParmMgr.h"
 
@@ -16,7 +17,7 @@
 //==== Constructor ====//
 CustomScreen::CustomScreen( ScreenMgr* mgr ) : GeomScreen( mgr, 400, 800, "Custom", "Custom.html" )
 {
-    m_FLTK_Window->copy_label( "Custom Geom" );
+    m_FLTK_Window->copy_label( VSPTranslate( "Custom" ).c_str() );
     // 自定义页面上的标签由用户脚本提供。
     m_Layout.SetTranslateLabels( false );
     m_SameLineFlag = false;

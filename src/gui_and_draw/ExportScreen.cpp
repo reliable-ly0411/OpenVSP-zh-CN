@@ -324,6 +324,7 @@ void ExportScreen::ExportFile( string &newfile, int write_set, int degen_set, in
                                                                      useMode, modeID );
             if ( !err.empty() )
             {
+                err = VSPTranslateSplitStitchReason( err );
                 fl_alert( VSPTranslateMessage( "%s, %s not written" ).c_str(), err.c_str(), newfile.c_str() );
             }
         }

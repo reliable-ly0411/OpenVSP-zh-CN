@@ -1,5 +1,6 @@
 #include "VSPChinese.h"
 
+#include <regex>
 #include <unordered_map>
 
 namespace
@@ -22,6 +23,14 @@ const Catalog &ExactTranslations()
         { "Point Cloud Projection", "投影" },
         { "Body end cap treatment", "端盖处理" },
         { "Body section alias", "截面别名" },
+        { "Cobra profile exponent", "轮廓指数" },
+        { "Nose exponent for the top and side profiles", "头部俯视、侧视轮廓指数" },
+        { "Cobra upper section exponent", "上截面指数" },
+        { "Nose upper cross-section exponent", "头部上半横截面指数" },
+        { "Cobra lower section exponent", "下截面指数" },
+        { "Nose lower cross-section exponent", "头部下半横截面指数" },
+        { "Aft base upper cross-section exponent", "尾底上半横截面指数" },
+        { "Aft base lower cross-section exponent", "尾底下半横截面指数" },
         { "Compact ideal CL", "理想 CL" },
         { "Axis Location", "轴向位置" },
         { "H/W Ratio", "高宽比 H/W" },
@@ -2455,6 +2464,42 @@ std::string TranslateFields( const std::string &text, const char *separators, Tr
     }
     return result + translate( text.substr( start ) );
 }
+}
+
+std::string VSPTranslateResultType( const std::string &type )
+{
+    static const Catalog labels = {
+        { "invalid", "无效" }, { "boolean", "布尔值" }, { "integer", "整数" },
+        { "double", "双精度" }, { "string", "字符串" }, { "parm", "参数引用" },
+        { "vec3d", "三维向量" }, { "int matrix", "整数矩阵" },
+        { "double matrix", "双精度矩阵" }, { "attribute group", "属性组" }
+    };
+    const auto found = labels.find( type );
+    return found == labels.end() ? type : found->second;
+}
+
+std::string VSPTranslateSplitStitchReason( const std::string &reason )
+{
+    if ( reason == "No surfaces to export" ) return "没有可导出的曲面";
+    if ( reason == "Surface Intersection is running" ) return "正在进行曲面求交";
+    return reason;
+}
+
+std::string VSPTranslateTrimmedSurfaceLog( const std::string &text )
+{
+    if ( text == "Done\n" ) return "完成\n";
+
+    // 只识别完整进度行，保留进度条、计数和终止符。
+    static const std::regex stage(
+        R"(^(Trim Surfaces|Write IGES/STEP)[ ]+\[[= ]{24}\] [0-9]+/[0-9]+[\r\n]$)" );
+    if ( !std::regex_match( text, stage ) ) return text;
+
+    const auto bar = text.find( '[' );
+    const bool trim = text.compare( 0, 13, "Trim Surfaces" ) == 0;
+    const std::string title = trim ? "修剪曲面" : "写入 IGES/STEP";
+    // 等宽终端中每个汉字按两列对齐。
+    const std::size_t cells = trim ? 8 : 14;
+    return title + std::string( 17 - cells, ' ' ) + text.substr( bar );
 }
 
 std::string VSPTranslateCompGeomDescription( const std::string &field, const std::string &doc )

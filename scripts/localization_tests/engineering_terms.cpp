@@ -24,6 +24,11 @@ int main()
         { "Point Cloud Projection", "投影" },
         { "Body end cap treatment", "端盖处理" },
         { "Body section alias", "截面别名" },
+        { "Cobra profile exponent", "轮廓指数" },
+        { "Cobra upper section exponent", "上截面指数" },
+        { "Cobra lower section exponent", "下截面指数" },
+        { "PowX", "PowX" },
+        { "<multiple>", "<多个>" },
         { "Compact ideal CL", "理想 CL" },
         { "Axis Location", "轴向位置" },
         { "H/W Ratio", "高宽比 H/W" },
@@ -165,6 +170,19 @@ int main()
          VSPTranslatePlanarSliceReport( warnings ) != warnings ||
          VSPTranslatePlanarSliceReport( "WARNING: unfinished" ) != "WARNING: unfinished" ||
          VSPTranslatePlanarSliceReport( "User\n" + slice ) != "User\n" + slice ) return 18;
+    if ( VSPTranslateResultType( "double" ) != "双精度" ||
+         VSPTranslateResultType( "integer" ) != "整数" ||
+         VSPTranslateResultType( "Wing" ) != "Wing" ||
+         VSPTranslateResultType( "Int" ) != "Int" ) return 19;
+    if ( VSPTranslateSplitStitchReason( "No surfaces to export" ) != "没有可导出的曲面" ||
+         VSPTranslateSplitStitchReason( "Surface Intersection is running" ) != "正在进行曲面求交" ||
+         VSPTranslateSplitStitchReason( "Wing" ) != "Wing" ) return 20;
+    const std::string bar = "[============            ] 1/2";
+    if ( VSPTranslateTrimmedSurfaceLog( "Trim Surfaces    " + bar + "\r" ) != "修剪曲面         " + bar + "\r" ||
+         VSPTranslateTrimmedSurfaceLog( "Write IGES/STEP  " + bar + "\n" ) != "写入 IGES/STEP   " + bar + "\n" ||
+         VSPTranslateTrimmedSurfaceLog( "Done\n" ) != "完成\n" ||
+         VSPTranslateTrimmedSurfaceLog( "Trim Surfaces    Wing\n" ) != "Trim Surfaces    Wing\n" ||
+         VSPTranslateTrimmedSurfaceLog( "Done" ) != "Done" ) return 21;
     std::cout << "Engineering terminology passed: " << labels.size() << " labels, "
               << identifiers.size() << " identifiers, " << values.size()
               << " opaque values, 4 menu/header boundaries.\n";
