@@ -6,13 +6,16 @@ import os
 from pathlib import Path
 import re
 import subprocess
+import sys
 
 from backfill_plan import RELEASES as HISTORICAL_RELEASES
+from upstream_release_notes import upstream_release_notes
 
 # 按公开标签固定提交。单平台预发布已占用序号，内部试编不递增。
 RELEASES = HISTORICAL_RELEASES + (
     ('3.56.0', '3.56.0-zh-CN.rc.43', '0a0ffb05c8564248b0ca2b9fc869ca49643a6924'),
-    ('3.57.0', '3.57.0-zh-CN.rc.1', '2e805b472c56eebf9cd6e10ee6e9357190d73ca0'),
+    ('3.57.0', '3.57.0-zh-CN.rc.2', 'df9189dc79db641dbe65a902b8b8ec3a1059e79a'),
+    ('3.57.1', '3.57.1-zh-CN.rc.2', '0cf41df969cd22da8809b09421968ab6120d21b6'),
 )
 
 TAG_RE = re.compile(r'^(?P<version>[0-9]+\.[0-9]+\.[0-9]+)-zh-CN\.rc\.(?P<revision>[1-9][0-9]*)$')
@@ -46,8 +49,8 @@ REQUIRED_CHECKS = {
 
 
 def platforms_for(version):
-    # 3.56.0 和 3.57.0 的两种 Mac 都用 macOS 15。旧版本保留原有平台 ID 和下载名。
-    if version in ('3.56.0', '3.57.0'):
+    # 3.56.0 和 3.57.x 的两种 Mac 都用 macOS 15。旧版本保留原有平台 ID 和下载名。
+    if version in ('3.56.0', '3.57.0', '3.57.1'):
         return tuple(dict(p, platform='macOS-15-arm64-Python3.11', runner='macos-15')
                      if p['arch'] == 'arm64' else p for p in PLATFORMS)
     return PLATFORMS
@@ -76,9 +79,6 @@ def validate_inputs(source_sha, new_tag):
 def asset_name(version, platform):
     if version not in {v for v, _, _ in RELEASES} or platform not in {p['platform'] for p in platforms_for(version)}:
         raise ValueError('Unsupported version family or native platform')
-    tag = next_public_tag(version)
-    if tag:
-        return f'OpenVSP-{tag}-{ARCHIVE_PLATFORMS[platform]}.zip'
     return f'OpenVSP-{version}-{ARCHIVE_PLATFORMS[platform]}-zh-CN.zip'
 
 
@@ -145,8 +145,20 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--source', type=Path, required=True)
     args = parser.parse_args()
+    if os.environ.get('GITHUB_ACTIONS') == 'true' and os.environ.get('GITHUB_REF') != 'refs/heads/main':
+        raise ValueError('Native builds require the reviewed main workflow')
     source_sha, tag = os.environ['SOURCE_SHA'], os.environ['NEW_TAG']
     version = validate_source(args.source, source_sha, tag)
+    if next_public_tag(version):
+        entry, original = upstream_release_notes(version)
+        subprocess.run(['git', '-C', str(args.source), 'merge-base', '--is-ancestor',
+                        entry['upstream_sha'], source_sha], check=True)
+        if (args.source / f'docs/upstream-release-notes/{version}.md').read_bytes() != original.encode('utf-8'):
+            raise ValueError('Source changelog section differs from reviewed upstream notes')
+    # 工作流还会调用候选自带的检查。先用可信工具独立核对，避免版本线漂移。
+    guard = Path(__file__).with_name('check_localization_release.py')
+    subprocess.run([sys.executable, '-I', str(guard), '--source', str(args.source),
+                    '--expected-tag', tag, '--release-candidate'], check=True)
     result = matrix(source_sha, tag)
     if output := os.environ.get('GITHUB_OUTPUT'):
         with open(output, 'a', encoding='utf-8') as f:

@@ -6,7 +6,8 @@ import subprocess
 import sys
 import zipfile
 
-from check_localization_release import AIRSHOW_356_MODELS, AIRSHOW_VERSIONS, check_archive_models
+from check_localization_release import (AIRSHOW_356_MODELS, AIRSHOW_VERSIONS, PACKAGE_357_VERSIONS,
+                                        check_archive_models, package_357_sources)
 
 
 RUNTIME_DIRS = ('airfoil', 'CustomScripts', 'scripts', 'textures', 'vspaero_ex', 'CCE', 'matlab')
@@ -39,7 +40,7 @@ def check_packaged_models(archive, version, source_names):
 
 def graphics_notices(archive, prefix, version):
     """核对可选 SDK 通知是否齐备，返回需与源码逐字节比对的字体许可。"""
-    if version != '3.57.0':
+    if version not in PACKAGE_357_VERSIONS:
         return {}
     # OpenAxis 可关闭。出现任一相关许可时，要求该平台的全套声明。
     required = ['openaxis/LICENSE', 'openaxis/LEGAL.md', 'ixwebsocket/LICENSE.txt',
@@ -99,6 +100,10 @@ def verify(archive_path, source, runtime_resources=False):
         if '.github/upstream.json' in tracked:
             metadata = subprocess.check_output(['git', '-C', str(source), 'show', 'HEAD:.github/upstream.json'])
             version = json.loads(metadata)['version']
+            if version in PACKAGE_357_VERSIONS:
+                missing = set(package_357_sources(version)).difference(tracked)
+                if missing:
+                    raise ValueError('Missing package source: ' + ', '.join(sorted(missing)))
             check_packaged_models(archive, version, tracked)
             expected.update(graphics_notices(archive, prefix, version))
         windows = prefix + 'vsp.exe' in names

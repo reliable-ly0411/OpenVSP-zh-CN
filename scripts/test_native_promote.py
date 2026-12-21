@@ -16,9 +16,9 @@ import json
 class PromotionTests(unittest.TestCase):
     def test_run_must_be_successful_same_repository_exact_workflow(self):
         run = dict(repository={'full_name':'example/repo'}, path='.github/workflows/native-prerelease.yml',
-                   event='workflow_dispatch', status='completed', conclusion='success', head_sha=WORKFLOW)
+                   head_branch='main', event='workflow_dispatch', status='completed', conclusion='success', head_sha=WORKFLOW)
         self.assertEqual(validate_run(run, [], 'example/repo'), WORKFLOW)
-        for key, value in [('event', 'pull_request'), ('conclusion', 'failure'), ('status', 'in_progress'),
+        for key, value in [('head_branch', 'qa'), ('event', 'pull_request'), ('conclusion', 'failure'), ('status', 'in_progress'),
                            ('path', '.github/workflows/other.yml'), ('head_sha', 'main')]:
             with self.subTest(key=key), self.assertRaises(ValueError):
                 validate_run(dict(run, **{key:value}), [], 'example/repo')

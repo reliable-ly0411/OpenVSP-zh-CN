@@ -1,9 +1,27 @@
 {
   "schema": 1,
-  "github_releases_checked_at": "2026-11-17",
+  "github_releases_checked_at": "2026-12-21",
   "github_releases_url": "https://api.github.com/repos/OpenVSP/OpenVSP/releases",
   "github_release_count": 0,
   "versions": {
+    "3.57.1": {
+      "upstream_tag": "OpenVSP_3.57.1",
+      "upstream_sha": "db456f703b28991c9fe269a393a297ef12c030aa",
+      "changelog_git_blob": "68bc83b4f979e56530dc402738e9384286ec1808",
+      "changelog_sha256": "66e38d3b1459abee7c3054c4964bb3bc2f4cda415e28443413ccc548b3dfb80d",
+      "section_sha256": "93cfe7e58f38d4ef429140631b39b4725e365e71a41ee162d8b917c859c1b128",
+      "section_bytes": 1579,
+      "source_url": "https://github.com/OpenVSP/OpenVSP/blob/db456f703b28991c9fe269a393a297ef12c030aa/CHANGELOG.md",
+      "announcement_url": "",
+      "announcement_status": "unconfirmed",
+      "download_url": "https://openvsp.org/download_old.php",
+      "license_url": "https://github.com/OpenVSP/OpenVSP/blob/db456f703b28991c9fe269a393a297ef12c030aa/LICENSE",
+      "publication_date": "2026-11-23",
+      "publication_date_source": "CHANGELOG.md",
+      "publication_verified_at": "2026-12-20",
+      "tag_ref_url": "https://api.github.com/repos/OpenVSP/OpenVSP/git/ref/tags/OpenVSP_3.57.1",
+      "section_extraction": "Exact bytes before the next version header, including separator whitespace"
+    },
     "3.57.0": {
       "upstream_tag": "OpenVSP_3.57.0",
       "upstream_sha": "fc634bd2a78fecacca834448ce028add1caad7ee",
@@ -32,7 +50,7 @@
       "publication_date": "2026-11-05",
       "publication_verified_at": "2026-11-17",
       "tag_ref_url": "https://api.github.com/repos/OpenVSP/OpenVSP/git/ref/tags/OpenVSP_3.56.0",
-      "section_extraction": "Exact bytes through the next version header, including separator whitespace"
+      "section_extraction": "Exact bytes before the next version header, including separator whitespace"
     },
     "3.55.0": {
       "upstream_tag": "OpenVSP_3.55.0",

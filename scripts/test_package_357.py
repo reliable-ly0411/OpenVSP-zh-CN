@@ -15,9 +15,10 @@ import native_verify
 
 ROOT = Path(__file__).resolve().parents[1]
 VERSION = '3.57.0'
-TAG = VERSION + '-zh-CN.rc.2'
+TAG = guard.localized_identity(VERSION, (ROOT / 'src/gui_and_draw/MainVSPScreen.cpp').read_text(encoding='utf-8'))
 CPACK = f'OpenVSP-{TAG}-Linux-x86_64'
-DOWNLOAD = f'OpenVSP-{TAG}-Ubuntu-24.04_amd64'
+HISTORICAL = f'OpenVSP-{TAG}-Ubuntu-24.04_amd64'
+DOWNLOAD = f'OpenVSP-{VERSION}-Ubuntu-24.04_amd64-zh-CN'
 
 
 class Package357Tests(unittest.TestCase):
@@ -45,7 +46,7 @@ class Package357Tests(unittest.TestCase):
         root = self.stage / CPACK
         root.mkdir()
         with self.assertRaisesRegex(ValueError, 'requested tag'):
-            native_verify.staged_root(self.stage, VERSION, TAG[:-1] + '1', 'Ubuntu-24.04_amd64')
+            native_verify.staged_root(self.stage, VERSION, TAG + '1', 'Ubuntu-24.04_amd64')
         self.assertTrue(root.is_dir())
         final = native_verify.staged_root(self.stage, VERSION, TAG, 'Ubuntu-24.04_amd64')
         self.assertEqual(final, self.stage / DOWNLOAD)
@@ -71,6 +72,7 @@ class Package357Tests(unittest.TestCase):
         # 用真实示例与许可字节，模拟只读 Git 输出，不要求创建测试提交。
         data = {name: b'fixture' for name in ('AGENTS.md', 'README.md', 'README_zh-CN.md', 'LICENSE',
                 'CHANGELOG.md', 'vspIcon.png', 'src/help/github-pandoc.css', 'src/help/vsp_help')}
+        data['README_zh-CN.md'] = f'当前汉化版本：`{TAG}`'.encode()
         data['.github/upstream.json'] = b'{"version":"3.57.0"}'
         for name in ('THIRD_PARTY_NOTICES.md', 'src/external/dejavu/LICENSE',
                      'docs/upstream-release-notes/3.57.0.md', 'examples/README_zh-CN.md',
@@ -119,6 +121,7 @@ class Package357Tests(unittest.TestCase):
         data, entries = self.package_files()
         for name in ('src/CMakeLists.txt', 'src/cmake/VSP_Version.cmake', 'src/vsp/main.h.in',
                      'src/gui_and_draw/MainVSPScreen.cpp', 'scripts/check_localization_release.py',
+                     'scripts/native_plan.py', 'scripts/backfill_plan.py', 'scripts/upstream_release_notes.py',
                      'scripts/backfill_package.py', 'scripts/check_localized_package.py'):
             target = self.stage / name
             target.parent.mkdir(parents=True, exist_ok=True)
@@ -127,8 +130,9 @@ class Package357Tests(unittest.TestCase):
             target = self.stage / name
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(content)
-        for prefix, error in ((CPACK, None), (DOWNLOAD, None),
-                              (CPACK.replace('rc.2', 'rc.1'), 'Package root'),
+        for prefix, error in ((CPACK, None), (HISTORICAL, None), (DOWNLOAD, None),
+                              (DOWNLOAD.replace('amd64', 'wrong'), 'Package root'),
+                              (CPACK.replace(TAG, TAG + '1'), 'Package root'),
                               (CPACK, 'Missing or changed license')):
             with self.subTest(prefix=prefix, error=error):
                 archive = self.stage / (prefix + '.zip')

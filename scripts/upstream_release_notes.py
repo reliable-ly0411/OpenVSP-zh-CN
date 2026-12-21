@@ -23,10 +23,15 @@ def upstream_release_notes(version, directory=NOTES):
     base = 'https://github.com/OpenVSP/OpenVSP/blob/' + sha
     if entry.get('source_url') != base + '/CHANGELOG.md' or entry.get('license_url') != base + '/LICENSE':
         raise ValueError('Upstream source or license URL is not commit-pinned')
-    # 邻近版本共用官网域名，核对公告中的版本号以免误引上一版。
-    announcement = entry.get('announcement_url', '')
-    if not (announcement.startswith('https://openvsp.org/blogs/announcements/')
-            and announcement.endswith('/openvsp-' + version.replace('.', '-') + '-released')):
+    announcement = entry.get('announcement_url')
+    # 只有 3.57.1 暂未核实独立公告，保留已核对的标签原文和官网历史下载页。
+    if version == '3.57.1':
+        if (sha != 'db456f703b28991c9fe269a393a297ef12c030aa' or announcement != ''
+                or entry.get('announcement_status') != 'unconfirmed'
+                or entry.get('download_url') != 'https://openvsp.org/download_old.php'):
+            raise ValueError('Expected the reviewed 3.57.1 source and official download page')
+    elif not (isinstance(announcement, str) and announcement.startswith('https://openvsp.org/blogs/announcements/')
+              and announcement.endswith('/openvsp-' + version.replace('.', '-') + '-released')):
         raise ValueError('Upstream announcement must match the official version')
     raw = (directory / (version + '.md')).read_bytes()
     if len(raw) != entry.get('section_bytes') or hashlib.sha256(raw).hexdigest() != entry.get('section_sha256'):
