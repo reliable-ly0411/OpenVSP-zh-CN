@@ -18,7 +18,8 @@ import zipfile
 from backfill_verify import digest
 from native_functional import validate_functional_summary
 from check_localization_release import AIRSHOW_VERSIONS, check_archive_models
-from native_plan import REQUIRED_CHECKS, asset_name, platforms_for, validate_inputs
+from native_plan import (REQUIRED_CHECKS, asset_name, next_public_tag, platforms_for,
+                         previous_delivery, validate_inputs)
 from upstream_release_notes import upstream_release_notes
 
 
@@ -256,6 +257,8 @@ def publish(client, directory, source_sha, tag, review=None):
     # 仅阻止晋级，保留计划、构建和原包核验。须另行审查同条件证据后才能解除。
     if version == '3.56.0':
         raise ValueError('3.56.0 暂停晋级：早期 Linux 汉化候选连续运行 Python 时额外崩溃，尚未排除')
+    if next_public_tag(version):
+        previous_delivery(version)
     verify_manifest(directory, version)
     validate_gui_review(directory, version, review)
     title = f'OpenVSP {version} 简体中文版（RC {tag.rsplit(".", 1)[1]}）'
