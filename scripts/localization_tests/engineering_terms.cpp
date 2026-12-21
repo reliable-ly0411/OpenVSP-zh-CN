@@ -195,6 +195,10 @@ int main()
          VSPTranslateMessage( "Multiple Data Types" ) != "多种数据类型" ||
          VSPTranslateMessage( "No Attributes Selected" ) != "未选择属性" ||
          VSPTranslateMessage( "9 Attributes" ) != "9 Attributes" ) return 22;
+    // 螺旋桨页走精确消息入口，通用短语和参数说明仍保留英文。
+    if ( VSPTranslateMessage( "Propeller Activity Factor" ) != "桨叶面积因子 AF" ||
+         VSPTranslateMessage( "Activity Factor" ) != "Activity Factor" ||
+         VSPTranslateMessage( "Propeller activity factor" ) != "Propeller activity factor" ) return 23;
     std::cout << "Engineering terminology passed: " << labels.size() << " labels, "
               << identifiers.size() << " identifiers, " << values.size()
               << " opaque values, 4 menu/header boundaries.\n";

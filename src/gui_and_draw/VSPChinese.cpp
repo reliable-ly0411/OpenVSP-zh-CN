@@ -398,6 +398,7 @@ const Catalog &ExactTranslations()
         { "Copy Current to Limit", "取值" },
         { "Bogie longitudinal wheel spacing", "纵向轮距" },
         { "3D vector (VECTOR3D)", "三维向量 (VECTOR3D)" },
+        { "Propeller Activity Factor", "桨叶面积因子 AF" },
         { "Parm A", "参数 A" },
         { "Parm B", "参数 B" },
         { "Parm ID", "参数 ID" },

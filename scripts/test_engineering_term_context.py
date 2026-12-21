@@ -12,6 +12,15 @@ GUI = ROOT / "src/gui_and_draw"
 
 
 class EngineeringTermContextTests(unittest.TestCase):
+    def test_hinge_axis_aliases_keep_raw_items_and_enum_order(self):
+        source = (GUI / "HingeScreen.cpp").read_text(encoding="utf-8")
+        names = ["VECTOR3D", "POINT3D", "SURFPT", "UDIR", "WDIR", "NDIR"]
+        self.assertEqual(re.findall(r'm_PrimTypeChoice\.AddItem\( "([^"]+)" \)', source), names)
+        self.assertIn("m_PrimTypeChoice.Update( hinge_geom_ptr->m_PrimaryType.GetID() )", source)
+        self.assertIn("axis_type = m_PrimTypeChoice.GetFlChoice()", source)
+        for name, caption in zip(names, ["3D vector", "三维点", "曲面点", "U 向", "W 向", "法向"]):
+            self.assertRegex(source, rf'axis_type->replace\( vsp::HINGE_PRIM_{name}, .*"{caption} \({name}\)"')
+
     def test_rotor_flapping_uses_a_distinct_display_key(self):
         source = (GUI / "PropScreen.cpp").read_text(encoding="utf-8")
         self.assertRegex(source, r'm_HingeLayout\.AddDividerBox\(\s*"Flapping"\s*,\s*0,\s*'
@@ -50,6 +59,29 @@ class EngineeringTermContextTests(unittest.TestCase):
         labels = re.findall(r'AddItem\(\s*"([^"]+)",\s*vsp::TIRE_FLAT_CONTACT\s*\)', source)
         self.assertEqual(labels, ["Flat"] * 9)
 
+    def test_auxiliary_compact_cl_is_limited_to_modified_sections(self):
+        source = (GUI / "AuxiliaryGeomScreen.cpp").read_text(encoding="utf-8")
+        self.assertEqual(re.findall(r'AddSlider\( (\w+), "Compact ideal CL"', source),
+                         ["m_FourModCLiSlider", "m_FiveModCLiSlider"])
+        self.assertEqual(source.count(', "Ideal CL", 1, "%7.5f"'), 4)
+
+    def test_super_cone_notes_match_all_four_stock_sentences(self):
+        source = (GUI / "AuxiliaryGeomScreen.cpp").read_text(encoding="utf-8")
+        core = (ROOT / "src/geom_core/AuxiliaryGeom.cpp").read_text(encoding="utf-8")
+        stock = core.split("string AuxiliaryGeom::GetNotes()", 1)[1].split(
+            "case vsp::AUX_GEOM_SUPER_CONE:", 1)[1].split("break;", 1)[0]
+        block = source.split("else if ( mode == vsp::AUX_GEOM_SUPER_CONE &&", 1)[1].split(
+            "m_AuxiliaryGeomModeNotesOutput.Update( notes );", 1)[0]
+        original, display = block.split("notes = ", 1)
+        self.assertIn("notes == ", original)
+        sentences = re.findall(r'"([^"]+)"', stock)
+        self.assertEqual(len(sentences), 4)
+        self.assertEqual(re.findall(r'"([^"]+)"', original), sentences)
+        self.assertIn("AddOutput( m_AuxiliaryGeomModeNotesOutput, 4 )", source)
+        lines = "".join(re.findall(r'"([^"]+)"', display)).split(r"\n")
+        self.assertEqual(len(lines), 4)
+        self.assertTrue(all(0 < len(line) <= 18 for line in lines))
+
     def test_airfoil_edge_cap_labels_remain_in_their_original_context(self):
         for name in ("WingScreen.cpp", "PropScreen.cpp", "BORScreen.cpp"):
             source = (GUI / name).read_text(encoding="utf-8")
@@ -74,9 +106,17 @@ class EngineeringTermContextTests(unittest.TestCase):
 
     def test_activity_factor_is_the_single_blade_geometry_integral(self):
         source = (GUI / "PropScreen.cpp").read_text(encoding="utf-8")
-        self.assertRegex(source, r'AddOutput\(\s*m_AFOutput,\s*"Activity Factor"')
+        self.assertIn('const string af_caption = VSPTranslateMessage( "Propeller Activity Factor" );', source)
+        self.assertRegex(source, r'AddOutput\(\s*m_AFOutput,\s*af_caption == "Propeller Activity Factor"'
+                                 r'\s*\? "Activity Factor" : af_caption\.c_str\(\),\s*"%6\.2f",'
+                                 r'\s*m_DesignLayout\.GetW\(\) / 2\s*\);')
+        self.assertIn("m_AFOutput.Update( propeller_ptr->m_AF.GetID() );", source)
+        captions = (GUI / "VSPChinese.cpp").read_text(encoding="utf-8")
+        self.assertEqual(re.findall(r'\{\s*"Activity Factor"\s*,\s*"([^"]+)"', captions), ["Activity Factor"])
+        self.assertNotRegex(captions, r'\{\s*"AF"\s*,')
         prop = (ROOT / "src/geom_core/PropGeom.cpp").read_text(encoding="utf-8")
         self.assertIn('m_AF.Init( "AF", "Design",', prop)
+        self.assertIn('m_AF.SetDescript( "Propeller activity factor" );', prop)
         self.assertIn('m_AF.Set( ( 100000.0 / 16.0 ) * 0.5 * m_ChordCurve.IntegrateCrv_rcub( m_AFLimit() ) );', prop)
 
     def test_transverse_isotropy_keeps_the_orthotropic_material_enum(self):
