@@ -15,6 +15,10 @@
 #include "ResultsPlotCanvas.h"
 
 class Results;
+class ResultsCurve;
+
+// 曲线列表与选择窗口共用显示摘要，不更改曲线标识或保存的文字。
+string CurveDisplayText( const ResultsCurve &curve );
 
 // Text for a Result in lists: nickname and case name when it has them, type, time and description.
 string GetResultsListText( Results* res );

@@ -13,6 +13,8 @@ int main()
         { "Not_Shown", "未显示" },
         { "None", "无" },
         { "Manual", "手动" },
+        { "Chosen", "已选" },
+        { "The curve being edited does not plot chosen Results", "当前曲线未使用选定的运行记录" },
         { "fix", "固定" },
         { "free", "自由" },
         { "Covert", "Covert" },

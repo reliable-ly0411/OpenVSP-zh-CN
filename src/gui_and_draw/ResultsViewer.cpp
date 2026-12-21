@@ -1118,7 +1118,7 @@ void ResultsViewer::UpdatePlotChoice()
 }
 
 // 分别拼接界面文字和原始变量、工况名，不解析或替换用户字符串里的 vs、all 等片段。
-static string CurveDisplayText( const ResultsCurve &curve )
+string CurveDisplayText( const ResultsCurve &curve )
 {
     const bool across = curve.m_Mode() == vsp::RESULTS_PLOT_ACROSS_RESULTS;
     const string x = curve.m_XLabel.empty() ? VSPTranslate( across ? "Result Order" : "Index" ) : curve.m_XLabel;

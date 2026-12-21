@@ -301,6 +301,7 @@ const Catalog &ExactTranslations()
         { "Station ", "站位 " },
         // 与现有通用词条含义不同的界面用语
         { "Choose Results", "选择结果" },
+        { "The curve being edited does not plot chosen Results", "当前曲线未使用选定的运行记录" },
         { "Normal zoom speed", "正常" },
         { "Toolbar hidden", "隐藏" },
         { "Trigger event", "触发方式" },

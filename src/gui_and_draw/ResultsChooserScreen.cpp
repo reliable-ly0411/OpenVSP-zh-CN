@@ -12,6 +12,7 @@
 #include "ResultsPlotMgr.h"
 #include "ResultsViewer.h"
 #include "ScreenMgr.h"
+#include "VSPChinese.h"
 
 #include <algorithm>
 
@@ -82,7 +83,7 @@ bool ResultsChooserScreen::Update()
     ResultsCurve* curve = GetChoosingCurve();
     if ( !curve )
     {
-        m_CurveBox->copy_label( "The curve being edited does not plot chosen Results" );
+        m_CurveBox->copy_label( VSPTranslate( "The curve being edited does not plot chosen Results" ).c_str() );
         m_ResultsBrowser->deactivate();
         m_CheckAllButton.Deactivate();
         m_CheckNoneButton.Deactivate();
@@ -90,7 +91,7 @@ bool ResultsChooserScreen::Update()
         return false;
     }
 
-    m_CurveBox->copy_label( curve->GetText().c_str() );
+    m_CurveBox->copy_label( CurveDisplayText( *curve ).c_str() );
     m_ResultsBrowser->activate();
     m_CheckAllButton.Activate();
     m_CheckNoneButton.Activate();
