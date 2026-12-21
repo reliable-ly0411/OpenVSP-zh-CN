@@ -12,6 +12,15 @@ GUI = ROOT / "src/gui_and_draw"
 
 
 class EngineeringTermContextTests(unittest.TestCase):
+    def test_hinge_axis_aliases_keep_raw_items_and_enum_order(self):
+        source = (GUI / "HingeScreen.cpp").read_text(encoding="utf-8")
+        names = ["VECTOR3D", "POINT3D", "SURFPT", "UDIR", "WDIR", "NDIR"]
+        self.assertEqual(re.findall(r'm_PrimTypeChoice\.AddItem\( "([^"]+)" \)', source), names)
+        self.assertIn("m_PrimTypeChoice.Update( hinge_geom_ptr->m_PrimaryType.GetID() )", source)
+        self.assertIn("axis_type = m_PrimTypeChoice.GetFlChoice()", source)
+        for name, caption in zip(names, ["3D vector", "三维点", "曲面点", "U 向", "W 向", "法向"]):
+            self.assertRegex(source, rf'axis_type->replace\( vsp::HINGE_PRIM_{name}, .*"{caption} \({name}\)"')
+
     def test_rotor_flapping_uses_a_distinct_display_key(self):
         source = (GUI / "PropScreen.cpp").read_text(encoding="utf-8")
         self.assertRegex(source, r'm_HingeLayout\.AddDividerBox\(\s*"Flapping"\s*,\s*0,\s*'

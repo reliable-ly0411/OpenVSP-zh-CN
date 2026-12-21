@@ -8,6 +8,7 @@
 #include "HingeScreen.h"
 #include "HingeGeom.h"
 #include "ScreenMgr.h"
+#include "VSPChinese.h"
 
 
 //==== Constructor ====//
@@ -75,13 +76,22 @@ HingeScreen::HingeScreen( ScreenMgr* mgr ) : GeomScreen( mgr, 400, 800, "Hinge",
     m_VectorLayout.AddYGap();
     m_VectorLayout.AddDividerBox( "Axis" );
 
-    m_PrimTypeChoice.AddItem( "3D vector (VECTOR3D)" );
+    m_PrimTypeChoice.AddItem( "VECTOR3D" );
     m_PrimTypeChoice.AddItem( "POINT3D" );
     m_PrimTypeChoice.AddItem( "SURFPT" );
     m_PrimTypeChoice.AddItem( "UDIR" );
     m_PrimTypeChoice.AddItem( "WDIR" );
     m_PrimTypeChoice.AddItem( "NDIR" );
     m_VectorLayout.AddChoice( m_PrimTypeChoice, "Type" );
+
+    // 只替换铰链轴菜单的显示文字，保留 GetItems() 的六个原始标识符和枚举顺序。
+    Fl_Choice* axis_type = m_PrimTypeChoice.GetFlChoice();
+    axis_type->replace( vsp::HINGE_PRIM_VECTOR3D, VSPTranslate( "3D vector (VECTOR3D)" ).c_str() );
+    axis_type->replace( vsp::HINGE_PRIM_POINT3D, "三维点 (POINT3D)" );
+    axis_type->replace( vsp::HINGE_PRIM_SURFPT, "曲面点 (SURFPT)" );
+    axis_type->replace( vsp::HINGE_PRIM_UDIR, "U 向 (UDIR)" );
+    axis_type->replace( vsp::HINGE_PRIM_WDIR, "W 向 (WDIR)" );
+    axis_type->replace( vsp::HINGE_PRIM_NDIR, "法向 (NDIR)" );
 
     m_VectorLayout.AddYGap();
 
