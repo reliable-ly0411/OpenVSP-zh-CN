@@ -1,6 +1,7 @@
 """Windows 原生作业的同机对照。比较实际输出，窗口内容仍须人工审阅。"""
 from hashlib import sha256
 from pathlib import Path
+import re
 import zipfile
 from xml.etree import ElementTree as ET
 
@@ -92,6 +93,21 @@ def compare_case(original, localized):
     return 'unconfirmed'
 
 
+# 零退出和齐全的文件可能伴随读取错误。只认明确诊断，不要求两种语言的正常进度文字一致。
+DIAGNOSTIC = re.compile(
+    r"\b(?:errors?|warnings?|failed|failure|could not|couldn't|cannot|can't|unable to|no such file|not found|invalid|exception)\b"
+    r"|无法|失败|出错|错误|未能|警告|不存在|找不到|不能读取", re.IGNORECASE)
+
+
+def check_output(folder, record):
+    for name in ('stdout.txt', 'stderr.txt'):
+        lines = (folder / name).read_text(encoding='utf-8').splitlines()
+        for n, line in enumerate(lines, 1):
+            if DIAGNOSTIC.search(line):
+                record['diagnostic'] = dict(stream=name, line=n)
+                raise ValueError('Unexpected application diagnostic in ' + name)
+
+
 def read_names(output, record):
     # 只读取完整的名称标记，保留空格、实体文本和重复项。输出不完整时不作优劣推断。
     lines = [s.strip() for s in output.read_bytes().splitlines() if s.strip().startswith(b'@@')]
@@ -100,6 +116,7 @@ def read_names(output, record):
             'Incomplete name readback')
     record['names'] = [s[7:-4].decode('utf-8') for s in lines[:-1]]
     record['names_match'] = tuple(record['names']) == BOUNDARY_MODEL_NAMES
+    check_output(output.parent, record)
 
 
 def review(root, work, evidence, status, version, tag, model):
@@ -146,6 +163,7 @@ def review(root, work, evidence, status, version, tag, model):
         log = dest / 'vspscript-help'
 
         def check_version():
+            check_output(log, helper)
             text = '\n'.join((log / name).read_text(encoding='utf-8', errors='replace')
                              for name in ('stdout.txt', 'stderr.txt'))
             if side == 'localized':
@@ -171,10 +189,14 @@ def review(root, work, evidence, status, version, tag, model):
             # 两侧给应用的输出路径也完全一致，命令结束后再单独保存原图和残图。
             images = active / label
             images.mkdir()
+
+            def check_export():
+                pair.check_images(images, stems, item, side == 'localized' and label == 'tree')
+                check_output(dest / label, item)
+
             try:
                 args = [str(path), option, str(number), '-snapdir', label]
-                pair.case(app / 'vsp.exe', args, active, dest / label, item,
-                          lambda: pair.check_images(images, stems, item, side == 'localized' and label == 'tree'))
+                pair.case(app / 'vsp.exe', args, active, dest / label, item, check_export)
             finally:
                 images.rename(dest / (label + '-images'))
             item['passed'] = item['state'] == 'observed'

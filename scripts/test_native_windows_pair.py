@@ -1,6 +1,7 @@
 """只用离线样本验证原生作业入口。模拟程序输出不作为任何候选的验收结果。"""
 import json
 import os
+import struct
 from pathlib import Path
 import subprocess
 import tempfile
@@ -83,6 +84,8 @@ class WindowsPairTests(unittest.TestCase):
                     names[13] = 'WingBody_1'
                 for name in names:
                     stdout.write(f' @@NAME|{name}|END \r\n'.encode())
+                if local and problem == 'names-error':
+                    stdout.write(b'could not parse XML document\r\n')
                 if problem != 'missing':
                     stdout.write(b' @@DONE \r\n')
                 return subprocess.CompletedProcess(cmd, 0)
@@ -95,6 +98,20 @@ class WindowsPairTests(unittest.TestCase):
                              + warning + b'could not parse XML document\r\n')
                 return subprocess.CompletedProcess(cmd, 2)
             self.assertEqual(cmd[1], pair.MODEL)
+            if cmd[-1] == 'main' and (problem in ('clean', 'both-error', 'original-error')
+                                     or problem == 'improved-error' and local):
+                folder = cwd / 'main'
+                png = (b'\x89PNG\r\n\x1a\n\0\0\0\rIHDR' + struct.pack('>II', 400, 600)
+                       + b'\0\0\0\0IEND\xae\x42\x60\x82')
+                (folder / 'Main.png').write_bytes(png)
+                (folder / 'Main.eps').write_bytes(b'%!PS-Adobe test output')
+                (folder / 'snap_manifest.txt').write_bytes(b'Main.png\t400\t600\nMain.eps\t400\t600\n')
+                stdout.write(('已导出主窗口\n' if local else 'Wrote 2 files to main\n').encode())
+                if local and problem in ('both-error', 'improved-error'):
+                    stderr.write('无法读取 TR1208.vsp3\r\n'.encode())
+                if not local and problem == 'original-error':
+                    stderr.write(b'Could not read TR1208.vsp3\r\n')
+                return subprocess.CompletedProcess(cmd, 0)
             if problem == 'empty':
                 return subprocess.CompletedProcess(cmd, 3221226525)
             stdout.write(b'Discarding 4 unused default FEA properties.\r\n')
@@ -108,7 +125,7 @@ class WindowsPairTests(unittest.TestCase):
                 patch.dict(windows.OFFICIAL, {version: pin}), patch.object(gui.platform, 'platform', return_value='fixture'), \
                 patch.object(pair, 'download_official', return_value=original), \
                 patch.object(subprocess, 'run', side_effect=run) as launch:
-            if problem in (None, 'official-loss'):
+            if problem in (None, 'official-loss', 'clean'):
                 gui.review_job(root)
             else:
                 with self.assertRaisesRegex(ValueError, 'ZIP mismatch|Unresolved Windows'):
@@ -144,3 +161,22 @@ class WindowsPairTests(unittest.TestCase):
                     self.assertEqual(result['verdicts']['main'], 'unconfirmed')
                 if problem == 'local-loss':
                     self.assertEqual(result['verdicts']['read-names'], 'regression')
+
+    def test_zero_exit_and_complete_outputs_do_not_hide_diagnostics(self):
+        self.assertEqual(self.exercise('clean')['verdicts']['main'], 'both_exported')
+        for problem in ('names-error', 'both-error', 'improved-error', 'original-error'):
+            with self.subTest(problem=problem):
+                result = self.exercise(problem)
+                self.assertEqual(result['comparison'], 'unconfirmed')
+                label = 'read-names' if problem == 'names-error' else 'main'
+                side = 'official' if problem == 'original-error' else 'localized'
+                row = result['sides'][side][label]
+                self.assertEqual((row['exit_code'], row['state'], row['passed']), (0, 'incomplete', False))
+                self.assertIn(result['verdicts'][label], ('unconfirmed', 'unobserved', 'regression'))
+                stream = row['diagnostic']['stream']
+                self.assertEqual(result['outputs'][f'windows/{side}/{label}/{stream}'], row['files'][stream])
+                if label == 'read-names':
+                    self.assertTrue(row['names_match'])
+                else:
+                    self.assertEqual(row['image_inventory'], 'complete')
+                    self.assertIn(f'windows/{side}/main-images/Main.png', result['outputs'])
