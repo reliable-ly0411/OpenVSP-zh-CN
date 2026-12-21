@@ -10,6 +10,9 @@ std::string VSPTranslateViewLabel( const std::string &label );
 std::string VSPTranslateMenuPath( const std::string &path );
 std::string VSPTranslateBrowserHeader( const std::string &header );
 
+// 仅传入内置数据类型名，未知类型保留原文。
+std::string VSPTranslateResultType( const std::string &type );
+
 // 仅用于窗口中的报告副本，保留原始表头、数据和换行。
 std::string VSPTranslateCompGeomReport( const std::string &report );
 std::string VSPTranslatePlanarSliceReport( const std::string &report );

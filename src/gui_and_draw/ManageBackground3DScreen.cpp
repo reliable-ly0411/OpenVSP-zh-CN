@@ -241,8 +241,8 @@ ManageBackground3DScreen::ManageBackground3DScreen( ScreenMgr * mgr ) : BasicScr
     m_BorderLayout.AddDividerBox( "Placement" );
 
     m_BorderLayout.AddChoice( m_DepthChoice, "Depth" );
-    m_DepthChoice.AddItem( "Before", vsp::DEPTH_FRONT );
-    m_DepthChoice.AddItem( "After", vsp::DEPTH_REAR );
+    m_DepthChoice.AddItem( "3D background in front of model", vsp::DEPTH_FRONT );
+    m_DepthChoice.AddItem( "3D background behind model", vsp::DEPTH_REAR );
     m_DepthChoice.AddItem( "Free", vsp::DEPTH_FREE );
     m_DepthChoice.UpdateItems();
 

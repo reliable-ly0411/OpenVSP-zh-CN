@@ -73,7 +73,7 @@ ManageTextureScreen::ManageTextureScreen( ScreenMgr * mgr ) : BasicScreen( mgr, 
     m_ActiveTextureLayout.AddSlider( m_WScaleSlider, "W Scale", 1, "%6.5f" );
     m_ActiveTextureLayout.AddYGap();
 
-    m_ActiveTextureLayout.AddSlider( m_TransparencySlider, "Transparency", 1, "%6.5f" );
+    m_ActiveTextureLayout.AddSlider( m_TransparencySlider, "Texture opacity control", 1, "%6.5f" );
     m_ActiveTextureLayout.AddYGap();
 
     m_ActiveTextureLayout.AddDividerBox( "Texture Coords" );
@@ -151,7 +151,7 @@ bool ManageTextureScreen::Update()
              geom_type != HINGE_GEOM_TYPE ) // TODO: Any other types that don't support textures?
         {
             snprintf( str, sizeof( str ),  "%d.  %s", i + 1, geom_vec[i]->GetName().c_str() );
-            m_GeomChoice.AddItem( str );
+            m_GeomChoice.AddItem( string( str ) );
 
             m_GeomIDVec.push_back( geom_vec[i]->GetID() );
             CompIDMap[geom_vec[i]->GetID()] = icomp;
@@ -190,7 +190,7 @@ bool ManageTextureScreen::Update()
         {
             string texture_file_name = currgeom->m_GuiDraw.getTextureMgr()->FindTexture( texture_vec[i] )->GetName();
             snprintf( str, sizeof( str ),  "%d.  %s", i + 1, texture_file_name.c_str() );
-            m_EditChoice.AddItem( str );
+            m_EditChoice.AddItem( string( str ) );
         }
 
         m_EditChoice.UpdateItems();

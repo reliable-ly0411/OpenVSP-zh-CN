@@ -437,7 +437,7 @@ void ResultsViewer::UpdateDataBrowser()
                         m_DataNameIndexVec.emplace_back( std::make_pair( dname, j ) );
 
                         string d_name = nvd->GetName();
-                        string d_type = nvd->GetTypeName();
+                        const string d_type = VSPTranslateResultType( nvd->GetTypeName() );
                         // string d_val = nvd->GetAsString();
                         string d_doc = nvd->GetDoc();
                         if ( slice )

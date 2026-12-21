@@ -14,6 +14,7 @@
 
 #include "VSPChinese.h"
 #include "ScreenBase.h"
+#include "MaterialPreset.h"
 #include "ScreenMgr.h"
 #include "SubSurfaceMgr.h"
 #include "GraphicEngine.h"
@@ -2221,6 +2222,7 @@ bool GeomScreen::Update()
     m_MaterialChoice.SetVal( 0 );
 
     std::vector< std::string > choices = m_MaterialChoice.GetItems();
+    LocalizeMaterialChoices( m_MaterialChoice, choices );
     for ( int i = 0; i < (int)choices.size(); i++ )
     {
         if( mat->m_Name == choices[i] )
@@ -3240,6 +3242,24 @@ bool GeomScreen::Update()
     m_IyzSlider.Update( geom_ptr->m_Iyz.GetID() );
 
     return true;
+}
+
+void LocalizeMaterialChoices( Choice &choice, const std::vector<std::string> &names )
+{
+    Fl_Choice *menu = choice.GetFlChoice();
+    // 首项为 DEFAULT。按管理器索引核对原名，不依赖名称猜测材质来源。
+    for ( int i = 1; i < (int)names.size() && i < menu->size() - 1; ++i )
+    {
+        Material mat;
+        if ( MaterialMgr.FindMaterial( i - 1, mat ) && mat.m_Name == names[i] )
+        {
+            const auto label = VSPTranslateMaterialPreset( mat.m_Name, mat.m_UserMaterial );
+            if ( label != mat.m_Name )
+            {
+                menu->replace( i, label.c_str() );
+            }
+        }
+    }
 }
 
 void GeomScreen::UpdateMaterialNames()
@@ -8094,7 +8114,7 @@ XSecViewScreen::XSecViewScreen( ScreenMgr* mgr ) : BasicScreen( mgr, 310, 600, "
 
     m_ImageLayout.SetButtonWidth( 60 );
     m_ImageLayout.SetInputWidth( 50 );
-    m_ImageLayout.AddSlider( m_WScale, "W Scale", 1.0, "%7.3f" );
+    m_ImageLayout.AddSlider( m_WScale, "2D background image width scale", 1.0, "%7.3f" );
     m_ImageLayout.AddSlider( m_HScale, "H Scale", 1.0, "%7.3f" );
     m_ImageLayout.AddYGap();
     m_ImageLayout.AddSlider( m_XOffset, "X Offset", 0.500, "%7.3f" );

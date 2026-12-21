@@ -1,3 +1,4 @@
+#include "MaterialPreset.h"
 #include "VSPChinese.h"
 
 #include <unordered_map>
@@ -14,6 +15,21 @@ const Catalog &ExactTranslations()
         { "Average reference chord (Cave)", "平均弦长" },
         { "Load design variables file", "加载" },
         { "Skin constraint set action", "设定" },
+        { "Point cloud projection", "投影" },
+        { "Body end cap treatment", "端盖处理" },
+        { "Multiple Data Types", "多种数据类型" },
+        { "Cobra profile exponent", "轮廓指数" },
+        { "Nose exponent for the top and side profiles", "头部俯视、侧视轮廓指数" },
+        { "Cobra upper section exponent", "上截面指数" },
+        { "Nose upper cross-section exponent", "头部上半横截面指数" },
+        { "Cobra lower section exponent", "下截面指数" },
+        { "Nose lower cross-section exponent", "头部下半横截面指数" },
+        { "Aft base upper cross-section exponent", "尾底上半横截面指数" },
+        { "Aft base lower cross-section exponent", "尾底下半横截面指数" },
+        { "Texture opacity control", "不透明度" },
+        { "2D background image width scale", "宽度缩放" },
+        { "3D background in front of model", "模型前方" },
+        { "3D background behind model", "模型后方" },
         // 3.57.0 主菜单与工具栏
         { "Ball Rotation", "自由旋转" },
         { "Lock Rotatrix Pivot", "锁定 Rotatrix 旋转中心" },
@@ -3039,6 +3055,67 @@ std::string TranslateAnalysisReport( const std::string &report, bool slice )
     }
     return out;
 }
+}
+
+std::string VSPTranslateMaterialPreset( const std::string &name, bool user_material )
+{
+    if ( user_material )
+    {
+        return name;
+    }
+
+    static const std::unordered_map<std::string, std::string> labels = {
+        { "Emerald", "祖母绿" },
+        { "Jade", "翡翠" },
+        { "Obsidian", "黑曜石" },
+        { "Pearl", "珍珠" },
+        { "Ruby", "红宝石" },
+        { "Turquoise", "绿松石" },
+        { "Brass", "黄铜" },
+        { "Bronze", "青铜" },
+        { "Chrome", "镀铬" },
+        { "Copper", "铜" },
+        { "Gold", "金" },
+        { "Silver", "银" },
+        { "Aluminum", "铝" },
+        { "Shiny Gold", "亮金" },
+        { "Black Plastic", "黑色塑料" },
+        { "Cyan Plastic", "青色塑料" },
+        { "Green Plastic", "绿色塑料" },
+        { "Red Plastic", "红色塑料" },
+        { "Blue Plastic", "蓝色塑料" },
+        { "Yellow Plastic", "黄色塑料" },
+        { "White", "白色" },
+        { "Black Rubber", "黑色橡胶" },
+        { "Cyan Rubber", "青色橡胶" },
+        { "Green Rubber", "绿色橡胶" },
+        { "Red Rubber", "红色橡胶" },
+        { "Blue Rubber", "蓝色橡胶" },
+        { "White Rubber", "白色橡胶" },
+        { "Yellow Rubber", "黄色橡胶" },
+        { "Glass Light", "浅色玻璃" },
+        { "Glass Med", "中色玻璃" },
+        { "Glass Dark", "深色玻璃" },
+        { "Glass Golden", "金色玻璃" },
+        { "Blank", "空白材质" },
+        { "Red Default", "默认红色" },
+        { "Green Default", "默认绿色" },
+        { "Blue Default", "默认蓝色" },
+    };
+    const auto found = labels.find( name );
+    return found == labels.end() ? name : found->second;
+}
+
+std::string VSPTranslateResultType( const std::string &type )
+{
+    static const std::unordered_map<std::string, std::string> labels = {
+        { "invalid", "无效" }, { "boolean", "布尔值" }, { "integer", "整数" },
+        { "double", "双精度" }, { "string", "字符串" }, { "parm", "参数引用" },
+        { "vec3d", "三维向量" }, { "int matrix", "整数矩阵" },
+        { "double matrix", "双精度矩阵" }, { "attribute group", "属性组" }
+    };
+    const auto found = labels.find( type );
+    return found == labels.end() ? type : found->second;
 }
 
 std::string VSPTranslateCompGeomReport( const std::string &report )
