@@ -188,7 +188,7 @@ class NativeFamilyPlanTests(unittest.TestCase):
     def validate(self, revision, source=None):
         return native_plan.validate_source(self.source, source or self.head, self.tag(revision))
 
-    def test_first_rc_and_descendant_need_only_their_own_family(self):
+    def test_historical_backfill_uses_its_original_family(self):
         self.assertEqual(self.validate(1), self.version)
         self.git('tag', self.tag(2), self.previous)
         self.git('tag', '3.55.0-zh-CN.rc.999', self.head)
@@ -266,6 +266,7 @@ class FamilyGitHubFixture(release_fixtures.FakeGitHub):
         self.calls = []
         self.comparisons = {}
         self.latest_sha = 'b' * 40
+        self.ref_shas = {}
         self.on_download = None
 
     def api(self, path, method='GET', data=None, missing=False):
@@ -275,7 +276,7 @@ class FamilyGitHubFixture(release_fixtures.FakeGitHub):
             rows = self.catalog + ([self.release] if self.release else [])
             return copy.deepcopy(rows[(page - 1) * 100:page * 100])
         if method == 'GET' and path.startswith('commits/'):
-            return {'sha': self.latest_sha}
+            return {'sha': self.ref_shas.get(path, self.latest_sha)}
         if method == 'GET' and path.startswith('compare/'):
             ancestor, source = re.fullmatch(r'compare/([0-9a-f]{40})\.\.\.([0-9a-f]{40})\?per_page=1', path).groups()
             if ancestor in self.comparisons:
@@ -319,7 +320,28 @@ class NativeFamilyPromotionTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, 'pinned commit'):
                     self.validate(client, target)
                 client.latest_sha = sha
-                self.validate(client, target)
+                if version == '3.56.0':
+                    previous_tag, previous_sha = native_plan.LAST_DELIVERY
+                    previous = self.release(3, tag_name=previous_tag, target_commitish=previous_sha)
+                    client.catalog.append(previous)
+                    ref = 'commits/refs%2Ftags%2F' + previous_tag
+                    with self.assertRaisesRegex(ValueError, '上一实交'):
+                        self.validate(client, target)
+                    client.ref_shas[ref] = previous_sha
+                    self.validate(client, target)
+                    for anchor in (sha, previous_sha, native_plan.upstream_release_notes(version)[0]['upstream_sha']):
+                        self.assertIn((f'compare/{anchor}...{self.source}?per_page=1', 'GET'), client.calls)
+                        client.comparisons[anchor] = {'status': 'diverged'}
+                        with self.assertRaisesRegex(ValueError, 'descend'):
+                            self.validate(client, target)
+                        client.comparisons.clear()
+                    for change in (dict(draft=True), dict(target_commitish='main')):
+                        client.catalog[-1] = dict(previous, **change)
+                        with self.assertRaisesRegex(ValueError, '上一实交'):
+                            self.validate(client, target)
+                else:
+                    with self.assertRaisesRegex(ValueError, '尚缺上一版'):
+                        self.validate(client, target)
                 for number in (current, current + 2):
                     with self.assertRaisesRegex(ValueError, 'increment'):
                         self.validate(client, f'{version}-zh-CN.rc.{number}')

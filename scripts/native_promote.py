@@ -10,8 +10,10 @@ from urllib.parse import quote
 import zipfile
 
 from backfill_verify import digest
-from native_plan import RELEASES, asset_name, family_revision, platforms_for, validate_inputs
+from native_plan import (RELEASES, asset_name, family_revision, next_public_tag,
+                         platforms_for, previous_delivery, validate_inputs)
 from native_release import GitHub, publish, validate_gui_review, validate_report, verify_manifest
+from upstream_release_notes import upstream_release_notes
 
 
 def release_catalog(api):
@@ -88,6 +90,17 @@ def validate_promotion_source(api, source_sha, tag):
         if latest_tag == baseline_tag and sha != baseline_sha:
             raise ValueError('Published family tag differs from its pinned commit')
         ancestors.add(sha)
+    if next_public_tag(version):
+        # 草稿写入前和公开前均重新核对上次真实交付，不能用同族旧测试包替代。
+        previous_tag, previous_sha = previous_delivery(version)
+        previous_version = previous_tag.split('-')[0]
+        prior = [r for r in releases if not r['draft'] and family_revision(r['tag_name'], previous_version)]
+        previous = max(prior, key=lambda r: family_revision(r['tag_name'], previous_version), default=None)
+        if (not previous or previous['tag_name'] != previous_tag or not previous['prerelease']
+                or previous.get('target_commitish') != previous_sha
+                or api('commits/' + quote('refs/tags/' + previous_tag, safe='')).get('sha') != previous_sha):
+            raise ValueError('上一实交的公开记录、标签或源码不符')
+        ancestors.update((previous_sha, upstream_release_notes(version)[0]['upstream_sha']))
     for ancestor in sorted(ancestors):
         require_api_ancestor(api, ancestor, source_sha)
 
@@ -245,6 +258,8 @@ def main():
         raise ValueError('Unexpected build run ID')
     # main 可在目视期间前进，构建工具必须仍在晋级历史上。原包证据绑定原构建提交。
     promotion_sha = os.environ['GITHUB_SHA']
+    if next_public_tag(version) and workflow_sha != source:
+        raise ValueError('原构建必须使用同一 main 提交的工具与源码')
     if workflow_sha != promotion_sha:
         require_api_ancestor(client.api, workflow_sha, promotion_sha)
     jobs = latest_jobs(history, run_id, workflow_sha, run.get('run_attempt'))
