@@ -37,6 +37,8 @@ rc.41 的 ZIP 以 `-zh-CN.zip` 结尾。rc.42 和 rc.43 的历史包名含完整
 
 ## 未发布
 
+- 恢复机翼“翼型”“过渡”“修改”页的“翼型别名”标签。Ubuntu AMD64 本地增量实测中，
+  在别名框填写 `Airfoil Alias`，保存并重开后，三页输入框均保留英文原值。
 - 调整 macOS 15 Intel 原生包的构建依赖，直接使用随附的中文 HTML 帮助，不再额外安装 Doxygen、Graphviz 和 Pandoc。
   保留 Python 3.11、LLVM 16、OpenMP 及原包验收要求。依赖选择和帮助安装已通过本地回归，[五平台构建 #60](https://github.com/reliable-ly0411/OpenVSP-zh-CN/actions/runs/50823971176)已通过。
 - 新增仅手动运行的原包补验，直接使用该次 Ubuntu ARM64、Windows x64 和 macOS 15 两种架构的 ZIP。

@@ -44,6 +44,8 @@ int main()
         { "Project", "工程" },
         { "Tip Treatment", "翼尖处理" },
         { "Sect Alias", "翼段别名" },
+        { "Airfoil Alias", "翼型别名" },
+        { "Airfoil Alias_7", "Airfoil Alias_7" },
         { "Ideal CL", "理想升力系数 CL" },
         { "W Scale", "W 向缩放" },
         { "Set", "集合" },
@@ -104,6 +106,7 @@ int main()
     // Identical words may be user names or paths. Only the known label is
     // translated at the opaque-value boundary, never the value itself.
     const std::vector<std::string> values = {
+        "Airfoil Alias", "用户 Airfoil Alias_7",
         "Plan", "Flat", "Round", "Flat End Cap", "Round End Cap", "To FEM",
         "DegenGeom...", "Activity Factor", "Covert", "Design", "用户机翼 Plan_7",
         "/tmp/Plan/Flat End Cap/Covert_DegenGeom.vsp3",

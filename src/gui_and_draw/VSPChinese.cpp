@@ -995,6 +995,7 @@ const Catalog &ExactTranslations()
         { "Plot Style", "绘图样式" },
         { "Cross-Sectional Area Plot", "横截面积图" },
         { "Sect Alias", "翼段别名" },
+        { "Airfoil Alias", "翼型别名" },
         { "Num Sections", "翼段数量" },
         { "Tip Cluster", "梢部网格聚集" },
         { "Section Planform", "翼段平面形" },
