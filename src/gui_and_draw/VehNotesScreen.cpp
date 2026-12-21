@@ -11,6 +11,7 @@
 #include "VehNotesScreen.h"
 #include "AttributeManager.h"
 #include "ScreenBase.h"
+#include "VSPChinese.h"
 
 //===============================================================================//
 //===============================================================================//
@@ -96,14 +97,7 @@ bool VehNotesScreen::Update()
     }
 
     m_ShowDataToggleIn.Update( veh->m_ShowNotesScreenParm.GetID() );
-    if ( veh->m_ShowNotesScreenParm.Get() )
-    {
-        m_ShowToggleField.Update( "True" );
-    }
-    else
-    {
-        m_ShowToggleField.Update( "False" );
-    }
+    m_ShowToggleField.Update( VSPTranslateMessage( veh->m_ShowNotesScreenParm.Get() ? "On" : "Off" ) );
 
     if ( attr )
     {

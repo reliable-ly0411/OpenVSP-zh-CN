@@ -1051,7 +1051,7 @@ void ScreenMgr::SetGeomScreenDisable( int s, bool state )
 }
 
 // 内置项的位置和默认名同时匹配才翻译，保留重命名和用户创建的同名集合。
-static string SetChoiceLabel( int index, const string &name )
+string ScreenMgr::SetChoiceLabel( int index, const string &name )
 {
     const bool builtin = ( index == vsp::SET_NONE && name == "None" ) ||
                          ( index == vsp::SET_ALL && name == "All" ) ||

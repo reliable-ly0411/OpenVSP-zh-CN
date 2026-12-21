@@ -1,4 +1,5 @@
 #include "VSPChinese.h"
+#include "DegenGeomWriteStatus.h"
 #include <iostream>
 #include <utility>
 #include <vector>
@@ -7,6 +8,10 @@ int main()
     const std::vector<std::pair<std::string, std::string>> cases = {
         {"Normal Set:", "常规集合："}, {"Degen Set:", "退化几何集合："},
         {"Clone", "克隆"},
+        {"Material Alpha", "不透明度 α"}, {"Alpha", "迎角 α"},
+        {"Apply", "应用"}, {"Calculate", "计算"}, {"START", "起始"},
+        {"Left Arm", "左臂"}, {"Right Arm", "右臂"}, {"Left Leg", "左腿"}, {"Right Leg", "右腿"},
+        {"H/W Ratio", "高宽比 H/W"}, {"Axis Location", "轴向位置"},
         {"Mid Geom", "顶点几何体"},
         {"On", "开"}, {"Off", "关"},
         {"Trigger event", "触发方式"},
@@ -111,6 +116,18 @@ int main()
             std::cerr << "View label or menu path changed: " << c.first << '\n';
             return 7;
         }
+    }
+    // 导出路径可含换行和与错误提示相同的字样。非预期格式或路径必须原样显示。
+    const std::vector<std::string> paths = {"FAILED TO OPEN: 中文.csv", "子目录/一\n二.m"};
+    const std::string report = "\nWrote 12 components and 3 blank geoms\nto the following files:\n\n\t"
+        + paths[0] + "\n\tFAILED TO OPEN: " + paths[1] + "\n";
+    const std::string expected = "\n退化几何导出：12 个组件和 3 个空白几何\n输出文件：\n\n\t"
+        + paths[0] + "\n\t无法打开：" + paths[1] + "\n";
+    if (FormatDegenGeomWriteStatus(report, paths) != expected ||
+        FormatDegenGeomWriteStatus(report, {"other.csv"}) != report ||
+        FormatDegenGeomWriteStatus(report + "extra", paths) != report + "extra") {
+        std::cerr << "Unexpected DegenGeom display or path change\n";
+        return 10;
     }
     std::cout << "Localization display boundary tests passed\n";
 }

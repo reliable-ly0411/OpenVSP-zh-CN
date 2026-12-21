@@ -212,7 +212,7 @@ ProjectionScreen::ProjectionScreen( ScreenMgr* mgr ) : BasicScreen( mgr, 300, 39
 
     m_BorderLayout.AddDividerBox("Execute Projected Area");
 
-    m_BorderLayout.AddButton(m_Execute, "START");
+    m_BorderLayout.AddButton( m_Execute, "Calculate" );
 
     m_BorderLayout.AddYGap();
 

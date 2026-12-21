@@ -172,8 +172,8 @@ bool SetEditorScreen::Update()
     //We iterate thru sets to be checked using ENUM
     for ( int i = SET_SHOWN ; i < ( int )set_name_vec.size() ; i++ )
     {
-        //Adds the name to browser list after casting string to char* 
-        m_SetBrowser->add( set_name_vec[i].c_str() );
+        // 与集合下拉框共用判断，弹出编辑框仍取模型原名。
+        m_SetBrowser->add( ScreenMgr::SetChoiceLabel( i, set_name_vec[i] ).c_str() );
     }
 
     if ( m_SelectedSetIndex >= set_name_vec.size() )
@@ -187,7 +187,7 @@ bool SetEditorScreen::Update()
 
 
     //Updating the text in the input field by utilizing m_SelectedSetIndex
-    m_SetNameInput.Update( set_name_vec[m_SelectedSetIndex] );
+    m_SetNameInput.Update( ScreenMgr::SetChoiceLabel( m_SelectedSetIndex, set_name_vec[m_SelectedSetIndex] ) );
 
     //Update the Attribute Editor
     string ac_id = vehiclePtr->GetGeomSetAttrColl( m_SelectedSetIndex - SET_FIRST_USER );
