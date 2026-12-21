@@ -1,0 +1,54 @@
+name: Review original 3.56.0 GUI assets from build 60
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  review:
+    if: github.repository == 'reliable-ly0411/OpenVSP-zh-CN' && github.ref == 'refs/heads/main'
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04-arm, windows-2022, macos-15, macos-15-intel]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    env:
+      REVIEW_RUNNER: ${{ matrix.runner }}
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: ${{ runner.os == 'Linux' && '3.12' || '3.11' }}
+          architecture: ${{ runner.arch == 'ARM64' && 'arm64' || 'x64' }}
+      - name: Fetch the pinned original package and evidence from run 50823971176
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python -B scripts/native_review_60.py fetch
+      - name: Prepare the isolated Ubuntu display and runtime libraries
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends xvfb xauth fonts-noto-cjk libglew2.2 libxml2 \
+            libglu1-mesa libgl1-mesa-dri libglx-mesa0 libxinerama1 libxfixes3 libxcursor1 libxrender1 libxft2
+      - name: Check both help commands, model roundtrip and application snapshots
+        run: python -B scripts/native_review_60.py check
+      - name: Preserve separate evidence including partial failures for visual review
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: review-60-${{ matrix.runner }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            review/status.json
+            review/*/*.png
+            review/*/*.eps
+            review/*/snap_manifest.txt
+          if-no-files-found: error
+          retention-days: 30

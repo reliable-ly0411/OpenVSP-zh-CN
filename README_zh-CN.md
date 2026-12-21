@@ -38,7 +38,10 @@ rc.41 的 ZIP 以 `-zh-CN.zip` 结尾。rc.42 和 rc.43 的历史包名含完整
 ## 未发布
 
 - 调整 macOS 15 Intel 原生包的构建依赖，直接使用随附的中文 HTML 帮助，不再额外安装 Doxygen、Graphviz 和 Pandoc。
-  保留 Python 3.11、LLVM 16、OpenMP 及原包验收要求。依赖选择和帮助安装已通过本地回归，Intel 原生构建仍待验证。
+  保留 Python 3.11、LLVM 16、OpenMP 及原包验收要求。依赖选择和帮助安装已通过本地回归，[五平台构建 #60](https://github.com/reliable-ly0411/OpenVSP-zh-CN/actions/runs/50823971176)已通过。
+- 新增仅手动运行的原包补验，直接使用该次 Ubuntu ARM64、Windows x64 和 macOS 15 两种架构的 ZIP。
+  核对中文命令帮助、版本、模型名称及特殊字符路径，导出主窗口、几何树和机翼页供目视复核。
+  已在 Ubuntu AMD64 原包上验证这些命令。四个目标的补验结果待核实，窗口导出不覆盖桌面交互。
 
 ## 3.56.0-zh-CN.rc.44
 
