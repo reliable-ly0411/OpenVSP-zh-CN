@@ -6009,7 +6009,8 @@ void ColCheckBrowser::AddLine( const string & text, bool checked )
 
 void ColCheckBrowser::AddHeader( const string & text )
 {
-    string line = string( 1, column_char() ) + text;
+    // 只翻译固定表头。AddLine 的运行名称、集合名等数据保持原文。
+    string line = string( 1, column_char() ) + VSPTranslateBrowserHeader( text );
     add( line.c_str() );
     m_Checked.push_back( -1 );
 }

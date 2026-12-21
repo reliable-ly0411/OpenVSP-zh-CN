@@ -1,5 +1,6 @@
 // Issue #19: execute the production translator, including context boundaries.
 #include "VSPChinese.h"
+#include "MaterialPreset.h"
 #include <iostream>
 #include <string>
 #include <utility>
@@ -8,6 +9,22 @@
 int main()
 {
     const std::vector<std::pair<std::string, std::string>> labels = {
+        { "Material Alpha", "不透明度 α" },
+        { "PowX", "PowX" },
+        { "<multiple>", "<多个>" },
+        { "Percentage Total Contributed to Final Cd0", "占总寄生阻力系数 Cd0 的百分比" },
+        { "Compact percent total", "占比(%)" },
+        { "% Total", "占总量 (%)" },
+        { "Axis Location", "轴向位置" },
+        { "H/W Ratio", "高宽比 H/W" },
+        { "Alpha", "迎角 α" },
+        { "Project", "工程" },
+        { "Tip Treatment", "翼尖处理" },
+        { "Sect Alias", "翼段别名" },
+        { "Ideal CL", "理想升力系数 CL" },
+        { "W Scale", "W 向缩放" },
+        { "Apply", "应用" },
+        { "*UPDATE*", "*更新*" },
         { "PodGeom", "吊舱几何体" },
         { "Shown", "已显示" },
         { "Not_Shown", "未显示" },
@@ -15,44 +32,39 @@ int main()
         { "Average reference chord (Cave)", "平均弦长" },
         { "Load design variables file", "加载" },
         { "Manual", "手动" },
+        { "Chosen", "已选" },
+        { "The curve being edited does not plot chosen Results", "当前曲线未使用选定的运行记录" },
         { "Skin constraint set action", "设定" },
+        { "Point cloud projection", "投影" },
+        { "3D point (POINT3D)", "三维点 (POINT3D)" },
+        { "Surface point (SURFPT)", "曲面点 (SURFPT)" },
+        { "U direction (UDIR)", "U 向 (UDIR)" },
+        { "W direction (WDIR)", "W 向 (WDIR)" },
+        { "Normal (NDIR)", "法向 (NDIR)" },
+        { "Compact ideal CL", "理想 CL" },
+        { "Body section alias", "截面别名" },
+        { "r/R Split", "r/R 分割" },
+        { "Body end cap treatment", "端盖处理" },
+        { "Multiple Data Types", "多种数据类型" },
+        { "Cobra profile exponent", "轮廓指数" },
+        { "Nose exponent for the top and side profiles", "头部俯视、侧视轮廓指数" },
+        { "Cobra upper section exponent", "上截面指数" },
+        { "Nose upper cross-section exponent", "头部上半横截面指数" },
+        { "Cobra lower section exponent", "下截面指数" },
+        { "Nose lower cross-section exponent", "头部下半横截面指数" },
+        { "Aft base upper cross-section exponent", "尾底上半横截面指数" },
+        { "Aft base lower cross-section exponent", "尾底下半横截面指数" },
         { "Texture opacity control", "不透明度" },
         { "2D background image width scale", "宽度缩放" },
         { "3D background in front of model", "模型前方" },
         { "3D background behind model", "模型后方" },
-        { "Material Alpha", "不透明度 α" },
-        { "Point Cloud Projection", "投影" },
-        { "Body end cap treatment", "端盖处理" },
-        { "Body section alias", "截面别名" },
-        { "Cobra profile exponent", "轮廓指数" },
-        { "Cobra upper section exponent", "上截面指数" },
-        { "Cobra lower section exponent", "下截面指数" },
-        { "PowX", "PowX" },
-        { "<multiple>", "<多个>" },
-        { "Compact ideal CL", "理想 CL" },
-        { "Case %d: a=%.2g, b=%.2g, M=%.2g", "工况 %d: a=%.2g, b=%.2g, M=%.2g" },
-        { "Cut %d: %c= %4.2f", "切片 %d: %c= %4.2f" },
-        { "Cut %d, Case %d", "切片 %d，工况 %d" },
-        { "Position: %c", "位置: %c" },
-        { "Percentage Total Contributed to Final Cd0", "占总寄生阻力系数 Cd0 的百分比" },
-        { "Compact percent total", "占比(%)" },
-        { "% Total", "占总量 (%)" },
-        { "Axis Location", "轴向位置" },
-        { "H/W Ratio", "高宽比 H/W" },
-        { "r/R Split", "r/R 分割" },
-        { "Alpha", "迎角 α" },
-        { "Project", "工程" },
-        { "Tip Treatment", "翼尖处理" },
-        { "Sect Alias", "翼段别名" },
-        { "Ideal CL", "理想升力系数 CL" },
-        { "W Scale", "W 向缩放" },
         { "Set", "集合" },
-        { "Apply", "应用" },
-        { "*UPDATE*", "*更新*" },
         { "Load", "载荷" },
         { "fix", "固定" },
         { "free", "自由" },
         { "Covert", "Covert" },
+        { "Sweep", "后掠" },
+        { "Condition Sweep", "工况扫描" },
         { "DegenGeom...", "退化几何..." },
         { "Degen Geom - Compute Models, File IO", "退化几何——计算模型与文件输入输出" },
         { "Degen Set:", "退化几何集合：" },
@@ -118,6 +130,52 @@ int main()
         }
     }
 
+    if ( VSPTranslateSplitStitchReason( "No surfaces to export" ) != "没有可导出的曲面" ||
+         VSPTranslateSplitStitchReason( "Surface Intersection is running" ) != "正在进行曲面求交" ||
+         VSPTranslateSplitStitchReason( "Wing" ) != "Wing" ) return 22;
+    const std::string bar = "[============            ] 1/2";
+    if ( VSPTranslateTrimmedSurfaceLog( "Trim Surfaces    " + bar + "\r" ) != "修剪曲面         " + bar + "\r" ||
+         VSPTranslateTrimmedSurfaceLog( "Write IGES/STEP  " + bar + "\n" ) != "写入 IGES/STEP   " + bar + "\n" ||
+         VSPTranslateTrimmedSurfaceLog( "Done\n" ) != "完成\n" ||
+         VSPTranslateTrimmedSurfaceLog( "Trim Surfaces    Wing\n" ) != "Trim Surfaces    Wing\n" ||
+         VSPTranslateTrimmedSurfaceLog( "Done" ) != "Done" ) return 23;
+
+    if ( VSPTranslateMaterialPreset( "Emerald", false ) != "祖母绿" ||
+         VSPTranslateMaterialPreset( "Emerald", true ) != "Emerald" ||
+         VSPTranslateMaterialPreset( "Blank", false ) != "空白材质" ||
+         VSPTranslateMaterialPreset( "Gold", true ) != "Gold" ||
+         VSPTranslateMaterialPreset( "Wing", false ) != "Wing" )
+    {
+        std::cerr << "Material preset boundary failed.\n";
+        return 21;
+    }
+
+    if ( VSPTranslateResultType( "string" ) != "字符串" ||
+         VSPTranslateResultType( "integer" ) != "整数" ||
+         VSPTranslateResultType( "attribute group" ) != "属性组" ||
+         VSPTranslateMessage( "Multiple Data Types" ) != "多种数据类型" ||
+         VSPTranslateMessage( "No Attributes Selected" ) != "未选择属性" ||
+         VSPTranslateMessage( "9 Attributes" ) != "9 Attributes" ||
+         VSPTranslateResultType( "double matrix" ) != "双精度矩阵" ||
+         VSPTranslateResultType( "Wing" ) != "Wing" )
+    {
+        std::cerr << "Result type label boundary failed.\n";
+        return 20;
+    }
+
+    // 字段名称与内置说明必须共同命中，Wing 等用户文本不能落入普通词表。
+    if ( VSPTranslateMessage( "Planar slicing results." ) != "平面切片结果。" ||
+         VSPTranslateSliceDescription( "Axis_Vector", "Normal vector for slice generation." ) != "切片平面的法向量。" ||
+         VSPTranslateSliceDescription( "Slice_Area_Center", "Slice center of area." ) != "切片形心。" ||
+         VSPTranslateSliceDescription( "Slice_Area", "Area of slice." ) != "切片面积。" ||
+         VSPTranslateSliceDescription( "Slice_Area", "Wing" ) != "Wing" ||
+         VSPTranslateSliceDescription( "User_Area", "Area of slice." ) != "Area of slice." ||
+         VSPTranslateSliceDescription( "Slice_Loc", "Wing vs Index (all)" ) != "Wing vs Index (all)" )
+    {
+        std::cerr << "Planar slicing description boundary failed.\n";
+        return 8;
+    }
+
     if ( VSPTranslateMenuPath( "Analysis/DegenGeom..." ) != "分析/退化几何..." ) return 4;
     if ( VSPTranslateBrowserHeader( "@b@.NORMAL SET:@b@.DEGEN SET" ) !=
          "@b@.常规集合:@b@.退化几何集合" ) return 5;
@@ -128,13 +186,14 @@ int main()
          VSPTranslateCompGeomDescription( "Num_Meshes", "Number of components." ) != "部件数。" ||
          VSPTranslateCompGeomDescription( "Total_Num_Meshes", "Number of starting meshes." ) != "初始网格数。" ||
          VSPTranslateCompGeomDescription( "Total_Wet_Area", "Trimmed combined wetted surface area." ) != "裁剪后的总湿表面积。" ||
+         VSPTranslateSliceDescription( "Num_Meshes", "Number of starting meshes." ) != "初始网格数。" ||
          VSPTranslateCompGeomDescription( "Num_Meshes", "Number of starting meshes." ) != "Number of starting meshes." ||
          VSPTranslateCompGeomDescription( "Custom", "Component names." ) != "Component names." ||
          VSPTranslateCompGeomDescription( "Comp_Name", "free" ) != "free" ||
          VSPTranslateCompGeomDescription( "Comp_Name", "PodGeom" ) != "PodGeom" )
     {
         std::cerr << "CompGeom description boundary failed.\n";
-        return 8;
+        return 9;
     }
     const std::string comp_lf =
         "...Comp Geom...\n1 Num Comps\n1 Total Num Meshes\n272 Total Num Tris\n"
@@ -181,24 +240,10 @@ int main()
          VSPTranslateResultType( "integer" ) != "整数" ||
          VSPTranslateResultType( "Wing" ) != "Wing" ||
          VSPTranslateResultType( "Int" ) != "Int" ) return 19;
-    if ( VSPTranslateSplitStitchReason( "No surfaces to export" ) != "没有可导出的曲面" ||
-         VSPTranslateSplitStitchReason( "Surface Intersection is running" ) != "正在进行曲面求交" ||
-         VSPTranslateSplitStitchReason( "Wing" ) != "Wing" ) return 20;
-    const std::string bar = "[============            ] 1/2";
-    if ( VSPTranslateTrimmedSurfaceLog( "Trim Surfaces    " + bar + "\r" ) != "修剪曲面         " + bar + "\r" ||
-         VSPTranslateTrimmedSurfaceLog( "Write IGES/STEP  " + bar + "\n" ) != "写入 IGES/STEP   " + bar + "\n" ||
-         VSPTranslateTrimmedSurfaceLog( "Done\n" ) != "完成\n" ||
-         VSPTranslateTrimmedSurfaceLog( "Trim Surfaces    Wing\n" ) != "Trim Surfaces    Wing\n" ||
-         VSPTranslateTrimmedSurfaceLog( "Done" ) != "Done" ) return 21;
-    if ( VSPTranslateResultType( "attribute group" ) != "属性组" ||
-         VSPTranslateResultType( "string" ) != "字符串" ||
-         VSPTranslateMessage( "Multiple Data Types" ) != "多种数据类型" ||
-         VSPTranslateMessage( "No Attributes Selected" ) != "未选择属性" ||
-         VSPTranslateMessage( "9 Attributes" ) != "9 Attributes" ) return 22;
     // 螺旋桨页走精确消息入口，通用短语和参数说明仍保留英文。
     if ( VSPTranslateMessage( "Propeller Activity Factor" ) != "桨叶面积因子 AF" ||
          VSPTranslateMessage( "Activity Factor" ) != "Activity Factor" ||
-         VSPTranslateMessage( "Propeller activity factor" ) != "Propeller activity factor" ) return 23;
+         VSPTranslateMessage( "Propeller activity factor" ) != "Propeller activity factor" ) return 24;
     std::cout << "Engineering terminology passed: " << labels.size() << " labels, "
               << identifiers.size() << " identifiers, " << values.size()
               << " opaque values, 4 menu/header boundaries.\n";

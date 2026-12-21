@@ -6,6 +6,7 @@
 //////////////////////////////////////////////////////////////////////
 
 #include "MdcFinScreen.h"
+#include "VSPChinese.h"
 #include "ScreenMgr.h"
 #include "MdcFinGeom.h"
 #include "ManageGeomScreen.h"
@@ -366,7 +367,7 @@ void MdcFinScreen::GuiDeviceCallBack( GuiDevice* device )
             vector< string > wing_ids = veh->ConvertMdcFinToWing( geom_ptr->GetID(), replace_flag );
             if ( wing_ids.empty() )
             {
-                fl_alert( "The MDC_FIN could not be converted." );
+                fl_alert( "%s", VSPTranslateMessage( "The MDC_FIN could not be converted." ).c_str() );
                 return;
             }
 

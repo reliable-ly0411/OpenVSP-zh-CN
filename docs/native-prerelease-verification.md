@@ -1,6 +1,8 @@
 # Native prerelease verification
 
-This document describes the new release gates, not a claim that any unrun platform has passed.
+This historical procedure covers the 3.51.2, 3.51.3, 3.53.0, 3.54.0 and 3.55.0 families only.
+See [current release rules](RELEASING.zh-CN.md) for 3.56.0 and later, including upstream baselines,
+platform names and the public RC sequence. A listed gate does not certify an untested platform.
 Old tags, published files and historical checksum manifests are never repaired in place.
 
 ## Two-stage workflow

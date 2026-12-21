@@ -6,6 +6,7 @@
 //////////////////////////////////////////////////////////////////////
 
 #include "MdcProtubScreen.h"
+#include "VSPChinese.h"
 #include "ScreenMgr.h"
 
 //==== Constructor ====//
@@ -68,7 +69,7 @@ MdcProtubScreen::MdcProtubScreen( ScreenMgr* mgr ) : GeomScreen( mgr, 400, 800, 
     for ( int m = 0; m < MdcProtubGeom::MAX_MEM; m++ )
     {
         m_DesignLayout.AddYGap();
-        m_MemberDivider[m] = m_DesignLayout.AddDividerBox( "Member " + to_string( m + 1 ) );
+        m_MemberDivider[m] = m_DesignLayout.AddDividerBox( VSPTranslateMessage( "Member " ) + to_string( m + 1 ) );
         m_DesignLayout.AddSlider( m_LProtSlider[m], "LPROT", 10, "%7.3f" );
         m_DesignLayout.AddSlider( m_WProtSlider[m], "WPROT", 10, "%7.3f" );
         m_DesignLayout.AddSlider( m_HProtSlider[m], "HPROT", 10, "%7.3f" );
@@ -182,7 +183,7 @@ bool MdcProtubScreen::Update()
         m_HProtSlider[m].Update( XSecSurfGeom::ParmIDAt( protub->m_HProt, m ) );
         m_OProtSlider[m].Update( XSecSurfGeom::ParmIDAt( protub->m_OProt, m ) );
 
-        string header = "Member " + to_string( m + 1 );
+        string header = VSPTranslateMessage( "Member " ) + to_string( m + 1 );
         string role = MemberRole( ptype, m );
         if ( !role.empty() )
         {

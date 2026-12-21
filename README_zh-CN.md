@@ -23,6 +23,8 @@
 | 3.54.0 | [3.54.0-zh-CN.rc.3](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.54.0-zh-CN.rc.3) | [SHA256SUMS.txt](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/download/3.54.0-zh-CN.rc.3/SHA256SUMS.txt) |
 | 3.53.0 | [3.53.0-zh-CN.rc.3](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.53.0-zh-CN.rc.3) | [SHA256SUMS.txt](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/download/3.53.0-zh-CN.rc.3/SHA256SUMS.txt) |
 
+[3.56.0 rc.41 的完整变更记录](https://github.com/reliable-ly0411/OpenVSP-zh-CN/blob/1bdee8d612f790f82fe41f8326fad1f79b3856ef/README_zh-CN.md#3560-zh-cnrc41)保留在原提交中。
+
 ## 上游提交差异
 
 [![领先上游提交](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fapi.github.com%2Frepos%2Freliable-ly0411%2FOpenVSP-zh-CN%2Fcompare%2Fupstream-main...main&query=%24.ahead_by&label=%E9%A2%86%E5%85%88%E4%B8%8A%E6%B8%B8&color=blue&cacheSeconds=300)](https://github.com/reliable-ly0411/OpenVSP-zh-CN/compare/upstream-main...main)
@@ -45,6 +47,7 @@
 
 当前源码沿用上方汉化版本标识。以下变化尚未发布，不包含在已有下载包中。
 
+- 本版合并后的 Linux 本地检查通过了 467 项脚本测试和 14 项本地化回归。五平台原包尚未验收。
 - 按官方 3.57.0 标签接续 3.56.0 的汉化修复。历史下载保持原状，前版 Linux 连续运行异常仍待确认。
 - 属性树按对象区分内置分组与同名用户内容。恢复铰链轴类型、椭球参数说明、辅助几何体窄标签、螺旋桨 AF 和参考量控件的中文显示。保留用户名称、原缩写与数值。
 - 保留主线的控制台、结构列表和寄生阻力表显示修复。绘图窗口沿用 3.57.0 的新版图例。中文帮助按本版源文件重新生成。

@@ -475,7 +475,7 @@ void NerfManageGeomScreen::LoadActiveGeomOutput()
     }
     else if ( activeVec.size() > 1 )
     {
-        m_ActiveGeomOutput.Update( VSPTranslateMessage( "<multiple>" ).c_str() );
+        m_ActiveGeomOutput.Update( VSPTranslateMessage( "<multiple>" ) );
     }
     else
     {
