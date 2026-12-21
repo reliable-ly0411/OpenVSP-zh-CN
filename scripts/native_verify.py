@@ -13,7 +13,7 @@ import xml.etree.ElementTree as ET
 import zipfile
 
 from check_source_worktree import require_clean_source
-from check_localization_release import PACKAGE_357_VERSIONS
+from check_localization_release import AIRSHOW_VERSIONS
 from backfill_package import verify as verify_package
 from backfill_verify import (EXECUTABLES, audit_native, bundle_mac, cli_help, digest,
                              install_legacy_fonts, minimum_macos, privacy_scan,
@@ -25,7 +25,7 @@ from native_plan import REQUIRED_CHECKS, asset_name, validate_source
 
 
 # 这些版本在 CPack 根目录和命令行帮助中都包含完整的汉化标签。
-TAGGED_PACKAGE_VERSIONS = ('3.56.0', *PACKAGE_357_VERSIONS)
+TAGGED_PACKAGE_VERSIONS = AIRSHOW_VERSIONS
 
 
 # Cross-process contract for the version-independent AngelScript boundary smoke.

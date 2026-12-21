@@ -21,7 +21,8 @@ TAG = guard.localized_identity(VERSION, (ROOT / 'src/gui_and_draw/MainVSPScreen.
 TAG_PREFIX, REVISION = TAG.rsplit('.', 1)
 WRONG_TAG = f'{TAG_PREFIX}.{int(REVISION) + 1}'
 CPACK = f'OpenVSP-{TAG}-Linux-x86_64'
-DOWNLOAD = f'OpenVSP-{TAG}-Ubuntu-24.04_amd64'
+HISTORICAL = f'OpenVSP-{TAG}-Ubuntu-24.04_amd64'
+DOWNLOAD = f'OpenVSP-{VERSION}-Ubuntu-24.04_amd64-zh-CN'
 
 
 class Package357Tests(unittest.TestCase):
@@ -81,6 +82,7 @@ class Package357Tests(unittest.TestCase):
         # 用真实示例与许可字节，模拟只读 Git 输出，不要求创建测试提交。
         data = {name: b'fixture' for name in ('AGENTS.md', 'README.md', 'README_zh-CN.md', 'LICENSE',
                 'CHANGELOG.md', 'vspIcon.png', 'src/help/github-pandoc.css', 'src/help/vsp_help')}
+        data['README_zh-CN.md'] = f'当前汉化版本：`{TAG}`'.encode()
         data['.github/upstream.json'] = json.dumps({'version': version}).encode()
         for name in ('THIRD_PARTY_NOTICES.md', 'src/external/dejavu/LICENSE',
                      f'docs/upstream-release-notes/{version}.md', 'examples/README_zh-CN.md',
@@ -148,6 +150,7 @@ class Package357Tests(unittest.TestCase):
         data, entries = self.package_files()
         for name in ('src/CMakeLists.txt', 'src/cmake/VSP_Version.cmake', 'src/vsp/main.h.in',
                      'src/gui_and_draw/MainVSPScreen.cpp', 'scripts/check_localization_release.py',
+                     'scripts/native_plan.py', 'scripts/backfill_plan.py', 'scripts/upstream_release_notes.py',
                      'scripts/backfill_package.py', 'scripts/check_localized_package.py'):
             target = self.stage / name
             target.parent.mkdir(parents=True, exist_ok=True)
@@ -157,7 +160,8 @@ class Package357Tests(unittest.TestCase):
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(content)
         other = next(v for v in guard.PACKAGE_357_VERSIONS if v != VERSION)
-        for prefix, error in ((CPACK, None), (DOWNLOAD, None),
+        for prefix, error in ((CPACK, None), (HISTORICAL, None), (DOWNLOAD, None),
+                              (DOWNLOAD.replace('amd64', 'wrong'), 'Package root'),
                               (CPACK.replace(TAG, WRONG_TAG), 'Package root'),
                               (DOWNLOAD.replace(VERSION, other), 'Package root'),
                               (CPACK, 'Missing or changed license')):

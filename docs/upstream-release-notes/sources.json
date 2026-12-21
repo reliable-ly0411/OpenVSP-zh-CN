@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "github_releases_checked_at": "2026-11-17",
+  "github_releases_checked_at": "2026-12-21",
   "github_releases_url": "https://api.github.com/repos/OpenVSP/OpenVSP/releases",
   "github_release_count": 0,
   "versions": {
@@ -50,7 +50,7 @@
       "publication_date": "2026-11-05",
       "publication_verified_at": "2026-11-17",
       "tag_ref_url": "https://api.github.com/repos/OpenVSP/OpenVSP/git/ref/tags/OpenVSP_3.56.0",
-      "section_extraction": "Exact bytes through the next version header, including separator whitespace"
+      "section_extraction": "Exact bytes before the next version header, including separator whitespace"
     },
     "3.55.0": {
       "upstream_tag": "OpenVSP_3.55.0",
