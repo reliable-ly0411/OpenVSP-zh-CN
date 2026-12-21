@@ -1774,7 +1774,7 @@ void VSPAEROScreen::UpdateRefWing()
 
                 if (g->GetBehaviorType() == MS_WING_GEOM_TYPE)
                 {
-                    m_RefWingChoice.AddItem(str);
+                    m_RefWingChoice.AddItem( string( str ) );
                     WingCompIDMap[geomVec[i]] = iwing;
                     m_WingGeomVec.push_back(geomVec[i]);
                     iwing++;

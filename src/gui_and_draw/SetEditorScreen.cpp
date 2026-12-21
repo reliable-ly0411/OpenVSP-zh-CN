@@ -159,8 +159,7 @@ bool SetEditorScreen::Update()
 
     //==== Load Set Names and Values ====//
 
-    //This is a vector that has all the names of the sets
-    vector< string > set_name_vec = vehiclePtr->GetSetNameVec();
+    const auto set_name_vec = m_ScreenMgr->GetSetDisplayNames( false );
     //We iterate thru sets to be checked using ENUM
     for ( int i = SET_SHOWN ; i < ( int )set_name_vec.size() ; i++ )
     {

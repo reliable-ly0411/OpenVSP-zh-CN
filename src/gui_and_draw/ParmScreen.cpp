@@ -149,9 +149,12 @@ bool ParmScreen::Update()
     m_LinkToBrowser->column_char( ':' );        // use : as the column character
     m_LinkFromBrowser->column_char( ':' );        // use : as the column character
 
+    // 两个方向共用表头，行缓冲区只用于后续参数数据。
+    const string header = VSPTranslateBrowserHeader( "@b@.COMP:@b@.GROUP:@b@.PARM:" );
+    m_LinkToBrowser->add( header.c_str() );
+    m_LinkFromBrowser->add( header.c_str() );
+
     char str[256];
-    m_LinkToBrowser->add( VSPTranslateBrowserHeader( "@b@.COMP:@b@.GROUP:@b@.PARM:" ).c_str() );
-    m_LinkFromBrowser->add( str );
 
     for ( int i = 0 ; i < (int)b_link_vec.size() ; i++ )
     {

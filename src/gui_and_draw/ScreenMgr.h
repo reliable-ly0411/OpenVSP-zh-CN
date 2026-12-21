@@ -107,6 +107,7 @@ public:
     condition_variable m_ScreenGrabCV;
     bool m_ScreenGrabComplete;
 
+    vector< string > GetSetDisplayNames( bool includeNone ) const;
     void LoadSetChoice( Choice &choice, const int &selected, bool includeNone = false, int istart = 0 );
     void LoadSetChoice( const vector < Choice* > &choicevec, const vector <int> &selectedvec, bool includeNone = false, int istart = 0 );
     void LoadSetChoice( const vector < Choice* > &choicevec, const vector <string> &selectedIDvec, bool includeNone = false, int istart = 0 );

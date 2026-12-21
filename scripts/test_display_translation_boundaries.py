@@ -85,6 +85,25 @@ def prop_preset_prompt_is_safe(source):
 
 
 class DisplayTranslationBoundaryTests(unittest.TestCase):
+    def test_both_parameter_link_lists_use_the_translated_header(self):
+        source = strip_comments((GUI / 'ParmScreen.cpp').read_text(encoding='utf-8'))
+        header = 'const string header = VSPTranslateBrowserHeader( "@b@.COMP:@b@.GROUP:@b@.PARM:" );'
+        self.assertIn(header, source)
+        for browser in ('m_LinkToBrowser', 'm_LinkFromBrowser'):
+            first = source.split(browser + '->clear();', 1)[1].split(browser + '->add(', 1)[1]
+            self.assertTrue(first.startswith(' header.c_str() );'), browser)
+
+    def test_geometry_labels_bypass_the_fixed_caption_overload(self):
+        # snprintf 写入的 char 数组会匹配固定标签重载，显式转 string 走原文路径。
+        for name, controls in {
+            'WaveDrag': ['m_RefWingChoice'], 'VSPAERO': ['m_RefWingChoice'],
+            'CfdMesh': ['m_SourcesSelectComp', 'm_Comp', 'm_ComponentChoice'],
+            'SurfaceIntersection': ['m_Comp'], 'ManageTexture': ['m_GeomChoice', 'm_EditChoice'],
+        }.items():
+            source = strip_comments((GUI / (name + 'Screen.cpp')).read_text(encoding='utf-8'))
+            for control in controls:
+                self.assertIn(control + '.AddItem( string( str ) );', source, name)
+
     def test_vector_export_alert_preserves_the_filename(self):
         source = (GUI / 'VectorScreenshotScreen.cpp').read_text(encoding='utf-8')
         self.assertTrue(vector_alert_is_safe(source))
