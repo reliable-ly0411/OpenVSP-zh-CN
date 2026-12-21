@@ -1,4 +1,5 @@
 #include "VSPChinese.h"
+#include "MaterialPreset.h"
 #include <iostream>
 #include <string>
 #include <vector>
@@ -74,5 +75,11 @@ int main()
         std::cerr << "Repopulated material chooser altered user names or selection\n";
         return 5;
     }
+    // 同名字面量不能决定来源。只有材质管理器确认的预设可使用中文别名。
+    if ( VSPTranslateMaterialPreset( "Emerald", false ) != "祖母绿" ||
+         VSPTranslateMaterialPreset( "Blank", false ) != "空白材质" ||
+         VSPTranslateMaterialPreset( "Gold", true ) != "Gold" ||
+         VSPTranslateMaterialPreset( "Emerald", true ) != "Emerald" ||
+         VSPTranslateMaterialPreset( "Wing", false ) != "Wing" ) return 6;
     std::cout << "Material action context and 7 opaque names passed\n";
 }

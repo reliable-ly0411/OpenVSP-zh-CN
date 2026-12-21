@@ -183,6 +183,11 @@ int main()
          VSPTranslateTrimmedSurfaceLog( "Done\n" ) != "完成\n" ||
          VSPTranslateTrimmedSurfaceLog( "Trim Surfaces    Wing\n" ) != "Trim Surfaces    Wing\n" ||
          VSPTranslateTrimmedSurfaceLog( "Done" ) != "Done" ) return 21;
+    if ( VSPTranslateResultType( "attribute group" ) != "属性组" ||
+         VSPTranslateResultType( "string" ) != "字符串" ||
+         VSPTranslateMessage( "Multiple Data Types" ) != "多种数据类型" ||
+         VSPTranslateMessage( "No Attributes Selected" ) != "未选择属性" ||
+         VSPTranslateMessage( "9 Attributes" ) != "9 Attributes" ) return 22;
     std::cout << "Engineering terminology passed: " << labels.size() << " labels, "
               << identifiers.size() << " identifiers, " << values.size()
               << " opaque values, 4 menu/header boundaries.\n";

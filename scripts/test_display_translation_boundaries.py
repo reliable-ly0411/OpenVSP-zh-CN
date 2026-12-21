@@ -85,6 +85,18 @@ def prop_preset_prompt_is_safe(source):
 
 
 class DisplayTranslationBoundaryTests(unittest.TestCase):
+    def test_attribute_types_are_labels_and_counts_are_scoped_to_groups(self):
+        screen = strip_comments((GUI / 'AttributeScreen.cpp').read_text(encoding='utf-8'))
+        for choice in ('m_AttrTypeSearchChoice', 'm_AttrTypeChoice'):
+            self.assertIn(choice + '.AddItem( label, type );', screen)
+            self.assertIn(choice + '.GetVal()', screen)
+        tree = strip_comments((GUI / 'AttributeEditor.cpp').read_text(encoding='utf-8'))
+        helper = tree.split('std::string AttributeTreeValue(', 1)[1].split('\n}', 1)[0]
+        self.assertIn('data.GetType() == vsp::ATTR_COLLECTION_DATA', helper)
+        self.assertIn('return data.GetAsString( true );', helper)
+        self.assertEqual(tree.count('AttributeTreeValue( *nvd )'), 2)
+        self.assertEqual(tree.count('VSPTranslateResultType( nvd->GetTypeName() )'), 2)
+
     def test_both_parameter_link_lists_use_the_translated_header(self):
         source = strip_comments((GUI / 'ParmScreen.cpp').read_text(encoding='utf-8'))
         header = 'const string header = VSPTranslateBrowserHeader( "@b@.COMP:@b@.GROUP:@b@.PARM:" );'
