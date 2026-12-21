@@ -9,21 +9,26 @@
 - 官方上游：<https://github.com/OpenVSP/OpenVSP>
 - 官方网站：<https://openvsp.org/>
 
-## 当前发布索引（2026-11-21 核对）
+## 当前发布索引（2026-12-21 核对）
 
 当前源码基线与可下载发布包是不同身份：`main` 为 OpenVSP 3.56.0 开发快照，
 不是 3.56.0 已发布汉化包。下列入口根据仓库公开 Release 元数据核对；
-本次文档核对没有重新下载附件或重新执行原生/GUI 测试，具体通过范围以各版发布说明为准。
+本次核对了历史清单，未重新下载二进制包或执行原生/GUI 测试，具体通过范围以各版发布说明为准。
 
 | 软件版本族 | 最新公开汉化预发布 |
 |---|---|
+| 3.57.1 | [3.57.1-zh-CN.rc.2](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.57.1-zh-CN.rc.2) |
+| 3.57.0 | [3.57.0-zh-CN.rc.2](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.57.0-zh-CN.rc.2) |
+| 3.56.0 | [3.56.0-zh-CN.rc.43](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.56.0-zh-CN.rc.43) |
 | 3.55.0 | [3.55.0-zh-CN.rc.3](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.55.0-zh-CN.rc.3) |
 | 3.54.0 | [3.54.0-zh-CN.rc.3](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.54.0-zh-CN.rc.3) |
 | 3.53.0 | [3.53.0-zh-CN.rc.3](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.53.0-zh-CN.rc.3) |
 | 3.51.3 | [3.51.3-zh-CN.rc.3](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.51.3-zh-CN.rc.3) |
 | 3.51.2 | [3.51.2-zh-CN.rc.3](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.51.2-zh-CN.rc.3) |
 
-这些 rc.3 均保持预发布身份，各含五个平台 ZIP 和同页校验清单；不应将预发布称为稳定版。
+上表各版均为测试预发布。3.56.0 rc.43 和两版 3.57 的 rc.2 使用带完整标签的历史文件名，
+请按对应页面的实际清单核验。这三版尚未按统一五平台原包流程完成验收。
+**3.56.0 早期 Linux 汉化候选连续运行 Python 时曾额外崩溃，原因未确认。** 请使用工程副本。
 历史稳定 Latest 仍为 `3.53.0-Codex-AI-zh-CN`。每个下载目录只使用同一标签的 ZIP 与
 `SHA256SUMS.txt`，不要跨修订混用同名附件。
 
@@ -49,7 +54,7 @@
 | 需要新修复并接受预发布性质 | [3.55.0-zh-CN.rc.2](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.55.0-zh-CN.rc.2) | 五个平台均完成原生包检查；Linux AMD64 主界面、机翼页和名称/路径有有限 GUI 抽查。仍为预发布，其他平台 GUI 未作同范围验收。 |
 | 需要旧软件版本的新本地化修复 | [3.54.0 rc.2](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.54.0-zh-CN.rc.2)、[3.53.0 rc.2](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.53.0-zh-CN.rc.2)、[3.51.3 rc.2](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.51.3-zh-CN.rc.2)、[3.51.2 rc.2](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.51.2-zh-CN.rc.2) | 各族分别构建、核验和发布；不要在不同标签之间混用 ZIP 与校验清单。 |
 
-选择当前公开预发布请使用上面的 rc.3 索引，并查阅对应 Release 的验收范围。下方 rc.2 验收报告仅供历史参考。建议先用模型副本验证自己的工作流。
+选择当前公开预发布请使用上面的发布索引，并查阅对应 Release 的验收范围。下方 rc.2 验收报告仅供历史参考。建议先用模型副本验证自己的工作流。
 需要稳定发布策略的用户可保留 Latest，但应先阅读其已知限制。
 [五版本族验收报告](docs/five-family-rc2-acceptance-20261020.md)列出精确源码、25 个原生包、
 清单哈希和 GUI 边界；[逐页汉化状态](docs/localization-status.md)列出尚未目视验收的页面。
@@ -190,26 +195,26 @@ cmake --build build --target package --config Release --parallel 2
 2. 手动同步入口可独立填写上游 tag/commit；空值或 `main` 跟踪开发快照，版本带
    `-zh-CN.dev.<sha>`。版本标签候选带 `-zh-CN.candidate.<sha>`，元数据记为
    `version-tag`，不将标签存在冒称正式发布。日常及手动同步均只运行轻量检查，不构建安装包、
-   不自动推进 main 或五条版本族开发线、不发布或替换资产。策略合并只触发轻量检查；
+   不自动推进 main 或版本族开发线、不发布或替换资产。策略合并只触发轻量检查；
    完成补译及审阅后，通过保留历史的合并进入正确版本族，不能用最新 main 覆盖旧族。
 3. 新预发布统一为 `<版本>-zh-CN.rc.<递增序号>`，例如 `3.55.0-zh-CN.rc.1`。
    `Build five-platform localized prerelease` 只需精确 40 位 `source_sha` 与 `new_tag`，
    从该版本族最新已发布修订的后继提交构建 Ubuntu 24.04 AMD64/ARM64、Windows x64、
-   macOS 14 ARM64 与 macOS 15 Intel 五个原生平台。Linux Python 3.12，Windows/macOS
+   macOS ARM64 与 macOS 15 Intel 五个原生平台。ARM64 Mac 在 3.56.0 和两版 3.57 使用 macOS 15，旧五族沿用 macOS 14。Linux Python 3.12，Windows/macOS
    Python 3.11，统一 NumPy 1.26.4。源码必须已有与新标签完全一致的更新说明。
-   为维护旧版本族，手动预发布有意允许来自该版本族开发分支，而不要求先合入当前
-   3.55.0 的 main；源码仍须继承该族历史发布、通过五平台验收并绑定精确 SHA。
+   手动构建和晋级均使用受审的 main 工具。产品源码取自对应开发线，须继承本族最新公开修订。
+   内部试编不占公开号，草稿冲突不能跳号。详见[发布与分支规范](docs/RELEASING.zh-CN.md)。
 4. 五平台分别验证中文 CLI、模型保存重开、用户名称及路径边界、空目录启动时的自定义
    几何体、动态依赖、包资源、全新 Python venv 安装及哈希。任一平台失败均不进入发布。
    截图只是待目视证据，至少逐族人工检查原始 Linux 包的主界面、机翼页和名称/路径回归。
 5. 人工检查后运行 `Promote GUI-reviewed native prerelease`，填写原 `build_run_id`、
    `source_sha`、`new_tag`、原 `SHA256SUMS.txt` 的 SHA-256、目视通过的 Linux ZIP 的
    SHA-256 及真实审阅说明。它下载并校验原 run 的原始产物，不重新编译；创建新草稿、
-   逐项下载复核后才公开预发布。其他平台未做的 GUI 验收会明确说明，不推断为已通过。
+   逐项下载复核后才公开预发布，公开后再回读全部附件并核对 Latest。其他平台未做的 GUI 验收会明确说明，不推断为已通过。
    这里的轻量门禁是独立手动派发和原包哈希确认，没有配置或声称 Environment 双人审批；
    自动上游作业不能触发晋级。只有有权派发该工作流的维护者能够执行此步骤。
 
-截至 2026-10-20，官方 GitHub Releases API 返回空列表；版本标签和 CHANGELOG 不能单独
+截至 2026-12-21，官方 GitHub Releases API 返回空列表；版本标签和 CHANGELOG 不能单独
 充当机器可核验的正式发布事件。本仓没有已验证的官网发布/下载适配器，因此自动原生构建及
 自动发布保持关闭，目前不是“上游发布即自动发包”就绪状态。未来如增加正式来源识别，须另行
 核验版本族与精确官方提交、下载产物身份、去重及初始化基线；不回放历史、不混入较新每日快照，
@@ -261,6 +266,8 @@ PR 合并不会自动改写旧 Release 页面。稳定版 Latest 不变。CI 原
 - 追加[五族 rc.2 原包验收记录](docs/five-family-rc2-acceptance-20261020.md)：25 个 ZIP 与原始清单重新校验一致；五族原始 Linux AMD64 包均完成主界面、机翼、名称和特殊字符文件名的 GUI 保存重开有限验收，保留 51 张实际窗口截图及合成模型。3.55.0 原证据恢复与其余四族新操作分别标记；Windows、macOS、ARM64 GUI 未作同范围验收。五族均已公开预发布，30 个公开文件的独立完整下载哈希全部一致；历史标签、附件和 Latest 未变。
 
 ## 未发布
+
+- 更新发布索引和维护说明，区分历史下载、当前开发快照与后续构建。原有标签、包和软件接口不变。
 
 - 3.56.0、3.57.0 和 3.57.1 的新候选沿用历史五平台下载名和 RC 标题。发布工具核对本族上游标签、源码与汉化修订、清单和原包，公开后再次回读。3.56.0 早期 Linux 额外崩溃尚未排除，晋级入口保持阻塞。离线回归不代表五平台已验收。
 
