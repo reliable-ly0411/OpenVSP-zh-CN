@@ -869,7 +869,7 @@ AuxiliaryGeomScreen::AuxiliaryGeomScreen( ScreenMgr* mgr ) : GeomScreen( mgr, 40
     m_FourDigitModGroup.AddButton( m_FourModCLiButton, "" );
     m_FourDigitModGroup.SetButtonWidth( actionSliderButtonWidth );
     m_FourDigitModGroup.SetFitWidthFlag( true );
-    m_FourDigitModGroup.AddSlider( m_FourModCLiSlider, "Ideal CL", 1, "%7.5f" );
+    m_FourDigitModGroup.AddSlider( m_FourModCLiSlider, "Compact ideal CL", 1, "%7.5f" );
 
     m_FourDigitModGroup.ForceNewLine();
 
@@ -928,7 +928,7 @@ AuxiliaryGeomScreen::AuxiliaryGeomScreen( ScreenMgr* mgr ) : GeomScreen( mgr, 40
     m_FiveDigitModGroup.AddSlider( m_FiveModChordSlider, "Chord", 10, "%7.3f" );
     m_FiveDigitModGroup.AddSlider( m_FiveModThickChordSlider, "T/C", 1, "%7.5f" );
     m_FiveDigitModGroup.AddYGap();
-    m_FiveDigitModGroup.AddSlider( m_FiveModCLiSlider, "Ideal CL", 1, "%7.5f" );
+    m_FiveDigitModGroup.AddSlider( m_FiveModCLiSlider, "Compact ideal CL", 1, "%7.5f" );
     m_FiveDigitModGroup.AddSlider( m_FiveModCamberLocSlider, "CamberLoc", 1, "%7.5f" );
     m_FiveDigitModGroup.AddYGap();
     m_FiveDigitModGroup.AddSlider( m_FiveModThicknessLocSlider, "T/CLoc", 0.5, "%7.5f" );
@@ -1099,9 +1099,26 @@ bool AuxiliaryGeomScreen::Update()
     {
         m_AuxiliaryGeomModeChoice.Update( auxiliary_ptr->m_AuxuliaryGeomMode.GetID() );
 
-        const string notes = auxiliary_ptr->GetNotes();
-        const bool rotor_tip_path = auxiliary_ptr->m_AuxuliaryGeomMode() == vsp::AUX_GEOM_ROTOR_TIP_PATH;
-        m_AuxiliaryGeomModeNotesOutput.Update( rotor_tip_path ? VSPTranslateMessage( notes ) : notes );
+        string notes = auxiliary_ptr->GetNotes();
+        const int mode = auxiliary_ptr->m_AuxuliaryGeomMode();
+        const bool rotor_tip_path = mode == vsp::AUX_GEOM_ROTOR_TIP_PATH;
+        if ( rotor_tip_path )
+        {
+            notes = VSPTranslateMessage( notes );
+        }
+        // 说明框只能显示四行。只替换当前超锥体的完整默认说明。
+        else if ( mode == vsp::AUX_GEOM_SUPER_CONE &&
+                  notes == "Super Cone Auxiliary Geoms can be children of any Geom type.  "
+                           "When the Super Cone is a child of a Human Geom, it will attach to and align with the design eye point.  "
+                           "For all other parent types, it will attach to and align with the component coordinate system.  "
+                           "Use a Blank Geom if more flexible attachment is required." )
+        {
+            notes = "超锥体可附属于任意几何体。\n"
+                    "人体：附着并对准设计眼点。\n"
+                    "其他：附着并对准部件坐标系。\n"
+                    "如需灵活定位，请使用空白几何体。";
+        }
+        m_AuxiliaryGeomModeNotesOutput.Update( notes );
 
         if ( rotor_tip_path )
         {

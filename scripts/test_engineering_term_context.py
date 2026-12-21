@@ -59,6 +59,29 @@ class EngineeringTermContextTests(unittest.TestCase):
         labels = re.findall(r'AddItem\(\s*"([^"]+)",\s*vsp::TIRE_FLAT_CONTACT\s*\)', source)
         self.assertEqual(labels, ["Flat"] * 9)
 
+    def test_auxiliary_compact_cl_is_limited_to_modified_sections(self):
+        source = (GUI / "AuxiliaryGeomScreen.cpp").read_text(encoding="utf-8")
+        self.assertEqual(re.findall(r'AddSlider\( (\w+), "Compact ideal CL"', source),
+                         ["m_FourModCLiSlider", "m_FiveModCLiSlider"])
+        self.assertEqual(source.count(', "Ideal CL", 1, "%7.5f"'), 4)
+
+    def test_super_cone_notes_match_all_four_stock_sentences(self):
+        source = (GUI / "AuxiliaryGeomScreen.cpp").read_text(encoding="utf-8")
+        core = (ROOT / "src/geom_core/AuxiliaryGeom.cpp").read_text(encoding="utf-8")
+        stock = core.split("string AuxiliaryGeom::GetNotes()", 1)[1].split(
+            "case vsp::AUX_GEOM_SUPER_CONE:", 1)[1].split("break;", 1)[0]
+        block = source.split("else if ( mode == vsp::AUX_GEOM_SUPER_CONE &&", 1)[1].split(
+            "m_AuxiliaryGeomModeNotesOutput.Update( notes );", 1)[0]
+        original, display = block.split("notes = ", 1)
+        self.assertIn("notes == ", original)
+        sentences = re.findall(r'"([^"]+)"', stock)
+        self.assertEqual(len(sentences), 4)
+        self.assertEqual(re.findall(r'"([^"]+)"', original), sentences)
+        self.assertIn("AddOutput( m_AuxiliaryGeomModeNotesOutput, 4 )", source)
+        lines = "".join(re.findall(r'"([^"]+)"', display)).split(r"\n")
+        self.assertEqual(len(lines), 4)
+        self.assertTrue(all(0 < len(line) <= 18 for line in lines))
+
     def test_airfoil_edge_cap_labels_remain_in_their_original_context(self):
         for name in ("WingScreen.cpp", "PropScreen.cpp", "BORScreen.cpp"):
             source = (GUI / name).read_text(encoding="utf-8")
