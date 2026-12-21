@@ -13,11 +13,113 @@
 #include "AttributeScreen.h"
 #include "ParmMgr.h"
 #include "ScreenMgr.h"
+#include "AdvLinkMgr.h"
+#include "LinkMgr.h"
+#include "VarPresetMgr.h"
+#include "WingGeom.h"
 
 #define MIN_ATTR_EDITOR_PX_HEIGHT 60
 
 namespace
 {
+// 只认当前对象持有的默认集合。嵌套属性、用户属性及其名称走原始数据路径。
+bool IsDefaultAttributeCollection( const AttributeCollection *collection, bool editor_root )
+{
+    const string owner = collection->GetAttachID();
+    const int type = collection->GetAttachType();
+    switch ( type )
+    {
+    case vsp::ATTROBJ_LINK:
+    {
+        Link *link = LinkMgr.GetLink( owner );
+        return editor_root && link && link->GetAttrCollection() == collection;
+    }
+    case vsp::ATTROBJ_ADVLINK:
+        // 重载后高级链接可能保留临时附着名，按实际持有关系判断。
+        for ( AdvLink *link : AdvLinkMgr.GetLinks() )
+        {
+            if ( link && link->GetAttrCollection() == collection )
+            {
+                return true;
+            }
+        }
+        return false;
+    case vsp::ATTROBJ_VARGROUP:
+    {
+        SettingGroup *group = VarPresetMgr.FindSettingGroup( owner );
+        return group && group->GetAttributeCollection() == collection;
+    }
+    case vsp::ATTROBJ_VARSETTING:
+    {
+        Setting *setting = VarPresetMgr.FindSetting( owner );
+        return setting && setting->GetAttributeCollection() == collection;
+    }
+    case vsp::ATTROBJ_VEH:
+    case vsp::ATTROBJ_GEOM:
+    case vsp::ATTROBJ_SEC:
+    case vsp::ATTROBJ_XSEC:
+    case vsp::ATTROBJ_SUBSURF:
+    case vsp::ATTROBJ_PARM:
+    case vsp::ATTROBJ_MODE:
+    case vsp::ATTROBJ_MEASURE:
+        return AttributeMgr.GetObjectType( owner ) == type &&
+               AttributeMgr.GetCollectionFromParentID( owner ) == collection;
+    default:
+        return false;
+    }
+}
+
+// GetAttrTreeVec 插入的分组没有对象 ID。以相邻对象的类型和归属排除同名用户节点。
+string AttributeBranchLabel( const vector<string> &ids, const vector<string> &collections, size_t pos )
+{
+    const string &marker = ids[pos];
+    if ( pos + 1 >= ids.size() || AttributeMgr.GetObjectType( marker ) != vsp::ATTROBJ_FREE )
+    {
+        return marker;
+    }
+
+    const string &child = ids[pos + 1];
+    const int type = AttributeMgr.GetObjectType( child );
+    if ( pos == 0 )
+    {
+        if ( marker == "Geoms" && type == vsp::ATTROBJ_GEOM ) return VSPTranslate( "Geometry" );
+        if ( marker == "Measures" && type == vsp::ATTROBJ_MEASURE ) return VSPTranslate( "Measure" );
+        if ( marker == "Modes" && type == vsp::ATTROBJ_MODE ) return VSPTranslate( "Mode" );
+        if ( marker == "VarPresetGroups" && type == vsp::ATTROBJ_VARGROUP ) return VSPTranslate( "Variable Presets" );
+        if ( marker == "Free" && type == vsp::ATTROBJ_FREE && ids.size() > 2 )
+        {
+            AttributeCollection *collection = AttributeMgr.GetCollectionPtr( ids[2] );
+            if ( collection && collection->GetAttachID() == child ) return "未归类";
+        }
+    }
+    if ( marker == "Sections" && type == vsp::ATTROBJ_SEC )
+    {
+        // 机身和机翼共用 Sections，只有机翼的分段称为翼段。
+        return dynamic_cast<WingSect *>( ParmMgr.FindParmContainer( child ) ) ? "翼段" : VSPTranslate( "Section" );
+    }
+    if ( marker == "XSecs" && type == vsp::ATTROBJ_XSEC ) return VSPTranslateMessage( "XSec_Curve" );
+    if ( marker == "SubSurfs" && type == vsp::ATTROBJ_SUBSURF )
+    {
+        AttributeCollection *collection = AttributeMgr.GetCollectionFromParentID( child );
+        if ( collection && collection->GetID() == collections[pos + 1] ) return "子曲面";
+    }
+    if ( marker == "Parms" && type == vsp::ATTROBJ_PARM && pos + 2 < ids.size() )
+    {
+        AttributeCollection *collection = AttributeMgr.GetCollectionFromParentID( child );
+        if ( collection && collection->GetID() == ids[pos + 2] ) return VSPTranslate( "Parm" );
+    }
+    if ( marker == "Settings" && type == vsp::ATTROBJ_VARSETTING && pos > 0 && pos + 2 < ids.size() )
+    {
+        Setting *setting = VarPresetMgr.FindSetting( child );
+        if ( setting && VarPresetMgr.FindSettingGroup( ids[pos - 1] ) && setting->GetGroupID() == ids[pos - 1] &&
+             setting->GetAttributeCollection()->GetID() == ids[pos + 2] )
+        {
+            return VSPTranslateMessage( "Settings" );
+        }
+    }
+    return marker;
+}
+
 // 只格式化内置属性组计数，普通属性即使同名也保留原值。
 std::string AttributeTreeValue( NameValData &data )
 {
@@ -195,18 +297,14 @@ void AttributeTree::RebuildTree()
                     }
                     else
                     {
-                        // 仅翻译当前编辑器的内置根集合，保留同名用户属性和嵌套集合。
-                        if ( ac && id == coll_id && id == m_AttrRootCollID && row_str == "Attributes" &&
-                             ( ac->GetAttachType() == vsp::ATTROBJ_LINK || ac->GetAttachType() == vsp::ATTROBJ_GEOM ||
-                               ac->GetAttachType() == vsp::ATTROBJ_PARM ) )
+                        if ( ac && id == coll_id && row_str == "Attributes" &&
+                             IsDefaultAttributeCollection( ac, id == m_AttrRootCollID ) )
                         {
-                            row_str = VSPTranslateMessage( row_str );
+                            row_str = VSPTranslateMessage( "Attributes" );
                         }
-                        // AttributeManager 在参数及其根集合前插入固定分组，参数本名不翻译。
-                        else if ( id == "Parms" && j + 2 < tree_id_vecs[i].size() &&
-                                  tree_id_vecs[i][j + 2] == m_AttrRootCollID && ParmMgr.FindParm( tree_id_vecs[i][j + 1] ) )
+                        else if ( row_str == id )
                         {
-                            row_str = VSPTranslate( "Parm" );
+                            row_str = AttributeBranchLabel( tree_id_vecs[i], tree_coll_vecs[i], j );
                         }
                         row_str += "\t-\t-";
                     }

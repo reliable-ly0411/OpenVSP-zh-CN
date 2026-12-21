@@ -101,6 +101,25 @@ class DisplayTranslationBoundaryTests(unittest.TestCase):
         self.assertEqual(tree.count('AttributeTreeValue( *nvd )'), 2)
         self.assertEqual(tree.count('VSPTranslateResultType( nvd->GetTypeName() )'), 2)
 
+    def test_only_owned_collections_and_synthetic_attribute_branches_are_translated(self):
+        tree = strip_comments((GUI / 'AttributeEditor.cpp').read_text(encoding='utf-8'))
+        branch = tree.split('string AttributeBranchLabel(', 1)[1].split('\n}', 1)[0]
+        self.assertIn('AttributeMgr.GetObjectType( marker ) != vsp::ATTROBJ_FREE', branch)
+        for marker, kind in (('Geoms', 'GEOM'), ('Measures', 'MEASURE'), ('Modes', 'MODE'),
+                             ('VarPresetGroups', 'VARGROUP'), ('Sections', 'SEC'), ('XSecs', 'XSEC'),
+                             ('SubSurfs', 'SUBSURF'), ('Parms', 'PARM'), ('Settings', 'VARSETTING')):
+            self.assertRegex(branch, rf'marker == "{marker}"[^\n]*type == vsp::ATTROBJ_{kind}\b')
+        self.assertIn('dynamic_cast<WingSect *>( ParmMgr.FindParmContainer( child ) )', branch)
+        self.assertIn('collection->GetAttachID() == child', branch)
+        self.assertIn('setting->GetGroupID() == ids[pos - 1]', branch)
+        self.assertIn('AttributeMgr.GetCollectionFromParentID( owner ) == collection', tree)
+        self.assertIn('editor_root && link && link->GetAttrCollection() == collection', tree)
+        row = tree.split('nvd = AttributeMgr.GetAttributePtr( id );', 1)[1].split('m_AttrTree->AddRow', 1)[0]
+        self.assertRegex(row, r'(?s)if \( nvd \).*?AttributeTreeValue\( \*nvd \).*?else\s*\{\s*'
+                              r'if \( ac && id == coll_id && row_str == "Attributes" &&\s*IsDefaultAttributeCollection')
+        self.assertIn('else if ( row_str == id )', row)
+        self.assertNotIn('VSPTranslate( row_str', row)
+
     def test_both_parameter_link_lists_use_the_translated_header(self):
         source = strip_comments((GUI / 'ParmScreen.cpp').read_text(encoding='utf-8'))
         header = 'const string header = VSPTranslateBrowserHeader( "@b@.COMP:@b@.GROUP:@b@.PARM:" );'
