@@ -1,5 +1,5 @@
 ---
-help-renderer: pandoc
+lang: zh-CN
 title: '锯齿边缘（Chevrons）'
 ---
 

@@ -10,8 +10,8 @@
 #define _HAS_STD_BYTE 0
 #endif
 
-#include "ScreenshotScreen.h"
 #include "VSPChinese.h"
+#include "ScreenshotScreen.h"
 #include "ScreenMgr.h"
 
 #include "MainGLWindow.h"

@@ -392,7 +392,7 @@ bool FitModelScreen::Update()
 
     m_TargetPtBrowser->column_char( ':' );         // use : as the column character
 
-    m_TargetPtBrowser->add( VSPTranslateBrowserHeader( "@b@.几何体:@b@c@.曲面:@b@c@.距离:@b@c@.X:@b@c@.Y:@b@c@.Z:@b@c@.U:@b@c@.类型:@b@c@.W:@b@.类型" ).c_str() );
+    m_TargetPtBrowser->add( VSPTranslateBrowserHeader( "@b@.GEOM:@b@c@.Surf:@b@c@.Dist:@b@c@.X:@b@c@.Y:@b@c@.Z:@b@c@.U:@b@c@.Type:@b@c@.W:@b@.Type" ).c_str() );
 
     int num_fix = FitModelMgr.GetNumTargetPt();
     for ( i = 0 ; i < num_fix ; i++ )
@@ -403,26 +403,9 @@ bool FitModelScreen::Update()
             Geom* g = veh->FindGeom( tpt->GetMatchGeom() );
             if( g )
             {
-                string ut;
-                string wt;
-
-                if( tpt->GetUType() == vsp::FIT_MODEL_FIXED )
-                {
-                    ut = VSPTranslate( "fix" );
-                }
-                else
-                {
-                    ut = VSPTranslate( "free" );
-                }
-
-                if( tpt->GetWType() == vsp::FIT_MODEL_FIXED )
-                {
-                    wt = VSPTranslate( "fix" );
-                }
-                else
-                {
-                    wt = VSPTranslate( "free" );
-                }
+                // 只翻译 U、W 的约束状态，保留几何体名称和目标点数据。
+                const string ut = VSPTranslate( tpt->GetUType() == vsp::FIT_MODEL_FIXED ? "fix" : "free" );
+                const string wt = VSPTranslate( tpt->GetWType() == vsp::FIT_MODEL_FIXED ? "fix" : "free" );
 
                 // Distance gets %.3g rather than the fixed format the coordinates use.  A converged
                 // fit leaves distances several orders of magnitude smaller than the model, and

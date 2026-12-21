@@ -1,4 +1,5 @@
 #include "MultTransScreen.h"
+#include "MaterialPreset.h"
 #include "ScreenMgr.h"
 
 MultTransScreen::MultTransScreen( ScreenMgr * mgr ) : TabScreen( mgr, 300, 270, "Group Modifications" )
@@ -121,6 +122,7 @@ bool MultTransScreen::Update()
 
     Material * mat = group_trans->GetMaterial();
     std::vector< std::string > choices = m_MaterialChoice.GetItems();
+    LocalizeMaterialChoices( m_MaterialChoice, choices );
     for ( int i = 0; i < (int)choices.size(); i++ )
     {
         if ( mat->m_Name == choices[i] )
@@ -179,5 +181,13 @@ void MultTransScreen::GuiDeviceCallBack( GuiDevice* device )
 // ==== Updates the list of material choices ==== //
 void MultTransScreen::UpdateMaterialNames()
 {
-    PopulateRenderingMaterialChoice( m_MaterialChoice );
+    std::vector<std::string> matNames;
+    matNames = MaterialMgr.GetNames();
+
+    m_MaterialChoice.ClearItems();
+    m_MaterialChoice.AddItem( "DEFAULT" );
+    for ( int i = 0; i < (int)matNames.size(); i++ )
+    {
+        m_MaterialChoice.AddItem( matNames[i] );
+    }
 }

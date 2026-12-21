@@ -5,9 +5,9 @@
 //
 //////////////////////////////////////////////////////////////////////
 
+#include "VSPChinese.h"
 #include "GroupLayout.h"
 #include "ScreenBase.h"
-#include "VSPChinese.h"
 #include <FL/Fl_Value_Slider.H>
 #include <typeinfo>
 #include <FL/Fl_Tabs.H>
@@ -20,6 +20,11 @@
 // #define DEBUG_LABEL_SIZE
 
 //==== Constructor ====//
+string GroupLayout::DisplayLabel( const string& label ) const
+{
+    return m_TranslateLabels ? VSPTranslate( label ) : label;
+}
+
 GroupLayout::GroupLayout()
 {
     Init();
@@ -338,7 +343,7 @@ void GroupLayout::SetGroupAndScreen( Fl_Group* group, VspScreen* screen )
 VspButton* GroupLayout::AddParmButton( const char* label )
 {
     VspButton* button = new VspButton( m_X, m_Y, m_ButtonWidth, m_StdHeight );
-    button->copy_label( VSPTranslate( label ).c_str() );
+    button->copy_label( DisplayLabel( label ).c_str() );
     button->box( FL_THIN_UP_BOX );
     button->labelfont( FL_HELVETICA_BOLD );
     button->labelsize( 12 );
@@ -667,10 +672,9 @@ void GroupLayout::AddSlider( SliderInput& slider_input, const char* label, doubl
 //==== Add Label ====//
 void GroupLayout::AddLabel( const char* label, int width, int bgcolor )
 {
-    AddLabelRaw( VSPTranslate( label ).c_str(), width, bgcolor );
+    AddLabelRaw( DisplayLabel( label ).c_str(), width, bgcolor );
 }
 
-// User-owned table labels must not be translated as fixed captions.
 void GroupLayout::AddLabelRaw( const char* label, int width, int bgcolor )
 {
 
@@ -702,7 +706,7 @@ void GroupLayout::AddButton( CheckButton& cbutton, const char* label, int used_w
     flbutton->labelsize( 12 );
     flbutton->labelcolor( FL_DARK_BLUE );
     flbutton->align( FL_ALIGN_NOWRAP );
-    flbutton->copy_label( VSPTranslate( label ).c_str() );
+    flbutton->copy_label( DisplayLabel( label ).c_str() );
     m_Group->add( flbutton );
     DebugLabelSize( flbutton );
     AddX( bw );
@@ -726,7 +730,7 @@ void GroupLayout::AddButton( ToggleButton& tbutton, const char* label, int used_
     flbutton->align( Fl_Align( FL_ALIGN_LEFT | FL_ALIGN_INSIDE | FL_ALIGN_WRAP ) );
     flbutton->labelcolor( FL_DARK_BLUE );
     flbutton->align( FL_ALIGN_NOWRAP );
-    flbutton->copy_label( VSPTranslate( label ).c_str() );
+    flbutton->copy_label( DisplayLabel( label ).c_str() );
     m_Group->add( flbutton );
     DebugLabelSize( flbutton );
     AddX( bw );
@@ -751,7 +755,7 @@ void GroupLayout::AddButton( CheckButtonBit& cbutton, const char* label, int val
     flbutton->align( Fl_Align( FL_ALIGN_LEFT | FL_ALIGN_INSIDE | FL_ALIGN_WRAP ) );
     flbutton->labelcolor( FL_DARK_BLUE );
     flbutton->align( FL_ALIGN_NOWRAP );
-    flbutton->copy_label( VSPTranslate( label ).c_str() );
+    flbutton->copy_label( DisplayLabel( label ).c_str() );
     m_Group->add( flbutton );
     DebugLabelSize( flbutton );
     AddX( bw );
@@ -766,10 +770,9 @@ void GroupLayout::AddButton( CheckButtonBit& cbutton, const char* label, int val
 //==== Create & Init Gui TriggerButton  ====//
 void GroupLayout::AddButton( TriggerButton& tbutton, const char* label, int used_w )
 {
-    AddButtonRaw( tbutton, VSPTranslate( label ).c_str(), used_w );
+    AddButtonRaw( tbutton, DisplayLabel( label ).c_str(), used_w );
 }
 
-// User/model text is already formatted; do not interpret it as a UI caption.
 void GroupLayout::AddButtonRaw( TriggerButton& tbutton, const char* label, int used_w )
 {
     assert( m_Group && m_Screen );
@@ -800,7 +803,7 @@ void GroupLayout::AddButton( ParmButton& pbutton, const char* label )
     //==== Add Parm Button ====//
     int bw = FitWidth( 0, m_ButtonWidth );
     VspButton* flbutton = new VspButton( m_X, m_Y, bw, m_StdHeight, label );
-    flbutton->copy_label( VSPTranslate( label ).c_str() );
+    flbutton->copy_label( DisplayLabel( label ).c_str() );
     flbutton->labelfont( FL_HELVETICA_BOLD );
     flbutton->labelsize( 12 );
     flbutton->labelcolor( FL_DARK_BLUE );
@@ -827,7 +830,7 @@ void GroupLayout::AddButton( RadioButton& rbutton, const char* label, int val )
     flbutton->labelsize( 12 );
     flbutton->labelcolor( FL_DARK_BLUE );
     flbutton->align( FL_ALIGN_NOWRAP );
-    flbutton->copy_label( VSPTranslate( label ).c_str() );
+    flbutton->copy_label( DisplayLabel( label ).c_str() );
     m_Group->add( flbutton );
     DebugLabelSize( flbutton );
     AddX( bw );
@@ -842,10 +845,9 @@ void GroupLayout::AddButton( RadioButton& rbutton, const char* label, int val )
 //==== Create & Init Box Divider  ====//
 Fl_Box* GroupLayout::AddDividerBox( const string& text, int used_w, Fl_Color color )
 {
-    return AddDividerBoxRaw( VSPTranslate( text ), used_w, color );
+    return AddDividerBoxRaw( DisplayLabel( text ), used_w, color );
 }
 
-// Preserve user-defined group names while sharing the standard divider layout.
 Fl_Box* GroupLayout::AddDividerBoxRaw( const string& text, int used_w, Fl_Color color )
 {
     assert( m_Group && m_Screen );
@@ -908,7 +910,7 @@ void GroupLayout::AddLegendEntry( const string& text, Fl_Color c )
     assert( m_Group && m_Screen );
 
     Fl_Button* button = new Fl_Button( m_X, m_Y, m_ButtonWidth, m_StdHeight );
-    button->copy_label( VSPTranslate( text ).c_str() );
+    button->copy_label( DisplayLabel( text ).c_str() );
     button->box( FL_THIN_UP_BOX );
     button->labelfont( FL_HELVETICA_BOLD );
     button->labelsize( 12 );
@@ -941,16 +943,14 @@ Vsp_Canvas* GroupLayout::AddCanvas( int w, int h, double xmin, double xmax, doub
     int wyaxis = 60;
     int margin = 10;
 
-    Vsp_Canvas* canvas = new Vsp_Canvas( m_X + wyaxis, m_Y, w - wyaxis, h - hxaxis, nullptr );
-    canvas->copy_label( VSPTranslate( label ).c_str() );
+    Vsp_Canvas* canvas = new Vsp_Canvas( m_X + wyaxis, m_Y, w - wyaxis, h - hxaxis, label );
     Vsp_Canvas::current(canvas);
     canvas->box( FL_DOWN_BOX );
     canvas->color( FL_BACKGROUND2_COLOR );
     canvas->border( 0 );
     m_Group->add( canvas );
 
-    Ca_X_Axis* xaxis = new Ca_X_Axis( m_X, m_Y + h - hxaxis, w + margin, hxaxis, nullptr );
-    xaxis->copy_label( VSPTranslate( xlabel ).c_str() );
+    Ca_X_Axis* xaxis = new Ca_X_Axis( m_X, m_Y + h - hxaxis, w + margin, hxaxis, xlabel );
     canvas->current_x(xaxis);    // this is needed to ensure that the axis gets associated with the right canvas
     xaxis->labelsize(14);
     xaxis->align( Fl_Align( FL_ALIGN_BOTTOM ) );
@@ -967,8 +967,7 @@ Vsp_Canvas* GroupLayout::AddCanvas( int w, int h, double xmin, double xmax, doub
     xaxis->axis_align( CA_BOTTOM );
     m_Group->add( xaxis );
 
-    Ca_Y_Axis* yaxis = new Ca_Y_Axis( m_X, m_Y - margin, wyaxis, h + margin, nullptr );
-    yaxis->copy_label( VSPTranslate( ylabel ).c_str() );
+    Ca_Y_Axis* yaxis = new Ca_Y_Axis( m_X, m_Y - margin, wyaxis, h + margin, ylabel );
     canvas->current_y(yaxis);    // this is needed to ensure that the axis gets associated with the right canvas
     yaxis->labelsize( 14 );
     yaxis->align( Fl_Align( FL_ALIGN_TOP ) );
@@ -985,8 +984,7 @@ Vsp_Canvas* GroupLayout::AddCanvas( int w, int h, double xmin, double xmax, doub
     yaxis->axis_align( CA_LEFT );
     m_Group->add( yaxis );      // this is needed for correct resize behavior
 
-    Ca_Y_Axis* y2axis = new Ca_Y_Axis( m_X + w - wyaxis, m_Y - margin, wyaxis, h + margin, nullptr );
-    y2axis->copy_label( VSPTranslate( ylabel ).c_str() );
+    Ca_Y_Axis* y2axis = new Ca_Y_Axis( m_X + w - wyaxis, m_Y - margin, wyaxis, h + margin, ylabel );
     y2axis->labelsize( 14 );
     y2axis->align( Fl_Align( FL_ALIGN_TOP ) );
     y2axis->minimum( ymin );
@@ -1314,7 +1312,8 @@ void GroupLayout::AddColorPicker( ColorPicker& picker )
     assert( m_Group && m_Screen );
 
     //==== Button ====//
-    Fl_Button* colorButton = new Fl_Button( m_X, m_Y, m_ButtonWidth, m_StdHeight * 2, "颜色：" );
+    Fl_Button* colorButton = new Fl_Button( m_X, m_Y, m_ButtonWidth, m_StdHeight * 2 );
+    colorButton->copy_label( DisplayLabel( "Color:" ).c_str() );
     colorButton->box( FL_THIN_UP_BOX );
     colorButton->labelfont( FL_HELVETICA_BOLD );
     colorButton->labelsize( 12 );
@@ -1390,7 +1389,7 @@ void GroupLayout::AddChoice( Choice & choice, const char* label, int used_w )
         button->labelsize( 12 );
         button->labelcolor( FL_BLACK );
         button->align( FL_ALIGN_NOWRAP );
-        button->copy_label( VSPTranslate( label ).c_str() );
+        button->copy_label( DisplayLabel( label ).c_str() );
         m_Group->add( button );
         DebugLabelSize( button );
         AddX( m_ChoiceButtonWidth );
@@ -1487,7 +1486,8 @@ void GroupLayout::AddParmPicker( ParmPicker & parm_picker )
     assert( m_Group && m_Screen );
 
     //==== Container Button ====//
-    Fl_Button* button = new Fl_Button( m_X, m_Y, m_ChoiceButtonWidth, m_StdHeight, "参数容器" );
+    Fl_Button* button = new Fl_Button( m_X, m_Y, m_ChoiceButtonWidth, m_StdHeight );
+    button->copy_label( DisplayLabel( "Container" ).c_str() );
     button->box( FL_THIN_UP_BOX );
     button->labelfont( FL_HELVETICA_BOLD );
     button->labelsize( 12 );
@@ -1509,7 +1509,8 @@ void GroupLayout::AddParmPicker( ParmPicker & parm_picker )
     NewLineX();
 
     //==== Group Button ====//
-    button = new Fl_Button( m_X, m_Y, m_ChoiceButtonWidth, m_StdHeight, "组" );
+    button = new Fl_Button( m_X, m_Y, m_ChoiceButtonWidth, m_StdHeight );
+    button->copy_label( DisplayLabel( "Group" ).c_str() );
     button->box( FL_THIN_UP_BOX );
     button->labelfont( FL_HELVETICA_BOLD );
     button->labelsize( 12 );
@@ -1531,7 +1532,8 @@ void GroupLayout::AddParmPicker( ParmPicker & parm_picker )
     NewLineX();
 
     //==== Parm Button ====//
-    button = new Fl_Button( m_X, m_Y, m_ChoiceButtonWidth, m_StdHeight, "参数" );
+    button = new Fl_Button( m_X, m_Y, m_ChoiceButtonWidth, m_StdHeight );
+    button->copy_label( DisplayLabel( "Parm" ).c_str() );
     button->box( FL_THIN_UP_BOX );
     button->labelfont( FL_HELVETICA_BOLD );
     button->labelsize( 12 );
@@ -1792,12 +1794,9 @@ void GroupLayout::AddSkinHeader( SkinHeader & skin_header, bool addcontchoice )
 
     AddX( gw );
 
-    const std::string set_constraint_label = VSPTranslateMessage( "Skin constraint set action" );
     //==== Left Set Button ====//
     SetButtonWidth( setW );
-    buttons.push_back( AddParmButton( "Set" ) );
-    buttons.back()->copy_label( set_constraint_label == "Skin constraint set action" ?
-                               "Set" : set_constraint_label.c_str() );
+    buttons.push_back( AddParmButton( "Skin constraint set action" ) );
 
     AddX( oldBW );
 
@@ -1807,9 +1806,7 @@ void GroupLayout::AddSkinHeader( SkinHeader & skin_header, bool addcontchoice )
 
     //==== Right Set Button ====//
     SetButtonWidth( setW );
-    buttons.push_back( AddParmButton( "Set" ) );
-    buttons.back()->copy_label( set_constraint_label == "Skin constraint set action" ?
-                               "Set" : set_constraint_label.c_str() );
+    buttons.push_back( AddParmButton( "Skin constraint set action" ) );
 
     NewLineX();
 
@@ -1837,7 +1834,7 @@ void GroupLayout::AddGeomPicker( GeomPicker & geom_picker, int used_w, string te
             text = string( "Geom" );
         }
         Fl_Button* button = new Fl_Button( m_X, m_Y, m_ChoiceButtonWidth, m_StdHeight );
-        button->copy_label( VSPTranslate( text ).c_str() );
+        button->copy_label( DisplayLabel( text ).c_str() );
         button->box( FL_THIN_UP_BOX );
         button->labelfont( FL_HELVETICA_BOLD );
         button->labelsize( 12 );

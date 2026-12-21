@@ -2,13 +2,11 @@
 """Check every local help fragment independently of the Markdown generator.
 
 Run: python3 scripts/test_help_anchors.py -v
-Generator tests: node src/help/build_help_zh.js <node_modules> --test
-Reproducibility: node src/help/build_help_zh.js <node_modules> --check
+Reproducibility: node src/help/build_help_zh.js --check (Pandoc 3.9)
 """
 
 from collections import Counter
 from html.parser import HTMLParser
-import json
 from pathlib import Path
 import tempfile
 import unittest
@@ -121,9 +119,11 @@ class BundledHelpTests(unittest.TestCase):
         self.assertTrue(sources, "No Markdown help sources found")
         self.assertEqual(sources, outputs)
 
-    def test_localized_page_manifest_and_language_boundary(self):
-        names = json.loads((HELP / "localized_pages.json").read_text(encoding="utf-8"))
-        self.assertEqual(set(names), {
+    def test_localized_page_metadata_and_language_boundary(self):
+        # 中文页由 Markdown 的语言标记指定，独立核对名单，防止漏标或覆盖英文页。
+        names = {path.name for path in HELP.glob("*.md")
+                 if path.read_text(encoding="utf-8").startswith("---\nlang: zh-CN\n")}
+        self.assertEqual(names, {
             "AdvLink.md", "AttributeExplorer.md", "GeometryAnalysis.md",
             "SetEdit.md", "StackPresets.md", "index.md",
             "Blank.md", "Pod.md", "Ellipsoid.md", "GenTab.md", "MassTab.md",
@@ -150,26 +150,24 @@ class BundledHelpTests(unittest.TestCase):
         self.assertEqual(len(names), 30)
         for name in names:
             with self.subTest(page=name):
-                self.assertEqual(Path(name).name, name)
-                self.assertTrue((HELP / name).is_file())
                 html = HELP / "html" / (Path(name).stem + ".html")
                 self.assertTrue(html.is_file())
                 self.assertRegex(html.read_text(encoding="utf-8"), r'<html[^>]*lang="zh-CN"')
-        # Remaining pages retain upstream English Pandoc output, not an implied
-        # Chinese translation or marked's incompatible math rendering.
+        # 其余页面应保留上游英文 Pandoc 输出。
         for source in HELP.glob("*.md"):
             if source.name not in names:
                 html = (HELP / "html" / (source.stem + ".html")).read_text(encoding="utf-8")
                 with self.subTest(upstream_page=source.name):
                     self.assertIn('name="generator" content="pandoc ', html)
-                    self.assertNotIn('<html lang="zh-CN">', html)
+                    self.assertNotRegex(html, r'<html[^>]*lang="zh-CN"')
 
     def test_new_geometry_help_math_and_parameter_identity(self):
         for name in ("Blank", "Pod", "Ellipsoid"):
             source = (HELP / (name + ".md")).read_text(encoding="utf-8")
             html = (HELP / "html" / (name + ".html")).read_text(encoding="utf-8")
             with self.subTest(page=name):
-                self.assertIn("help-renderer: pandoc", source)
+                self.assertIn("lang: zh-CN", source)
+                self.assertIn('name="generator" content="pandoc', html)
                 self.assertIn("<math ", html)
                 self.assertIn('href="index.html">目录</a>', html)
         pod = (HELP / "html/Pod.html").read_text(encoding="utf-8")

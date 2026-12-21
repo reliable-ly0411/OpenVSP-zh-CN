@@ -1,6 +1,6 @@
 ---
+lang: zh-CN
 title: '椭球体（Ellipsoid）'
-help-renderer: pandoc
 ---
 
 椭球体是由三个半径确定的封闭体，每个坐标轴对应一个半径。三个半径相等时为球体，两个相等时为

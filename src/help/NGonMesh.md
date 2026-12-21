@@ -1,8 +1,7 @@
 ---
+lang: zh-CN
 title: '多边形网格（NGon Mesh）'
 ---
-
-<a id="title-block-header"></a>
 
 NGon Mesh 保存多边形网格：模型表面由边数不限的面构成，并标记从后缘脱出的尾迹。它是 VSPAERO 实际求解所用的几何，由 [Mesh](Mesh.md) 转换而来，最常见的情况是 VSPAERO 在准备几何时自行生成。此组件用于检查网格并写出 VSPAERO 几何文件（.vspgeom）；没有形状参数，且网格不会随模型保存。
 

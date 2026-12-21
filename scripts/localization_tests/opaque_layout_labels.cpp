@@ -114,6 +114,21 @@ int main()
         check(extra->w == 145 && extra_layout.m_X == 145 && extra_layout.m_Y == 0,
               "Excrescence label placement changed");
     }
+    // 脚本提供的标签即使命中词表也要原样显示，且不能影响其他布局。
+    GroupLayout script;
+    script.SetTranslateLabels(false);
+    for (const auto& name : names)
+    {
+        TriggerButton button;
+        script.AddButton(button, name.c_str());
+        check(button.widget && button.widget->label == name, "Script button changed");
+        check(script.AddDividerBox(name)->label == name, "Script divider changed");
+        script.AddLabel(name.c_str(), 71);
+        check(script.group.children.back()->label == name, "Script label changed");
+    }
+    script.SetTranslateLabels(true);
+    check(script.AddDividerBox("Wing")->label == "机翼", "Translation could not be restored");
+
     // Static captions must still be translated, without translating user data.
     GroupLayout layout;
     TriggerButton static_button;
@@ -127,5 +142,5 @@ int main()
     check(static_label->output == kLabelOutputOnly && static_label->background == 77 && static_label->w == 71,
           "Static label properties changed");
     if (failures) return 1;
-    std::cout << "Production button/divider/label paths preserve 85 opaque labels; static translation and layout pass\n";
+    std::cout << "Production button/divider/label paths preserve 85 data labels and 51 script labels; static translation and layout pass\n";
 }

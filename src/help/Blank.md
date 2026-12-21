@@ -1,6 +1,6 @@
 ---
+lang: zh-CN
 title: '空白组件（Blank）'
-help-renderer: pandoc
 ---
 
 空白组件没有形状。它是一个坐标系——原点及一组坐标轴——像其他组件一样放置在模型中，

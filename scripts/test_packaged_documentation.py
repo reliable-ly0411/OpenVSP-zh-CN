@@ -14,7 +14,6 @@ from backfill_package import verify
 
 
 REPO = Path(__file__).resolve().parents[1]
-MODULE = REPO / 'src/cmake/InstallLocalizedDocumentation.cmake'
 MODELS = (
     'NASA_X-57_Maxwell_Simplified_CRM_v4.4.1.vsp3',
     'NASA_N2A_Hybrid_Wing_Body.vsp3',
@@ -109,9 +108,15 @@ class PackagedDocumentationTests(unittest.TestCase):
         return target
 
     def test_all_documents_and_eight_models_are_verified(self):
+        # 历史五族有自己的上游元数据，仍以原提交的八份模型为准。
+        (self.source / '.github').mkdir()
+        (self.source / '.github/upstream.json').write_text('{"version":"3.55.0"}\n')
+        self.git('add', '.github/upstream.json')
+        self.git('commit', '-m', 'legacy source identity')
         for windows in (False, True):
             with self.subTest(windows=windows):
-                self.assertGreater(verify(self.archive(windows), self.source, runtime_resources=True), 20)
+                archive = self.archive(windows, omit=('.github/upstream.json',))
+                self.assertGreater(verify(archive, self.source, runtime_resources=True), 20)
 
     def test_missing_notice_or_nested_document_is_rejected(self):
         for name in ('THIRD_PARTY_NOTICES.md', 'docs/status.md',
@@ -188,18 +193,20 @@ INSTALL( FILES ../NOT_AT_ROOT.md DESTINATION docs )
                          {'AI_LOCALIZATION_HANDOFF.md', 'LOCALIZATION_CHANGELOG.md'})
 
     @unittest.skipUnless(shutil.which('cmake'), 'CMake is required for isolated install test')
-    def test_actual_cmake_module_installs_docs_and_all_examples(self):
+    def test_actual_cmake_rules_install_docs_and_all_examples(self):
         source_cmake = (REPO / 'src/CMakeLists.txt').read_text()
-        call = 'INCLUDE( ${CMAKE_CURRENT_SOURCE_DIR}/cmake/InstallLocalizedDocumentation.cmake )'
-        examples = 'INSTALL( DIRECTORY ../examples/ DESTINATION Official_Examples )'
-        self.assertEqual(source_cmake.count(call), 1)
-        self.assertEqual(source_cmake.count(examples), 1)
-        module = self.source / 'src/cmake/InstallLocalizedDocumentation.cmake'
-        module.parent.mkdir(parents=True)
-        shutil.copyfile(MODULE, module)
+        # 直接执行本版内联安装规则，避免测试另写一套与实际打包脱节的命令。
+        rules = re.findall(r'^INSTALL\s*\(\s*(?:FILES|DIRECTORY)\s+\.\./[^)]+\)',
+                           source_cmake, re.MULTILINE | re.IGNORECASE)
+        for directory in ('airfoil', 'CCE', 'CustomScripts', 'matlab', 'vspaero_ex'):
+            name = f'examples/{directory}/sample.txt'
+            self.files[name] = directory.encode()
+            path = self.source / name
+            path.parent.mkdir()
+            path.write_bytes(self.files[name])
         (self.source / 'src/CMakeLists.txt').write_text(
             'cmake_minimum_required(VERSION 3.24)\nproject(DocumentInstall NONE)\n'
-            + examples + '\n' + call + '\n')
+            + '\n'.join(rules) + '\n')
         build = self.workspace / 'build'
         install = self.workspace / 'install'
         subprocess.run(['cmake', '-S', str(self.source / 'src'), '-B', str(build)],
@@ -208,10 +215,15 @@ INSTALL( FILES ../NOT_AT_ROOT.md DESTINATION docs )
                        check=True, capture_output=True)
         expected = {}
         for name, data in self.files.items():
-            if name == 'THIRD_PARTY_NOTICES.md' or name.startswith('docs/'):
+            if name.startswith('docs/') or name in (
+                    'README.md', 'README_zh-CN.md', 'AGENTS.md', 'LICENSE',
+                    'CHANGELOG.md', 'vspIcon.png', 'THIRD_PARTY_NOTICES.md'):
                 expected[name] = data
             elif name.startswith('examples/'):
-                expected['Official_Examples/' + name.removeprefix('examples/')] = data
+                relative = name.removeprefix('examples/')
+                expected['Official_Examples/' + relative] = data
+                if not relative.startswith('Complete_Aircraft/'):
+                    expected[relative] = data
         actual = {path.relative_to(install).as_posix(): path.read_bytes()
                   for path in install.rglob('*') if path.is_file()}
         self.assertEqual(actual, expected)

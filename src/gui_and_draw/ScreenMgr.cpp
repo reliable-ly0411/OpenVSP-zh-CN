@@ -12,8 +12,8 @@
 #define _HAS_STD_BYTE 0
 #endif
 
-#include "FileUtil.h"
 #include "VSPChinese.h"
+#include "FileUtil.h"
 
 #include "AdvLinkScreen.h"
 #include "AdvLinkVarRenameScreen.h"
@@ -83,32 +83,11 @@
 
 #include <FL/platform.H>
 
-#include <algorithm>
-
 #define UPDATE_TIME (1.0/30.0)
 
 //==== Constructor ====//
 ScreenMgr::ScreenMgr( Vehicle* vPtr )
 {
-    #ifdef _WIN32
-        // Use a font with complete Simplified-Chinese glyph coverage.
-        Fl::set_font(FL_HELVETICA,     " Microsoft YaHei");
-        Fl::set_font(FL_HELVETICA + 1, "BMicrosoft YaHei");
-        Fl::set_font(FL_HELVETICA + 2, "IMicrosoft YaHei");
-        Fl::set_font(FL_HELVETICA + 3, "PMicrosoft YaHei");
-    #elif defined(__linux__)
-        // Xft does not automatically fall back from Helvetica to CJK fonts.
-        // Ubuntu runtime requirement: fonts-noto-cjk.
-        Fl::set_font(FL_HELVETICA,     " Noto Sans CJK SC");
-        Fl::set_font(FL_HELVETICA + 1, "BNoto Sans CJK SC");
-        Fl::set_font(FL_HELVETICA + 2, "INoto Sans CJK SC");
-        Fl::set_font(FL_HELVETICA + 3, "PNoto Sans CJK SC");
-        Fl::set_font(FL_COURIER,       " Noto Sans Mono CJK SC");
-        Fl::set_font(FL_COURIER + 1,   "BNoto Sans Mono CJK SC");
-        Fl::set_font(FL_COURIER + 2,   "INoto Sans Mono CJK SC");
-        Fl::set_font(FL_COURIER + 3,   "PNoto Sans Mono CJK SC");
-    #endif
-
     if ( vPtr )
     {
         m_VehiclePtr = vPtr;
@@ -117,11 +96,33 @@ ScreenMgr::ScreenMgr( Vehicle* vPtr )
     m_UpdateFlag = true;
     MessageBase::Register( string( "ScreenMgr" ) );
 
+    // FLTK 对话框保存这些指针，使用进程期有效的字符串。
+    fl_close = "关闭";
+    fl_ok = "确定";
+    fl_cancel = "取消";
+    fl_yes = "是";
+    fl_no = "否";
     Fl::scheme( "GTK+" );
     Fl::add_timeout( UPDATE_TIME, StaticTimerCB, this );
     Fl::add_handler( GlobalHandler );
 
-
+    #ifdef _WIN32
+        // FLTK 的常规、粗体、斜体和粗斜体共用支持中文的字体族。
+        Fl::set_font(FL_HELVETICA,     " Microsoft YaHei");
+        Fl::set_font(FL_HELVETICA + 1, "BMicrosoft YaHei");
+        Fl::set_font(FL_HELVETICA + 2, "IMicrosoft YaHei");
+        Fl::set_font(FL_HELVETICA + 3, "PMicrosoft YaHei");
+    #elif defined(__linux__)
+        Fl::set_font( FL_HELVETICA, " Noto Sans CJK SC" );
+        Fl::set_font( FL_HELVETICA_BOLD, "BNoto Sans CJK SC" );
+        Fl::set_font( FL_HELVETICA_ITALIC, "INoto Sans CJK SC" );
+        Fl::set_font( FL_HELVETICA_BOLD_ITALIC, "PNoto Sans CJK SC" );
+        // 控制台和脚本编辑器用等宽字体，保留进度列的对齐。
+        Fl::set_font( FL_COURIER, " Noto Sans Mono CJK SC" );
+        Fl::set_font( FL_COURIER_BOLD, "BNoto Sans Mono CJK SC" );
+        Fl::set_font( FL_COURIER_ITALIC, "INoto Sans Mono CJK SC" );
+        Fl::set_font( FL_COURIER_BOLD_ITALIC, "PNoto Sans Mono CJK SC" );
+    #endif
 
     m_NativeFileChooser = nullptr;
 
@@ -184,6 +185,7 @@ void ScreenMgr::SetUpdateFlag( bool flag )
     m_UpdateFlag = flag;
 }
 
+//==== Message Callbacks ====//
 void ScreenMgr::MessageCallback( const MessageBase* from, const MessageData& data )
 {
     if ( data.m_String == string( "UpdateAllScreens" ) )
@@ -284,13 +286,10 @@ void ScreenMgr::MessageCallback( const MessageBase* from, const MessageData& dat
             message.append( data.m_StringVec[i] );
         }
 
-        const bool geometry_set_overlap =
-            data.m_IntVec.size() == 1 && data.m_IntVec.front() == vsp::VSP_GEOM_IN_BOTH_SETS &&
-            data.m_StringVec.size() == 1;
-        const string translated_message = VSPTranslateMessage(
-            VSPTranslateGeometrySetOverlapWarning( message, geometry_set_overlap ) );
-        const char* msg = translated_message.c_str();
-        fl_message( "%s", ( char* )msg );
+        const bool overlap = data.m_IntVec.size() == 1 && data.m_StringVec.size() == 1 &&
+                             data.m_IntVec.front() == vsp::VSP_GEOM_IN_BOTH_SETS;
+        const string label = overlap ? VSPTranslateGeometrySetOverlapWarning( message ) : VSPTranslateMessage( message );
+        fl_message( "%s", label.c_str() );
     }
     else if ( data.m_String == string( "CheckCollisionKey" ) )
     {
@@ -917,9 +916,32 @@ void ScreenMgr::SetGeomScreenDisable( int s, bool state )
     }
 }
 
+// 下拉框、集合和模式编辑器共用显示副本。内置集合须同时匹配位置和原名。
+vector< string > ScreenMgr::GetSetDisplayNames( bool includeNone ) const
+{
+    auto labels = m_VehiclePtr->GetSetNameVec( includeNone );
+    for ( int i = 0; i < (int)labels.size(); ++i )
+    {
+        const int index = i - (int)includeNone;
+        if ( index >= vsp::SET_FIRST_USER )
+        {
+            break;
+        }
+        const string &name = labels[i];
+        if ( ( index == vsp::SET_NONE && name == "None" ) ||
+             ( index == vsp::SET_ALL && name == "All" ) ||
+             ( index == vsp::SET_SHOWN && name == "Shown" ) ||
+             ( index == vsp::SET_NOT_SHOWN && name == "Not_Shown" ) )
+        {
+            labels[i] = VSPTranslate( name );
+        }
+    }
+    return labels;
+}
+
 void ScreenMgr::LoadSetChoice( const vector < Choice* > &choicevec, const vector <int> &selectedvec, bool includeNone, int istart )
 {
-    vector< string > set_name_vec = m_VehiclePtr->GetSetNameVec( includeNone );
+    const auto set_name_vec = GetSetDisplayNames( includeNone );
 
     for ( int ichoice = 0; ichoice < choicevec.size(); ichoice++ )
     {
@@ -929,8 +951,7 @@ void ScreenMgr::LoadSetChoice( const vector < Choice* > &choicevec, const vector
 
         for ( int i = istart; i < ( int )set_name_vec.size(); ++i )
         {
-            const int set_index = i - (int) includeNone;
-            c->AddItemRaw( set_index < vsp::SET_FIRST_USER ? VSPTranslate( set_name_vec[i] ) : set_name_vec[i], set_index );
+            c->AddItem( set_name_vec[i], i - (int) includeNone );
         }
 
         c->UpdateItems();
@@ -940,7 +961,7 @@ void ScreenMgr::LoadSetChoice( const vector < Choice* > &choicevec, const vector
 
 void ScreenMgr::LoadSetChoice( const vector < Choice* > &choicevec, const vector <string> &selectedIDvec, bool includeNone, int istart )
 {
-    vector< string > set_name_vec = m_VehiclePtr->GetSetNameVec( includeNone );
+    const auto set_name_vec = GetSetDisplayNames( includeNone );
 
     for ( int ichoice = 0; ichoice < choicevec.size(); ichoice++ )
     {
@@ -950,8 +971,7 @@ void ScreenMgr::LoadSetChoice( const vector < Choice* > &choicevec, const vector
 
         for ( int i = istart; i < ( int )set_name_vec.size(); ++i )
         {
-            const int set_index = i - (int) includeNone;
-            c->AddItemRaw( set_index < vsp::SET_FIRST_USER ? VSPTranslate( set_name_vec[i] ) : set_name_vec[i], set_index );
+            c->AddItem( set_name_vec[i], i - (int) includeNone );
         }
 
         c->UpdateItems();
@@ -968,7 +988,7 @@ void ScreenMgr::LoadModeChoice( Choice & choice, vector < string > &modeIDVec, i
 
     for ( int i = 0; i < modeIDVec.size(); i++ )
     {
-        choice.AddItemRaw( ModeMgr.GetMode( modeIDVec[i] )->GetName(), i );
+        choice.AddItem( ModeMgr.GetMode( modeIDVec[i] )->GetName(), i );
     }
     choice.UpdateItems();
 
@@ -984,7 +1004,7 @@ void ScreenMgr::LoadModeChoice( Choice & choice, vector < string > &modeIDVec, c
 
     for ( int i = 0; i < modeIDVec.size(); i++ )
     {
-        choice.AddItemRaw( ModeMgr.GetMode( modeIDVec[i] )->GetName(), i );
+        choice.AddItem( ModeMgr.GetMode( modeIDVec[i] )->GetName(), i );
     }
     choice.UpdateItems();
 
@@ -1013,7 +1033,7 @@ void ScreenMgr::LoadModeChoice( const vector < Choice* > &choicevec, vector < st
 
         for ( int i = 0; i < modeIDVec.size(); i++ )
         {
-            c->AddItemRaw( ModeMgr.GetMode( modeIDVec[i] )->GetName(), i );
+            c->AddItem( ModeMgr.GetMode( modeIDVec[i] )->GetName(), i );
         }
 
         c->UpdateItems();
@@ -1384,7 +1404,7 @@ string ScreenMgr::NativeFileChooser( const string &title, const string &filter, 
 //==== Create Message Pop-Up ====//
 void MessageBox( void * data )
 {
-    fl_message( "%s", (char*)data );
+    fl_message( "%s", VSPTranslateMessage( (char*)data ).c_str() );
     ((char*)data)[0] = '\0';
     delete[] (char*)data;
 }
@@ -1392,10 +1412,9 @@ void MessageBox( void * data )
 //==== Create Pop-Up Message Window ====//
 void ScreenMgr::Alert( const string &message )
 {
-    const string translated_message = VSPTranslateMessage( message );
-    char *buf = new char[ translated_message.size() + 1 ];
-    memcpy( buf, translated_message.data(), translated_message.size() );
-    buf[translated_message.size()] = '\0';
+    char *buf = new char[ message.size() + 1 ];
+    memcpy( buf, &message[0], message.size() );
+    buf[message.size()] = '\0';
     Fl::awake( MessageBox, ( void* )buf );
 }
 

@@ -1,6 +1,6 @@
 ---
+lang: zh-CN
 title: '通用标签页（Gen）'
-help-renderer: pandoc
 ---
 
 OpenVSP 中每个组件（Geom）都在各自的窗口中编辑，窗口前面的通用标签页为 Gen、[XForm](XFormTab.md)、

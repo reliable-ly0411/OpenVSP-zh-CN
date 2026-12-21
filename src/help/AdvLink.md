@@ -1,8 +1,7 @@
 ---
+lang: zh-CN
 title: '高级参数链接'
 ---
-
-[返回目录](index.md)
 
 高级参数链接允许用户在任意参数之间定义数学关系。
 
@@ -26,6 +25,8 @@ title: '高级参数链接'
 double Sdisk = GrossWeight / DiskLoading;
 Diameter = 2.0 * sqrt( Sdisk / 3.1415926 );
 ```
+
+<a id="math-with-semicolons"></a>
 
 ## 带分号的数学表达式
 
@@ -59,6 +60,8 @@ OpenVSP 会自动把输入和输出变量定义为 `double`，可用常见数学
 
 支持 C++ 风格的 `//` 行注释和 C 风格的 `/* ... */` 块注释。
 
+<a id="troubleshooting"></a>
+
 ## 故障排查
 
 可以使用 `Print()` 函数（注意大写 P）向控制台输出信息。该函数由 OpenVSP API 提供，可直接
@@ -77,11 +80,15 @@ Print( Diameter );
 `Print()` 的第二个可选参数控制是否结束当前行并开始新行。传入 `false` 后，后续 `Print()`
 会继续在同一行输出。输出会显示在 OpenVSP 主窗口后的控制台，或启动 OpenVSP 的终端中。
 
+<a id="general-angelscript-programming"></a>
+
 ## AngelScript 通用编程
 
 如果“带分号的数学表达式”不能满足需求，可以使用 AngelScript 的全部语言功能。
 AngelScript 与 C++ 相似，专门设计为嵌入其他 C++ 程序。其
 [官方语言文档](https://www.angelcode.com/angelscript/sdk/docs/manual/doc_script.html)可在线查阅。
+
+<a id="data-types"></a>
 
 ### 数据类型
 
@@ -101,10 +108,14 @@ AngelScript 与 C++ 相似，专门设计为嵌入其他 C++ 程序。其
 | `vec3d` | 三维向量 |
 | `matrix4d` | 变换矩阵 |
 
+<a id="operators-and-order-of-operations"></a>
+
 ### 运算符与运算顺序
 
 AngelScript 提供了在 C++ 基础上扩展的完整运算符集合。表达式中优先级最高的运算符先计算；
 圆括号可以对表达式分组并覆盖默认优先级。
+
+<a id="unary-operators"></a>
 
 #### 一元运算符
 
@@ -122,6 +133,8 @@ AngelScript 提供了在 C++ 基础上扩展的完整运算符集合。表达式
 | `+ -` | 一元正号与负号 |
 | `~` | 按位取反 |
 | `@` | 获取句柄 |
+
+<a id="binary-and-ternary-operators"></a>
 
 #### 二元和三元运算符
 
@@ -142,6 +155,8 @@ AngelScript 提供了在 C++ 基础上扩展的完整运算符集合。表达式
 | `or \|\|` | 逻辑或 |
 | `?:` | 条件运算 |
 | `= += -= *= /= %= **= &= \|= ^= <<= >>= >>>=` | 赋值和复合赋值 |
+
+<a id="control-flow"></a>
 
 ### 控制流
 
@@ -174,6 +189,8 @@ for ( int i = 0; i < n; i++ )
 }
 ```
 
+<a id="arrays"></a>
+
 ### 数组
 
 AngelScript 的 `array` 与 C++ STL 的 `vector` 很相似，是支持随机访问的动态容器。
@@ -195,6 +212,8 @@ AngelScript 的 `array` 与 C++ STL 的 `vector` 很相似，是支持随机访�
 | `void reserve( uint length );` | 预留存储空间 |
 | `void resize( uint length );` | 调整数组大小 |
 | `void reverse();` | 反转元素顺序 |
+
+<a id="openvsp-types"></a>
 
 ### OpenVSP 类型
 

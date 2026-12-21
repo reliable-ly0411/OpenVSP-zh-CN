@@ -8,13 +8,12 @@
 //
 //////////////////////////////////////////////////////////////////////
 
-#include "AttributeScreen.h"
 #include "VSPChinese.h"
+#include "AttributeScreen.h"
 #include "AttributeEditor.h"
 #include "AttributeManager.h"
 #include "LinkMgr.h"
 #include "ParmMgr.h"
-#include "Vehicle.h"
 #include "VehicleMgr.h"
 #include "ManageGeomScreen.h"
 #include "AdvLinkScreen.h"
@@ -26,32 +25,6 @@
 //===============================================================================//
 //===============================================================================//
 //===============================================================================//
-
-// Fixed attribute type captions only; never change data names or serialized types.
-namespace
-{
-std::string LocalizedAttributeType( int type )
-{
-    switch ( type )
-    {
-    case vsp::BOOL_DATA: return "布尔值";
-    case vsp::INT_DATA: return "整数";
-    case vsp::DOUBLE_DATA: return "双精度浮点数";
-    case vsp::STRING_DATA: return "字符串";
-    case vsp::VEC3D_DATA: return "三维向量";
-    case vsp::INT_MATRIX_DATA: return "整数矩阵";
-    case vsp::DOUBLE_MATRIX_DATA: return "双精度矩阵";
-    case vsp::ATTR_COLLECTION_DATA: return "属性组";
-    default: return std::string();
-    }
-}
-
-std::string AttributeTypeMenuLabel( int type )
-{
-    const std::string translated = LocalizedAttributeType( type );
-    return translated.empty() ? NameValData::GetTypeName( type, true ) : translated;
-}
-}
 
 AttributeExplorer::AttributeExplorer( ScreenMgr* mgr ) : BasicScreen( mgr, 800, 680, "Attribute Explorer", "AttributeExplorer.html" )
 {
@@ -83,19 +56,21 @@ AttributeExplorer::AttributeExplorer( ScreenMgr* mgr ) : BasicScreen( mgr, 800, 
     // insert AttrTree GUI
     m_TreeGroupLayout.AddDividerBox( "Attribute Search" );
 
+    // 搜索和新增共用类型列表，按原枚举值回读。属性组由单独的按钮添加。
+    const int types[] = { vsp::BOOL_DATA, vsp::INT_DATA, vsp::DOUBLE_DATA, vsp::STRING_DATA,
+                          vsp::PARM_REFERENCE_DATA, vsp::VEC3D_DATA, vsp::INT_MATRIX_DATA, vsp::DOUBLE_MATRIX_DATA };
     int w_search_btn = m_TreeGroupLayout.GetW() / 3;
 
     m_TreeGroupLayout.SetChoiceButtonWidth( 0 );
     m_AttrTypeSearchChoice.AddItem( "All Types" , vsp::INVALID_TYPE );
-    m_AttrTypeSearchChoice.AddItem( AttributeTypeMenuLabel( vsp::BOOL_DATA ) , vsp::BOOL_DATA );
-    m_AttrTypeSearchChoice.AddItem( AttributeTypeMenuLabel( vsp::INT_DATA ), vsp::INT_DATA );
-    m_AttrTypeSearchChoice.AddItem( AttributeTypeMenuLabel( vsp::DOUBLE_DATA ), vsp::DOUBLE_DATA );
-    m_AttrTypeSearchChoice.AddItem( AttributeTypeMenuLabel( vsp::STRING_DATA ), vsp::STRING_DATA );
-    m_AttrTypeSearchChoice.AddItem( AttributeTypeMenuLabel( vsp::PARM_REFERENCE_DATA ), vsp::PARM_REFERENCE_DATA );
-    m_AttrTypeSearchChoice.AddItem( AttributeTypeMenuLabel( vsp::VEC3D_DATA ), vsp::VEC3D_DATA );
-    m_AttrTypeSearchChoice.AddItem( AttributeTypeMenuLabel( vsp::INT_MATRIX_DATA ), vsp::INT_MATRIX_DATA );
-    m_AttrTypeSearchChoice.AddItem( AttributeTypeMenuLabel( vsp::DOUBLE_MATRIX_DATA ), vsp::DOUBLE_MATRIX_DATA );
-    m_AttrTypeSearchChoice.AddItem( AttributeTypeMenuLabel( vsp::ATTR_COLLECTION_DATA ), vsp::ATTR_COLLECTION_DATA );
+    for ( int type : types )
+    {
+        const auto label = VSPTranslateResultType( NameValData::GetTypeName( type ) );
+        m_AttrTypeSearchChoice.AddItem( label, type );
+        m_AttrTypeChoice.AddItem( label, type );
+    }
+    m_AttrTypeSearchChoice.AddItem( VSPTranslateResultType( NameValData::GetTypeName( vsp::ATTR_COLLECTION_DATA ) ),
+                                    vsp::ATTR_COLLECTION_DATA );
 
     m_ObjTypeSearchChoice.AddItem( "All Objects", vsp::ATTROBJ_FREE );
     m_ObjTypeSearchChoice.AddItem( "Parm", vsp::ATTROBJ_PARM );
@@ -173,15 +148,6 @@ AttributeExplorer::AttributeExplorer( ScreenMgr* mgr ) : BasicScreen( mgr, 800, 
 
     m_CommonEntryLayout.SetChoiceButtonWidth( 0 );
     int w_btn = m_CommonEntryLayout.GetW() / 2;
-    m_AttrTypeChoice.AddItem( AttributeTypeMenuLabel( vsp::BOOL_DATA ) , vsp::BOOL_DATA );
-    m_AttrTypeChoice.AddItem( AttributeTypeMenuLabel( vsp::INT_DATA ), vsp::INT_DATA );
-    m_AttrTypeChoice.AddItem( AttributeTypeMenuLabel( vsp::DOUBLE_DATA ), vsp::DOUBLE_DATA );
-    m_AttrTypeChoice.AddItem( AttributeTypeMenuLabel( vsp::STRING_DATA ), vsp::STRING_DATA );
-    m_AttrTypeChoice.AddItem( AttributeTypeMenuLabel( vsp::PARM_REFERENCE_DATA ), vsp::PARM_REFERENCE_DATA );
-    m_AttrTypeChoice.AddItem( AttributeTypeMenuLabel( vsp::VEC3D_DATA ), vsp::VEC3D_DATA );
-    m_AttrTypeChoice.AddItem( AttributeTypeMenuLabel( vsp::INT_MATRIX_DATA ), vsp::INT_MATRIX_DATA );
-    m_AttrTypeChoice.AddItem( AttributeTypeMenuLabel( vsp::DOUBLE_MATRIX_DATA ), vsp::DOUBLE_MATRIX_DATA );
-
     m_CommonEntryLayout.AddChoice( m_AttrTypeChoice, "Type" );
     m_CommonEntryLayout.AddButton( m_AttrAddTrigger, "Add" );
 
@@ -552,12 +518,6 @@ void AttributeExplorer::UpdateAttrFields()
             attrDataStr = attr_ptr->GetString( 0 );
 
             attrDescStr = attr_ptr->GetDoc();
-            // Localize only the protected built-in default; keep authored docs and stored data raw.
-            if ( attr_ptr->IsProtected() && attr_ptr->GetID() == ATTR_VEH_NOTES &&
-                 attrDescStr == "Vehicle level notes for users" )
-            {
-                attrDescStr = "用于记录整机备注。";
-            }
 
             // check for row/col naming attributes
             if ( attr_type == vsp::VEC3D_DATA
@@ -922,13 +882,9 @@ void AttributeExplorer::AttributeModify( GuiDevice* gui_device, Fl_Widget *w )
 // Control which GUI group is shown/hidden for attribute edit window, and set data label descriptor
 void AttributeExplorer::AttrTypeDispGroup( int attr_type, GroupLayout * group )
 {
-    // rename data entry label
-    bool cap = true;
-    bool short_name = false;
-
     string data_name;
 
-    string header_str = VSPTranslate( "Attribute Explorer" );
+    string header_str = "Attribute Explorer";
 
     if ( m_types_selected == 1 )
     {
@@ -938,32 +894,16 @@ void AttributeExplorer::AttrTypeDispGroup( int attr_type, GroupLayout * group )
             attr_type = nvd_temp->GetType();
         }
 
-        data_name = LocalizedAttributeType( attr_type );
-        if ( !data_name.empty() )
-        {
-            data_name += "数据";
-        }
-        else
-        {
-            data_name = NameValData::GetTypeName( attr_type, cap, short_name );
-            if ( !data_name.empty() )
-            {
-                data_name += " ";
-            }
-            data_name += "Data";
-        }
+        data_name = VSPTranslateResultType( NameValData::GetTypeName( attr_type ) ) + VSPTranslateMessage( "Data" );
     }
     else if ( m_types_selected > 1 )
     {
-        data_name = "Multiple Data Types";
+        data_name = VSPTranslateMessage( "Multiple Data Types" );
     }
     else
     {
-        data_name = "No Attributes Selected";
+        data_name = VSPTranslateMessage( "No Attributes Selected" );
     }
-
-    // Localize only the fixed data-state caption, before adding matrix dimensions.
-    data_name = VSPTranslateMessage( data_name );
 
     NameValData* attr_ptr = nullptr;
     AttributeCollection* ac_ptr = nullptr;
@@ -996,10 +936,13 @@ void AttributeExplorer::AttrTypeDispGroup( int attr_type, GroupLayout * group )
     // set name of explorer to current attr collection
     if ( ac_ptr )
     {
-        // The attached geometry/collection name is opaque user data.
-        header_str = VSPTranslateLabelAndValue( "Attribute Explorer: ", AttributeMgr.GetName( ac_ptr->GetAttachID() ) );
+        const string name = AttributeMgr.GetName( ac_ptr->GetAttachID() );
+        SetTitle( header_str + " : " + name, VSPTranslateLabelAndValue( "Attribute Explorer: ", name ) );
     }
-    SetTitleRaw( header_str );
+    else
+    {
+        SetTitle( header_str );
+    }
 
     // select active GUI group by datatype
     if ( m_CurAttrGroup == group && group )

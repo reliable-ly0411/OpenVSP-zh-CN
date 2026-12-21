@@ -5,11 +5,11 @@
 //
 //////////////////////////////////////////////////////////////////////
 
+#include "VSPChinese.h"
 #include "FuselageScreen.h"
 #include "ScreenMgr.h"
 #include "FuselageGeom.h"
 #include "ManageGeomScreen.h"
-#include "VSPChinese.h"
 
 using namespace vsp;
 
@@ -39,7 +39,7 @@ FuselageScreen::FuselageScreen( ScreenMgr* mgr ) : ChevronScreen( mgr, 460, 800,
     m_DesignLayout.AddChoice( m_DesignPolicyChoice, "XSec Order: " );
 
     m_DesignLayout.AddYGap();
-    m_DesignLayout.AddDividerBoxRaw( VSPTranslateFuselageStackLabel( "Tip Treatment" ) );
+    m_DesignLayout.AddDividerBox( "Body end cap treatment" );
 
     m_NoseCapTypeChoice.AddItem( "None", vsp::NO_END_CAP );
     m_NoseCapTypeChoice.AddItem( "Flat End Cap", vsp::FLAT_END_CAP );
@@ -263,8 +263,7 @@ void FuselageScreen::GuiDeviceCallBack( GuiDevice* gui_device )
 
     if ( gui_device == &m_ConvertToStackButton )
     {
-        switch( fl_choice( "%s", VSPTranslate( "Cancel" ).c_str(), VSPTranslate( "OK" ).c_str(), 0,
-                           VSPTranslate( "Convert Fuselage to Stack Geom (can not be un-done)?" ).c_str() ) )
+        switch( fl_choice( "%s", VSPTranslate( "Cancel" ).c_str(), VSPTranslate( "Ok" ).c_str(), 0, VSPTranslate( "Convert Fuselage to Stack Geom (can not be un-done)?" ).c_str() ) )
         {
             case(0):
                 break;

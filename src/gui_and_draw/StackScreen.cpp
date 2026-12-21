@@ -5,8 +5,8 @@
 //
 //////////////////////////////////////////////////////////////////////
 
-#include "StackScreen.h"
 #include "VSPChinese.h"
+#include "StackScreen.h"
 #include "ScreenMgr.h"
 #include "StackGeom.h"
 
@@ -49,7 +49,7 @@ StackScreen::StackScreen( ScreenMgr* mgr ) : ChevronScreen( mgr, 460, 800, "Stac
     m_DesignLayout.SetSliderWidth( 250 );
     m_DesignLayout.AddChoice( m_StackPresetChoice, "Stack Preset: " );
     m_DesignLayout.SetButtonWidth( m_DesignLayout.GetRemainX() );
-    m_DesignLayout.AddButton( m_InitStackPreset, "Set" );
+    m_DesignLayout.AddButton( m_InitStackPreset, "Apply" );
 
     m_DesignLayout.ForceNewLine();
     m_DesignLayout.SetButtonWidth( std_btn );
@@ -64,7 +64,7 @@ StackScreen::StackScreen( ScreenMgr* mgr ) : ChevronScreen( mgr, 460, 800, "Stac
     m_DesignLayout.AddChoice( m_DesignPolicyChoice, "XSec Order: " );
 
     m_DesignLayout.AddYGap();
-    m_DesignLayout.AddDividerBoxRaw( VSPTranslateFuselageStackLabel( "Tip Treatment" ) );
+    m_DesignLayout.AddDividerBox( "Body end cap treatment" );
 
     m_NoseCapTypeChoice.AddItem( "None", vsp::NO_END_CAP );
     m_NoseCapTypeChoice.AddItem( "Flat End Cap", vsp::FLAT_END_CAP );
@@ -344,8 +344,7 @@ void StackScreen::GuiDeviceCallBack( GuiDevice* gui_device )
     }
     else if ( gui_device == &m_InitStackPreset )
     {
-        switch( fl_choice( "%s", VSPTranslate( "Cancel" ).c_str(), VSPTranslate( "OK" ).c_str(), 0,
-                           VSPTranslate( "Clear all XSECs and init to preset?" ).c_str() ) )
+        switch( fl_choice( "%s", VSPTranslate( "Cancel" ).c_str(), VSPTranslate( "Ok" ).c_str(), 0, VSPTranslate( "Clear all XSECs and init to preset?" ).c_str() ) )
         {
             case(0):
                 break;

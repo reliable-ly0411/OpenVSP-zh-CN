@@ -1,5 +1,5 @@
 ---
-help-renderer: pandoc
+lang: zh-CN
 title: '子曲面选项卡（Sub）'
 ---
 

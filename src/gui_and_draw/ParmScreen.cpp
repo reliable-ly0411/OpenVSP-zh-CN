@@ -7,12 +7,11 @@
 //
 //////////////////////////////////////////////////////////////////////
 
-#include "ParmScreen.h"
 #include "VSPChinese.h"
+#include "ParmScreen.h"
 #include "ParmMgr.h"
 #include "LinkMgr.h"
 #include "AdvLinkMgr.h"
-#include "EllipsoidGeom.h"
 #include "PodGeom.h"
 
 #include <FL/Fl_File_Chooser.H>
@@ -96,27 +95,25 @@ bool ParmScreen::Update()
     }
 
     //==== Name Header of ParmScreen Tab ====//
-    // The parameter name may be user-defined; translate only the fixed prefix.
-    SetTitleRaw( VSPTranslateLabelAndValue( "Parm: ", parm_ptr->GetName() ) );
+    if ( parm_ptr ){
+        std::string parm_name = parm_ptr->GetName();
+        std::string header_str = "Parm: " + parm_name; //QUESTION: use Dash or Hyphen?
+        SetTitle( header_str, VSPTranslateLabelAndValue( "Parm: ", parm_name ) );
+    }
 
 
     string pid = parm_ptr->GetID();
 
     m_NameString.Update( parm_ptr->GetName() );
     m_GroupString.Update( parm_ptr->GetDisplayGroupName() );
-    // User-parameter descriptions are editable text, not application labels.
+    // 说明可含用户文本，只翻译吊舱内置长度参数的原始说明。
+    string description = parm_ptr->GetDescript();
     const auto *pod = dynamic_cast<const PodGeom *>( parm_ptr->GetContainer() );
-    if ( LinkMgr.GetUserParmIndex( pid ) < 0 && pod && parm_ptr == &pod->m_Length )
+    if ( pod && parm_ptr == &pod->m_Length && description == "Length of pod" )
     {
-        m_DescString.Update( VSPTranslatePodLengthDescription( parm_ptr->GetDescript(), true ) );
+        description = VSPTranslate( description );
     }
-    else
-    {
-        const auto *ellipsoid = dynamic_cast<const EllipsoidGeom *>( parm_ptr->GetContainer() );
-        const string description = LinkMgr.GetUserParmIndex( pid ) >= 0 ? parm_ptr->GetDescript() :
-            VSPTranslateEllipsoidBRadiusDescription( parm_ptr->GetDescript(), ellipsoid && parm_ptr == &ellipsoid->m_Bradius );
-        m_DescString.Update( description );
-    }
+    m_DescString.Update( description );
 
     m_MinValString.Update( StringUtil::double_to_string(parm_ptr->GetLowerLimit(), "%6.5f") );
     m_CurrValString.Update( StringUtil::double_to_string(parm_ptr->Get(), "%6.5f") );
@@ -152,9 +149,12 @@ bool ParmScreen::Update()
     m_LinkToBrowser->column_char( ':' );        // use : as the column character
     m_LinkFromBrowser->column_char( ':' );        // use : as the column character
 
+    // 两个方向共用表头，行缓冲区只用于后续参数数据。
+    const string header = VSPTranslateBrowserHeader( "@b@.COMP:@b@.GROUP:@b@.PARM:" );
+    m_LinkToBrowser->add( header.c_str() );
+    m_LinkFromBrowser->add( header.c_str() );
+
     char str[256];
-    m_LinkToBrowser->add( VSPTranslateBrowserHeader( "@b@.COMP:@b@.GROUP:@b@.PARM:" ).c_str() );
-    m_LinkFromBrowser->add( VSPTranslateBrowserHeader( "@b@.COMP:@b@.GROUP:@b@.PARM:" ).c_str() );
 
     for ( int i = 0 ; i < (int)b_link_vec.size() ; i++ )
     {

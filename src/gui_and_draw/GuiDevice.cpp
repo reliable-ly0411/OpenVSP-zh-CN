@@ -5,6 +5,8 @@
 //
 //////////////////////////////////////////////////////////////////////
 
+#include "VSPChinese.h"
+
 #ifndef NOREGEXP
 #include "exprparse/exprparse.h"
 #endif
@@ -18,7 +20,6 @@
 #include "StlHelper.h"
 #include "VspUtil.h"
 #include "StringUtil.h"
-#include "VSPChinese.h"
 #include <cfloat>  //For DBL_EPSILON
 
 // Xlib.h does a horrible '#define Status int' which causes problems for exprparse.
@@ -1172,6 +1173,13 @@ void SliderAdjRange3Input::ActivateInput3()
 //======================           ParmButton        ==================//
 //=====================================================================//
 
+// 滑块和变量树共用显示规则。用户参数即使与 Length 等内置名称同名，也保留输入原文。
+static string ParmDisplayName( const Parm* parm )
+{
+    const string name = parm->GetName();
+    return parm->GetContainer() == LinkMgr.GetUserParmContainer() ? name : VSPTranslate( name );
+}
+
 //==== Constructor ====//
 ParmButton::ParmButton( ) : GuiDevice()
 {
@@ -1252,8 +1260,7 @@ void ParmButton::Update( const string& parm_id )
         Parm* parm_ptr = SetParmID( parm_id );
         if ( parm_ptr )
         {
-            const string label = LinkMgr.GetUserParmIndex( parm_id ) >= 0 ? parm_ptr->GetName() : VSPTranslate( parm_ptr->GetName() );
-            m_Button->copy_label( label.c_str() );
+            m_Button->copy_label( ParmDisplayName( parm_ptr ).c_str() );
             DebugLabelSize( m_Button );
         }
     }
@@ -2045,9 +2052,11 @@ void Choice::UpdateItems( bool keepsetting )
             // The first step contains the safeties for special characters, duplicates, etc.  The two-step
             // short circuits that.
             m_Choice->add( dummymenuentry.c_str(), 0, 0, 0, m_Flags[i] );
-            const string label = m_RawItems[i] ? m_Items[i] : VSPTranslate( m_Items[i] );
-            const auto display = m_DisplayLabels.find( i );
-            m_Choice->replace( i, display == m_DisplayLabels.end() ? label.c_str() : display->second.c_str() );
+            m_Choice->replace( i, m_Items[i].c_str() );
+        }
+        for ( size_t i : m_LabelIndices )
+        {
+            m_Choice->replace( i, VSPTranslate( m_Items[i] ).c_str() );
         }
 
         if( keepsetting )
@@ -3110,8 +3119,7 @@ void ParmTreePicker::AddParmEntry( const string &ParmID, ContainerTreeData &cont
     td.m_Flag = false;
 
     td.m_Button = new Fl_Check_Button( 1, 1, 100, 20 );
-    const string label = LinkMgr.GetUserParmIndex( ParmID ) >= 0 ? p->GetName() : VSPTranslate( p->GetName() );
-    td.m_Button->copy_label( label.c_str() );
+    td.m_Button->copy_label( ParmDisplayName( p ).c_str() );
     td.m_Button->callback( StaticDeviceCB, this );
     td.m_TreeItemPtr->widget( td.m_Button );
 
@@ -3908,7 +3916,7 @@ void GeomPicker::Update( )
     if ( m_IncludeNone )
     {
         m_GeomVec.push_back( "" );
-        m_GeomChoice->add( "无" );
+        m_GeomChoice->add( VSPTranslate( "NONE" ).c_str() );
         add_count++;
     }
 

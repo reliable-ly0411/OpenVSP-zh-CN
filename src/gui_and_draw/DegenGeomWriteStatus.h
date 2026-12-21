@@ -8,8 +8,7 @@
 #include <string>
 #include <vector>
 
-// Localize only the fixed grammar in the existing writer report. Copy each
-// configured path exactly, even if it contains report-like text or newlines.
+// 按导出时的路径逐项核对固定报告，文件名即使含换行或错误前缀也保留原文。
 inline std::string FormatDegenGeomWriteStatus( const std::string &raw, const std::vector<std::string> &paths )
 {
     std::size_t pos = 0;

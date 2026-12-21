@@ -1,5 +1,5 @@
 ---
-help-renderer: pandoc
+lang: zh-CN
 title: '管线布置（Routing）'
 ---
 

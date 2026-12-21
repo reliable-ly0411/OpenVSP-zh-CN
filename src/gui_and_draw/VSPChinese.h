@@ -1,62 +1,33 @@
-// Simplified-Chinese localization helpers for the OpenVSP GUI.
-#ifndef VSPCHINESE__INCLUDED_
-#define VSPCHINESE__INCLUDED_
+#ifndef VSP_CHINESE_H
+#define VSP_CHINESE_H
 
 #include <string>
 
-// Translate user-visible GUI text. Unknown technical identifiers are kept.
+// 仅用于界面自有标签。传给 FLTK 时用 copy_label 保存返回的临时字符串。
 std::string VSPTranslate( const std::string &text );
 std::string VSPTranslate( const char *text );
-
-// Use exact UI messages only when the string may contain user or filesystem data.
-// Unknown messages remain byte-for-byte unchanged; never translate embedded values.
-std::string VSPTranslateMessage( const std::string &text );
-
-// Translate only the built-in Split/Stitch export failure reasons at the alert boundary.
-std::string VSPTranslateSplitStitchReason( const std::string &reason );
-
-// Translate the fixed VSPAERO geometry overlap warning prefix, preserving the raw names.
-std::string VSPTranslateGeometrySetOverlapWarning( const std::string &message, bool is_overlap_warning );
-
-// Translate fixed Results Viewer type names, not the result key, type schema, or value.
-std::string VSPTranslateResultType( const std::string &type );
-
-// Translate fixed Trimmed Surfaces progress text without changing counters or arbitrary logs.
-std::string VSPTranslateTrimmedSurfaceLog( const std::string &text );
-std::string VSPTranslateFeaConsoleLog( const std::string &text );
-std::string VSPTranslateCfdMeshConsoleLog( const std::string &text );
-
-// Translate a known label, then append an opaque user value without interpreting it.
-std::string VSPTranslateSubsurfaceType( const std::string &type_name );
-std::string VSPTranslateLabelAndValue( const std::string &label, const std::string &value );
-
-// Translate a static label in a compact table header without changing its general translation.
-std::string VSPTranslateCompactTableHeader( const std::string &text );
-
-// Translate fixed captions shared by the Fuselage and Stack editors.
-std::string VSPTranslateFuselageStackLabel( const std::string &text );
-
-// Translate static labels in narrow airfoil/wing-section controls.
-std::string VSPTranslateCompactWingLabel( const std::string &text );
-std::string VSPTranslateRotorTipPathNotes( const std::string &text, bool is_rotor_tip_path );
-std::string VSPTranslateSuperConeNotes( const std::string &text );
-std::string VSPTranslatePodLengthDescription( const std::string &text, bool is_pod_length );
-std::string VSPTranslateEllipsoidBRadiusDescription( const std::string &text, bool is_ellipsoid_b_radius );
-
-// Translate a known built-in rendering preset only. Never pass an authored name.
-std::string VSPTranslateMaterialPreset( const std::string &name );
-
-// Translate every component of an FLTK menu path while preserving '/'.
 std::string VSPTranslateMenuPath( const std::string &path );
-
-// Translate only application-owned FLTK browser headings. Never use on data rows.
-// Column separators and the recognized @b@./@b@c@. formatting are preserved.
 std::string VSPTranslateBrowserHeader( const std::string &header );
 
-// Translate the on-screen copy of a Planar Slice report, never its exported bytes.
+// 仅用于窗口中的报告副本，保留原始表头、数据和换行。
+std::string VSPTranslateCompGeomReport( const std::string &report );
 std::string VSPTranslatePlanarSliceReport( const std::string &report );
 
-// Translate only the on-screen copy of a Component Geometry TXT report.
-std::string VSPTranslateCompGeomReport( const std::string &report );
+std::string VSPTranslateResultType( const std::string &type );
+
+std::string VSPTranslateSplitStitchReason( const std::string &reason );
+
+// 仅处理相应窗口的固定状态消息，重叠提示由调用方核实错误码。
+std::string VSPTranslateGeometrySetOverlapWarning( const std::string &message );
+std::string VSPTranslateFeaConsoleLog( const std::string &text );
+std::string VSPTranslateCfdMeshConsoleLog( const std::string &text );
+std::string VSPTranslateTrimmedSurfaceLog( const std::string &text );
+
+// CompGeom 结果仅翻译内置字段的说明，保留名称和数值。
+std::string VSPTranslateCompGeomDescription( const std::string &field, const std::string &doc );
+
+// 消息按整句匹配。名称、路径和筛选条件由调用者作为原始值单独传入。
+std::string VSPTranslateMessage( const std::string &text );
+std::string VSPTranslateLabelAndValue( const std::string &label, const std::string &value );
 
 #endif

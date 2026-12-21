@@ -1,5 +1,5 @@
 ---
-help-renderer: pandoc
+lang: zh-CN
 title: '截面与蒙皮（Cross Sections and Skinning）'
 ---
 

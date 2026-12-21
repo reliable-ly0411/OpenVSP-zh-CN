@@ -10,6 +10,7 @@
 #include <cmath>
 
 #include "WaveDragScreen.h"
+#include "VSPChinese.h"
 #include "SubSurfaceMgr.h"
 #include "StlHelper.h"
 #include "VspUtil.h"
@@ -231,6 +232,8 @@ WaveDragScreen::WaveDragScreen( ScreenMgr* mgr ) : TabScreen( mgr, 310 + 470, 45
     m_JustPlotLayout.AddY( 50 );
     m_JustPlotLayout.AddX( 25 );
     m_canvas = m_JustPlotLayout.AddCanvas( 400, 400, 0, 1, 0, 1, "", "Axis Location", "Area" );
+    m_canvas->current_x()->copy_label( VSPTranslate( "Axis Location" ).c_str() );
+    m_canvas->current_y()->copy_label( VSPTranslate( "Area" ).c_str() );
 
     m_canvas->callback( staticScreenCB, this );
 
@@ -298,7 +301,7 @@ bool WaveDragScreen::Update()
 
                     if (g->GetBehaviorType() == MS_WING_GEOM_TYPE)
                     {
-                        m_RefWingChoice.AddItemRaw(str);
+                        m_RefWingChoice.AddItem( string( str ) );
                         WingCompIDMap[geomVec[i]] = iwing;
                         m_WingGeomVec.push_back(geomVec[i]);
                         iwing++;

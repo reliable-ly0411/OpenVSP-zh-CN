@@ -35,6 +35,7 @@ public:
 ''')
         (cls.root / 'main.h').write_text('''#pragma once
 #define VSPVERSION1 "OpenVSP CLI test fixture"
+#define VSP_ZH_VERSION "3.56.0-zh-CN.rc.123"
 enum { ESTATUS_NO_ERRORS = 0, ESTATUS_GENERAL_ERROR = 1, ESTATUS_INVALID_FILE_ERROR = 2 };
 ''')
         # Deliberately small counts exercise the real parser's bound checks.
@@ -75,7 +76,8 @@ int main(int argc, char **argv) {
         cls.temp.cleanup()
 
     def run_cli(self, *args):
-        result = subprocess.run([str(self.binary), *args], cwd=self.root, text=True, capture_output=True)
+        # 管道输出保持 UTF-8，不随 Windows 控制台的默认代码页变化。
+        result = subprocess.run([str(self.binary), *args], cwd=self.root, encoding='utf-8', capture_output=True)
         self.assertEqual(result.returncode, 0, result.stderr)
         marker, values = result.stdout.rsplit('\nRESULT ', 1)
         fields = values.split()
@@ -88,8 +90,9 @@ int main(int argc, char **argv) {
             with self.subTest(flag=flag):
                 output, result = self.run_cli(flag)
                 self.assertIn('用法：vsp', output)
-                self.assertIn('显示此帮助', output)
-                for option in ('-snap [N]', '-snapgeom <N>', '-snapdir <目录>', '-snapscale <S>'):
+                self.assertIn('显示帮助', output)
+                self.assertIn('OpenVSP 简体中文 3.56.0-zh-CN.rc.123', output)
+                for option in ('-snap [N]', '-snapgeom <N>', '-snapdir <dir>', '-snapscale <S>'):
                     self.assertIn(option, output)
                 self.assertIn('PNG 和 EPS', output)
                 self.assertEqual((result['mode'], result['status']), (1, 0))

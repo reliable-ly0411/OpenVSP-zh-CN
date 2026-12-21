@@ -1,59 +1,80 @@
-// Invoked by build_help_zh.js --test with the same marked version as generation.
-const assert = require("assert/strict");
-const fs = require("fs");
-const os = require("os");
-const path = require("path");
-const { buildHelp, loadLocalizedPages, renderDocument } = require("../src/help/build_help_zh.js");
+// 运行 node scripts/test_help_generator.js，需在 PATH 中提供 Pandoc 3.9。
+const assert = require("node:assert/strict");
+const { spawnSync } = require("node:child_process");
+const fs = require("node:fs");
+const os = require("node:os");
+const path = require("node:path");
 
-function testBuildScope(marked) {
-    const temp = fs.mkdtempSync(path.join(os.tmpdir(), "openvsp-help-test-"));
-    try {
-        const help = path.join(temp, "help");
-        fs.mkdirSync(path.join(help, "html"), { recursive: true });
-        const manifest = (pages) => fs.writeFileSync(path.join(help, "localized_pages.json"), JSON.stringify(pages));
-        const source = "## 中文帮助\n";
-        fs.writeFileSync(path.join(help, "index.md"), source);
-        const output = path.join(help, "html", "index.html");
-        fs.writeFileSync(output, "stale localized page");
-        fs.writeFileSync(path.join(help, "upstream.md"), "## English with $x^2$\n");
-        const upstream = path.join(help, "html", "upstream.html");
-        const preserved = Buffer.from('<html>\r\n<math><msup><mi>x</mi><mn>2</mn></msup></math>\r\n</html>');
-        fs.writeFileSync(upstream, preserved);
-        manifest(["index.md"]);
-        assert.throws(() => buildHelp(marked, help, true), /Regenerate stale help/);
-        assert.equal(fs.readFileSync(output, "utf8"), "stale localized page", "--check must not write");
-        assert.equal(buildHelp(marked, help, false), 1);
-        assert.equal(fs.readFileSync(output, "utf8"), renderDocument(marked, source, "index.md"));
-        assert.equal(buildHelp(marked, help, true), 1);
-        assert.deepEqual(fs.readFileSync(upstream), preserved, "Unlisted HTML must retain its exact bytes");
-        for (const pages of [[], {}, ["index.md", "index.md"], [null], ["../index.md"],
-            ["/tmp/index.md"], ["html/index.md"], ["..\\index.md"], ["C:\\index.md"], ["index.html"],
-            ["index.md", "missing.md"]]) {
-            manifest(pages);
-            fs.writeFileSync(output, "do not write before validation");
-            assert.throws(() => buildHelp(marked, help, false), undefined, JSON.stringify(pages));
-            assert.equal(fs.readFileSync(output, "utf8"), "do not write before validation");
-        }
-        manifest(["index.md"]);
-        fs.unlinkSync(output);
-        assert.throws(() => loadLocalizedPages(help), /ENOENT/);
-        const outside = path.join(temp, "outside.html");
-        fs.writeFileSync(outside, "outside");
-        fs.symlinkSync(outside, output);
-        assert.throws(() => buildHelp(marked, help, false), /escapes help directory/);
-        assert.equal(fs.readFileSync(outside, "utf8"), "outside");
-        fs.unlinkSync(output);
-        fs.symlinkSync(upstream, output);
-        assert.throws(() => buildHelp(marked, help, false), /must not alias another path/);
-        assert.deepEqual(fs.readFileSync(upstream), preserved);
-        fs.unlinkSync(output);
-        fs.writeFileSync(output, "safe output");
-        fs.unlinkSync(path.join(help, "index.md"));
-        fs.symlinkSync(outside, path.join(help, "index.md"));
-        assert.throws(() => loadLocalizedPages(help), /escapes help directory/);
-    } finally {
-        fs.rmSync(temp, { recursive: true, force: true });
-    }
-    console.log("Help scope tests passed (manifest, paths, missing files, symlinks, check-only, upstream byte preservation).");
+const help = fs.mkdtempSync(path.join(os.tmpdir(), "openvsp-help-test-"));
+const output = path.join(help, "html");
+const generator = "build_help_zh.js";
+
+function run(...args) {
+    const result = spawnSync(process.execPath, [generator, ...args], { cwd: help, encoding: "utf8" });
+    if (result.error) throw result.error;
+    return result;
 }
-module.exports = { testBuildScope };
+
+try {
+    // 在隔离目录执行真实 CLI，避免对仓库内的帮助页面写入测试内容。
+    fs.mkdirSync(output);
+    for (const file of [generator, "links-to-html.lua"]) {
+        fs.copyFileSync(path.join(__dirname, "../src/help", file), path.join(help, file));
+    }
+    const header = "---\nlang: zh-CN\ntitle: 中文帮助\n---\n\n";
+    fs.writeFileSync(path.join(help, "index.md"), header + "[详情](Detail.md#design)\n");
+    fs.writeFileSync(path.join(help, "Detail.md"),
+        (header + "## Design\n\n$x^2$\n\n## Design\n").replaceAll("\n", "\r\n"));
+    fs.writeFileSync(path.join(help, "Wing.md"), "---\ntitle: Wing\n---\n\nEnglish: $x^2$\n");
+    const upstream = path.join(output, "Wing.html");
+    const preserved = Buffer.from("<html>\r\n<math><msup><mi>x</mi><mn>2</mn></msup></math>\r\n</html>");
+    fs.writeFileSync(upstream, preserved);
+
+    const detail = path.join(output, "Detail.html");
+    const index = path.join(output, "index.html");
+    fs.writeFileSync(detail, "stale");
+    fs.writeFileSync(index, "stale");
+    const stale = run("--check");
+    assert.notEqual(stale.status, 0);
+    assert.match(stale.stderr, /Regenerate stale help/);
+    assert.equal(fs.readFileSync(detail, "utf8"), "stale");
+    assert.equal(fs.readFileSync(index, "utf8"), "stale");
+
+    const generated = run();
+    assert.equal(generated.status, 0, generated.stderr);
+    assert.match(generated.stdout, /Generated 2 localized help pages/);
+    const html = fs.readFileSync(detail, "utf8");
+    assert.match(html, /lang="zh-CN"/);
+    assert.match(html, /href="index.html">目录<\/a>/);
+    assert.match(html, /<math /);
+    assert.match(html, /id="design"/);
+    assert.match(html, /id="design-1"/);
+    const contents = fs.readFileSync(index, "utf8");
+    assert.match(contents, /href="Detail.html#design"/);
+    assert.doesNotMatch(contents, /href="index.html"/);
+    const checked = run("--check");
+    assert.equal(checked.status, 0, checked.stderr);
+    assert.match(checked.stdout, /Checked 2 localized help pages/);
+    assert.deepEqual(fs.readFileSync(upstream), preserved);
+
+    // 输出若指向其他页面，拒绝覆盖原版帮助。
+    if (process.platform !== "win32") {
+        fs.unlinkSync(detail);
+        fs.symlinkSync(upstream, detail);
+        const linked = run();
+        assert.notEqual(linked.status, 0);
+        assert.match(linked.stderr, /symbolic link/);
+        assert.deepEqual(fs.readFileSync(upstream), preserved);
+        fs.unlinkSync(detail);
+        const source = path.join(help, "Detail.md");
+        fs.unlinkSync(source);
+        fs.symlinkSync(path.join(help, "index.md"), source);
+        const linkedSource = run();
+        assert.notEqual(linkedSource.status, 0);
+        assert.match(linkedSource.stderr, /symbolic link/);
+        assert.equal(fs.existsSync(detail), false);
+    }
+    console.log("Help generator CLI tests passed.");
+} finally {
+    fs.rmSync(help, { recursive: true, force: true });
+}

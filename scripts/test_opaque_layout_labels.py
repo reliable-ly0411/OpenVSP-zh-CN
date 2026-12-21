@@ -18,8 +18,8 @@ GUI = ROOT / 'src/gui_and_draw'
 
 def method(source, name, first_arg):
     code = strip_comments(source)
-    match = re.search(r'(?:void|Fl_Box\*)\s+GroupLayout::' + name +
-                      r'\(\s*' + first_arg + r'[^)]*\)\s*\{', code)
+    match = re.search(r'(?:void|Fl_Box\*|string)\s+GroupLayout::' + name +
+                      r'\(\s*' + first_arg + r'[^)]*\)\s*(?:const\s*)?\{', code)
     if not match:
         raise ValueError('Missing GroupLayout method: ' + name)
     depth = 1
@@ -45,15 +45,19 @@ def label_output_only():
 
 
 def generate(destination):
-    """Also accepts pre-fix source, so baseline failure is behavioral, not compile failure."""
+    """Extract production layout methods and the dynamic entry points they use."""
     destination.mkdir(parents=True, exist_ok=True)
     header = strip_comments((GUI / 'GroupLayout.h').read_text(encoding='utf-8'))
     source = (GUI / 'GroupLayout.cpp').read_text(encoding='utf-8')
     declarations, definitions = [], []
-    for name, arg in [('AddButton', 'TriggerButton&'), ('AddButtonRaw', 'TriggerButton&'),
+    # 保留生产代码中的开关初值和设置方法，普通布局、脚本布局使用同一组控件。
+    for pattern in (r'bool m_TranslateLabels\s*=\s*\w+;', r'void SetTranslateLabels\([^)]*\)\s*\{[^}]+\}'):
+        declarations.append(re.search(pattern, header).group())
+    for name, arg in [('DisplayLabel', 'const string&'),
+                      ('AddButton', 'TriggerButton&'), ('AddButtonRaw', 'TriggerButton&'),
                       ('AddDividerBox', 'const string&'), ('AddDividerBoxRaw', 'const string&'),
                       ('AddLabel', r'const char\*'), ('AddLabelRaw', r'const char\*')]:
-        declaration = re.search(r'(?:void|Fl_Box\*)\s+' + name + r'\(\s*' +
+        declaration = re.search(r'(?:void|Fl_Box\*|string)\s+' + name + r'\(\s*' +
                                 arg + r'[^;]+;', header)
         if declaration:
             declarations.append(declaration.group())
@@ -112,7 +116,7 @@ class OpaqueLayoutLabelTests(unittest.TestCase):
                                  ('AddLabelRaw', r'const char\*', 'label')]:
             body = method(source, name, arg)
             self.assertRegex(body, r'copy_label\(\s*' + value + r'\s*\)')
-            self.assertNotRegex(body, r'\bVSPTranslate\w*\s*\(')
+            self.assertNotRegex(body, r'\b(?:VSPTranslate\w*|DisplayLabel)\s*\(')
             self.assertIn('m_Group->add(', body)
             if name == 'AddLabelRaw':
                 self.assertEqual('set_output();' in body, label_output_only())
@@ -126,9 +130,22 @@ class OpaqueLayoutLabelTests(unittest.TestCase):
                                  ('AddDividerBox', 'const string&', 'text'),
                                  ('AddLabel', r'const char\*', 'label')]:
             body = method(source, name, arg)
-            self.assertEqual(body.count('VSPTranslate('), 1)
+            self.assertEqual(body.count('DisplayLabel('), 1)
+            self.assertNotIn('VSPTranslate(', body)
             self.assertIn(name + 'Raw(', body)
-            self.assertRegex(body, r'VSPTranslate\(\s*' + value + r'\s*\)')
+            self.assertRegex(body, r'DisplayLabel\(\s*' + value + r'\s*\)')
+
+    def test_script_layout_disables_translation_for_user_labels(self):
+        custom = strip_comments((GUI / 'CustomScreen.cpp').read_text(encoding='utf-8'))
+        constructor = custom.split('CustomScreen::CustomScreen(', 1)[1].split('\n}', 1)[0]
+        self.assertRegex(constructor, r'm_Layout\.SetTranslateLabels\(\s*false\s*\)')
+        self.assertNotRegex(custom, r'VSPTranslate\w*\([^;]*?def\.m_Label')
+        for method_name in ('AddButton', 'AddDividerBox', 'AddSlider', 'AddChoice'):
+            self.assertRegex(custom, rf'm_Layout\.{method_name}\([^;]*?def\.m_Label\.c_str\(')
+        layout = strip_comments((GUI / 'GroupLayout.cpp').read_text(encoding='utf-8'))
+        display = method(layout, 'DisplayLabel', 'const string&')
+        self.assertEqual(display.count('VSPTranslate('), 1)
+        self.assertNotRegex(layout.replace(display, ''), r'VSPTranslate\(\s*(?:label|text)\s*\)')
 
     def test_callsite_guards_ignore_comments(self):
         for text in ['// m_AdjustLayout.AddDividerBoxRaw( groupName );',

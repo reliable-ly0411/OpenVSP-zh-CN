@@ -1,4 +1,5 @@
 ---
+lang: zh-CN
 title: 'OpenVSP 中文帮助'
 ---
 
@@ -11,6 +12,8 @@ OpenVSP 是一款面向概念设计的参数化几何建模工具。程序采用
 
 内置帮助提供高级功能说明。目录中标有「中文」的条目提供简体中文，其他条目保留上游英文。
 
+<a id="tools"></a>
+
 ## 工具（中文）
 
 - [高级参数链接](AdvLink.md)
@@ -18,15 +21,21 @@ OpenVSP 是一款面向概念设计的参数化几何建模工具。程序采用
 - [几何分析](GeometryAnalysis.md)
 - [集合编辑器](SetEdit.md)
 
+<a id="components"></a>
+
 ## 组件
 
 OpenVSP 使用一组参数化组件描述几何体。每种组件有特定用途，可按需加入模型。
 标有「中文」的组件帮助已翻译；未标注的组件帮助保留上游英文。
 
+<a id="assemblies-and-mechanisms"></a>
+
 ### 组合与机构
 
 - [空白组件（中文）](Blank.md)
 - [铰链（中文）](Hinge.md)
+
+<a id="geometry"></a>
 
 ### 几何组件
 
@@ -43,9 +52,13 @@ OpenVSP 使用一组参数化组件描述几何体。每种组件有特定用途
 - [起落架（中文）](Gear.md)
 - [人体（中文）](Human.md)
 
+<a id="scripted-components"></a>
+
 ### 脚本组件
 
 - [自定义组件](Custom.md)
+
+<a id="special-geometry"></a>
 
 ### 特殊几何组件
 
@@ -54,12 +67,16 @@ OpenVSP 使用一组参数化组件描述几何体。每种组件有特定用途
 - [克隆（中文）](Clone.md)
 - [辅助几何体](Auxiliary.md)
 
+<a id="meshes-and-imported-geometry"></a>
+
 ### 网格与导入几何体
 
 - [网格（中文）](Mesh.md)
 - [多边形网格（中文）](NGonMesh.md)
 - [点云（中文）](PtCloud.md)
 - [线框（中文）](Wire.md)
+
+<a id="shared-capabilities"></a>
 
 ### 通用功能
 

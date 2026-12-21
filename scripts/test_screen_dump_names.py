@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
 """Execute dump naming and the real PNG/EPS write/manifest method with doubles.
 
-The production DumpFileName, ScreenDumpLog definition and DumpWindow
-body are compiled unchanged. Small image/window/file doubles make the result
-observable without FLTK, a display, or a native OpenVSP build. Written files are
+Compile the production tab title, path traversal, filename and writer code.
+Small image/window/file doubles make the result observable without FLTK, a display, or a native OpenVSP build. Written files are
 test markers, not screenshots; this is not graphical acceptance evidence.
 """
 
@@ -40,11 +39,14 @@ class ScreenDumpNameTests(unittest.TestCase):
         cls.root = Path(cls.temp.name)
         log = definition((GUI / 'ScreenBase.h').read_text(encoding='utf-8'),
                          'struct ScreenDumpLog', struct=True)
-        dump = definition((GUI / 'ScreenBase.cpp').read_text(encoding='utf-8'),
-                          'void VspScreen::DumpWindow(')
-        naming = definition((GUI / 'ScreenBase.cpp').read_text(encoding='utf-8'),
-                            'static string DumpFileName(')
-        driver = r'''#include <cctype>
+        source = (GUI / 'ScreenBase.cpp').read_text(encoding='utf-8')
+        group = definition((GUI / 'GuiDevice.h').read_text(encoding='utf-8'),
+                           'class Vsp_Group :', struct=True)
+        title = definition(source, 'void Vsp_Group::SetTabTitle(')
+        dump = '\n'.join(definition(source, prefix) for prefix in (
+            'static string DumpFileName(', 'static void FindTabs(',
+            'void VspScreen::ScreenDump(', 'void VspScreen::DumpWindow('))
+        driver = r'''#include "VSPChinese.h"
 #include <cmath>
 #include <cstdio>
 #include <iostream>
@@ -55,7 +57,33 @@ using std::vector;
 using std::to_string;
 static int shot = 0;
 static string mode;
-struct TestWindow { int w() { return 2; } int h() { return 3; } };
+struct Fl { static void screen_work_area(int& x, int& y, int&, int&, int) { x=y=0; } };
+struct Fl_Group;
+struct Fl_Widget {
+    Fl_Group* owner = nullptr;
+    string text;
+    Fl_Group* parent() { return owner; }
+    virtual Fl_Group* as_group() { return nullptr; }
+    const char* label() { return text.c_str(); }
+    void copy_label(const char* s) { text = s; }
+};
+struct Fl_Group : Fl_Widget {
+    vector<Fl_Widget*> pages;
+    Fl_Group* as_group() override { return this; }
+    bool as_gl_window() { return false; }
+    void add(Fl_Widget& w) { pages.push_back(&w); w.owner = this; }
+    int children() { return int(pages.size()); }
+    Fl_Widget* child(int i) { return pages.at(i); }
+};
+struct Fl_Tabs : Fl_Group {
+    Fl_Widget* selected = nullptr;
+    Fl_Widget* value() { return selected; }
+    void value(Fl_Widget* w) { selected = w; }
+};
+struct TestWindow : Fl_Group {
+    void position(int, int) {}
+    void show() {}
+    int w() { return 2; } int h() { return 3; } };
 struct Fl_RGB_Image {
     unsigned char array[18] = {};
     int data_w() { return 2; }
@@ -86,10 +114,18 @@ struct Fl_EPS_File_Surface {
     int close() { return std::fclose(out); }
 };
 '''
-        driver += naming + '\n' + log + r'''
+        driver += group + title + log + r'''
+Vsp_Group::Vsp_Group(int, int, int, int) {}
 struct VspScreen {
     TestWindow window;
     TestWindow* m_FLTK_Window = &window;
+    bool IsShown() { return true; }
+    void PrepareDump() {}
+    void Show() {}
+    void Update() {}
+    void Hide() {}
+    string GetDumpName() { return "Wing"; }
+    void ScreenDump(ScreenDumpLog& log);
     void DumpWindow(const string& name, ScreenDumpLog& log);
 };
 '''
@@ -98,16 +134,26 @@ int main(int argc, char** argv) {
     if (argc < 3) { return 2; }
     mode = argv[1];
     ScreenDumpLog log;
-    if (mode == "names") {
-        for (int i = 3; i < argc; ++i) {
-            std::cout << "NAME\t" << DumpFileName(argv[i]) << "\n";
-        }
-        return 0;
-    }
     log.m_Dir = argv[2];
     VspScreen screens[2];
     for (int i = 3; i < argc; ++i, ++shot) {
-        screens[shot % 2].DumpWindow(argv[i], log);
+        VspScreen& screen = screens[shot % 2];
+        screen.window.pages.clear();
+        Fl_Tabs tabs, nested;
+        Vsp_Group page(0,0,0,0), child(0,0,0,0);
+        screen.window.add(tabs);
+        tabs.add(page);
+        page.SetTabTitle(argv[i], mode != "original");
+        // 模拟多个英文原文对应同一中文显示文本。
+        if (mode == "same-label") { page.copy_label("常规"); }
+        if (mode == "renamed") { page.SetTabTitle("Airfoil"); }
+        std::cout << "LABEL\t" << page.label() << "\n";
+        if (mode == "nested") {
+            page.add(nested);
+            nested.add(child);
+            child.SetTabTitle("Mass");
+        }
+        screen.ScreenDump(log);
     }
     for (const string& line : log.m_Lines) { std::cout << "FILE\t" << line << "\n"; }
     std::cout << "FAILED\t" << log.m_NumFailed << "\n";
@@ -116,7 +162,7 @@ int main(int argc, char** argv) {
         (cls.root / 'driver.cpp').write_text(driver, encoding='utf-8')
         cls.binary = cls.root / 'screen-dump'
         result = subprocess.run([CXX, '-std=c++11', '-Wall', '-Wextra', '-Werror',
-                                 '-I', str(GUI), str(cls.root / 'driver.cpp'),
+                                 '-I', str(GUI), str(cls.root / 'driver.cpp'), str(GUI / 'VSPChinese.cpp'),
                                  '-o', str(cls.binary)], text=True, capture_output=True)
         if result.returncode:
             cls.temp.cleanup()
@@ -132,27 +178,50 @@ int main(int argc, char** argv) {
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         return result.stdout.splitlines()
 
-    def names(self, *titles):
-        lines = self.run_fixture('names', self.root, *titles)
-        return [line.removeprefix('NAME\t') for line in lines if line.startswith('NAME\t')]
-
-    def test_ordinary_english_names_keep_upstream_spelling(self):
-        self.assertEqual(self.names('Wing Gen', 'Wing XForm', 'Wing Mass', 'A0-B_2'),
-                         ['Wing_Gen', 'Wing_XForm', 'Wing_Mass', 'A0_B_2'])
-
-    def test_original_case_and_collisions_are_preserved(self):
-        self.assertEqual(self.names('Wing Gen', 'wing gen', 'A/B', 'A B', 'A_2'),
-                         ['Wing_Gen', 'wing_gen', 'A_B', 'A_B', 'A_2'])
-
-    def test_actual_duplicate_writes_use_same_upstream_basename(self):
+    def names(self, *titles, mode='dump'):
         with tempfile.TemporaryDirectory(dir=self.root) as directory:
-            self.run_fixture('dump', directory, 'Wing Gen', 'Wing/Gen')
-            self.assertEqual((Path(directory) / 'Wing_Gen.png').read_text(), 'png fixture 1\n')
-            self.assertEqual((Path(directory) / 'Wing_Gen.eps').read_text(), 'eps fixture 1\n')
+            lines = self.run_fixture(mode, directory, *titles)
+            self.assertIn('FAILED\t0', lines)
+            return [line.split('\t')[1][:-4] for line in lines
+                    if line.startswith('FILE\t') and '.png\t' in line]
+
+    def test_same_length_chinese_labels_keep_distinct_original_names(self):
+        with tempfile.TemporaryDirectory(dir=self.root) as directory:
+            lines = self.run_fixture('dump', directory, 'Gen', 'XForm', 'Mass')
+            self.assertEqual([line for line in lines if line.startswith('LABEL\t')],
+                             ['LABEL\t常规', 'LABEL\t变换', 'LABEL\t质量'])
+        self.assertEqual(self.names('Gen', 'XForm', 'Mass', 'A0-B_2'),
+                         ['Wing_Gen', 'Wing_XForm', 'Wing_Mass', 'Wing_A0_B_2'])
+
+    def test_updated_title_replaces_the_original_dump_name(self):
+        self.assertEqual(self.names('XSec', mode='renamed'), ['Wing_Airfoil'])
+
+    def test_nested_tab_paths_keep_both_original_titles(self):
+        self.assertEqual(self.names('Gen', 'XForm', mode='nested'),
+                         ['Wing_Gen', 'Wing_Gen_Mass', 'Wing_XForm', 'Wing_XForm_Mass'])
+
+    def test_localization_preserves_upstream_names_even_for_colliding_inputs(self):
+        # 上游只替换非字母数字字节，不为重名页签分配序号。汉化不能额外引入碰撞。
+        for titles in [('A B', 'A/B', 'A_B', 'A B'), ('Gen', 'gen', 'GEN'),
+                       ('A_2', 'A', 'A', 'a_3', 'a'), ('A', 'A', 'A_2', 'a_2'),
+                       ('ψ', 'β', 'é', '中文', '🛩', r'../x\y:z')]:
+            with self.subTest(titles=titles):
+                expected = ['Wing_' + re.sub(rb'[^A-Za-z0-9]', b'_', t.encode()).decode()
+                            for t in titles]
+                self.assertEqual(self.names(*titles, mode='original'), expected)
+                self.assertEqual(self.names(*titles), expected)
+
+    def test_large_batch_is_unique_and_deterministic(self):
+        titles = [f'{name} {i}' for i in range(100) for name in ('Gen', 'XForm', 'Mass', 'A_2')]
+        first = self.names(*titles, mode='same-label')
+        self.assertEqual(len(first), 400)
+        self.assertEqual(len({name.lower() for name in first}), 400)
+        self.assertEqual(first, self.names(*titles, mode='original'))
+        self.assertEqual(first, self.names(*titles, mode='same-label'))
 
     def assert_dump(self, mode, missing):
         with tempfile.TemporaryDirectory(dir=self.root) as directory:
-            lines = self.run_fixture(mode, directory, 'Wing Gen', 'Wing XForm', 'Wing Mass')
+            lines = self.run_fixture(mode, directory, 'Gen', 'XForm', 'Mass')
             entries = [line.split('\t')[1:] for line in lines if line.startswith('FILE\t')]
             self.assertIn(f'FAILED\t{len(missing)}', lines)
             stems = ['Wing_Gen', 'Wing_XForm', 'Wing_Mass']
@@ -169,13 +238,13 @@ int main(int argc, char** argv) {
     def test_real_writer_pairs_formats_and_manifest_without_overwrites(self):
         self.assert_dump('dump', set())
 
-    def test_failed_png_preserves_other_exports(self):
+    def test_failed_png_keeps_the_other_files(self):
         self.assert_dump('png-fail', {(0, 'png')})
 
-    def test_failed_eps_preserves_other_exports(self):
+    def test_failed_eps_keeps_the_other_files(self):
         self.assert_dump('eps-fail', {(0, 'eps')})
 
-    def test_both_failed_formats_preserve_other_exports(self):
+    def test_both_failed_formats_leave_other_pages_intact(self):
         self.assert_dump('both-fail', {(0, 'png'), (0, 'eps')})
 
 
@@ -190,13 +259,8 @@ class ScreenDumpNameSourceTests(unittest.TestCase):
         base = strip_comments((GUI / 'ScreenBase.cpp').read_text(encoding='utf-8'))
         screen = definition(base, 'void VspScreen::ScreenDump(')
         self.assertRegex(screen, r'DumpWindow\(\s*GetDumpName\(\)\s*\+\s*path,\s*log\s*\)')
-        self.assertIn('SnapshotTabCaption( c )', screen)
-        self.assertIn('const std::string m_RawTitle;', base)
-        self.assertIn('copy_label( VSPTranslate( title ).c_str() );', base)
-        self.assertIn('return tab ? tab->RawTitle().c_str() : widget->label();', base)
-        self.assertEqual(base.count('new LocalizedSnapshotTab('), 3)
-        self.assertNotIn('ScreenDumpNames', screen)
-        self.assertNotIn('m_FileNames', screen)
+        self.assertIn('grp->SetTabTitle( title, translate );',
+                      definition(base, 'Fl_Group* TabScreen::MakeTab('))
 
 
 if __name__ == '__main__':

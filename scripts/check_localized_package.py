@@ -5,6 +5,10 @@ from pathlib import Path
 import subprocess
 import zipfile
 
+from backfill_package import RUNTIME_DIRS, check_packaged_models
+from check_localization_release import read_version
+
+
 parser = argparse.ArgumentParser()
 parser.add_argument('archive', type=Path)
 parser.add_argument('--windows-checkout', action='store_true',
@@ -30,6 +34,8 @@ with zipfile.ZipFile(args.archive) as archive:
     if bad:
         raise SystemExit(f'Corrupt archive entry: {bad}')
     names = archive.namelist()
+    if len(names) != len(set(names)):
+        raise SystemExit('Duplicate archive entries')
     roots = {n.split('/')[0] for n in names if '/' in n}
     if len(roots) != 1:
         raise SystemExit('Expected one package root')
@@ -38,10 +44,7 @@ with zipfile.ZipFile(args.archive) as archive:
     for executable in ('vsp', 'vspscript', 'vspaero', 'vspviewer', 'vsploads'):
         if prefix + executable + suffix not in names:
             raise SystemExit(f'Missing executable: {executable}{suffix}')
-    for resource in ('help/vsp_help', 'help/github-pandoc.css'):
-        if prefix + resource not in names:
-            raise SystemExit(f'Missing resource: {resource}')
-    for name in ('README.md', 'README_zh-CN.md', 'AGENTS.md', 'LICENSE', 'vspIcon.png',
+    for name in ('README.md', 'README_zh-CN.md', 'AGENTS.md', 'LICENSE', 'CHANGELOG.md', 'vspIcon.png',
                  'THIRD_PARTY_NOTICES.md'):
         if archive.read(prefix + name) != source_bytes(root / name):
             raise SystemExit(f'Packaged document differs: {name}')
@@ -53,17 +56,29 @@ with zipfile.ZipFile(args.archive) as archive:
             if archive.read(prefix + name) != source_bytes(source):
                 raise SystemExit(f'Packaged document differs: {name}')
     examples = [p for p in (root / 'examples').rglob('*') if p.is_file()]
+    python_models = (root / 'src/python_api/packages').rglob('*.vsp3')
+    source_names = (path.relative_to(root).as_posix() for path in [*examples, *python_models])
+    try:
+        check_packaged_models(archive, read_version(), source_names)
+    except ValueError as error:
+        raise SystemExit(str(error)) from error
     for source in examples:
         name = prefix + 'Official_Examples/' + source.relative_to(root / 'examples').as_posix()
         if archive.read(name) != source_bytes(source):
             raise SystemExit(f'Packaged example differs: {name}')
         relative = source.relative_to(root / 'examples')
-        if relative.parts[0] in ('airfoil', 'CustomScripts', 'scripts', 'textures', 'vspaero_ex', 'CCE', 'matlab'):
+        if relative.parts[0] in RUNTIME_DIRS:
             runtime_name = prefix + relative.as_posix()
             if runtime_name not in names or archive.read(runtime_name) != source_bytes(source):
                 raise SystemExit(f'Missing or changed runtime resource: {runtime_name}')
-    for source in (root / 'src/help/html').glob('*.html'):
-        name = prefix + 'help/' + source.name
+    # 帮助页直接安装到 help/，图片则保留 images/ 下的相对路径。
+    help_dir = root / 'src/help'
+    resources = [help_dir / 'vsp_help', help_dir / 'github-pandoc.css']
+    resources.extend(path for path in (help_dir / 'images').rglob('*') if path.is_file())
+    resources.extend((help_dir / 'html').glob('*.html'))
+    for source in resources:
+        relative = source.relative_to(help_dir).as_posix().removeprefix('html/')
+        name = prefix + 'help/' + relative
         if archive.read(name) != source_bytes(source):
             raise SystemExit(f'Packaged help differs: {name}')
     print(f'Archive verified: {args.archive.name}; {len(examples)} unchanged example files')

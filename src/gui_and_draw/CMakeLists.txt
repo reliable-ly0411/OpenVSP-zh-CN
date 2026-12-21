@@ -59,6 +59,7 @@ FuselageScreen.cpp
 GearScreen.cpp
 GeometryAnalysisScreen.cpp
 GroupLayout.cpp
+VSPChinese.cpp
 GuiDevice.cpp
 HingeScreen.cpp
 HumanGeomScreen.cpp
@@ -125,7 +126,6 @@ VehNotesScreen.cpp
 VSPAEROPlotScreen.cpp
 VSPAEROScreen.cpp
 VSPWindow.cpp
-VSPChinese.cpp
 WaveDragScreen.cpp
 WingScreen.cpp
 WireScreen.cpp
@@ -160,6 +160,7 @@ FuselageScreen.h
 GearScreen.h
 GeometryAnalysisScreen.h
 GroupLayout.h
+VSPChinese.h
 GuiDevice.h
 HingeScreen.h
 HumanGeomScreen.h
@@ -226,7 +227,6 @@ VehNotesScreen.h
 VSPAEROPlotScreen.h
 VSPAEROScreen.h
 VSPWindow.h
-VSPChinese.h
 WaveDragScreen.h
 WingScreen.h
 WireScreen.h

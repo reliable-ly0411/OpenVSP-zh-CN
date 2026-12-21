@@ -14,6 +14,7 @@
 #define _HAS_STD_BYTE 0
 #endif
 
+#include "VSPChinese.h"
 #include <cmath>
 
 #include "main.h"
@@ -40,7 +41,6 @@
 #include "SurfaceIntersectionScreen.h"
 #include "StructScreen.h"
 #include "StructAssemblyScreen.h"
-#include "VSPChinese.h"
 
 using namespace vsp;
 
@@ -49,14 +49,6 @@ using namespace vsp;
 //==== Constructor ====//
 MainVSPScreen::MainVSPScreen( ScreenMgr* mgr ) : ActionScreen( mgr )
 {
-    // Localize FLTK's built-in message-dialog buttons. These labels are used
-    // by fl_message/fl_alert and otherwise bypass the OpenVSP widget helpers.
-    fl_no = "否";
-    fl_yes = "是";
-    fl_ok = "确定";
-    fl_cancel = "取消";
-    fl_close = "关闭";
-
     m_FLTK_Window = nullptr;
     m_GlWin = nullptr;
     m_DumpName = "Main";
@@ -204,8 +196,11 @@ MainVSPScreen::MainVSPScreen( ScreenMgr* mgr ) : ActionScreen( mgr )
     m_ParasiteDragMenuItem.Init( mgr, m_MenuBar, "Analysis/Aero/Parasite Drag...", vsp::VSP_PARASITE_DRAG_SCREEN );
 
 
-    // m_AboutMenuItem.Init( mgr, m_MenuBar, "Help/About...", ScreenMgr:: );
-    m_LocalizationAboutMenuItem.Init( this, m_MenuBar, "Help/About Chinese Localization..." );
+    m_MenuBar->add( VSPTranslateMenuPath( "Help/关于简体中文汉化..." ).c_str(), 0,
+        []( Fl_Widget*, void* ) {
+            fl_message( "%s\n简体中文汉化 %s\nhttps://github.com/reliable-ly0411/OpenVSP-zh-CN",
+                        VSPVERSION4, VSP_ZH_VERSION );
+        } );
     m_OnlineHelpMenuItem.Init( this, m_MenuBar, "Help/Help..." );
     // m_VersionMenuItem.Init( mgr, m_MenuBar, "Help/Check Latest Version...", ScreenMgr:: );
 
@@ -233,7 +228,7 @@ MainVSPScreen::MainVSPScreen( ScreenMgr* mgr ) : ActionScreen( mgr )
 
     int filew = m_GenLayout.GetW() * .6;
 
-    m_FileNameBox = new Fl_Box(m_GenLayout.GetX(), m_GenLayout.GetY(), filew, 20, "文件名：");
+    m_FileNameBox = new Fl_Box(m_GenLayout.GetX(), m_GenLayout.GetY(), filew, 20, "File Name:");
     m_FileNameBox->box(FL_EMBOSSED_FRAME);
     m_FileNameBox->labelsize(15);
     m_FileNameBox->align( Fl_Align( FL_ALIGN_CLIP | FL_ALIGN_RIGHT | FL_ALIGN_INSIDE ) );
@@ -241,9 +236,7 @@ MainVSPScreen::MainVSPScreen( ScreenMgr* mgr ) : ActionScreen( mgr )
 
     m_GenLayout.AddX( filew );
 
-    m_TitleBox = new Fl_Box(m_GenLayout.GetX(), m_GenLayout.GetY(), m_GenLayout.GetRemainX(), 20, VSPVERSION3 );
-    const string localized_version = string( VSPVERSION3 ) + " | 简体中文";
-    m_TitleBox->copy_label( localized_version.c_str() );
+    m_TitleBox = new Fl_Box(m_GenLayout.GetX(), m_GenLayout.GetY(), m_GenLayout.GetRemainX(), 20, "OpenVSP " VSP_ZH_VERSION );
     m_TitleBox->box(FL_EMBOSSED_BOX);
     m_TitleBox->labeltype(FL_EMBOSSED_LABEL);
     m_TitleBox->labelsize(15);
@@ -351,8 +344,7 @@ void MainVSPScreen::ResizeWindow( int pixel_w, int pixel_h )
 void MainVSPScreen::BoldEntries( const string &mpath )
 {
     Fl_Menu_Item* item = nullptr;
-    const string translated_path = VSPTranslateMenuPath( mpath );
-    item = (Fl_Menu_Item*) m_MenuBar->find_item( translated_path.c_str() );
+    item = (Fl_Menu_Item*) m_MenuBar->find_item( VSPTranslateMenuPath( mpath ).c_str() );
     if ( item )
     {
         item->labelfont( FL_HELVETICA_BOLD );
@@ -387,19 +379,19 @@ void MainVSPScreen::CloseCallBack( Fl_Widget *w )
 void MainVSPScreen::SetFileLabel( const string &fname )
 {
     // In status bar at bottom of screen, full path to file.
-    const string label = VSPTranslateLabelAndValue( "File Name:", fname );
+    string label = "文件名：";
+    label.append( fname );
     m_FileNameBox->copy_label( label.c_str() );
 
     // In menu bar, file name only.
-    string title = string( VSPVERSION2 ) + " [简体中文]     " + GetFilename( fname );
+    string title = string( "OpenVSP " VSP_ZH_VERSION ) + "     " + GetFilename( fname );
     m_FLTK_Window->copy_label( title.c_str() );
 }
 
 void MainVSPScreen::NewModel()
 {
     switch( fl_choice( "%s", VSPTranslate( "Cancel" ).c_str(), VSPTranslate( "Discard" ).c_str(),
-                       VSPTranslate( "Save" ).c_str(),
-                       VSPTranslate( "New will lose any changes.  Do you want to proceed (discarding changes) or save?" ).c_str() ) )
+                       VSPTranslate( "Save" ).c_str(), VSPTranslateMessage( "New will lose any changes.  Do you want to proceed (discarding changes) or save?" ).c_str() ) )
     {
         case(0):  // Cancel
             return;
@@ -430,8 +422,7 @@ void MainVSPScreen::NewModel()
 void MainVSPScreen::ExitVSP()
 {
     switch( fl_choice( "%s", VSPTranslate( "Cancel" ).c_str(), VSPTranslate( "Discard" ).c_str(),
-                       VSPTranslate( "Save" ).c_str(),
-                       VSPTranslate( "VSP is exiting. Save or discard your changes." ).c_str() ) )
+                       VSPTranslate( "Save" ).c_str(), VSPTranslateMessage( "VSP is exiting. Save or discard your changes." ).c_str() ) )
     {
         case(0):
             return;
@@ -710,21 +701,6 @@ void MainVSPScreen::ActionCB( void * data )
     else if ( data == &m_ResetAllViewMenuItem )
     {
         ResetViews();
-    }
-    else if ( data == &m_LocalizationAboutMenuItem )
-    {
-        const string localization_about =
-            string( "OpenVSP 简体中文汉化版\n" ) +
-            "软件版本：" + VSPVERSION4 + "\n"
-            "汉化版本：3.56.0-zh-CN.rc.41\n"
-            "汉化仓库：https://github.com/reliable-ly0411/OpenVSP-zh-CN\n\n"
-            "汉化内容包括界面、动态标签、命令行帮助及离线帮助文档。\n\n"
-            "OpenVSP 原始软件、算法及英文源码的版权和作者归属不变，\n"
-            "仍属于 NASA/OpenVSP 原作者与贡献者，并遵循 NOSA 1.3。\n"
-            "维护架构与规则：AGENTS.md";
-
-        fl_message_title( "关于简体中文汉化" );
-        fl_message( "%s", localization_about.c_str() );
     }
     else if ( data == &m_OnlineHelpMenuItem )
     {

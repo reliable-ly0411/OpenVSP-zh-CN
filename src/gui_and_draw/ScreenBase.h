@@ -164,8 +164,6 @@ public:
     virtual ~BasicScreen();
 
     virtual void SetTitle( const string& title );
-    // Already translated labels and opaque model values must bypass translation.
-    virtual void SetTitleRaw( const string& title );
     string GetTitle();
 
     virtual bool Update()
@@ -182,6 +180,8 @@ public:
 
 protected:
 
+    // 保留 GetTitle() 的原文，名称、脚本标签只按调用方指定的内容显示。
+    void SetTitle( const string& title, const string& display );
     Fl_Box* m_FL_TitleBox;
     Fl_Button* m_MasterHelpButton;
 
@@ -222,7 +222,7 @@ public:
 
 protected:
 
-    virtual Fl_Group* MakeTab( const string& title );
+    virtual Fl_Group* MakeTab( const string& title, bool translate = true );
 
     enum { TAB_H = 25 };
 
@@ -258,9 +258,6 @@ public:
 };
 
 //==== Geom Screen ====//
-// Populate both rendering material pickers with raw IDs and scoped captions.
-void PopulateRenderingMaterialChoice( Choice& choice );
-
 class GeomScreen : public TabScreen
 {
 public:

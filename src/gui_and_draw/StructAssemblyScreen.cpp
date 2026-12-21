@@ -152,7 +152,7 @@ StructAssemblyScreen::StructAssemblyScreen( ScreenMgr* mgr ) : TabScreen( mgr, 5
 
     m_ConnectionsTabLayout.AddDividerBox( "Connection Selection" );
 
-    static int con_col_widths[] = { 100, 60, 40, 100, 60, 40, 0 }; // Keep total width; allow two Chinese index characters.
+    static int con_col_widths[] = { 100, 60, 40, 100, 60, 40, 0 }; // 总宽度不变，索引列可容纳两个汉字。
 
     m_ConnectionSelectBrowser = m_ConnectionsTabLayout.AddColResizeBrowser( con_col_widths, 6, browser_h );
     m_ConnectionSelectBrowser->callback( staticScreenCB, this );
@@ -489,7 +489,7 @@ void StructAssemblyScreen::UpdateStructTab()
     {
         string struct_name = structVec[i]->GetName();
 
-        m_FeaStructureChoice.AddItemRaw( struct_name, i );
+        m_FeaStructureChoice.AddItem( struct_name, i );
         m_StructIDs.push_back( structVec[i]->GetID() );
         names.push_back( struct_name );
     }
@@ -593,8 +593,8 @@ void StructAssemblyScreen::UpdateConnectionTab()
                 m_FixPtIDs.push_back( fp->GetID() );
                 m_FixPtStructIDs.push_back( fea_struct->GetID() );
 
-                m_ConnectionStartChoice.AddItemRaw( st_name, i );
-                m_ConnectionEndChoice.AddItemRaw( st_name, i );
+                m_ConnectionStartChoice.AddItem( st_name, i );
+                m_ConnectionEndChoice.AddItem( st_name, i );
             }
         }
     }
@@ -1044,7 +1044,7 @@ void StructAssemblyScreen::GuiDeviceCallBack( GuiDevice* device )
     {
         if ( curr_assy )
         {
-            string newfile = m_ScreenMgr->FileChooser( "Select CalculiX .inp file.", "*.inp", vsp::SAVE );
+            string newfile = m_ScreenMgr->FileChooser( "Select Calculix .dat file.", "*.dat", vsp::SAVE );
             if ( newfile.compare( "" ) != 0 )
             {
                 curr_assy->m_AssemblySettings.SetExportFileName( newfile, vsp::FEA_CALCULIX_FILE_NAME );

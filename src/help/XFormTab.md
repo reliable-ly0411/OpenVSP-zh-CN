@@ -1,5 +1,5 @@
 ---
-help-renderer: pandoc
+lang: zh-CN
 title: 'XForm 变换选项卡'
 ---
 

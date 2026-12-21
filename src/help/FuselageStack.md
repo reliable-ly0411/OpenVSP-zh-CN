@@ -1,5 +1,5 @@
 ---
-help-renderer: pandoc
+lang: zh-CN
 title: '机身与堆叠几何体（Fuselage and Stack）'
 ---
 

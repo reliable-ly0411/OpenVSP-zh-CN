@@ -5,12 +5,12 @@
 //
 //////////////////////////////////////////////////////////////////////
 
+#include "VSPChinese.h"
 #include "VectorScreenshotScreen.h"
 #include "ScreenMgr.h"
 #include "MainVSPScreen.h"
 #include "MainGLWindow.h"
 #include "UnitConversion.h"
-#include "VSPChinese.h"
 
 VectorScreenshotScreen::VectorScreenshotScreen( ScreenMgr* mgr ) : BasicScreen( mgr, 300, 320, "Vector Screenshot" )
 {

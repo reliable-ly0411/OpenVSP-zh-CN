@@ -6,6 +6,7 @@
 //////////////////////////////////////////////////////////////////////
 
 #include "CustomScreen.h"
+#include "VSPChinese.h"
 #include "ScreenMgr.h"
 #include "ParmMgr.h"
 
@@ -16,7 +17,9 @@
 //==== Constructor ====//
 CustomScreen::CustomScreen( ScreenMgr* mgr ) : GeomScreen( mgr, 400, 800, "Custom", "Custom.html" )
 {
-    m_FLTK_Window->copy_label( "自定义几何体" );
+    m_FLTK_Window->copy_label( VSPTranslate( "Custom" ).c_str() );
+    // 自定义页面上的标签由用户脚本提供。
+    m_Layout.SetTranslateLabels( false );
     m_SameLineFlag = false;
     m_SameLinePlacedFlag = false;
     m_LastChoiceGui = nullptr;
@@ -108,7 +111,8 @@ GuiDevice* CustomScreen::AddGuiItem( GuiDef & def, int id )
 
     if ( def.m_Type == vsp::GDEV_TAB )
     {
-        Fl_Group* tab_group = AddTab( def.m_Label );
+        Fl_Group* tab_group = MakeTab( def.m_Label, false );
+        AddTab( tab_group );
         Fl_Group* design_group = AddSubGroup( tab_group, 5 );
         m_Layout.SetGroupAndScreen( design_group, this );
 
@@ -118,7 +122,8 @@ GuiDevice* CustomScreen::AddGuiItem( GuiDef & def, int id )
     }
     else if ( def.m_Type == vsp::GDEV_SCROLL_TAB )
     {
-        Fl_Group* tab_group = AddTab( def.m_Label );
+        Fl_Group* tab_group = MakeTab( def.m_Label, false );
+        AddTab( tab_group );
         Fl_Scroll* design_scroll = AddSubScroll( tab_group, 5 );
         design_scroll->type( Fl_Scroll::VERTICAL_ALWAYS );
         m_Layout.SetGroupAndScreen( design_scroll, this );
@@ -494,7 +499,7 @@ bool CustomScreen::Update()
     //==== Set Title Tabs Window ====//
     string custom_type_name = custom_geom->GetScriptModuleName();
     string display_name = custom_geom->GetDisplayName();
-    TabScreen::SetTitle( display_name );
+    TabScreen::SetTitle( display_name, display_name );
 
     GeomScreen::Update();
 
@@ -564,6 +569,3 @@ void CustomScreen::CallBack( Fl_Widget *w )
 {
     GeomScreen::CallBack( w );
 }
-
-
-

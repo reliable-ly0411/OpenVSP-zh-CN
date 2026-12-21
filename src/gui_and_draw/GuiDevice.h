@@ -114,11 +114,14 @@ class Vsp_Group : public Fl_Group
 {
 public:
     Vsp_Group( int x, int y, int w, int h );
+    void SetTabTitle( const string& title, bool translate = true );
+    const string& GetTabTitle() const { return m_TabTitle; }
     int handle( int event );
 
     void SetAllowDrop( bool d )     { m_AllowDrop = d; }
 protected:
     bool m_AllowDrop;
+    string m_TabTitle;
 };
 
 class Vsp_Canvas : public Ca_Canvas
@@ -543,47 +546,33 @@ public:
     virtual void ClearItems()
     {
         m_Items.clear();
+        m_LabelIndices.clear();
         m_Vals.clear();
-        m_RawItems.clear();
-        m_DisplayLabels.clear();
     }
+    // 只翻译界面定义的固定选项；模型、集合和脚本传入的动态名称保持原样。
+    template<size_t N>
+    void AddItem( const char (&label)[N], int val )
+    {
+        m_LabelIndices.push_back( m_Items.size() );
+        AddItem( string( label ), val );
+    }
+
+    template<size_t N>
+    void AddItem( const char (&label)[N] )
+    {
+        AddItem( label, m_Vals.size() );
+    }
+
     virtual void AddItem( const string& item )
     {
         m_Items.push_back( item );
         m_Vals.push_back( m_Vals.size() );
-        m_RawItems.push_back( false );
     }
 
     virtual void AddItem( const string& item, int val )
     {
         m_Items.push_back( item );
         m_Vals.push_back( val );
-        m_RawItems.push_back( false );
-    }
-
-    // Model, user and filesystem values are opaque; never feed them to localization.
-    virtual void AddItemRaw( const string& item )
-    {
-        AddItem( item );
-        m_RawItems.back() = true;
-    }
-    virtual void AddItemRaw( const string& item, int val )
-    {
-        AddItem( item, val );
-        m_RawItems.back() = true;
-    }
-
-    // Set an already-localized caption without changing the raw item or its value.
-    void AddItemWithDisplayLabel( const string& item, const string& label )
-    {
-        AddItemRaw( item );
-        m_DisplayLabels[m_Items.size() - 1] = label;
-    }
-
-    void AddItemWithDisplayLabel( const string& item, const string& label, int val )
-    {
-        AddItemRaw( item, val );
-        m_DisplayLabels[m_Items.size() - 1] = label;
     }
 
     virtual void SetFlagByVal( int val, int flag );
@@ -621,8 +610,7 @@ protected:
     ParmButton m_ParmButton;
 
     vector< string > m_Items;
-    vector< bool > m_RawItems;
-    map< size_t, string > m_DisplayLabels;
+    vector< size_t > m_LabelIndices;
     vector< int > m_Flags;
     vector< int > m_Vals;
 };
@@ -1229,11 +1217,6 @@ public:
     DriverGroup* GetDriverGroup()
     {
         return m_DriverGroup;
-    }
-
-    VspButton* GetLabelButton( size_t index ) const
-    {
-        return index < m_Sliders.size() ? m_Sliders[index]->GetLabelButton() : nullptr;
     }
 
     void EnforceXSecGeomType( int geom_type ); // Called from CurveEditScreen to disable drivers for Wing and Prop

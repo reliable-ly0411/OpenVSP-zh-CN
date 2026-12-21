@@ -5,38 +5,17 @@
 //
 //////////////////////////////////////////////////////////////////////
 
+#include "VSPChinese.h"
 #include "ManageGeomScreen.h"
 #include "CloneDeleteDialog.h"
 #include "CloneGeom.h"
 #include "CloneNameSuffixScreen.h"
 #include "ScreenMgr.h"
-#include "CustomGeom.h"
 #include "StlHelper.h"
 #include "HingeGeom.h"
-#include "VSPChinese.h"
 
 using namespace vsp;
 
-
-namespace
-{
-// Keep creation captions separate from GeomType names and script identifiers.
-string GeometryCreationTypeLabel( const GeomType &type, const string &exe_path )
-{
-    if ( type.m_FixedFlag && type.m_Type == CLONE_GEOM_TYPE && type.m_Name == "CLONE" )
-    {
-        return "克隆";
-    }
-
-    const string &module = type.m_ModuleName;
-    if ( !type.m_FixedFlag && type.m_Type == CUSTOM_GEOM_TYPE && type.m_Name == module &&
-         CustomGeomMgr.IsBundledDiskModule( module, exe_path ) )
-    {
-        return "圆盘";
-    }
-    return type.m_Name;
-}
-}
 
 //==== Constructor ====//
 ManageGeomScreen::ManageGeomScreen( ScreenMgr* mgr ) : BasicScreen( mgr, 275, 671, "Geom Browser" )
@@ -328,7 +307,7 @@ void ManageGeomScreen::LoadBrowser()
             if ( vPtr )
             {
                 string vstr = vPtr->GetName();
-                geom_tree_item->label( vstr.c_str() );
+                geom_tree_item->label( vstr == "Vehicle" ? VSPTranslate( vstr ).c_str() : vstr.c_str() );
                 if ( vPtr->GetAttrCollection()->GetAttrDataFlag() )
                 {
                     geom_tree_item->labelcolor( FL_DARK_MAGENTA );
@@ -450,7 +429,9 @@ void ManageGeomScreen::LoadBrowser()
                 geom_tree_item->SetIndetSurfState( indet_surf );
 
                 // Set label to geom name
-                label_str.append( gPtr->GetName() );
+                // 仅在树上翻译默认名称，编辑框和模型仍使用原值。
+                const string name = gPtr->GetName();
+                label_str.append( name == gPtr->GetType().m_Name + "Geom" ? VSPTranslate( name ) : name );
 
                 // Set icons of tree based on geom's show/surf state (to be shown if not indeterminate)
                 geom_tree_item->SetShowState( gPtr->GetSetFlag( vsp::SET_SHOWN ) );
@@ -542,18 +523,15 @@ void ManageGeomScreen::LoadActiveGeomOutput()
 
     if ( m_VehSelected )
     {
-        const string display_name = m_VehiclePtr->GetName();
-        m_ActiveGeomInput.Update( display_name.c_str() );
+        m_ActiveGeomInput.Update( m_VehiclePtr->GetName().c_str() );
     }
     else if ( activeVec.size() == 1 )
     {
         Geom* gptr = m_VehiclePtr->FindGeom( activeVec[0] );
         if ( gptr )
         {
-            const string display_name = gptr->GetName();
-            m_ActiveGeomInput.Update( display_name.c_str() );
+            m_ActiveGeomInput.Update( gptr->GetName().c_str() );
 
-            // Editable names must match the model exactly, including automatic clone names.
             if ( gptr->NameIsAutomatic() )
             {
                 m_ActiveGeomInput.Deactivate();
@@ -581,13 +559,12 @@ void ManageGeomScreen::LoadTypeChoice()
     int num_type  = veh->GetNumGeomTypes();
     int num_fixed = veh->GetNumFixedGeomTypes();
     int cnt = 1;
-    const string exe_path = veh->GetExePath();
 
     for ( int i = 0 ; i < num_type ; i++ )
     {
         GeomType type = veh->GetGeomType( i );
 
-        string item = GeometryCreationTypeLabel( type, exe_path );
+        string item = type.m_FixedFlag ? VSPTranslate( type.m_Name ) : type.m_Name;
 
         if ( !type.m_FixedFlag )
         {
@@ -629,7 +606,7 @@ void ManageGeomScreen::LoadDisplayChoice()
     vector<string> geom_id_vec = GetActiveGeoms();
     vector< Geom* > geom_vec = m_VehiclePtr->FindGeomVec( geom_id_vec );
 
-    m_DisplayChoice.AddItem( "Normal" );
+    m_DisplayChoice.AddItem( "Normal Display" );
     m_DisplayChoice.AddItem( "Surface Degen" );
     m_DisplayChoice.AddItem( "Plate Degen" );
     m_DisplayChoice.AddItem( "Camber Degen" );

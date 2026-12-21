@@ -5,7 +5,10 @@
 > <https://github.com/reliable-ly0411/OpenVSP-zh-CN>。
 > 原仓库：[OpenVSP/OpenVSP](https://github.com/OpenVSP/OpenVSP)；官方网站：[openvsp.org](https://openvsp.org/)。
 > 中文使用说明及版本变化见 [`README_zh-CN.md`](README_zh-CN.md)，维护架构与强制规则见
-> [`AGENTS.md`](AGENTS.md)。
+> [`AGENTS.md`](AGENTS.md)。第三方许可见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+>
+> [3.56.0-zh-CN.rc.43](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.56.0-zh-CN.rc.43)
+> 是五平台测试预发布。早期 Linux 汉化版额外崩溃尚未排除，完整验收尚未通过。
 
 [![领先上游提交](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fapi.github.com%2Frepos%2Freliable-ly0411%2FOpenVSP-zh-CN%2Fcompare%2Fupstream-main...main&query=%24.ahead_by&label=%E9%A2%86%E5%85%88%E4%B8%8A%E6%B8%B8&color=blue&cacheSeconds=300)](https://github.com/reliable-ly0411/OpenVSP-zh-CN/compare/upstream-main...main)
 [![落后上游提交](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fapi.github.com%2Frepos%2Freliable-ly0411%2FOpenVSP-zh-CN%2Fcompare%2Fupstream-main...main&query=%24.behind_by&label=%E8%90%BD%E5%90%8E%E4%B8%8A%E6%B8%B8&color=orange&cacheSeconds=300)](https://github.com/reliable-ly0411/OpenVSP-zh-CN/compare/main...upstream-main)
@@ -13,6 +16,7 @@
 汉化 `main` 相对纯上游镜像的提交数；[比较含义与刷新频率](README_zh-CN.md#上游提交差异)。
 
 # Build and Installation Instructions for OpenVSP
+
 
 ### INTRODUCTION
 
@@ -31,16 +35,6 @@
   OpenVSP is available under the terms of the NASA Open Source Agreement
   (NOSA) version 1.3.  The complete terms of the license are specified
   in the LICENSE file.
-
-### THIRD-PARTY CONTENT IN THIS LOCALIZATION
-
-  The NOSA notice above covers OpenVSP; it does not relicense independently
-  supplied libraries, fonts, or community models. See
-  [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and the per-file provenance
-  in [Complete_Aircraft/SOURCES_AND_LICENSES.md](https://github.com/reliable-ly0411/OpenVSP-zh-CN/blob/87905bc6c0ef61ac3991154e7f80ae86fc32b714/examples/Complete_Aircraft/SOURCES_AND_LICENSES.md).
-  Three community models are marked CC BY-SA by their source, but the specific
-  license version remains unconfirmed. The project does not assign them a
-  license version or treat them as NOSA content.
 
 ### DEPENDENCIES
 

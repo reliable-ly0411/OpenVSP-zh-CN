@@ -1,7 +1,7 @@
 
+#include "VSPChinese.h"
 #include <MenuItem.h>
 #include "ScreenMgr.h"
-#include "VSPChinese.h"
 
 BaseMenuItem::BaseMenuItem()
 {

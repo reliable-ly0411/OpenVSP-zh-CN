@@ -6,6 +6,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>翼型（Airfoils）</title>
   <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
     code{white-space: pre-wrap;}
     span.smallcaps{font-variant: small-caps;}
     div.columns{display: flex; gap: min(4vw, 1.5em);}
@@ -161,7 +164,7 @@ Delta X/C、Delta Y/C、Theta、Scale、Shift LE
 输入。四位及四位修型则以最大弯度定义，因此 <em>Camber</em> 与 <em>Ideal
 CL</em>
 是互选输入：用旁边开关选择其中一个，另一个自动计算。关系来自薄翼理论：</p>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><msub><mi>l</mi><mi>i</mi></msub></msub><mo>=</mo><mi>π</mi><msub><mi>A</mi><mn>1</mn></msub><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>A</mi><mn>1</mn></msub><mo>=</mo><mfrac><mn>2</mn><mi>π</mi></mfrac><msubsup><mo>∫</mo><mn>0</mn><mi>π</mi></msubsup><mfrac><mrow><mi>d</mi><msub><mi>z</mi><mi>c</mi></msub></mrow><mrow><mi>d</mi><mi>x</mi></mrow></mfrac><mspace width="0.167em"></mspace><mi>cos</mi><mo>&#8289;</mo><mi>θ</mi><mspace width="0.167em"></mspace><mi>d</mi><mi>θ</mi><mo>,</mo><mspace width="2.0em"></mspace><mi>x</mi><mo>=</mo><mfrac><mrow><mn>1</mn><mo>−</mo><mi>cos</mi><mo>&#8289;</mo><mi>θ</mi></mrow><mn>2</mn></mfrac></mrow><annotation encoding="application/x-tex">
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><msub><mi>l</mi><mi>i</mi></msub></msub><mo>=</mo><mi>π</mi><msub><mi>A</mi><mn>1</mn></msub><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>A</mi><mn>1</mn></msub><mo>=</mo><mfrac><mn>2</mn><mi>π</mi></mfrac><msubsup><mo>∫</mo><mn>0</mn><mi>π</mi></msubsup><mfrac><mrow><mi>d</mi><msub><mi>z</mi><mi>c</mi></msub></mrow><mrow><mi>d</mi><mi>x</mi></mrow></mfrac><mspace width="0.167em"></mspace><mrow><mi mathvariant="normal">cos</mi><mo>&#8289;</mo></mrow><mi>θ</mi><mspace width="0.167em"></mspace><mi>d</mi><mi>θ</mi><mo>,</mo><mspace width="2.0em"></mspace><mi>x</mi><mo>=</mo><mfrac><mrow><mn>1</mn><mo>−</mo><mrow><mi mathvariant="normal">cos</mi><mo>&#8289;</mo></mrow><mi>θ</mi></mrow><mn>2</mn></mfrac></mrow><annotation encoding="application/x-tex">
 C_{l_i} = \pi A_1, \qquad A_1 = \frac{2}{\pi}\int_0^\pi \frac{dz_c}{dx}\,\cos\theta\,d\theta, \qquad
 x = \frac{1 - \cos\theta}{2}
 </annotation></semantics></math></p>

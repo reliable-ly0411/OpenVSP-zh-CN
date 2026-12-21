@@ -240,10 +240,8 @@ ManageBackground3DScreen::ManageBackground3DScreen( ScreenMgr * mgr ) : BasicScr
     m_BorderLayout.AddDividerBox( "Placement" );
 
     m_BorderLayout.AddChoice( m_DepthChoice, "Depth" );
-    const std::string front_label = VSPTranslateMessage( "3D background in front of model" );
-    const std::string rear_label = VSPTranslateMessage( "3D background behind model" );
-    m_DepthChoice.AddItemRaw( front_label == "3D background in front of model" ? "Before" : front_label, vsp::DEPTH_FRONT );
-    m_DepthChoice.AddItemRaw( rear_label == "3D background behind model" ? "After" : rear_label, vsp::DEPTH_REAR );
+    m_DepthChoice.AddItem( "3D background in front of model", vsp::DEPTH_FRONT );
+    m_DepthChoice.AddItem( "3D background behind model", vsp::DEPTH_REAR );
     m_DepthChoice.AddItem( "Free", vsp::DEPTH_FREE );
     m_DepthChoice.UpdateItems();
 
@@ -288,7 +286,7 @@ bool ManageBackground3DScreen::Update()
         // Add probes to browser.
         for( int i = 0; i < ( int )bg3Ds.size(); i++ )
         {
-            string dir = VSPTranslateMessage( bg3Ds[i]->GetDirectionName() );
+            const string dir = VSPTranslateMessage( bg3Ds[i]->GetDirectionName() );
             string vis;
             if ( bg3Ds[i]->m_Visible() )
             {

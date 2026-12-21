@@ -200,7 +200,7 @@ bool ModeEditorScreen::Update()
 void ModeEditorScreen::UpdateModeBrowser()
 {
     char str[255];
-    Vehicle* veh = m_ScreenMgr->GetVehiclePtr();
+    const auto set_names = m_ScreenMgr->GetSetDisplayNames( true );
 
     //==== Input and Output Browsers ====//
     int input_h_pos = m_ModeBrowser->hposition();
@@ -214,14 +214,6 @@ void ModeEditorScreen::UpdateModeBrowser()
     m_ModeBrowser->add( VSPTranslateBrowserHeader( "@b@.NAME:@b@.NORMAL SET:@b@.DEGEN SET:@b@.SETTINGS" ).c_str() );
 
 
-    const auto set_names = veh->GetSetNameVec( true );
-    // Built-in set captions are fixed UI strings; user set names are model data.
-    const auto display_set = [&set_names]( int set_index ) -> string
-    {
-        const string &name = set_names[ set_index + 1 ];
-        return set_index < SET_FIRST_USER ? VSPTranslateMessage( name ) : name;
-    };
-
     int nmode = ModeMgr.GetNumModes();
 
     for ( int i = 0 ; i < nmode; i++ )
@@ -230,8 +222,8 @@ void ModeEditorScreen::UpdateModeBrowser()
         if ( mod )
         {
             string mname = mod->GetName();
-            string sname = display_set( mod->m_NormalSet() );
-            string dname = display_set( mod->m_DegenSet() );
+            const string &sname = set_names[ mod->m_NormalSet() + 1 ];
+            const string &dname = set_names[ mod->m_DegenSet() + 1 ];
 
             string settingstr;
 
@@ -333,7 +325,7 @@ void ModeEditorScreen::UpdateVarPresetChoices()
         SettingGroup *sg = VarPresetMgr.FindSettingGroup( m_GroupIDs[i] );
         if ( sg )
         {
-            m_GroupChoice.AddItemRaw( sg->GetName(), i );
+            m_GroupChoice.AddItem( sg->GetName(), i );
         }
     }
     m_GroupChoice.UpdateItems();
@@ -358,7 +350,7 @@ void ModeEditorScreen::UpdateVarPresetChoices()
                 Setting *s = VarPresetMgr.FindSetting( m_SettingIDs[i] );
                 if ( s )
                 {
-                    m_SettingChoice.AddItemRaw( s->GetName(), i );
+                    m_SettingChoice.AddItem( s->GetName(), i );
                 }
             }
         }

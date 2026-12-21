@@ -7,8 +7,8 @@
 //
 //////////////////////////////////////////////////////////////////////
 
-#include "AdvLinkVarRenameScreen.h"
 #include "VSPChinese.h"
+#include "AdvLinkVarRenameScreen.h"
 #include "AdvLinkMgr.h"
 
 //////////////////////////////////////////////////////////////////////
@@ -109,7 +109,7 @@ void AdvLinkVarRenameScreen::GuiDeviceCallBack( GuiDevice* device )
             {
                 string new_name = edit_link->MakeVarNameUnique( name );
 
-                if ( 0 == fl_choice( "%s 不是唯一名称，是否改用 %s？", VSPTranslate( "Cancel" ).c_str(), "采用建议",  0, name.c_str(), new_name.c_str() ) )
+                if ( 0 == fl_choice( VSPTranslate( "%s is not unique, use %s instead?" ).c_str(), VSPTranslate( "Cancel" ).c_str(), VSPTranslate( "Use Suggestion" ).c_str(),  0, name.c_str(), new_name.c_str() ) )
                 {
                     cancel = true;
                 }
@@ -144,7 +144,7 @@ void AdvLinkVarRenameScreen::GuiDeviceCallBack( GuiDevice* device )
             {
                 string new_name = edit_link->MakeVarNameUnique( name );
 
-                if ( 0 == fl_choice( "%s 不是唯一名称，是否改用 %s？", VSPTranslate( "Cancel" ).c_str(), "采用建议",  0, name.c_str(), new_name.c_str() ) )
+                if ( 0 == fl_choice( VSPTranslate( "%s is not unique, use %s instead?" ).c_str(), VSPTranslate( "Cancel" ).c_str(), VSPTranslate( "Use Suggestion" ).c_str(),  0, name.c_str(), new_name.c_str() ) )
                 {
                     cancel = true;
                 }

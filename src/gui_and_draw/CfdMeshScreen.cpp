@@ -895,14 +895,14 @@ bool CfdMeshScreen::Update()
         if ( g )
         {
             snprintf( str, sizeof( str ),  "%d_%s", i, g->GetName().c_str() );
-            m_SourcesSelectComp.AddItemRaw( str );
+            m_SourcesSelectComp.AddItem( string( str ) );
             if( g->HasWingTypeSurfs() )
             {
-                m_Comp.AddItemRaw( str );
+                m_Comp.AddItem( string( str ) );
                 wingCompIDMap[ m_GeomVec[i] ] = iwing++;
                 m_WingGeomVec.push_back( m_GeomVec[i] );
             }
-            m_ComponentChoice.AddItemRaw( str );
+            m_ComponentChoice.AddItem( string( str ) );
             compIDMap[ m_GeomVec[i] ] = i;
         }
     }

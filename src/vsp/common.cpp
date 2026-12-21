@@ -4,12 +4,44 @@
 //
 
 #include <cctype>
+#include <cstdio>
 #include <filesystem>
+#include <string>
 
 #include "common.h"
 #include "main.h"
 #include "VSP_Geom_API.h"
 #include "DesignVarMgr.h"
+
+#ifdef _WIN32
+// 放在项目头之后，避免 Windows 宏影响 OpenVSP 的声明。
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+#include <windows.h>
+#endif
+
+static void PrintCliLine( const std::string &line )
+{
+#ifdef _WIN32
+    // 仅向控制台直写 Unicode，不改变调用者的代码页。管道和文件仍接收原 UTF-8。
+    HANDLE output = GetStdHandle( STD_OUTPUT_HANDLE );
+    DWORD mode;
+    if ( GetConsoleMode( output, &mode ) )
+    {
+        const std::string text = line + "\r\n";
+        const int bytes = static_cast<int>( text.size() );
+        std::wstring wide( text.size(), L'\0' );
+        const int count = MultiByteToWideChar( CP_UTF8, MB_ERR_INVALID_CHARS, text.data(), bytes, wide.data(), bytes );
+        DWORD written;
+        if ( count > 0 && WriteConsoleW( output, wide.data(), count, &written, nullptr ) )
+        {
+            return;
+        }
+    }
+#endif
+    std::puts( line.c_str() );
+}
 
 // Bitwise adds ecode to the current exit status code and returns to current exit status code
 int vsp_add_and_get_estatus( unsigned int ecode )
@@ -58,7 +90,7 @@ static bool ReadScreenNumber( const char* option, const char* s, int n, int &val
         }
     }
 
-    printf( "%s 需要 0 到 %d 之间的窗口编号\n", option, n - 1 );
+    PrintCliLine( std::string( option ) + " 需要 0 到 " + std::to_string( n - 1 ) + " 范围内的窗口编号" );
     return false;
 }
 
@@ -143,7 +175,7 @@ int batchMode( int argc, char *argv[], Vehicle* vPtr, int &ret, ScreenDumpArgs &
         {
             if ( i + 1 >= argc )
             {
-                printf( "-snapdir 需要指定输出目录\n" );
+                PrintCliLine( "-snapdir 需要指定输出目录" );
                 ret = ESTATUS_GENERAL_ERROR;
                 return 1;
             }
@@ -161,7 +193,7 @@ int batchMode( int argc, char *argv[], Vehicle* vPtr, int &ret, ScreenDumpArgs &
 
             if ( !end || *end != '\0' || scale <= 0.0 || scale > 8.0 )
             {
-                printf( "-snapscale 的比例必须大于 0 且不大于 8\n" );
+                PrintCliLine( "-snapscale 的比例必须大于 0 且不超过 8" );
                 ret = ESTATUS_GENERAL_ERROR;
                 return 1;
             }
@@ -175,24 +207,24 @@ int batchMode( int argc, char *argv[], Vehicle* vPtr, int &ret, ScreenDumpArgs &
 
         if ( strcmp( argv[i], "-help" ) == 0 || strcmp( argv[i], "-h" ) == 0 || strcmp( argv[i], "--help" ) == 0 )
         {
-            printf( "\n" );
-            printf( "          %s\n", VSPVERSION1 );
-            printf( "-----------------------------------------------------------\n" );
-            printf( "用法：vsp [输入文件.vsp3]                 交互方式运行\n" );
-            printf( "    ：vsp -script <脚本文件>              运行脚本\n" );
-            printf( "-----------------------------------------------------------\n" );
-            printf( "\n" );
-            printf( "VSP 命令行选项：\n" );
-            printf( "  -help              显示此帮助\n" );
-            printf( "  -des <des文件>     按 *.des 文件设置变量\n" );
-            printf( "  -xddm <xddm文件>   按 *.xddm 文件设置变量\n" );
-            printf( "  -snap [N]          将所有窗口和标签页，或 GUI_VSP_SCREEN 中编号 N 的窗口，\n" );
-            printf( "                     保存为 PNG 和 EPS 后退出；若先运行 -script，则使用脚本留下的模型\n" );
-            printf( "  -snapgeom <N>      同 -snap，仅保存 GUI_GEOM_SCREEN 中编号 N 的几何窗口标签页\n" );
-            printf( "  -snapdir <目录>    -snap 的输出目录（默认：当前目录）\n" );
-            printf( "  -snapscale <S>     在任意显示器上按窗口尺寸的 S 倍保存 -snap 图像（默认：1）\n" );
-            printf( "\n" );
-            printf( "-----------------------------------------------------------\n" );
+            PrintCliLine( "" );
+            PrintCliLine( "          " VSPVERSION1 );
+            PrintCliLine( "-----------------------------------------------------------" );
+            PrintCliLine( "OpenVSP 简体中文 " VSP_ZH_VERSION );
+            PrintCliLine( "用法：vsp [inputfile.vsp3]             交互运行" );
+            PrintCliLine( "      vsp -script <vspscriptfile>      运行脚本" );
+            PrintCliLine( "命令行选项：" );
+            PrintCliLine( "  -help              显示帮助" );
+            PrintCliLine( "  -des <desfile>     按 *.des 文件设置变量" );
+            PrintCliLine( "  -xddm <xddmfile>   按 *.xddm 文件设置变量" );
+            PrintCliLine( "  -snap [N]          将所有窗口和标签页保存为 PNG 和 EPS 后退出。" );
+            PrintCliLine( "                     指定 N 时仅保存 GUI_VSP_SCREEN 的第 N 个窗口。" );
+            PrintCliLine( "                     在 -script 后使用时，保存脚本运行后的模型界面。" );
+            PrintCliLine( "  -snapgeom <N>      同 -snap，仅保存 GUI_GEOM_SCREEN 中几何体窗口 N 的各页" );
+            PrintCliLine( "  -snapdir <dir>     截图输出目录（默认当前目录）" );
+            PrintCliLine( "  -snapscale <S>     截图尺寸相对于窗口大小的倍数（默认 1）" );
+            PrintCliLine( "" );
+            PrintCliLine( "-----------------------------------------------------------" );
             return 1;
         }
 
@@ -206,7 +238,7 @@ int batchMode( int argc, char *argv[], Vehicle* vPtr, int &ret, ScreenDumpArgs &
         std::filesystem::create_directories( dump.m_Dir, ec );
         if ( !std::filesystem::is_directory( dump.m_Dir, ec ) )
         {
-            printf( "无法创建目录 %s\n", dump.m_Dir.c_str() );
+            PrintCliLine( "无法创建目录 " + dump.m_Dir );
             ret = ESTATUS_GENERAL_ERROR;
             return 1;
         }
@@ -219,7 +251,7 @@ int batchMode( int argc, char *argv[], Vehicle* vPtr, int &ret, ScreenDumpArgs &
 
         if ( validFile != 0 && dump.m_Dump )
         {
-            printf( "无法读取 %s\n", vsp_filename.c_str() );
+            PrintCliLine( "无法读取 " + vsp_filename );
             ret = ESTATUS_INVALID_FILE_ERROR;
             return 1;
         }

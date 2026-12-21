@@ -94,6 +94,14 @@ class LegacyFontTests(unittest.TestCase):
         self.assertEqual(gui_executable(root, '3.53.0'), root/'vsp')
 
 class CliHelpTests(unittest.TestCase):
+    def test_native_356_cli_requires_exact_revision(self):
+        with patch('backfill_verify.run', return_value='OpenVSP 简体中文 3.56.0-zh-CN.rc.43\n用法：vsp') as run:
+            args = (Path('vsp'), '3.56.0', Path('.'), {}, Path('diag'), True)
+            cli_help(*args, expected_tag='3.56.0-zh-CN.rc.43')
+            with self.assertRaisesRegex(ValueError, 'revision'):
+                cli_help(*args, expected_tag='3.56.0-zh-CN.rc.4')
+            self.assertEqual(run.call_count, 2)
+
     @patch('backfill_verify.run', return_value='用法: vsp')
     def test_normal_help_requires_no_retry(self, command):
         with tempfile.TemporaryDirectory() as tmp:

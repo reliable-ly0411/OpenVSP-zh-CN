@@ -16,21 +16,23 @@ VERSION_SOURCE = (ROOT / 'src/cmake/VSP_Version.cmake').read_text(encoding='utf-
 VERSION = '.'.join(re.search(rf'SET\(\s*VSPVER_{key}\s+(\d+)\s*\)', VERSION_SOURCE)[1]
                    for key in ('MAJOR', 'MINOR', 'PATCH'))
 ABOUT_SOURCE = (ROOT / 'src/gui_and_draw/MainVSPScreen.cpp').read_text(encoding='utf-8')
-# Source-only syncs intentionally use dev/candidate identities, not release rc tags.
-# Capture the displayed identity, then validate it with the same production grammar.
-CANDIDATE_MATCH = re.search(r'汉化版本：([^"\n]+)\\n', ABOUT_SOURCE)
-if not CANDIDATE_MATCH or not release_guard.TAG_RE.fullmatch(CANDIDATE_MATCH[1]):
-    raise ValueError('About window does not contain a valid localized source identity')
-CANDIDATE = CANDIDATE_MATCH[1]
+CANDIDATE = release_guard.localized_identity(VERSION, ABOUT_SOURCE)
+
 
 class CandidateIdentityTests(unittest.TestCase):
     def run_guard(self, *args):
         return subprocess.run([sys.executable, str(ROOT / 'scripts/check_localization_release.py'), *args],
                               capture_output=True, text=True, encoding='utf-8')
 
-    def test_exact_candidate_passes(self):
+    def test_exact_candidate_requires_release_notes(self):
+        readme = (ROOT / 'README_zh-CN.md').read_text(encoding='utf-8')
         result = self.run_guard('--expected-tag', CANDIDATE)
-        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        if '## ' + CANDIDATE in readme.splitlines():
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        else:
+            self.assertIn('## 未发布', readme.splitlines())
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn('发布更新说明缺失', result.stderr)
 
     def test_version_report_matches_source(self):
         result = self.run_guard('--print-version')

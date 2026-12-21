@@ -5,8 +5,8 @@
 //
 //////////////////////////////////////////////////////////////////////
 
-#include "ExportScreen.h"
 #include "VSPChinese.h"
+#include "ExportScreen.h"
 #include "ScreenMgr.h"
 #include "STEPOptionsScreen.h"
 #include "STEPStructureOptionsScreen.h"
@@ -324,9 +324,8 @@ void ExportScreen::ExportFile( string &newfile, int write_set, int degen_set, in
                                                                      useMode, modeID );
             if ( !err.empty() )
             {
-                // The two known reasons and the format are UI text; the destination is opaque.
-                const string display_err = VSPTranslateSplitStitchReason( err );
-                fl_alert( VSPTranslateMessage( "%s, %s not written" ).c_str(), display_err.c_str(), newfile.c_str() );
+                err = VSPTranslateSplitStitchReason( err );
+                fl_alert( VSPTranslateMessage( "%s, %s not written" ).c_str(), err.c_str(), newfile.c_str() );
             }
         }
         else

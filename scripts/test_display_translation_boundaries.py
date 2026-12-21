@@ -15,39 +15,38 @@ GUI = ROOT / 'src/gui_and_draw'
 
 
 def export_alert_is_safe(source):
-    """Translate only a fixed format and optionally the exact reason whitelist."""
-    code = strip_comments(source)
-    format_prefix = (
+    """The format is translated before opaque values reach FLTK's formatter."""
+    return bool(re.search(
         r'\bfl_alert\s*\(\s*VSPTranslateMessage\s*\(\s*"%s, %s not written"\s*\)'
-        r'\s*\.c_str\(\s*\)\s*,\s*'
-    )
-    path_arg = r'\.c_str\(\s*\)\s*,\s*newfile\.c_str\(\s*\)\s*\)'
-    legacy = format_prefix + r'err' + path_arg
-    reviewed = (
-        r'\bconst\s+string\s+display_err\s*=\s*VSPTranslateSplitStitchReason\s*\(\s*err\s*\)\s*;\s*'
-        + format_prefix + r'display_err' + path_arg
-    )
-    return bool(re.search(legacy, code) or re.search(reviewed, code))
+        r'\s*\.c_str\(\s*\)\s*,\s*err\.c_str\(\s*\)\s*,\s*newfile\.c_str\(\s*\)\s*\)',
+        strip_comments(source)))
+
 
 def parm_title_is_safe(source):
-    return bool(re.search(
-        r'\bSetTitleRaw\s*\(\s*VSPTranslateLabelAndValue\s*\(\s*"Parm: "\s*,\s*'
-        r'parm_ptr->GetName\(\s*\)\s*\)\s*\)', strip_comments(source)))
+    # 标题第一项用于内部查找，第二项才是显示文本；两者都必须保留用户命名。
+    code = strip_comments(source)
+    return all(re.search(pattern, code) for pattern in (
+        r'parm_name\s*=\s*parm_ptr->GetName\(\s*\)\s*;',
+        r'header_str\s*=\s*"Parm: "\s*\+\s*parm_name\s*;',
+        r'\bSetTitle\(\s*header_str\s*,\s*VSPTranslateLabelAndValue\(\s*"Parm: "\s*,\s*parm_name\s*\)\s*\)',
+    ))
 
 
 def file_chooser_title_is_safe(source):
     return bool(re.search(
-        r'\bSetTitleRaw\s*\(\s*VSPTranslateLabelAndValue\s*\(\s*title\s*,\s*filter_str\s*\)\s*\)',
+        r'\bSetTitle\(\s*title\s*\+\s*filter_str\s*,\s*'
+        r'VSPTranslateLabelAndValue\(\s*title\s*,\s*filter_str\s*\)\s*\)',
         strip_comments(source)))
 
 
 def attribute_title_is_safe(source):
     code = strip_comments(source)
     return all(re.search(pattern, code) for pattern in (
-        r'header_str\s*=\s*VSPTranslate\(\s*"Attribute Explorer"\s*\)',
-        r'header_str\s*=\s*VSPTranslateLabelAndValue\(\s*"Attribute Explorer: "\s*,\s*'
-        r'AttributeMgr\.GetName\(\s*ac_ptr->GetAttachID\(\s*\)\s*\)\s*\)',
-        r'\bSetTitleRaw\(\s*header_str\s*\)',
+        r'header_str\s*=\s*"Attribute Explorer"\s*;',
+        r'name\s*=\s*AttributeMgr\.GetName\(\s*ac_ptr->GetAttachID\(\s*\)\s*\)\s*;',
+        r'\bSetTitle\(\s*header_str\s*\+\s*" : "\s*\+\s*name\s*,\s*'
+        r'VSPTranslateLabelAndValue\(\s*"Attribute Explorer: "\s*,\s*name\s*\)\s*\)',
+        r'\bSetTitle\(\s*header_str\s*\)',
     ))
 
 
@@ -57,14 +56,18 @@ def parm_description_is_safe(source):
     # translation or a newer distinction just to satisfy this regression test.
     if re.search(r'm_DescString\.Update\(\s*parm_ptr->GetDescript\(\s*\)\s*\)', code):
         return True
-    display = (r'(?:VSPTranslate\(\s*parm_ptr->GetDescript\(\s*\)\s*\)|'
-               r'VSPTranslateEllipsoidBRadiusDescription\(\s*parm_ptr->GetDescript\(\s*\),\s*'
-               r'ellipsoid\s*&&\s*parm_ptr\s*==\s*&ellipsoid->m_Bradius\s*\))')
+    # 当前界面按对象、参数和原始文案三者识别内置吊舱长度。任一条件缺失都不能翻译。
+    if re.search(
+        r'string description\s*=\s*parm_ptr->GetDescript\(\s*\)\s*;\s*'
+        r'const auto \*pod\s*=\s*dynamic_cast<const PodGeom \*>\(\s*parm_ptr->GetContainer\(\s*\)\s*\);\s*'
+        r'if\s*\(\s*pod\s*&&\s*parm_ptr\s*==\s*&pod->m_Length\s*&&\s*description\s*==\s*"Length of pod"\s*\)\s*'
+        r'\{\s*description\s*=\s*VSPTranslate\(\s*description\s*\);\s*\}\s*'
+        r'm_DescString\.Update\(\s*description\s*\)', code):
+        return True
     return bool(re.search(
         r'const string description\s*=\s*LinkMgr\.GetUserParmIndex\(\s*pid\s*\)\s*>=\s*0\s*\?\s*'
-        r'parm_ptr->GetDescript\(\s*\)\s*:\s*' + display +
-        r'\s*;\s*m_DescString\.Update\(\s*description\s*\)', code))
-
+        r'parm_ptr->GetDescript\(\s*\)\s*:\s*VSPTranslate\(\s*parm_ptr->GetDescript\(\s*\)\s*\)\s*;\s*'
+        r'm_DescString\.Update\(\s*description\s*\)', code))
 
 
 def vector_alert_is_safe(source):
@@ -82,6 +85,37 @@ def prop_preset_prompt_is_safe(source):
 
 
 class DisplayTranslationBoundaryTests(unittest.TestCase):
+    def test_attribute_types_are_labels_and_counts_are_scoped_to_groups(self):
+        screen = strip_comments((GUI / 'AttributeScreen.cpp').read_text(encoding='utf-8'))
+        for choice in ('m_AttrTypeSearchChoice', 'm_AttrTypeChoice'):
+            self.assertIn(choice + '.AddItem( label, type );', screen)
+            self.assertIn(choice + '.GetVal()', screen)
+        tree = strip_comments((GUI / 'AttributeEditor.cpp').read_text(encoding='utf-8'))
+        helper = tree.split('std::string AttributeTreeValue(', 1)[1].split('\n}', 1)[0]
+        self.assertIn('data.GetType() == vsp::ATTR_COLLECTION_DATA', helper)
+        self.assertIn('return data.GetAsString( true );', helper)
+        self.assertEqual(tree.count('AttributeTreeValue( *nvd )'), 2)
+        self.assertEqual(tree.count('VSPTranslateResultType( nvd->GetTypeName() )'), 2)
+
+    def test_both_parameter_link_lists_use_the_translated_header(self):
+        source = strip_comments((GUI / 'ParmScreen.cpp').read_text(encoding='utf-8'))
+        header = 'const string header = VSPTranslateBrowserHeader( "@b@.COMP:@b@.GROUP:@b@.PARM:" );'
+        self.assertIn(header, source)
+        for browser in ('m_LinkToBrowser', 'm_LinkFromBrowser'):
+            first = source.split(browser + '->clear();', 1)[1].split(browser + '->add(', 1)[1]
+            self.assertTrue(first.startswith(' header.c_str() );'), browser)
+
+    def test_geometry_labels_bypass_the_fixed_caption_overload(self):
+        # snprintf 写入的 char 数组会匹配固定标签重载，显式转 string 走原文路径。
+        for name, controls in {
+            'WaveDrag': ['m_RefWingChoice'], 'VSPAERO': ['m_RefWingChoice'],
+            'CfdMesh': ['m_SourcesSelectComp', 'm_Comp', 'm_ComponentChoice'],
+            'SurfaceIntersection': ['m_Comp'], 'ManageTexture': ['m_GeomChoice', 'm_EditChoice'],
+        }.items():
+            source = strip_comments((GUI / (name + 'Screen.cpp')).read_text(encoding='utf-8'))
+            for control in controls:
+                self.assertIn(control + '.AddItem( string( str ) );', source, name)
+
     def test_vector_export_alert_preserves_the_filename(self):
         source = (GUI / 'VectorScreenshotScreen.cpp').read_text(encoding='utf-8')
         self.assertTrue(vector_alert_is_safe(source))
@@ -102,8 +136,7 @@ class DisplayTranslationBoundaryTests(unittest.TestCase):
 
     def test_export_alert_translates_template_before_formatting(self):
         source = (GUI / 'ExportScreen.cpp').read_text(encoding='utf-8')
-        if 'SplitStitchSurfaces' not in strip_comments(source):
-            self.skipTest('This upstream version has no split/stitch export alert')
+        self.assertIn('SplitStitchSurfaces', strip_comments(source))
         self.assertTrue(export_alert_is_safe(source))
         self.assertTrue(has_unconditional_translation_include(source))
 
@@ -116,32 +149,23 @@ class DisplayTranslationBoundaryTests(unittest.TestCase):
         self.assertFalse(export_alert_is_safe('// ' + safe))
         self.assertFalse(export_alert_is_safe(safe.replace('VSPTranslateMessage', 'VSPTranslate')))
 
-    def test_export_alert_guard_requires_the_scoped_reason_and_preserves_the_path(self):
-        safe = ('const string display_err = VSPTranslateSplitStitchReason(err); '
-                'fl_alert(VSPTranslateMessage("%s, %s not written").c_str(), '
-                'display_err.c_str(), newfile.c_str());')
-        self.assertTrue(export_alert_is_safe(safe))
-        self.assertFalse(export_alert_is_safe(safe.replace('VSPTranslateSplitStitchReason', 'VSPTranslateMessage')))
-        self.assertFalse(export_alert_is_safe(safe.replace('VSPTranslateSplitStitchReason(err)', 'err')))
-        self.assertFalse(export_alert_is_safe(safe.replace('VSPTranslateSplitStitchReason(err)', 'VSPTranslateSplitStitchReason(newfile)')))
-        self.assertFalse(export_alert_is_safe(safe.replace('newfile.c_str()', 'VSPTranslateMessage(newfile).c_str()')))
-        self.assertFalse(export_alert_is_safe(safe.replace('const string display_err', 'string display_err')))
-        self.assertFalse(export_alert_is_safe(safe.replace('; fl_alert', '; display_err = newfile; fl_alert')))
-        self.assertFalse(export_alert_is_safe(
-            'fl_alert("%s", VSPTranslateMessage(formatted_error_and_path).c_str());'))
-
     def test_parameter_title_preserves_names_without_a_second_translation(self):
         source = (GUI / 'ParmScreen.cpp').read_text(encoding='utf-8')
         self.assertTrue(parm_title_is_safe(source))
         screen = (GUI / 'ScreenBase.cpp').read_text(encoding='utf-8')
-        raw = screen.split('void BasicScreen::SetTitleRaw(', 1)[1].split('\n}', 1)[0]
-        self.assertRegex(raw, r'copy_label\(\s*title\.c_str\(\s*\)\s*\)')
-        self.assertNotRegex(strip_comments(raw), r'\bVSPTranslate\w*\s*\(')
+        default, raw = strip_comments(screen).split('void BasicScreen::SetTitle(')[1:3]
+        self.assertRegex(default, r'SetTitle\(\s*title,\s*VSPTranslate\(\s*title\s*\)\s*\)')
+        raw = raw.split('\n}', 1)[0]
+        self.assertRegex(raw, r'm_Title\s*=\s*title\s*;')
+        self.assertRegex(raw, r'copy_label\(\s*display\.c_str\(\s*\)\s*\)')
+        self.assertNotRegex(raw, r'\bVSPTranslate\w*\s*\(')
 
     def test_parameter_title_guard_rejects_translating_user_names(self):
-        safe = 'SetTitleRaw(VSPTranslateLabelAndValue("Parm: ", parm_ptr->GetName()));'
+        safe = ('parm_name = parm_ptr->GetName(); header_str = "Parm: " + parm_name; '
+                'SetTitle(header_str, VSPTranslateLabelAndValue("Parm: ", parm_name));')
         self.assertTrue(parm_title_is_safe(safe))
-        self.assertFalse(parm_title_is_safe(safe.replace('SetTitleRaw', 'SetTitle')))
+        self.assertFalse(parm_title_is_safe(safe.replace('header_str, ', '')))
+        self.assertFalse(parm_title_is_safe(safe.replace('parm_ptr->GetName()', 'VSPTranslate(parm_ptr->GetName())')))
         self.assertFalse(parm_title_is_safe('SetTitle("Parm: " + parm_ptr->GetName());'))
         self.assertFalse(parm_title_is_safe('/* ' + safe + ' */'))
 
@@ -152,107 +176,40 @@ class DisplayTranslationBoundaryTests(unittest.TestCase):
                                 r'"   \(%s\)",\s*filter\.c_str\(\s*\)\s*\)')
 
     def test_file_chooser_title_guard_rejects_merged_or_double_translation(self):
-        safe = 'SetTitleRaw(VSPTranslateLabelAndValue(title, filter_str));'
+        safe = 'SetTitle(title + filter_str, VSPTranslateLabelAndValue(title, filter_str));'
         self.assertTrue(file_chooser_title_is_safe(safe))
-        self.assertFalse(file_chooser_title_is_safe(safe.replace('SetTitleRaw', 'SetTitle')))
+        self.assertFalse(file_chooser_title_is_safe(safe.replace('title + filter_str, ', '')))
         self.assertFalse(file_chooser_title_is_safe('SetTitle(title + filter_str);'))
-        self.assertFalse(file_chooser_title_is_safe('SetTitleRaw(VSPTranslate(title + filter_str));'))
+        self.assertFalse(file_chooser_title_is_safe('SetTitle(title + filter_str, VSPTranslate(title + filter_str));'))
         self.assertFalse(file_chooser_title_is_safe('/* ' + safe + ' */'))
 
     def test_native_chooser_translates_only_title_and_preserves_filesystem_values(self):
         source = (GUI / 'ScreenMgr.cpp').read_text(encoding='utf-8')
-        if 'string ScreenMgr::NativeFileChooser(' not in source:
-            self.skipTest('This upstream version has no native file chooser')
-        native = source.split('string ScreenMgr::NativeFileChooser(', 1)[1].split(
-            '//==== Create Message', 1)[0]
-        self.assertRegex(native, r'translated_title\s*=\s*VSPTranslate\(\s*title\s*\)')
-        self.assertRegex(native, r'title\(\s*translated_title\.c_str\(\s*\)\s*\)')
+        self.assertIn('string ScreenMgr::NativeFileChooser(', strip_comments(source))
+        native = strip_comments(source).split('string ScreenMgr::NativeFileChooser(', 1)[1].split('\n}', 1)[0]
+        # FLTK 回退对话框借用指针，译文的存储期必须持续到 show() 返回。
+        self.assertRegex(native, r'translated_title\s*=\s*VSPTranslate\(\s*title\s*\)\s*;'
+                                 r'[^{}]*?->title\(\s*translated_title\.c_str\(\s*\)\s*\)'
+                                 r'[^{}]*?->show\(\s*\)')
         for method, value in [('filter', 'filter'), ('directory', 'dir'), ('preset_file', 'preset_fname')]:
             self.assertRegex(native, rf'->{method}\(\s*{value}\.c_str\(\s*\)\s*\)')
-        self.assertEqual(re.findall(r'\bVSPTranslate\w*\(\s*([^)]*)\s*\)', strip_comments(native)), ['title '])
+        translated = re.findall(r'\bVSPTranslate\w*\(([^)]*)\)', native)
+        self.assertEqual([value.strip() for value in translated], ['title'])
 
     def test_attribute_title_preserves_attached_geometry_or_collection_name(self):
         source = (GUI / 'AttributeScreen.cpp').read_text(encoding='utf-8')
         body = source.split('void AttributeExplorer::AttrTypeDispGroup(', 1)[1]
         self.assertTrue(attribute_title_is_safe(body))
         self.assertTrue(has_unconditional_translation_include(source))
-        self.assertFalse(attribute_title_is_safe(body.replace('SetTitleRaw', 'SetTitle')))
+        self.assertFalse(attribute_title_is_safe(body.replace('header_str + " : " + name, ', '')))
         self.assertFalse(attribute_title_is_safe(body.replace('VSPTranslateLabelAndValue', 'VSPTranslate')))
-
-    def test_only_actual_default_collections_get_the_fixed_label(self):
-        source = (GUI / 'AttributeEditor.cpp').read_text(encoding='utf-8')
-        flat = ' '.join(source.split())
-        gates = (
-            'if ( !nvd && ac && id == coll_id && row_str == "Attributes" ) { '
-            'const string owner_id = AttributeMgr.GetObjectParent( id ); '
-            'const int owner_type = AttributeMgr.GetObjectType( owner_id ); '
-            'bool is_default_collection = false;',
-            'if ( ac->GetAttachType() == vsp::ATTROBJ_VEH ) { '
-            'Vehicle *owner = VehicleMgr.GetVehicle(); '
-            'is_default_collection = owner && owner->GetID() == ac->GetAttachID() && '
-            'owner->GetAttrCollection() == ac; }',
-            'else if ( ac->GetAttachType() == vsp::ATTROBJ_LINK ) { '
-            '// Translate only the ordinary link editor\'s own root collection. '
-            'Link *owner = LinkMgr.GetLink( ac->GetAttachID() ); '
-            'is_default_collection = id == m_AttrRootCollID && owner && '
-            'owner->GetAttrCollection() == ac; }',
-            'else if ( ac->GetAttachType() == vsp::ATTROBJ_ADVLINK ) { '
-            '// A loaded link can still have its temporary attach name. '
-            '// Identify its built-in collection by ownership, not by that name. '
-            'for ( AdvLink *owner : AdvLinkMgr.GetLinks() ) { '
-            'if ( owner && owner->GetAttrCollection() == ac ) { '
-            'is_default_collection = true; break; } } }',
-            'else if ( ac->GetAttachType() == vsp::ATTROBJ_MODE ) { '
-            'Mode *owner = ModeMgr.GetMode( ac->GetAttachID() ); '
-            'is_default_collection = owner && owner->GetID() == ac->GetAttachID() && '
-            'owner->GetAttrCollection() == ac; }',
-            'else if ( ac->GetAttachType() == vsp::ATTROBJ_VARGROUP ) { '
-            'SettingGroup *owner = VarPresetMgr.FindSettingGroup( ac->GetAttachID() ); '
-            'is_default_collection = owner && owner->GetID() == ac->GetAttachID() && '
-            'owner->GetAttributeCollection() == ac; }',
-            'else if ( ac->GetAttachType() == vsp::ATTROBJ_VARSETTING ) { '
-            'Setting *owner = VarPresetMgr.FindSetting( ac->GetAttachID() ); '
-            'is_default_collection = owner && owner->GetID() == ac->GetAttachID() && '
-            'owner->GetAttributeCollection() == ac; }',
-            'else if ( ac->GetAttachType() == vsp::ATTROBJ_PARM ) { '
-            'is_default_collection = IsParmDefaultCollection( ac->GetAttachID(), ac ); }',
-            'else if ( owner_type == vsp::ATTROBJ_MEASURE ) { '
-            'is_default_collection = IsMeasureDefaultCollection( owner_id, ac ); }',
-            'else if ( owner_type == vsp::ATTROBJ_GEOM || owner_type == vsp::ATTROBJ_XSEC || '
-            'owner_type == vsp::ATTROBJ_SEC || owner_type == vsp::ATTROBJ_SUBSURF ) { '
-            'ParmContainer *owner = ParmMgr.FindParmContainer( owner_id ); '
-            'is_default_collection = owner && owner->GetAttrCollection() == ac; }',
-            'if ( is_default_collection ) { row_str = VSPTranslateMessage( "Attributes" ); } }',
-        )
-        self.assertEqual(flat.count(' '.join(gates)), 1)
-        self.assertEqual(flat.count('VSPTranslateMessage( "Attributes" )'), 1)
-
-    def test_parm_link_default_label_rejects_authored_and_other_collection_rows(self):
-        source = (GUI / 'AttributeEditor.cpp').read_text(encoding='utf-8')
-        editor = (GUI / 'ParmLinkScreen.cpp').read_text(encoding='utf-8')
-
-        def guarded_link_label(code):
-            flat = ' '.join(strip_comments(code).split())
-            return (
-                'if ( !nvd && ac && id == coll_id && row_str == "Attributes" )' in flat
-                and 'else if ( ac->GetAttachType() == vsp::ATTROBJ_LINK ) { '
-                    'Link *owner = LinkMgr.GetLink( ac->GetAttachID() ); '
-                    'is_default_collection = id == m_AttrRootCollID && owner && '
-                    'owner->GetAttrCollection() == ac; }' in flat
-                and 'if ( is_default_collection ) { row_str = VSPTranslateMessage( "Attributes" ); }' in flat
-            )
-
-        self.assertIn('m_LinkAttrEditor.SetEditorCollID( currLink->m_AttrCollection.GetID() )', editor)
-        self.assertTrue(guarded_link_label(source))
-        for condition in ('!nvd && ', 'id == coll_id && ', 'id == m_AttrRootCollID && ',
-                          '&& owner &&', ' &&\n                                                    owner->GetAttrCollection() == ac'):
-            with self.subTest(condition=condition):
-                self.assertFalse(guarded_link_label(source.replace(condition, '')))
 
     def test_margin_and_bc_fallback_translate_only_typed_display_sites(self):
         pd = " ".join((GUI / "ParasiteDragScreen.cpp").read_text(encoding="utf-8").split())
         self.assertEqual(pd.count('row.Type == vsp::EXCRESCENCE_MARGIN && row.TypeString == "Margin"'), 1)
-        self.assertEqual(pd.count('ExcrescenceTypeDisplayName( '), 3)
+        self.assertIn('row.Type == vsp::EXCRESCENCE_COUNT && row.TypeString == "Count (10000*CD)"', pd)
+        self.assertIn('ExcrescenceTypeDisplayName( excresVec[i] )', pd)
+        self.assertIn('ExcrescenceTypeDisplayName( excresRowVec[i] )', pd)
         self.assertIn('key << excresVec[i].Label << " " << excresVec[i].TypeString', pd)
         self.assertIn('m_TableCompNamesLayout.AddLabelRaw( excresRowVec[i].Label.c_str()', pd)
         mgr = (ROOT / "src/geom_core/ParasiteDragMgr.cpp").read_text(encoding="utf-8")
@@ -267,64 +224,47 @@ class DisplayTranslationBoundaryTests(unittest.TestCase):
         self.assertEqual(core.count('desc += string( "Not Found " );'), 2)
         self.assertNotIn('未找到', core)
 
-    def test_subsurface_tree_marker_protects_authored_subsurfs(self):
-        flat = " ".join((GUI / "AttributeEditor.cpp").read_text(encoding="utf-8").split())
-        guard = ('if ( !nvd && !AttributeMgr.GetCollectionPtr( id ) && id == "SubSurfs" && row_str == id && '
-                 'j + 1 < tree_id_vecs[i].size() && j + 1 < tree_coll_vecs[i].size() && AttributeMgr.GetObjectType( id ) == vsp::ATTROBJ_FREE && '
-                 'IsSubsurfaceDefaultCollection( tree_id_vecs[i][j + 1], tree_coll_vecs[i][j + 1] ) ) '
-                 '{ row_str = "子曲面"; }')
-        self.assertEqual(flat.count(guard), 1)
-        for unsafe in ('!nvd && !AttributeMgr.GetCollectionPtr( id )', 'row_str == id', 'vsp::ATTROBJ_FREE'):
-            self.assertNotIn(guard, flat.replace(unsafe, "true"))
-        member = 'return geom && geom->GetSubSurf( owner_id ) == owner;'
-        ownership = ('!collection || owner->GetAttrCollection() != collection || '
-                     'collection->GetAttachType() != vsp::ATTROBJ_SUBSURF || collection->GetAttachID() != owner_id')
-        self.assertEqual(flat.count(member), 1)
-        self.assertEqual(flat.count(ownership), 1)
-        self.assertNotIn(ownership, flat.replace("owner->GetAttrCollection() != collection", "false"))
-        self.assertIn("child_item->SetRefVecID( id_vec );", flat)
+    def test_console_translations_are_scoped_to_their_windows(self):
+        source = strip_comments((GUI / "ScreenMgr.cpp").read_text(encoding="utf-8"))
+        self.assertEqual(source.count("VSPTranslateFeaConsoleLog("), 3)
+        self.assertEqual(source.count("VSPTranslateCfdMeshConsoleLog("), 1)
+        self.assertIn("data.m_IntVec.front() == vsp::VSP_GEOM_IN_BOTH_SETS", source)
+        self.assertIn("overlap ? VSPTranslateGeometrySetOverlapWarning( message )", source)
 
-    def test_measure_and_fea_fixed_labels_keep_raw_rows(self):
-        text = " ".join((GUI / "AttributeEditor.cpp").read_text(encoding="utf-8").split())
-        gate = ('if ( !collection || collection->GetAttachType() != vsp::ATTROBJ_MEASURE || '
-                'collection->GetAttachID() != owner_id ) { return false; } '
-                'ParmContainer *owner = ParmMgr.FindParmContainer( owner_id ); '
-                'return owner && owner->GetID() == owner_id && '
-                'owner->GetParmContainerType() == vsp::ATTROBJ_MEASURE && owner->GetAttrCollection() == collection;')
-        self.assertEqual(text.count(gate), 1)
-        self.assertNotIn(gate, text.replace("owner->GetAttrCollection() == collection", "owner->GetName() == owner_id"))
-        fea = (GUI / "StructScreen.cpp").read_text(encoding="utf-8").split("void StructScreen::UpdateFeaPropertyBrowser()", 1)[1]
-        fea = " ".join(fea.split("m_FeaPropertySelectBrowser->add( str );", 1)[0].split())
-        self.assertIn("prop_name = property_vec[i]->GetName();", fea)
-        self.assertIn("prop_mat = fea_mat->GetName();", fea)
-        self.assertIn("prop_name.c_str(), prop_type.c_str(), prop_xsec.c_str(), prop_mat.c_str()", fea)
-        self.assertEqual(fea.count('VSPTranslate( prop_xsec )'), 1)
-        self.assertIn('prop_xsec == "General" || prop_xsec == "Circle" || prop_xsec == "Pipe" || '
-                      'prop_xsec == "Rectangle" || prop_xsec == "Box" ) ) { prop_xsec = VSPTranslate( prop_xsec ); }', fea)
+    def test_fixed_types_do_not_replace_user_names(self):
+        source = strip_comments((GUI / "StructScreen.cpp").read_text(encoding="utf-8"))
+        self.assertIn("fea_type = FeaPartTypeLabel( feaprt_vec[i]->GetType() )", source)
+        self.assertIn("fea_name = feaprt_vec[i]->GetName()", source)
+        self.assertIn("prop_name = property_vec[i]->GetName()", source)
+        self.assertIn("prop_mat = fea_mat->GetName()", source)
+        self.assertIn("!material->m_UserFeaMaterial", source)
+        self.assertNotIn("VSPTranslate( prop_name", source)
 
-    def test_parameter_tree_labels_require_live_owned_collection_and_synthetic_marker(self):
-        source = " ".join((GUI / "AttributeEditor.cpp").read_text(encoding="utf-8").split())
-        self.assertIn('Parm *parm = ParmMgr.FindParm( parm_id ); return parm && parm->GetID() == parm_id && '
-                      'collection && collection->GetAttachType() == vsp::ATTROBJ_PARM && '
-                      'collection->GetAttachID() == parm_id && parm->GetAttrCollection() == collection;', source)
-        self.assertIn('if ( !nvd && row_str == id && id == "Parms" && j + 2 < tree_id_vecs[i].size() && '
-                      'AttributeMgr.GetObjectType( id ) == vsp::ATTROBJ_FREE && '
-                      'IsParmDefaultCollection( tree_id_vecs[i][j + 1], '
-                      'AttributeMgr.GetCollectionPtr( tree_id_vecs[i][j + 2] ) ) ) { row_str = "参数"; }', source)
-        self.assertIn("child_item->SetRefVecID( id_vec );", source)
+    def test_user_parm_names_stay_verbatim_on_sliders_and_variable_tree(self):
+        # Length / Design 和 Span / Wing 是合法的用户参数，两个入口须按归属区分同名项。
+        source = strip_comments((GUI / 'GuiDevice.cpp').read_text(encoding='utf-8'))
+        helper = source.split('static string ParmDisplayName(', 1)[1].split('\n}', 1)[0]
+        self.assertRegex(helper, r'const string name\s*=\s*parm->GetName\(\);')
+        self.assertRegex(helper, r'return parm->GetContainer\(\)\s*==\s*LinkMgr.GetUserParmContainer\(\)'
+                                 r'\s*\?\s*name\s*:\s*VSPTranslate\(\s*name\s*\);')
+        for method in ('ParmButton::Update', 'ParmTreePicker::AddParmEntry'):
+            with self.subTest(method=method):
+                body = source.split('void ' + method + '(', 1)[1].split('\n}', 1)[0]
+                self.assertRegex(body, r'copy_label\(\s*ParmDisplayName\(\s*\w+\s*\)\.c_str\(\)\s*\)')
+                self.assertNotRegex(body, r'VSPTranslate\(\s*\w+->GetName\(')
 
     def test_user_description_is_opaque_and_builtin_description_remains_translatable(self):
         source = (GUI / 'ParmScreen.cpp').read_text(encoding='utf-8')
         self.assertTrue(parm_description_is_safe(source))
         self.assertFalse(parm_description_is_safe('m_DescString.Update(VSPTranslate(parm_ptr->GetDescript()));'))
-        self.assertIn('dynamic_cast<const EllipsoidGeom *>( parm_ptr->GetContainer() )', source)
-        self.assertFalse(parm_description_is_safe(source.replace('&ellipsoid->m_Bradius', '&ellipsoid->m_Aradius')))
-        core = (ROOT / 'src/geom_core/EllipsoidGeom.cpp').read_text(encoding='utf-8')
-        self.assertIn('m_Bradius.SetDescript( "B (y) radius of ellipsoid" );', core)
         self.assertTrue(parm_description_is_safe('m_DescString.Update(parm_ptr->GetDescript());'))
         unsafe = source.replace('GetUserParmIndex( pid ) >= 0', 'GetUserParmIndex( pid ) < 0')
         if 'const string description' in source:
             self.assertFalse(parm_description_is_safe(unsafe))
+        if 'pod->m_Length' in source:
+            for condition in ('pod && ', 'parm_ptr == &pod->m_Length && ', ' && description == "Length of pod"'):
+                with self.subTest(missing=condition):
+                    self.assertFalse(parm_description_is_safe(source.replace(condition, '')))
         device = (GUI / 'GuiDevice.cpp').read_text(encoding='utf-8')
         raw = device.split('void StringOutput::Update(', 1)[1].split('\n}', 1)[0]
         self.assertRegex(raw, r'm_String\s*=\s*val\s*;')

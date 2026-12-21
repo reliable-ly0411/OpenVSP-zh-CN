@@ -1,6 +1,6 @@
 ---
+lang: zh-CN
 title: '共形组件（Conformal）'
-help-renderer: pandoc
 ---
 
 Conformal 是跟随另一个组件表面的曲面，与该表面保持指定的向内或向外距离。它由该组件（*conformal parent*，共形父件）生成，并随父件修改而变化。可沿父件长度及周向裁剪，因此可表示机翼油箱、机身客舱或货舱、蒙皮内的结构包络，或表面的涂层和隔热层。

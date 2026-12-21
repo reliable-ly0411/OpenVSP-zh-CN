@@ -869,7 +869,7 @@ AuxiliaryGeomScreen::AuxiliaryGeomScreen( ScreenMgr* mgr ) : GeomScreen( mgr, 40
     m_FourDigitModGroup.AddButton( m_FourModCLiButton, "" );
     m_FourDigitModGroup.SetButtonWidth( actionSliderButtonWidth );
     m_FourDigitModGroup.SetFitWidthFlag( true );
-    m_FourDigitModGroup.AddSlider( m_FourModCLiSlider, VSPTranslateCompactWingLabel( "Ideal CL" ).c_str(), 1, "%7.5f" );
+    m_FourDigitModGroup.AddSlider( m_FourModCLiSlider, "Ideal CL", 1, "%7.5f" );
 
     m_FourDigitModGroup.ForceNewLine();
 
@@ -928,7 +928,7 @@ AuxiliaryGeomScreen::AuxiliaryGeomScreen( ScreenMgr* mgr ) : GeomScreen( mgr, 40
     m_FiveDigitModGroup.AddSlider( m_FiveModChordSlider, "Chord", 10, "%7.3f" );
     m_FiveDigitModGroup.AddSlider( m_FiveModThickChordSlider, "T/C", 1, "%7.5f" );
     m_FiveDigitModGroup.AddYGap();
-    m_FiveDigitModGroup.AddSlider( m_FiveModCLiSlider, VSPTranslateCompactWingLabel( "Ideal CL" ).c_str(), 1, "%7.5f" );
+    m_FiveDigitModGroup.AddSlider( m_FiveModCLiSlider, "Ideal CL", 1, "%7.5f" );
     m_FiveDigitModGroup.AddSlider( m_FiveModCamberLocSlider, "CamberLoc", 1, "%7.5f" );
     m_FiveDigitModGroup.AddYGap();
     m_FiveDigitModGroup.AddSlider( m_FiveModThicknessLocSlider, "T/CLoc", 0.5, "%7.5f" );
@@ -1100,17 +1100,10 @@ bool AuxiliaryGeomScreen::Update()
         m_AuxiliaryGeomModeChoice.Update( auxiliary_ptr->m_AuxuliaryGeomMode.GetID() );
 
         const string notes = auxiliary_ptr->GetNotes();
-        if ( auxiliary_ptr->m_AuxuliaryGeomMode() == vsp::AUX_GEOM_ROTOR_TIP_PATH )
-        {
-            m_AuxiliaryGeomModeNotesOutput.Update( VSPTranslateRotorTipPathNotes( notes, true ) );
-        }
-        else
-        {
-            m_AuxiliaryGeomModeNotesOutput.Update( auxiliary_ptr->m_AuxuliaryGeomMode() == vsp::AUX_GEOM_SUPER_CONE
-                                                   ? VSPTranslateSuperConeNotes( notes ) : notes );
-        }
+        const bool rotor_tip_path = auxiliary_ptr->m_AuxuliaryGeomMode() == vsp::AUX_GEOM_ROTOR_TIP_PATH;
+        m_AuxiliaryGeomModeNotesOutput.Update( rotor_tip_path ? VSPTranslateMessage( notes ) : notes );
 
-        if ( auxiliary_ptr->m_AuxuliaryGeomMode() == vsp::AUX_GEOM_ROTOR_TIP_PATH )
+        if ( rotor_tip_path )
         {
             DisplayGroup( &m_RotorTipPathLayput );
 
@@ -1708,18 +1701,18 @@ void AuxiliaryGeomScreen::UpdateGroundPlaneChoices()
             {
                 m_BogieIDVec.push_back( bogie_vec[i]->GetID() );
 
-                m_3ptBogie1Choice.AddItemRaw( bogie_vec[i]->GetDesignation().c_str(), i );
-                m_3ptBogie2Choice.AddItemRaw( bogie_vec[i]->GetDesignation().c_str(), i );
-                m_3ptBogie3Choice.AddItemRaw( bogie_vec[i]->GetDesignation().c_str(), i );
-                m_2ptBogie1Choice.AddItemRaw( bogie_vec[i]->GetDesignation().c_str(), i );
-                m_2ptBogie2Choice.AddItemRaw( bogie_vec[i]->GetDesignation().c_str(), i );
-                m_1ptBogie1Choice.AddItemRaw( bogie_vec[i]->GetDesignation().c_str(), i );
-                m_SingleBogie1Choice.AddItemRaw( bogie_vec[i]->GetDesignation().c_str(), i );
-                m_SprayBogie1Choice.AddItemRaw( bogie_vec[i]->GetDesignation().c_str(), i );
-                m_WheelTireFailureBogie1Choice.AddItemRaw( bogie_vec[i]->GetDesignation().c_str(), i );
-                m_3ptCCEBogie1Choice.AddItemRaw( bogie_vec[i]->GetDesignation().c_str(), i );
-                m_3ptCCEBogie2Choice.AddItemRaw( bogie_vec[i]->GetDesignation().c_str(), i );
-                m_3ptCCEBogie3Choice.AddItemRaw( bogie_vec[i]->GetDesignation().c_str(), i );
+                m_3ptBogie1Choice.AddItem( bogie_vec[i]->GetDesignation().c_str(), i );
+                m_3ptBogie2Choice.AddItem( bogie_vec[i]->GetDesignation().c_str(), i );
+                m_3ptBogie3Choice.AddItem( bogie_vec[i]->GetDesignation().c_str(), i );
+                m_2ptBogie1Choice.AddItem( bogie_vec[i]->GetDesignation().c_str(), i );
+                m_2ptBogie2Choice.AddItem( bogie_vec[i]->GetDesignation().c_str(), i );
+                m_1ptBogie1Choice.AddItem( bogie_vec[i]->GetDesignation().c_str(), i );
+                m_SingleBogie1Choice.AddItem( bogie_vec[i]->GetDesignation().c_str(), i );
+                m_SprayBogie1Choice.AddItem( bogie_vec[i]->GetDesignation().c_str(), i );
+                m_WheelTireFailureBogie1Choice.AddItem( bogie_vec[i]->GetDesignation().c_str(), i );
+                m_3ptCCEBogie1Choice.AddItem( bogie_vec[i]->GetDesignation().c_str(), i );
+                m_3ptCCEBogie2Choice.AddItem( bogie_vec[i]->GetDesignation().c_str(), i );
+                m_3ptCCEBogie3Choice.AddItem( bogie_vec[i]->GetDesignation().c_str(), i );
             }
             m_3ptBogie1Choice.UpdateItems();
             m_3ptBogie2Choice.UpdateItems();

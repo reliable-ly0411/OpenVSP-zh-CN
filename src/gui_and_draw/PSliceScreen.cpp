@@ -275,7 +275,7 @@ void PSliceScreen::GuiDeviceCallBack( GuiDevice* device )
         {
             if ( m_TextBuffer->loadfile( veh->getExportFileName( vsp::SLICE_TXT_TYPE ).c_str() ) == 0 )
             {
-                // FLTK allocates text() with malloc; translate the display copy only.
+                // FLTK 用 malloc 返回副本，仅将译文放回显示缓冲区。
                 const std::unique_ptr<char, decltype( &std::free )> raw( m_TextBuffer->text(), &std::free );
                 if ( raw )
                 {

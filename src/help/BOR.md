@@ -1,6 +1,6 @@
 ---
+lang: zh-CN
 title: '回转体（Body of Revolution）'
-help-renderer: pandoc
 ---
 
 Body of Revolution（BOR，回转体）将单个截面绕 $X$ 轴旋转一周。*Flowthrough* 模式把截面偏置于轴外，形成开口环形体，可表示以翼型为壁面的涵道、风扇罩、环形翼或短舱。*Upper*、*Lower* 模式使轴线沿截面弦线，分别旋转上表面或下表面，形成两端封闭的流线型回转体。

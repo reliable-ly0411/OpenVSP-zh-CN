@@ -305,10 +305,8 @@ xmlNodePtr XmlUtil::AddDoubleNode( xmlNodePtr root, const char * name, double va
 //==== Add String Val With Name To Node ====//
 xmlNodePtr XmlUtil::AddStringNode( xmlNodePtr root, const char * name, const string & val )
 {
-    // User names and paths are raw text, not XML entity expressions.
-    // xmlNodeSetContent interprets '&' and can silently discard model data.
-    return xmlNewTextChild( root, nullptr, ( const xmlChar * )name,
-                            ( const xmlChar * )val.c_str() );
+    // 名称和路径是纯文本。让 libxml2 在写出时转义，避免把 & 当成实体引用。
+    return xmlNewTextChild( root, nullptr, BAD_CAST name, BAD_CAST val.c_str() );
 }
 
 void XmlUtil::SetIntProp( xmlNodePtr root, const char * name, int val )

@@ -7,43 +7,51 @@
 
 int main()
 {
-    if ( VSPTranslate( "Material Alpha" ) != "不透明度 α" ||
-         VSPTranslate( "Alpha" ) != "迎角 α" ||
-         VSPTranslateLabelAndValue( "Name", "Material Alpha" ) != "名称Material Alpha" ) return 45;
-
-    if ( VSPTranslate( "Copy Current to Limit" ) != "取值" || VSPTranslate( "Set" ) != "集合" ) return 47;
-
-    const std::string ellipse_stock = "B (y) radius of ellipsoid";
-    if ( VSPTranslateEllipsoidBRadiusDescription( ellipse_stock, true ) != "椭球沿 Y 轴的半径（B）" ||
-         VSPTranslateEllipsoidBRadiusDescription( ellipse_stock, false ) != ellipse_stock ||
-         VSPTranslateEllipsoidBRadiusDescription( ellipse_stock + ": user's note", true ) != ellipse_stock + ": user's note" ||
-         VSPTranslateLabelAndValue( "Name", "Parms" ) != "名称Parms" ||
-         VSPTranslateLabelAndValue( "Name", "Attributes" ) != "名称Attributes" ||
-         VSPTranslate( "Apply" ) != "应用" || VSPTranslate( "Set" ) != "集合" ) return 46;
-
-    const std::string cone_notes =
-        "Super Cone Auxiliary Geoms can be children of any Geom type.  "
-        "When the Super Cone is a child of a Human Geom, it will attach to and align with the design eye point.  "
-        "For all other parent types, it will attach to and align with the component coordinate system.  "
-        "Use a Blank Geom if more flexible attachment is required.";
-    const std::string expected_notes =
-        "超锥体可附属于任意几何体。\n"
-        "人体：附着并对准设计眼点。\n"
-        "其他：附着并对准部件坐标系。\n"
-        "如需灵活定位，请使用空白几何体。";
-    if ( VSPTranslateSuperConeNotes( cone_notes ) != expected_notes ) return 41;
-    for ( const auto &value : { cone_notes + " Extra.", "User: " + cone_notes,
-                                std::string( "My Note: Super Cone 42%" ),
-                                std::string( "Rotor Tip Path and Thrown Blade Auxiliary Geoms must be children of a Prop Geom." ) } )
-    {
-        if ( VSPTranslateSuperConeNotes( value ) != value ) return 42;
-    }
-    if ( VSPTranslate( "Ideal CL" ) != "理想升力系数 CL" ||
-         VSPTranslateCompactWingLabel( "Ideal CL" ) != "理想 CL" ||
-         VSPTranslate( VSPTranslateCompactWingLabel( "Ideal CL" ) ) != "理想 CL" ) return 43;
-    if ( VSPTranslateLabelAndValue( "Name", "Ideal CL" ) != "名称Ideal CL" ) return 44;
-
     const std::vector<std::pair<std::string, std::string>> labels = {
+        { "PodGeom", "吊舱几何体" },
+        { "Shown", "已显示" },
+        { "Not_Shown", "未显示" },
+        { "None", "无" },
+        { "Average reference chord (Cave)", "平均弦长" },
+        { "Load design variables file", "加载" },
+        { "Manual", "手动" },
+        { "Skin constraint set action", "设定" },
+        { "Texture opacity control", "不透明度" },
+        { "2D background image width scale", "宽度缩放" },
+        { "3D background in front of model", "模型前方" },
+        { "3D background behind model", "模型后方" },
+        { "Material Alpha", "不透明度 α" },
+        { "Point Cloud Projection", "投影" },
+        { "Body end cap treatment", "端盖处理" },
+        { "Body section alias", "截面别名" },
+        { "Cobra profile exponent", "轮廓指数" },
+        { "Cobra upper section exponent", "上截面指数" },
+        { "Cobra lower section exponent", "下截面指数" },
+        { "PowX", "PowX" },
+        { "<multiple>", "<多个>" },
+        { "Compact ideal CL", "理想 CL" },
+        { "Case %d: a=%.2g, b=%.2g, M=%.2g", "工况 %d: a=%.2g, b=%.2g, M=%.2g" },
+        { "Cut %d: %c= %4.2f", "切片 %d: %c= %4.2f" },
+        { "Cut %d, Case %d", "切片 %d，工况 %d" },
+        { "Position: %c", "位置: %c" },
+        { "Percentage Total Contributed to Final Cd0", "占总寄生阻力系数 Cd0 的百分比" },
+        { "Compact percent total", "占比(%)" },
+        { "% Total", "占总量 (%)" },
+        { "Axis Location", "轴向位置" },
+        { "H/W Ratio", "高宽比 H/W" },
+        { "r/R Split", "r/R 分割" },
+        { "Alpha", "迎角 α" },
+        { "Project", "工程" },
+        { "Tip Treatment", "翼尖处理" },
+        { "Sect Alias", "翼段别名" },
+        { "Ideal CL", "理想升力系数 CL" },
+        { "W Scale", "W 向缩放" },
+        { "Set", "集合" },
+        { "Apply", "应用" },
+        { "*UPDATE*", "*更新*" },
+        { "Load", "载荷" },
+        { "fix", "固定" },
+        { "free", "自由" },
         { "Covert", "Covert" },
         { "DegenGeom...", "退化几何..." },
         { "Degen Geom - Compute Models, File IO", "退化几何——计算模型与文件输入输出" },
@@ -115,11 +123,19 @@ int main()
          "@b@.常规集合:@b@.退化几何集合" ) return 5;
     if ( VSPTranslate( "@b@.DEGEN SET" ) != "@b@.DEGEN SET" ) return 6;
     if ( VSPTranslateBrowserHeader( "User:DEGEN SET" ) != "User:DEGEN SET" ) return 7;
-    if ( VSPTranslate( "% Total" ) != "占总量 (%)" ) return 8;
-    if ( VSPTranslateCompactTableHeader( "% Total" ) != "占比(%)" ) return 9;
-    if ( VSPTranslateCompactTableHeader( "% of CD_Geom" ) !=
-         VSPTranslate( "% of CD_Geom" ) ) return 10;
-    if ( VSPTranslateMenuPath( "Window/Vector Screenshot..." ) != "窗口/矢量截图..." ) return 11;
+    // 固定说明需和字段对应。用户文本、同名不同义字段和参数标识不翻译。
+    if ( VSPTranslateCompGeomDescription( "Comp_Name", "Component names." ) != "部件名称。" ||
+         VSPTranslateCompGeomDescription( "Num_Meshes", "Number of components." ) != "部件数。" ||
+         VSPTranslateCompGeomDescription( "Total_Num_Meshes", "Number of starting meshes." ) != "初始网格数。" ||
+         VSPTranslateCompGeomDescription( "Total_Wet_Area", "Trimmed combined wetted surface area." ) != "裁剪后的总湿表面积。" ||
+         VSPTranslateCompGeomDescription( "Num_Meshes", "Number of starting meshes." ) != "Number of starting meshes." ||
+         VSPTranslateCompGeomDescription( "Custom", "Component names." ) != "Component names." ||
+         VSPTranslateCompGeomDescription( "Comp_Name", "free" ) != "free" ||
+         VSPTranslateCompGeomDescription( "Comp_Name", "PodGeom" ) != "PodGeom" )
+    {
+        std::cerr << "CompGeom description boundary failed.\n";
+        return 8;
+    }
     const std::string comp_lf =
         "...Comp Geom...\n1 Num Comps\n1 Total Num Meshes\n272 Total Num Tris\n"
         "Theo_Area   Wet_Area   Theo_Vol    Wet_Vol  Name\n"
@@ -128,12 +144,12 @@ int main()
         "100  100  Name Num Comps\n SS_Theo_Area    SS_Wet_Area    SS_Name";
     const std::string comp_lf_expected =
         "…组合几何…\n1 组件数\n1 网格总数\n272 三角形总数\n"
-        "列：理论面积、浸润面积；\n理论体积、浸润体积、名称\n"
+        "列：理论面积、湿表面积；\n理论体积、裁剪后体积、名称\n"
         "Theo_Area   Wet_Area   Theo_Vol    Wet_Vol  Name\n"
         "29.924  29.924  7.647  7.647  Totals\n"
-        "UNKNOWN WARNING\n标签：理论面积、浸润面积、名称\n"
+        "UNKNOWN WARNING\n标签：理论面积、湿表面积、名称\n"
         "Tag_Theo_Area   Tag_Wet_Area    Tag_Name\n"
-        "100  100  Name Num Comps\n子曲面：理论面积、浸润面积、名称\n"
+        "100  100  Name Num Comps\n子曲面：理论面积、湿表面积、名称\n"
         " SS_Theo_Area    SS_Wet_Area    SS_Name";
     if ( VSPTranslateCompGeomReport( comp_lf ) != comp_lf_expected ) return 12;
     if ( VSPTranslateCompGeomReport( "...Comp Geom...\r\n2 Num Comps\r\n" ) !=
@@ -142,8 +158,45 @@ int main()
     if ( VSPTranslateCompGeomReport( "...Comp Geom...\nuser Num Comps\n" ) !=
          "…组合几何…\nuser Num Comps\n" ) return 15;
     if ( !VSPTranslateCompGeomReport( "" ).empty() ) return 16;
+    const std::string slice = "...Slice...\r\n1 Num Comps\r\n1 Total Num Meshes\r\n272 Total Num Tris\r\n"
+        "1.00000 0.00000 0.00000 Axis Vector\r\n\r\n    Loc    XCenter  YCenter  ZCenter         Area\r\n"
+        "  1.00  2.00  3.00  4.00  5.00\r\n2 Num Comps";
+    const std::string expected = "…平面切片…\r\n1 组件数\r\n1 网格总数\r\n272 三角形总数\r\n"
+        "1.00000 0.00000 0.00000 法向量 (XYZ)\r\n\r\n列：位置、X/Y/Z 中心、面积\r\n"
+        "    Loc    XCenter  YCenter  ZCenter         Area\r\n  1.00  2.00  3.00  4.00  5.00\r\n2 Num Comps";
+    if ( VSPTranslatePlanarSliceReport( slice ) != expected ||
+         VSPTranslatePlanarSliceReport( comp_lf ) != comp_lf ||
+         VSPTranslateCompGeomReport( slice ) != slice ) return 17;
+    // WriteSliceFile 在标题前逐行写出警告和原名，名称即使与词表相同也不能翻译。
+    const std::string warnings = "WARNING: 1 degenerate triangle removed\r\n"
+                                 "WARNING: 1 open meshes removed\r\n     Removed: Area\r\n"
+                                 "WARNING: 1 open meshes merged\r\n     Merged: WingGeom\r\n";
+    const std::string merged = "WARNING: 1 open meshes merged\n     Merged: WingGeom\n";
+    if ( VSPTranslatePlanarSliceReport( warnings + slice ) != warnings + expected ||
+         VSPTranslatePlanarSliceReport( merged + "...Slice...\n1 Num Comps\n" ) != merged + "…平面切片…\n1 组件数\n" ||
+         VSPTranslatePlanarSliceReport( warnings ) != warnings ||
+         VSPTranslatePlanarSliceReport( "WARNING: unfinished" ) != "WARNING: unfinished" ||
+         VSPTranslatePlanarSliceReport( "User\n" + slice ) != "User\n" + slice ) return 18;
+    if ( VSPTranslateResultType( "double" ) != "双精度" ||
+         VSPTranslateResultType( "integer" ) != "整数" ||
+         VSPTranslateResultType( "Wing" ) != "Wing" ||
+         VSPTranslateResultType( "Int" ) != "Int" ) return 19;
+    if ( VSPTranslateSplitStitchReason( "No surfaces to export" ) != "没有可导出的曲面" ||
+         VSPTranslateSplitStitchReason( "Surface Intersection is running" ) != "正在进行曲面求交" ||
+         VSPTranslateSplitStitchReason( "Wing" ) != "Wing" ) return 20;
+    const std::string bar = "[============            ] 1/2";
+    if ( VSPTranslateTrimmedSurfaceLog( "Trim Surfaces    " + bar + "\r" ) != "修剪曲面         " + bar + "\r" ||
+         VSPTranslateTrimmedSurfaceLog( "Write IGES/STEP  " + bar + "\n" ) != "写入 IGES/STEP   " + bar + "\n" ||
+         VSPTranslateTrimmedSurfaceLog( "Done\n" ) != "完成\n" ||
+         VSPTranslateTrimmedSurfaceLog( "Trim Surfaces    Wing\n" ) != "Trim Surfaces    Wing\n" ||
+         VSPTranslateTrimmedSurfaceLog( "Done" ) != "Done" ) return 21;
+    if ( VSPTranslateResultType( "attribute group" ) != "属性组" ||
+         VSPTranslateResultType( "string" ) != "字符串" ||
+         VSPTranslateMessage( "Multiple Data Types" ) != "多种数据类型" ||
+         VSPTranslateMessage( "No Attributes Selected" ) != "未选择属性" ||
+         VSPTranslateMessage( "9 Attributes" ) != "9 Attributes" ) return 22;
     std::cout << "Engineering terminology passed: " << labels.size() << " labels, "
               << identifiers.size() << " identifiers, " << values.size()
-              << " opaque values, 8 menu/header boundaries.\n";
+              << " opaque values, 4 menu/header boundaries.\n";
     return 0;
 }

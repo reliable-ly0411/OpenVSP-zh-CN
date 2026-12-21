@@ -542,7 +542,7 @@ ParasiteDragScreen::ParasiteDragScreen( ScreenMgr* mgr ) : TabScreen( mgr,
     m_TextBuffer->append( "层流 C_f 公式：从下方文档所列公式中选择\n" );
     m_TextBuffer->append( "湍流 C_f 公式：从下方文档所列公式中选择\n" );
     m_TextBuffer->append( "大气输入方式：指定用于计算 Re/L 和 Mach 的输入\n" );
-    snprintf( str, sizeof( str ),  "Vinf \t\t : \t %s \n", VSPTranslateMessage( ParasiteDragMgr.m_Vinf.GetDescript() ).c_str() );
+    snprintf( str, sizeof( str ),  "Vinf \t\t : \t %s \n", ParasiteDragMgr.m_Vinf.GetDescript().c_str() );
     m_TextBuffer->append( str );
     snprintf( str, sizeof( str ),  "Altitude \t : \t %s \n", ParasiteDragMgr.m_Hinf.GetDescript().c_str() );
     m_TextBuffer->append( str );
@@ -895,7 +895,7 @@ void ParasiteDragScreen::UpdateSrefChoice()
             m_RefWingChoice.ClearItems();
             for ( size_t i = 0; i < wingNames.size(); i++ )
             {
-                m_RefWingChoice.AddItemRaw( wingNames[i] );
+                m_RefWingChoice.AddItem( wingNames[i] );
             }
             m_RefWingChoice.UpdateItems();
         }
@@ -1592,7 +1592,7 @@ void ParasiteDragScreen::RebuildBuildUpTableLabels()
     m_CdLabel.GetFlButton()->copy_tooltip( "Coefficient of Parasite Drag Per Component" );
 
     m_ConstantTableLabelsLayout.AddButton( m_PercTotalLabel, "% Total" );
-    m_PercTotalLabel.GetFlButton()->copy_label( VSPTranslateCompactTableHeader( "% Total" ).c_str() );
+    m_PercTotalLabel.GetFlButton()->copy_label( VSPTranslate( "Compact percent total" ).c_str() );
     m_PercTotalLabel.GetFlButton()->labelcolor( FL_BLACK );
     m_PercTotalLabel.GetFlButton()->copy_tooltip( VSPTranslate( "Percentage Total Contributed to Final Cd0" ).c_str() );
 

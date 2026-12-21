@@ -1,6 +1,6 @@
 ---
+lang: zh-CN
 title: '质量标签页（Mass）'
-help-renderer: pandoc
 ---
 
 OpenVSP 中各组件（Geom）编辑窗口的通用标签页为 [Gen](GenTab.md)、[XForm](XFormTab.md)、Mass 和

@@ -1,8 +1,7 @@
 ---
+lang: zh-CN
 title: '集合编辑器窗口'
 ---
-
-[返回目录](index.md)
 
 OpenVSP 的“集合”用于将多个组件分组，并对其执行显示/隐藏、导出和分析等操作。
 集合编辑器可以快速向集合添加组件、从集合移除组件，以及在不同集合之间复制成员。
@@ -13,6 +12,8 @@ OpenVSP 的“集合”用于将多个组件分组，并对其执行显示/隐�
 
 ![集合编辑器窗口](images/SetEditor_window.png "集合编辑器界面")
 
+<a id="set-editor-header"></a>
+
 ## 集合编辑器顶部
 
 顶部包含“用户集合数”和“集合名称”两个控件。可以增加模型中可用的集合数量，
@@ -20,6 +21,8 @@ OpenVSP 的“集合”用于将多个组件分组，并对其执行显示/隐�
 注意，“Shown”和“Not_Shown”是受保护的系统集合，不能重命名。
 
 ![集合编辑器顶部](images/SetEditor_header.png "集合编辑器顶部")
+
+<a id="set-editor-body"></a>
 
 ## 集合编辑器主体
 
@@ -29,6 +32,8 @@ OpenVSP 的“集合”用于将多个组件分组，并对其执行显示/隐�
 下图选择了自定义的“LiftingSurf”集合，其中包含“Wing”“HT”和“VT”三个组件。
 
 ![集合编辑器主体](images/SetEditor_body.png "集合编辑器主体")
+
+<a id="set-editor-footer"></a>
 
 ## 集合编辑器底部
 

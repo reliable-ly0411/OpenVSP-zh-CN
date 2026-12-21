@@ -100,6 +100,7 @@ public:
     void ForceNewLine( int dy = -1 );
 
     //==== Flag To Force GuiDevices to Fill Complete Line Width ====//
+    void SetTranslateLabels( bool translate ) { m_TranslateLabels = translate; }
     void SetFitWidthFlag( bool f )      { m_FitWidthFlag = f; }
 
     //==== Dont Increment to Next Line After Adding GuiDevice ====//
@@ -136,7 +137,6 @@ public:
     // to something drawn in the same colour in the 3D view.  The label switches between light
     // and dark to stay legible against whatever is chosen.
     Fl_Box* AddDividerBox( const string& text, int used_w = 0, Fl_Color color = ( Fl_Color )12 );
-    // Opaque user/model display text; no localization.
     Fl_Box* AddDividerBoxRaw( const string& text, int used_w = 0, Fl_Color color = ( Fl_Color )12 );
     void AddResizeBox( );
 
@@ -153,13 +153,11 @@ public:
                      double range, const char* format );
     void AddSlider( SliderInput & slider_input, const char* label, double range, const char* format, int used_w = 0, bool log_slider = false );
     void AddLabel( const char* label, int width, int bgcolor = FL_BACKGROUND_COLOR );
-    // Opaque user/model display text; no localization.
     void AddLabelRaw( const char* label, int width, int bgcolor = FL_BACKGROUND_COLOR );
     void AddButton(  CheckButton& check_button, const char* label, int used_w = 0 );
     void AddButton(  ToggleButton& toggle_button, const char* label, int used_w = 0 );
     void AddButton(  CheckButtonBit& check_bit_button, const char* label, int val );
     void AddButton(  TriggerButton& trigger_button, const char* label, int used_w  = 0 );
-    // Opaque user/model display text; no localization.
     void AddButtonRaw(  TriggerButton& trigger_button, const char* label, int used_w  = 0 );
     void AddButton(  ParmButton& parm_button, const char* label );
     void AddButton( RadioButton& radio_button, const char* label, int val = 0);
@@ -214,6 +212,8 @@ public:
     static void CheckInsideGroups( Fl_Window* win, const string& title );
 
 private:
+    string DisplayLabel( const string& label ) const;
+    bool m_TranslateLabels = true;
 
     void Init();
     void NewLineX( );

@@ -10,9 +10,16 @@ set(CMAKE_MODULE_PATH ${VSP_SOURCE_DIR}/cmake ${CMAKE_MODULE_PATH})
 
 INCLUDE( VSP_Version )
 
+# 按本族最后公开的 RC 加一，例：公开 rc.42 之后使用 43。内部试编不递增。
+SET( VSP_ZH_RC 43 )
+SET( VSP_ZH_VERSION "${VSPVER_MAJOR}.${VSPVER_MINOR}.${VSPVER_PATCH}-zh-CN.rc.${VSP_ZH_RC}" )
+
 MESSAGE( STATUS "CMake version: ${CMAKE_VERSION}" )
 
 SET( CMAKE_CXX_STANDARD 17 )
+IF(MSVC)
+  ADD_COMPILE_OPTIONS("$<$<COMPILE_LANGUAGE:CXX>:/utf-8>")
+ENDIF()
 
 IF(CMAKE_SYSTEM_PROCESSOR MATCHES "x86_64" OR CMAKE_SYSTEM_PROCESSOR MATCHES "amd64")
   SET(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -fPIC")
@@ -32,7 +39,6 @@ IF(WIN32)
     # every unit, which is the only place the guarantee holds.  Same species as NOMINMAX
     # beside it.
     ADD_DEFINITIONS(/D _CRT_SECURE_NO_WARNINGS /D "NOMINMAX" /D _USE_MATH_DEFINES /MP )
-    ADD_COMPILE_OPTIONS(/utf-8 /wd4828)
 ENDIF(WIN32)
 
 IF(WIN32)
@@ -353,6 +359,10 @@ ENDIF()
 
 IF ( ${VSP_CPACK_GEN} STREQUAL ZIP )
   SET( CPACK_GENERATOR ZIP )
+  SET( CPACK_PACKAGE_VERSION "${VSP_ZH_VERSION}" )
+  IF( CMAKE_SYSTEM_NAME STREQUAL "Linux" )
+    SET( CPACK_SYSTEM_NAME "Linux-${CMAKE_SYSTEM_PROCESSOR}" )
+  ENDIF()
 ELSEIF ( ${VSP_CPACK_GEN} STREQUAL DEB )
   SET( CPACK_GENERATOR ${VSP_CPACK_GEN} )
   SET( CPACK_DEB_PACKAGE_NAME openvsp )
@@ -445,23 +455,21 @@ ENDIF( APPLE )
 
 INCLUDE( CPack )
 
-# Keep every upstream example together in one discoverable folder.  Installing
-# the whole tree preserves relative paths between scripts, textures, airfoils,
-# and VSPAERO cases while making it obvious that these are official examples.
+# 集中提供完整案例，同时保留上游脚本引用的原始相对路径。
 INSTALL( DIRECTORY ../examples/ DESTINATION Official_Examples )
-# Runtime code resolves these folders relative to the executable, independently
-# of the caller's working directory. Keep the upstream layout as well as the
-# complete, discoverable Official_Examples copy above.
-FOREACH( RESOURCE_DIR airfoil CustomScripts scripts textures vspaero_ex CCE matlab )
-  INSTALL( DIRECTORY ../examples/${RESOURCE_DIR}/ DESTINATION ${RESOURCE_DIR} )
-ENDFOREACH()
+INSTALL( FILES ../README_zh-CN.md ../AGENTS.md ../THIRD_PARTY_NOTICES.md DESTINATION . )
+INSTALL( DIRECTORY ../docs/ DESTINATION docs )
+INSTALL( DIRECTORY ../examples/airfoil/ DESTINATION airfoil )
+INSTALL( DIRECTORY ../examples/CCE/ DESTINATION CCE )
+INSTALL( DIRECTORY ../examples/CustomScripts/ DESTINATION CustomScripts )
+INSTALL( DIRECTORY ../examples/matlab/ DESTINATION matlab )
+INSTALL( DIRECTORY ../examples/scripts/ DESTINATION scripts )
+INSTALL( DIRECTORY ../examples/textures/ DESTINATION textures )
+INSTALL( DIRECTORY ../examples/vspaero_ex/ DESTINATION vspaero_ex )
 INSTALL( FILES ../LICENSE DESTINATION . )
 INSTALL( FILES ../README.md DESTINATION . )
-INSTALL( FILES ../README_zh-CN.md DESTINATION . )
-INSTALL( FILES ../AGENTS.md DESTINATION . )
 INSTALL( FILES ../CHANGELOG.md DESTINATION . )
 INSTALL( FILES ../vspIcon.png DESTINATION .)
-INCLUDE( ${CMAKE_CURRENT_SOURCE_DIR}/cmake/InstallLocalizedDocumentation.cmake )
 
 # Potentially redundant, but needed if src is used as project root.
 INCLUDE( CTest )

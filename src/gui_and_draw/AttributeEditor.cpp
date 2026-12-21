@@ -12,72 +12,13 @@
 #include "VSPChinese.h"
 #include "AttributeScreen.h"
 #include "ParmMgr.h"
-#include "Parm.h"
-#include "ParmContainer.h"
 #include "ScreenMgr.h"
-#include "AdvLinkMgr.h"
-#include "LinkMgr.h"
-#include "ModeMgr.h"
-#include "VarPresetMgr.h"
-#include "Vehicle.h"
-#include "VehicleMgr.h"
-#include "Geom.h"
-#include "SubSurface.h"
 
 #define MIN_ATTR_EDITOR_PX_HEIGHT 60
 
 namespace
 {
-bool IsPresetSettingsMarkerChild( const string &group_id, const string &setting_id, const string &collection_id )
-{
-    if ( AttributeMgr.GetObjectType( group_id ) != vsp::ATTROBJ_VARGROUP ||
-         AttributeMgr.GetObjectType( setting_id ) != vsp::ATTROBJ_VARSETTING )
-    {
-        return false;
-    }
-    SettingGroup *group = VarPresetMgr.FindSettingGroup( group_id );
-    Setting *setting = VarPresetMgr.FindSetting( setting_id );
-    AttributeCollection *collection = AttributeMgr.GetCollectionPtr( collection_id );
-    return group && group->GetID() == group_id && setting && setting->GetID() == setting_id &&
-           setting->GetGroupID() == group_id && collection && collection->GetID() == collection_id &&
-           collection->GetAttachID() == setting_id && collection->GetAttachType() == vsp::ATTROBJ_VARSETTING &&
-           setting->GetAttributeCollection() == collection;
-}
-
-bool IsParmDefaultCollection( const string &parm_id, AttributeCollection *collection )
-{
-    Parm *parm = ParmMgr.FindParm( parm_id );
-    return parm && parm->GetID() == parm_id && collection && collection->GetAttachType() == vsp::ATTROBJ_PARM &&
-           collection->GetAttachID() == parm_id && parm->GetAttrCollection() == collection;
-}
-
-bool IsMeasureDefaultCollection( const string &owner_id, AttributeCollection *collection )
-{
-    if ( !collection || collection->GetAttachType() != vsp::ATTROBJ_MEASURE ||
-         collection->GetAttachID() != owner_id )
-    {
-        return false;
-    }
-    ParmContainer *owner = ParmMgr.FindParmContainer( owner_id );
-    return owner && owner->GetID() == owner_id && owner->GetParmContainerType() == vsp::ATTROBJ_MEASURE &&
-           owner->GetAttrCollection() == collection;
-}
-
-bool IsSubsurfaceDefaultCollection( const string &owner_id, const string &collection_id )
-{
-    SubSurface *owner = dynamic_cast<SubSurface *>( ParmMgr.FindParmContainer( owner_id ) );
-    AttributeCollection *collection = AttributeMgr.GetCollectionPtr( collection_id );
-    if ( !owner || owner->GetID() != owner_id || owner->GetParmContainerType() != vsp::ATTROBJ_SUBSURF ||
-         !collection || owner->GetAttrCollection() != collection ||
-         collection->GetAttachType() != vsp::ATTROBJ_SUBSURF || collection->GetAttachID() != owner_id )
-    {
-        return false;
-    }
-    Vehicle *vehicle = VehicleMgr.GetVehicle();
-    Geom *geom = vehicle ? vehicle->FindGeom( owner->GetCompID() ) : nullptr;
-    return geom && geom->GetSubSurf( owner_id ) == owner;
-}
-
+// 只格式化内置属性组计数，普通属性即使同名也保留原值。
 std::string AttributeTreeValue( NameValData &data )
 {
     if ( data.GetType() == vsp::ATTR_COLLECTION_DATA )
@@ -172,7 +113,7 @@ void AttributeTree::UpdateLabels()
             NameValData* nvd = AttributeMgr.GetAttributePtr( attr_id );
             if ( nvd )
             {
-                string attr_label = nvd->GetName() + '\t' + AttributeTreeValue( *nvd ) + '\t' + nvd->GetTypeName( nvd->GetType(), true , true );
+                string attr_label = nvd->GetName() + '\t' + AttributeTreeValue( *nvd ) + '\t' + VSPTranslateResultType( nvd->GetTypeName() );
                 tree_item->label( attr_label.c_str() );
             }
         }
@@ -200,7 +141,7 @@ void AttributeTree::RebuildTree()
         m_AttrTree->clear();   //GUI element
     }
 
-    string header_row = VSPTranslate( "AttrTree" ) + "\t" + VSPTranslate( "Data" ) + "\t" + VSPTranslate( "Type" );
+    const string header_row = VSPTranslate( "AttrTree" ) + '\t' + VSPTranslate( "Data" ) + '\t' + VSPTranslate( "Type" );
     root = m_AttrTree->AddRow( header_row.c_str() );
 
     root->labelbgcolor( FL_WHITE );
@@ -248,125 +189,25 @@ void AttributeTree::RebuildTree()
                     ac = AttributeMgr.GetCollectionPtr( coll_id );
                     nvd = AttributeMgr.GetAttributePtr( id );
 
-                    // Translate only the registered owners' actual default collection, not a named attribute.
-                    if ( !nvd && ac && id == coll_id && row_str == "Attributes" )
-                    {
-                        const string owner_id = AttributeMgr.GetObjectParent( id );
-                        const int owner_type = AttributeMgr.GetObjectType( owner_id );
-                        bool is_default_collection = false;
-                        if ( ac->GetAttachType() == vsp::ATTROBJ_VEH )
-                        {
-                            Vehicle *owner = VehicleMgr.GetVehicle();
-                            is_default_collection = owner && owner->GetID() == ac->GetAttachID() &&
-                                                    owner->GetAttrCollection() == ac;
-                        }
-                        else if ( ac->GetAttachType() == vsp::ATTROBJ_LINK )
-                        {
-                            // Translate only the ordinary link editor's own root collection.
-                            Link *owner = LinkMgr.GetLink( ac->GetAttachID() );
-                            is_default_collection = id == m_AttrRootCollID && owner &&
-                                                    owner->GetAttrCollection() == ac;
-                        }
-                        else if ( ac->GetAttachType() == vsp::ATTROBJ_ADVLINK )
-                        {
-                            // A loaded link can still have its temporary attach name.
-                            // Identify its built-in collection by ownership, not by that name.
-                            for ( AdvLink *owner : AdvLinkMgr.GetLinks() )
-                            {
-                                if ( owner && owner->GetAttrCollection() == ac )
-                                {
-                                    is_default_collection = true;
-                                    break;
-                                }
-                            }
-                        }
-                        else if ( ac->GetAttachType() == vsp::ATTROBJ_MODE )
-                        {
-                            Mode *owner = ModeMgr.GetMode( ac->GetAttachID() );
-                            is_default_collection = owner && owner->GetID() == ac->GetAttachID() &&
-                                                    owner->GetAttrCollection() == ac;
-                        }
-                        else if ( ac->GetAttachType() == vsp::ATTROBJ_VARGROUP )
-                        {
-                            SettingGroup *owner = VarPresetMgr.FindSettingGroup( ac->GetAttachID() );
-                            is_default_collection = owner && owner->GetID() == ac->GetAttachID() &&
-                                                    owner->GetAttributeCollection() == ac;
-                        }
-                        else if ( ac->GetAttachType() == vsp::ATTROBJ_VARSETTING )
-                        {
-                            Setting *owner = VarPresetMgr.FindSetting( ac->GetAttachID() );
-                            is_default_collection = owner && owner->GetID() == ac->GetAttachID() &&
-                                                    owner->GetAttributeCollection() == ac;
-                        }
-                        else if ( ac->GetAttachType() == vsp::ATTROBJ_PARM )
-                        {
-                            is_default_collection = IsParmDefaultCollection( ac->GetAttachID(), ac );
-                        }
-                        else if ( owner_type == vsp::ATTROBJ_MEASURE )
-                        {
-                            is_default_collection = IsMeasureDefaultCollection( owner_id, ac );
-                        }
-                        else if ( owner_type == vsp::ATTROBJ_GEOM || owner_type == vsp::ATTROBJ_XSEC ||
-                             owner_type == vsp::ATTROBJ_SEC || owner_type == vsp::ATTROBJ_SUBSURF )
-                        {
-                            ParmContainer *owner = ParmMgr.FindParmContainer( owner_id );
-                            is_default_collection = owner && owner->GetAttrCollection() == ac;
-                        }
-
-                        if ( is_default_collection )
-                        {
-                            row_str = VSPTranslateMessage( "Attributes" );
-                        }
-                    }
-
-
-                    // AttributeManager inserts this synthetic node directly above a parameter and its own collection.
-                    if ( !nvd && row_str == id && id == "Parms" &&
-                         j + 2 < tree_id_vecs[i].size() &&
-                         AttributeMgr.GetObjectType( id ) == vsp::ATTROBJ_FREE &&
-                         IsParmDefaultCollection( tree_id_vecs[i][j + 1],
-                                                  AttributeMgr.GetCollectionPtr( tree_id_vecs[i][j + 2] ) ) )
-                    {
-                        row_str = "参数";
-                    }
-
-                    // This grouping marker is inserted before the real subsurface and its own collection.
-                    if ( !nvd && !AttributeMgr.GetCollectionPtr( id ) && id == "SubSurfs" && row_str == id &&
-                         j + 1 < tree_id_vecs[i].size() && j + 1 < tree_coll_vecs[i].size() &&
-                         AttributeMgr.GetObjectType( id ) == vsp::ATTROBJ_FREE &&
-                         IsSubsurfaceDefaultCollection( tree_id_vecs[i][j + 1], tree_coll_vecs[i][j + 1] ) )
-                    {
-                        row_str = "子曲面";
-                    }
-
-                    // The preset tree emits a fixed marker between a registered group and its real setting.
-                    // Non-ParmContainer settings do not resolve to collections until that explicit next node.
-                    if ( !nvd && !AttributeMgr.GetCollectionPtr( id ) && id == "Settings" && row_str == id &&
-                         j > 0 && j + 2 < tree_id_vecs[i].size() &&
-                         AttributeMgr.GetObjectType( id ) == vsp::ATTROBJ_FREE &&
-                         IsPresetSettingsMarkerChild( tree_id_vecs[i][j - 1], tree_id_vecs[i][j + 1],
-                                                      tree_id_vecs[i][j + 2] ) )
-                    {
-                        row_str = VSPTranslateMessage( "Settings" );
-                    }
-
-                    // Translate grouping markers only when followed by the corresponding typed child.
-                    if ( !nvd && row_str == id &&
-                         ( id == "Sections" || id == "XSecs" ) &&
-                         j + 1 < tree_id_vecs[i].size() &&
-                         AttributeMgr.GetObjectType( id ) == vsp::ATTROBJ_FREE )
-                    {
-                        const int child_type = AttributeMgr.GetObjectType( tree_id_vecs[i][j + 1] );
-                        if ( id == "Sections" && child_type == vsp::ATTROBJ_SEC ) row_str = "翼段";
-                        if ( id == "XSecs" && child_type == vsp::ATTROBJ_XSEC ) row_str = "截面";
-                    }
-
                     if ( nvd )
                     {
-                        row_str += '\t' + AttributeTreeValue( *nvd ) + '\t' + nvd->GetTypeName( nvd->GetType(), true , true );
+                        row_str += '\t' + AttributeTreeValue( *nvd ) + '\t' + VSPTranslateResultType( nvd->GetTypeName() );
                     }
                     else
                     {
+                        // 仅翻译当前编辑器的内置根集合，保留同名用户属性和嵌套集合。
+                        if ( ac && id == coll_id && id == m_AttrRootCollID && row_str == "Attributes" &&
+                             ( ac->GetAttachType() == vsp::ATTROBJ_LINK || ac->GetAttachType() == vsp::ATTROBJ_GEOM ||
+                               ac->GetAttachType() == vsp::ATTROBJ_PARM ) )
+                        {
+                            row_str = VSPTranslateMessage( row_str );
+                        }
+                        // AttributeManager 在参数及其根集合前插入固定分组，参数本名不翻译。
+                        else if ( id == "Parms" && j + 2 < tree_id_vecs[i].size() &&
+                                  tree_id_vecs[i][j + 2] == m_AttrRootCollID && ParmMgr.FindParm( tree_id_vecs[i][j + 1] ) )
+                        {
+                            row_str = VSPTranslate( "Parm" );
+                        }
                         row_str += "\t-\t-";
                     }
 

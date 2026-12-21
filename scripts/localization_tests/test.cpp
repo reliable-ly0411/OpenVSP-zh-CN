@@ -19,6 +19,19 @@ int main()
         {"Symmetry and Flip", "对称与翻转"},
         {"Set Membership", "集合归属"},
         {"Color and Material", "颜色与材质"},
+        {"Color:", "颜色："},
+        {"Container", "容器"}, {"Group", "组"}, {"Parm", "参数"},
+        {"Parameter link lower value bound", "下限"}, {"Parameter link upper value bound", "上限"},
+        {"Copy Current to Limit", "取值"}, {"Bogie longitudinal wheel spacing", "纵向轮距"},
+        {"Gear Down", "放下"}, {"Gear Up", "收起"}, {"Gear Up and Down", "收起和放下"},
+        {"Intermediate Position", "中间位置"}, {"Down", "下"}, {"Up", "上"}, {"Up and Down", "上下"},
+        {"3D vector (VECTOR3D)", "三维向量 (VECTOR3D)"}, {"VECTOR3D", "VECTOR3D"},
+        {"Attributes", "属性"}, {"Comp_Geom", "Comp_Geom"},
+        {"Length of pod", "吊舱长度"}, {"Length of pod 2", "Length of pod 2"},
+        {"CompGeom CSG mesh generation results.", "CompGeom CSG 网格生成结果。"},
+        {"Rotor Tip Path and Thrown Blade Auxiliary Geoms must be children of a Prop Geom.",
+         "桨尖轨迹和桨叶抛离辅助几何体\n必须附属于螺旋桨几何体。"},
+        {"Lower", "下部"}, {"Upper", "上部"}, {"Pitch", "桨距"}, {"Set", "集合"},
         {"Joint Deflection", "关节偏转"},
         {"Leave Empty", "保留空克隆体"},
         {"Delete Too", "一并删除"},
@@ -49,7 +62,20 @@ int main()
             return 1;
         }
     }
-    if (VSPTranslateMenuPath("File/Open...") != "文件/打开...") return 2;
+    // FLTK 将斜杠解析为子菜单。核对完整路径，勾选项用正向文字表示可见状态。
+    const std::vector<std::pair<std::string, std::string>> menus = {
+        {"File/Open...", "文件/打开..."},
+        {"Window/Vector Screenshot...", "窗口/矢量截图..."},
+        {"Window/Axis Toggle", "窗口/显示坐标轴"},
+        {"Window/Border Toggle", "窗口/显示边框"}
+    };
+    for (const auto &c : menus) {
+        const std::string actual = VSPTranslateMenuPath(c.first);
+        if (actual != c.second) {
+            std::cerr << c.first << " -> " << actual << "; expected " << c.second << '\n';
+            return 2;
+        }
+    }
     if (!VSPTranslate(static_cast<const char *>(nullptr)).empty()) return 3;
     if (VSPTranslateMessage("On") != "开" || VSPTranslateMessage("Off") != "关") return 4;
     if (VSPTranslateBrowserHeader("@b@.NAME:@b@.NORMAL SET:@b@.DEGEN SET:@b@.SETTINGS") !=

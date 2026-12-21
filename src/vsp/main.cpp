@@ -205,10 +205,6 @@ using namespace std;
 
 int main( int argc, char** argv )
 {
-#ifdef WIN32
-    SetConsoleOutputCP( CP_UTF8 );
-#endif
-
     // Set up MainThreadID if this is entry point.
     MainThreadIDMgr.getInstance();
 

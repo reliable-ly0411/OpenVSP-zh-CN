@@ -7,14 +7,14 @@ source:
 
 requirements:
   build:
-    - python
+    - python @Python3_VERSION_MAJOR@.@Python3_VERSION_MINOR@.*
     - setuptools
 
   # Kept in step with install_requires in setup.py.in.  degen_geom, utilities and
   # openvsp_config are built from this project alongside openvsp; numpy is wanted by the _vsp
   # extension itself, which calls import_array() as it loads.
   run:
-    - python
+    - python @Python3_VERSION_MAJOR@.@Python3_VERSION_MINOR@.*
     - numpy >=1.26.4,<2
     - degen_geom
     - utilities

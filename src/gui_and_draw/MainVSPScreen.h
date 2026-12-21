@@ -177,7 +177,6 @@ protected:
     ScreenMenuItem m_AeroStructMenuItem;
 
     // ScreenMenuItem m_AboutMenuItem;
-    ActionMenuItem m_LocalizationAboutMenuItem;
     ActionMenuItem m_OnlineHelpMenuItem;
     ActionMenuItem m_TestParmMapMenuItem;
     ActionMenuItem m_TestParmContainerMapMenuItem;

@@ -6,6 +6,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>XForm 变换选项卡</title>
   <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
     code{white-space: pre-wrap;}
     span.smallcaps{font-variant: small-caps;}
     div.columns{display: flex; gap: min(4vw, 1.5em);}
@@ -368,9 +371,9 @@ XZ 平面镜像。</em></p>
 <p><a id="how-the-placement-is-built"></a></p>
 <h2 id="放置变换的组合">放置变换的组合</h2>
 <p>组件自身坐标中的点
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐩</mi><annotation encoding="application/x-tex">\mathbf{p}</annotation></semantics></math>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="bold-italic">𝒑</mi><annotation encoding="application/x-tex">\mathbf{p}</annotation></semantics></math>
 被放置到模型中：</p>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐱</mi><mi>k</mi></msub><mo>=</mo><mi>Q</mi><mspace width="0.167em"></mspace><msub><mi>S</mi><mi>k</mi></msub><mspace width="0.167em"></mspace><msup><mi>Q</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mspace width="0.278em"></mspace><mi>A</mi><mspace width="0.278em"></mspace><mi>T</mi><mo stretchy="false" form="prefix">(</mo><mi>𝐭</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.278em"></mspace><mi>T</mi><mo stretchy="false" form="prefix">(</mo><mi>𝐜</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><msub><mi>R</mi><mi>X</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>θ</mi><mi>X</mi></msub><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><msub><mi>R</mi><mi>Y</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>θ</mi><mi>Y</mi></msub><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><msub><mi>R</mi><mi>Z</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>θ</mi><mi>Z</mi></msub><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>T</mi><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mi>𝐜</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.278em"></mspace><mi>F</mi><mspace width="0.278em"></mspace><mi>𝐩</mi></mrow><annotation encoding="application/x-tex">
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="bold-italic">𝒙</mi><mi>k</mi></msub><mo>=</mo><mi>Q</mi><mspace width="0.167em"></mspace><msub><mi>S</mi><mi>k</mi></msub><mspace width="0.167em"></mspace><msup><mi>Q</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mspace width="0.278em"></mspace><mi>A</mi><mspace width="0.278em"></mspace><mi>T</mi><mo stretchy="false" form="prefix">(</mo><mi mathvariant="bold-italic">𝒕</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.278em"></mspace><mi>T</mi><mo stretchy="false" form="prefix">(</mo><mi mathvariant="bold-italic">𝒄</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><msub><mi>R</mi><mi>X</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>θ</mi><mi>X</mi></msub><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><msub><mi>R</mi><mi>Y</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>θ</mi><mi>Y</mi></msub><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><msub><mi>R</mi><mi>Z</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>θ</mi><mi>Z</mi></msub><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>T</mi><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mi mathvariant="bold-italic">𝒄</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.278em"></mspace><mi>F</mi><mspace width="0.278em"></mspace><mi mathvariant="bold-italic">𝒑</mi></mrow><annotation encoding="application/x-tex">
 \mathbf{x}_k = Q\,S_k\,Q^{-1}\; A\; T(\mathbf{t})\; T(\mathbf{c})\,
 R_X(\theta_X)\, R_Y(\theta_Y)\, R_Z(\theta_Z)\, T(-\mathbf{c})\; F\;\mathbf{p}
 </annotation></semantics></math></p>
@@ -378,11 +381,11 @@ R_X(\theta_X)\, R_Y(\theta_Y)\, R_Z(\theta_Z)\, T(-\mathbf{c})\; F\;\mathbf{p}
 <ul>
 <li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math>
 为翻转，即在勾选的组件自身坐标平面中反射；</li>
-<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐜</mi><annotation encoding="application/x-tex">\mathbf{c}</annotation></semantics></math>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="bold-italic">𝒄</mi><annotation encoding="application/x-tex">\mathbf{c}</annotation></semantics></math>
 为旋转原点，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo stretchy="false" form="prefix">(</mo><mi>⋅</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">T(\cdot)</annotation></semantics></math>
 为平移，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>R</mi><mi>X</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>θ</mi><mi>X</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">R_X(\theta_X)</annotation></semantics></math>
 等为 XRot、YRot、ZRot 旋转；</li>
-<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐭</mi><annotation encoding="application/x-tex">\mathbf{t}</annotation></semantics></math>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="bold-italic">𝒕</mi><annotation encoding="application/x-tex">\mathbf{t}</annotation></semantics></math>
 为相对位置；</li>
 <li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>
 为附着，即 Translate 和 Rotate 选择的父组件坐标系（None 时
@@ -396,7 +399,7 @@ R_X(\theta_X)\, R_Y(\theta_Y)\, R_Z(\theta_Z)\, T(-\mathbf{c})\; F\;\mathbf{p}
 为组件自身）。</li>
 </ul>
 <p>绝对位置和旋转是
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mspace width="0.167em"></mspace><mi>T</mi><mo stretchy="false" form="prefix">(</mo><mi>𝐭</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>T</mi><mo stretchy="false" form="prefix">(</mo><mi>𝐜</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>R</mi><mspace width="0.167em"></mspace><mi>T</mi><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mi>𝐜</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">A\,T(\mathbf{t})\,T(\mathbf{c})\,R\,T(-\mathbf{c})</annotation></semantics></math>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mspace width="0.167em"></mspace><mi>T</mi><mo stretchy="false" form="prefix">(</mo><mi mathvariant="bold-italic">𝒕</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>T</mi><mo stretchy="false" form="prefix">(</mo><mi mathvariant="bold-italic">𝒄</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>R</mi><mspace width="0.167em"></mspace><mi>T</mi><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mi mathvariant="bold-italic">𝒄</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">A\,T(\mathbf{t})\,T(\mathbf{c})\,R\,T(-\mathbf{c})</annotation></semantics></math>
 在模型轴中表达的平移和转动；通过 Comp 附着的子组件也使用此乘积，不含
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math>。</p>
 <p><a id="scale"></a></p>

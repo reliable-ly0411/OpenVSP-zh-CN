@@ -1,6 +1,6 @@
 ---
+lang: zh-CN
 title: '吊舱（Pod）'
-help-renderer: pandoc
 ---
 
 吊舱是最简单的组件：由长度和细长比两个数值确定的流线型回转体。其轮廓固定，头部丰满圆润，

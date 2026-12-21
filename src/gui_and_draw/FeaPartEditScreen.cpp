@@ -1473,7 +1473,7 @@ FeaPartEditScreen::FeaPartEditScreen( ScreenMgr* mgr ) : BasicScreen( mgr, 400, 
     m_FeaSSXSCFourDigitModGroup.AddButton( m_FeaSSXSCFourModCLiButton, "" );
     m_FeaSSXSCFourDigitModGroup.SetButtonWidth( actionSliderButtonWidth );
     m_FeaSSXSCFourDigitModGroup.SetFitWidthFlag( true );
-    m_FeaSSXSCFourDigitModGroup.AddSlider( m_FeaSSXSCFourModCLiSlider, VSPTranslateCompactWingLabel( "Ideal CL" ).c_str(), 1, "%7.5f" );
+    m_FeaSSXSCFourDigitModGroup.AddSlider( m_FeaSSXSCFourModCLiSlider, "Compact ideal CL", 1, "%7.5f" );
 
     m_FeaSSXSCFourDigitModGroup.ForceNewLine();
 
@@ -1532,7 +1532,7 @@ FeaPartEditScreen::FeaPartEditScreen( ScreenMgr* mgr ) : BasicScreen( mgr, 400, 
     m_FeaSSXSCFiveDigitModGroup.AddSlider( m_FeaSSXSCFiveModChordSlider, "Chord", 10, "%7.3f" );
     m_FeaSSXSCFiveDigitModGroup.AddSlider( m_FeaSSXSCFiveModThickChordSlider, "T/C", 1, "%7.5f" );
     m_FeaSSXSCFiveDigitModGroup.AddYGap();
-    m_FeaSSXSCFiveDigitModGroup.AddSlider( m_FeaSSXSCFiveModCLiSlider, VSPTranslateCompactWingLabel( "Ideal CL" ).c_str(), 1, "%7.5f" );
+    m_FeaSSXSCFiveDigitModGroup.AddSlider( m_FeaSSXSCFiveModCLiSlider, "Compact ideal CL", 1, "%7.5f" );
     m_FeaSSXSCFiveDigitModGroup.AddSlider( m_FeaSSXSCFiveModCamberLocSlider, "CamberLoc", 1, "%7.5f" );
     m_FeaSSXSCFiveDigitModGroup.AddYGap();
     m_FeaSSXSCFiveDigitModGroup.AddSlider( m_FeaSSXSCFiveModThicknessLocSlider, "T/CLoc", 0.5, "%7.5f" );
@@ -3791,11 +3791,11 @@ void FeaPartEditScreen::UpdateFeaPropertyChoice()
             m_FeaPropertyIDVec.push_back( property_vec[i]->GetID() );
             if ( property_vec[i]->m_FeaPropertyType() == vsp::FEA_SHELL )
             {
-                m_ShellPropertyChoice.AddItemRaw( string( property_vec[i]->GetName() ), i );
+                m_ShellPropertyChoice.AddItem( string( property_vec[i]->GetName() ), i );
             }
             else // vsp::FEA_BEAM
             {
-                m_CapPropertyChoice.AddItemRaw( string( property_vec[i]->GetName() ), i );
+                m_CapPropertyChoice.AddItem( string( property_vec[i]->GetName() ), i );
             }
         }
 
@@ -3851,7 +3851,7 @@ void FeaPartEditScreen::UpdateFixPointParentChoice()
         {
             if ( !structVec[StructureMgr.m_CurrStructIndex()]->FeaPartIsFixPoint( i ) )
             {
-                m_FixPointParentSurfChoice.AddItemRaw( string( feaprt_vec[i]->GetName() ) );
+                m_FixPointParentSurfChoice.AddItem( string( feaprt_vec[i]->GetName() ) );
                 m_FixPointParentIDVec.push_back( feaprt_vec[i]->GetID() );
             }
         }
@@ -3926,7 +3926,7 @@ void FeaPartEditScreen::UpdateTrimPartChoice()
                  !fea_struct->FeaPartIsTrim( i ) &&
                  !fea_struct->FeaPartIsSkin( i ) ) // Possibly could be done differently
             {
-                m_TrimPartChoice.AddItemRaw( string( feaprt_vec[ i ]->GetName() ) );
+                m_TrimPartChoice.AddItem( string( feaprt_vec[ i ]->GetName() ) );
                 m_TrimPartChoiceIDVec.push_back( feaprt_vec[ i ]->GetID() );
             }
         }
@@ -4022,8 +4022,8 @@ void FeaPartEditScreen::UpdatePerpendicularRibChoice()
                 {
                     if ( part_vec[i]->GetType() == vsp::FEA_SPAR )
                     {
-                        m_RibPerpendicularSparChoice.AddItemRaw( part_vec[i]->GetName() );
-                        m_RibArrayPerpendicularSparChoice.AddItemRaw( part_vec[i]->GetName() );
+                        m_RibPerpendicularSparChoice.AddItem( part_vec[i]->GetName() );
+                        m_RibArrayPerpendicularSparChoice.AddItem( part_vec[i]->GetName() );
                         m_PerpendicularEdgeVec.push_back( part_vec[i]->GetID() );
                     }
                 }

@@ -52,7 +52,17 @@ add_test(NAME localization_help_build_layout
   COMMAND ${Python3_EXECUTABLE} -X utf8 ${CMAKE_CURRENT_SOURCE_DIR}/../test_help_build_layout.py)
 
 # Keep the material action distinct from custom geometry and opaque user names.
-add_executable(localization_material_context material_label_context.cpp ../../src/gui_and_draw/VSPChinese.cpp)
+set(CHOICE_METHODS "${CMAKE_CURRENT_BINARY_DIR}/choice_methods.inc")
+add_custom_command(
+  OUTPUT "${CHOICE_METHODS}"
+  COMMAND ${Python3_EXECUTABLE} -X utf8 "${CMAKE_CURRENT_SOURCE_DIR}/../test_material_label_context.py"
+          --generate "${CHOICE_METHODS}"
+  DEPENDS ../test_material_label_context.py ../check_translation_catalog.py
+          ../../src/gui_and_draw/GuiDevice.h ../../src/gui_and_draw/GuiDevice.cpp
+  VERBATIM)
+add_executable(localization_material_context material_label_context.cpp
+  ../../src/gui_and_draw/VSPChinese.cpp "${CHOICE_METHODS}")
+target_include_directories(localization_material_context PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
 target_include_directories(localization_material_context PRIVATE ../../src/gui_and_draw)
 target_compile_features(localization_material_context PRIVATE cxx_std_11)
 if(MSVC)
