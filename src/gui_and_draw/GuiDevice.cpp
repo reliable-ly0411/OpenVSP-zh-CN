@@ -1801,6 +1801,13 @@ void SliderAdjRange3Input::ActivateInput3()
 //======================           ParmButton        ==================//
 //=====================================================================//
 
+// 滑块和变量树共用显示规则。用户参数即使与 Length 等内置名称同名，也保留输入原文。
+static string ParmDisplayName( const Parm* parm )
+{
+    const string name = parm->GetName();
+    return parm->GetContainer() == LinkMgr.GetUserParmContainer() ? name : VSPTranslate( name );
+}
+
 //==== Constructor ====//
 ParmButton::ParmButton( ) : GuiDevice()
 {
@@ -1881,7 +1888,7 @@ void ParmButton::Update( const string& parm_id )
         Parm* parm_ptr = SetParmID( parm_id );
         if ( parm_ptr )
         {
-            m_Button->copy_label( VSPTranslate( parm_ptr->GetName() ).c_str() );
+            m_Button->copy_label( ParmDisplayName( parm_ptr ).c_str() );
             DebugLabelSize( m_Button );
         }
     }
@@ -3838,7 +3845,7 @@ void ParmTreePicker::AddParmEntry( const string &ParmID, ContainerTreeData &cont
     td.m_Flag = false;
 
     td.m_Button = new Fl_Check_Button( 1, 1, 100, 20 );
-    td.m_Button->copy_label( VSPTranslate( p->GetName() ).c_str() );
+    td.m_Button->copy_label( ParmDisplayName( p ).c_str() );
     td.m_Button->callback( StaticDeviceCB, this );
     td.m_TreeItemPtr->widget( td.m_Button );
 

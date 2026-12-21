@@ -83,6 +83,11 @@ static bool IsPlanarSliceResult( Results* res )
     return res->GetName() == "Slice" && res->GetDoc() == "Planar slicing results.";
 }
 
+static bool IsCompGeomResult( Results* res )
+{
+    return res->GetName() == "Comp_Geom" && res->GetDoc() == "CompGeom CSG mesh generation results.";
+}
+
 string GetResultsListText( Results* res )
 {
     if ( !res )
@@ -101,7 +106,7 @@ string GetResultsListText( Results* res )
     }
     // 昵称、算例名、结果名和时间保持原样，只处理已确认的内置说明。
     string doc = res->GetDoc();
-    if ( IsPlanarSliceResult( res ) || ( res->GetName() == "Comp_Geom" && doc == "CompGeom CSG mesh generation results." ) )
+    if ( IsPlanarSliceResult( res ) || IsCompGeomResult( res ) )
     {
         doc = VSPTranslateMessage( doc );
     }
@@ -415,6 +420,7 @@ void ResultsViewer::UpdateDataBrowser()
 
             vector< string > names = res->GetAllDataNames();
             const bool slice = IsPlanarSliceResult( res );
+            const bool comp_geom = IsCompGeomResult( res );
 
             for ( int i = 0; i < names.size(); i++ )
             {
@@ -433,7 +439,15 @@ void ResultsViewer::UpdateDataBrowser()
                         string d_name = nvd->GetName();
                         string d_type = nvd->GetTypeName();
                         // string d_val = nvd->GetAsString();
-                        string d_doc = slice ? VSPTranslateSliceDescription( d_name, nvd->GetDoc() ) : nvd->GetDoc();
+                        string d_doc = nvd->GetDoc();
+                        if ( slice )
+                        {
+                            d_doc = VSPTranslateSliceDescription( d_name, d_doc );
+                        }
+                        else if ( comp_geom )
+                        {
+                            d_doc = VSPTranslateCompGeomDescription( d_name, d_doc );
+                        }
 
                         snprintf( str, sizeof( str ), "%s|%s|%s\n", d_name.c_str(), d_type.c_str(), d_doc.c_str() ); // |%s  d_val.c_str(),
                         m_DataBrowser->add( str );

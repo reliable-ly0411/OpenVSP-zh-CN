@@ -10,8 +10,8 @@ set(CMAKE_MODULE_PATH ${VSP_SOURCE_DIR}/cmake ${CMAKE_MODULE_PATH})
 
 INCLUDE( VSP_Version )
 
-# 本族首个公开 RC 从 1 开始，之后按最后公开号加一。内部试编不递增。
-SET( VSP_ZH_RC 1 )
+# 按本族最后公开的 RC 加一，例如 rc.1 后使用 2。内部试编不递增。
+SET( VSP_ZH_RC 2 )
 SET( VSP_ZH_VERSION "${VSPVER_MAJOR}.${VSPVER_MINOR}.${VSPVER_PATCH}-zh-CN.rc.${VSP_ZH_RC}" )
 
 MESSAGE( STATUS "CMake version: ${CMAKE_VERSION}" )

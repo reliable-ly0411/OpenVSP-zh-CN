@@ -318,7 +318,8 @@ VSPAEROScreen::VSPAEROScreen( ScreenMgr* mgr ) : TabScreen( mgr, VSPAERO_SCREEN_
 
     m_RefLengthLayout.SetButtonWidth( m_RefLengthLayout.GetW() / 4 );
 
-    m_RefLengthLayout.AddButton( m_RefCaveToggle, "Cave" );
+    m_RefLengthLayout.AddButton( m_RefCaveToggle, "Average reference chord (Cave)" );
+    m_RefCaveToggle.GetFlButton()->copy_tooltip( "Cave (C_ave)" );
     m_RefLengthLayout.AddButton( m_RefMACToggle, "MAC" );
     m_RefLengthLayout.AddButton( m_RefStotToggle, "Stot" );
     m_RefLengthLayout.AddButton( m_RefScurveToggle, "Scurve" );

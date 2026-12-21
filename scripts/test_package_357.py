@@ -15,7 +15,7 @@ import native_verify
 
 ROOT = Path(__file__).resolve().parents[1]
 VERSION = '3.57.0'
-TAG = VERSION + '-zh-CN.rc.1'
+TAG = VERSION + '-zh-CN.rc.2'
 CPACK = f'OpenVSP-{TAG}-Linux-x86_64'
 DOWNLOAD = f'OpenVSP-{TAG}-Ubuntu-24.04_amd64'
 
@@ -45,7 +45,7 @@ class Package357Tests(unittest.TestCase):
         root = self.stage / CPACK
         root.mkdir()
         with self.assertRaisesRegex(ValueError, 'requested tag'):
-            native_verify.staged_root(self.stage, VERSION, TAG[:-1] + '2', 'Ubuntu-24.04_amd64')
+            native_verify.staged_root(self.stage, VERSION, TAG[:-1] + '1', 'Ubuntu-24.04_amd64')
         self.assertTrue(root.is_dir())
         final = native_verify.staged_root(self.stage, VERSION, TAG, 'Ubuntu-24.04_amd64')
         self.assertEqual(final, self.stage / DOWNLOAD)
@@ -128,7 +128,7 @@ class Package357Tests(unittest.TestCase):
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(content)
         for prefix, error in ((CPACK, None), (DOWNLOAD, None),
-                              (CPACK.replace('rc.1', 'rc.2'), 'Package root'),
+                              (CPACK.replace('rc.2', 'rc.1'), 'Package root'),
                               (CPACK, 'Missing or changed license')):
             with self.subTest(prefix=prefix, error=error):
                 archive = self.stage / (prefix + '.zip')

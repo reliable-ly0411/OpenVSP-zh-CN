@@ -419,26 +419,9 @@ bool FitModelScreen::Update()
             Geom* g = veh->FindGeom( tpt->GetMatchGeom() );
             if( g )
             {
-                string ut;
-                string wt;
-
-                if( tpt->GetUType() == vsp::FIT_MODEL_FIXED )
-                {
-                    ut = string( "fix" );
-                }
-                else
-                {
-                    ut = string( "free" );
-                }
-
-                if( tpt->GetWType() == vsp::FIT_MODEL_FIXED )
-                {
-                    wt = string( "fix" );
-                }
-                else
-                {
-                    wt = string( "free" );
-                }
+                // 只翻译 U、W 的约束状态，保留几何体名称和目标点数据。
+                const string ut = VSPTranslate( tpt->GetUType() == vsp::FIT_MODEL_FIXED ? "fix" : "free" );
+                const string wt = VSPTranslate( tpt->GetWType() == vsp::FIT_MODEL_FIXED ? "fix" : "free" );
 
                 // Distance gets %.3g rather than the fixed format the coordinates use.  A converged
                 // fit leaves distances several orders of magnitude smaller than the model, and

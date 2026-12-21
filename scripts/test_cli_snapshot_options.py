@@ -76,7 +76,8 @@ int main(int argc, char **argv) {
         cls.temp.cleanup()
 
     def run_cli(self, *args):
-        result = subprocess.run([str(self.binary), *args], cwd=self.root, text=True, capture_output=True)
+        # 管道输出保持 UTF-8，不随 Windows 控制台的默认代码页变化。
+        result = subprocess.run([str(self.binary), *args], cwd=self.root, encoding='utf-8', capture_output=True)
         self.assertEqual(result.returncode, 0, result.stderr)
         marker, values = result.stdout.rsplit('\nRESULT ', 1)
         fields = values.split()

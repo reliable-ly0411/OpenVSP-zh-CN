@@ -100,7 +100,7 @@ DesignVarScreen::DesignVarScreen( ScreenMgr* mgr ) : TabScreen( mgr, 450, 463 + 
     m_PickLayout.SetSameLineFlag( true );
 
     m_PickLayout.AddButton( m_SaveButton, "Save" );
-    m_PickLayout.AddButton( m_LoadButton, "Load" );
+    m_PickLayout.AddButton( m_LoadButton, "Load design variables file" );
     m_PickLayout.ForceNewLine();
 
     pick_tab->show();

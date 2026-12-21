@@ -10,6 +10,10 @@ using Catalog = std::unordered_map<std::string, std::string>;
 const Catalog &ExactTranslations()
 {
     static const Catalog labels = {
+        // 用控件语境区分平均弦长、文件操作和蒙皮约束，保留 Cave、Load、Set 的其他含义。
+        { "Average reference chord (Cave)", "平均弦长" },
+        { "Load design variables file", "加载" },
+        { "Skin constraint set action", "设定" },
         // 3.57.0 主菜单与工具栏
         { "Ball Rotation", "自由旋转" },
         { "Lock Rotatrix Pivot", "锁定 Rotatrix 旋转中心" },
@@ -1845,7 +1849,7 @@ const Catalog &ExactTranslations()
         { "WIREFRAME", "线框" },
         { "WingGeom", "机翼几何体" },
         { "FuselageGeom", "机身几何体" },
-        { "PodGeom", "短舱几何体" },
+        { "PodGeom", "吊舱几何体" },
         { "StackGeom", "堆叠几何体" },
         { "BlankGeom", "空白几何体" },
         { "EllipsoidGeom", "椭球几何体" },
@@ -2757,6 +2761,44 @@ std::string TranslateFields( const std::string &text, const char *separators, Tr
     }
     return result + translate( text.substr( start ) );
 }
+}
+
+std::string VSPTranslateCompGeomDescription( const std::string &field, const std::string &doc )
+{
+    // 同名字段在其他分析中可能含义不同，字段名和说明原文必须同时匹配。
+    static const std::unordered_map<std::string, std::pair<std::string, std::string>> fields = {
+        { "Comp_Name", { "Component names.", "部件名称。" } },
+        { "Mesh_GeomID", { "GeomID of MeshGeom created.", "所生成网格几何体的 GeomID。" } },
+        { "Meshes_Merged_Names", { "Names of merged meshes.", "已合并的网格名称。" } },
+        { "Meshes_Removed_Names", { "Names of removed meshes.", "已移除的网格名称。" } },
+        { "Num_Comps", { "Number of starting components.", "初始部件数。" } },
+        { "Num_Degen_Tris_Removed", { "Number of degenerate triangles removed during process.", "处理时移除的退化三角形数。" } },
+        { "Num_Meshes", { "Number of components.", "部件数。" } },
+        { "Num_Open_Meshes_Merged", { "Number of open meshes merged at start of process.", "开始处理时合并的开放网格数。" } },
+        { "Num_Open_Meshes_Removed", { "Number of open meshes removed at start of process.", "开始处理时移除的开放网格数。" } },
+        { "Num_SubSurfs", { "Number of SubSurfs.", "子曲面数。" } },
+        { "Num_Tags", { "Number of tags.", "标签数。" } },
+        { "SubSurf_ID", { "SubSurf IDs.", "子曲面 ID。" } },
+        { "SubSurf_Name", { "SubSurf names.", "子曲面名称。" } },
+        { "SubSurf_Theo_Area", { "Un-trimmed surface area for SubSurf.", "子曲面裁剪前的表面积。" } },
+        { "SubSurf_Wet_Area", { "Trimmed surface area for SubSurf.", "子曲面裁剪后的表面积。" } },
+        { "Tag_ID", { "Tag IDs.", "标签 ID。" } },
+        { "Tag_Name", { "Tag names.", "标签名称。" } },
+        { "Tag_Theo_Area", { "Un-trimmed surface area for tag.", "标签对应的裁剪前表面积。" } },
+        { "Tag_Wet_Area", { "Trimmed surface area for tag.", "标签对应的裁剪后表面积。" } },
+        { "Theo_Area", { "Un-trimmed surface areas.", "裁剪前的表面积。" } },
+        { "Theo_Vol", { "Un-trimmed volume.", "裁剪前的体积。" } },
+        { "Total_Num_Meshes", { "Number of starting meshes.", "初始网格数。" } },
+        { "Total_Num_Tris", { "Number of starting tris.", "初始三角形数。" } },
+        { "Total_Theo_Area", { "Sum of component surface areas.", "各部件表面积之和。" } },
+        { "Total_Theo_Vol", { "Sum of component volumes.", "各部件体积之和。" } },
+        { "Total_Wet_Area", { "Trimmed combined wetted surface area.", "裁剪后的总湿表面积。" } },
+        { "Total_Wet_Vol", { "Trimmed combined volume.", "裁剪后的总体积。" } },
+        { "Wet_Area", { "Trimmed contribution to combined surface area.", "裁剪后该部件对总表面积的贡献。" } },
+        { "Wet_Vol", { "Trimmed contribution to combined volume.", "裁剪后该部件对总体积的贡献。" } },
+    };
+    const auto it = fields.find( field );
+    return it != fields.end() && it->second.first == doc ? it->second.second : doc;
 }
 
 // 内置字段名和说明原文都相符时才翻译，避免把同名扩展字段的自定义说明当成普通标签。

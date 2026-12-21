@@ -1891,7 +1891,7 @@ void GroupLayout::AddSkinHeader( SkinHeader & skin_header, bool addcontchoice )
 
     //==== Left Set Button ====//
     SetButtonWidth( setW );
-    buttons.push_back( AddParmButton( "Set" ) );
+    buttons.push_back( AddParmButton( "Skin constraint set action" ) );
 
     AddX( oldBW );
 
@@ -1901,7 +1901,7 @@ void GroupLayout::AddSkinHeader( SkinHeader & skin_header, bool addcontchoice )
 
     //==== Right Set Button ====//
     SetButtonWidth( setW );
-    buttons.push_back( AddParmButton( "Set" ) );
+    buttons.push_back( AddParmButton( "Skin constraint set action" ) );
 
     NewLineX();
 
