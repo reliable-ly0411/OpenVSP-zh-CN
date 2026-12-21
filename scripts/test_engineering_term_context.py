@@ -12,6 +12,22 @@ GUI = ROOT / "src/gui_and_draw"
 
 
 class EngineeringTermContextTests(unittest.TestCase):
+    def test_vspaero_aliases_keep_symbols_and_parameter_bindings(self):
+        source = (GUI / "VSPAEROScreen.cpp").read_text(encoding="utf-8")
+        aliases = re.findall(r'LocalizeVSPAEROSlider\( m_(\w+)Slider, "(\w+)", "([^"]+)",\s*"([^"]+)"', source)
+        self.assertEqual([symbol for _, symbol, _, _ in aliases],
+                         ["Sref", "bref", "cref", "Xref", "Yref", "Zref", "CLMax2D", "Clo2D"])
+        exact = (GUI / "VSPChinese.cpp").read_text(encoding="utf-8").split("PhraseTranslations()", 1)[0]
+        for name, symbol, caption, meaning in aliases:
+            with self.subTest(symbol=symbol):
+                self.assertIn(f'AddSlider( m_{name}Slider, "{symbol}",', source)
+                self.assertRegex(source, rf'm_{name}Slider\.Update\(\s*VSPAEROMgr\.m_{name}\.GetID\(\)\s*\)')
+                self.assertIn(f'{{ "{caption}",', exact)
+                self.assertIn(f'{{ "{meaning}",', exact)
+        self.assertIn('string( symbol ) + ": " + VSPTranslateMessage( description )', source)
+        self.assertIn('label->copy_tooltip( tooltip.c_str() )', source)
+        self.assertIn('m_ReCrefStartInput, m_ReCrefEndInput, m_ReCrefNptsInput, "ReCref", "%g"', source)
+
     def test_hinge_axis_aliases_keep_raw_items_and_enum_order(self):
         source = (GUI / "HingeScreen.cpp").read_text(encoding="utf-8")
         names = ["VECTOR3D", "POINT3D", "SURFPT", "UDIR", "WDIR", "NDIR"]
