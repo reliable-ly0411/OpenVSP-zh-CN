@@ -56,19 +56,21 @@ AttributeExplorer::AttributeExplorer( ScreenMgr* mgr ) : BasicScreen( mgr, 800, 
     // insert AttrTree GUI
     m_TreeGroupLayout.AddDividerBox( "Attribute Search" );
 
+    // 搜索和新增共用类型列表，按原枚举值回读。属性组由单独的按钮添加。
+    const int types[] = { vsp::BOOL_DATA, vsp::INT_DATA, vsp::DOUBLE_DATA, vsp::STRING_DATA,
+                          vsp::PARM_REFERENCE_DATA, vsp::VEC3D_DATA, vsp::INT_MATRIX_DATA, vsp::DOUBLE_MATRIX_DATA };
     int w_search_btn = m_TreeGroupLayout.GetW() / 3;
 
     m_TreeGroupLayout.SetChoiceButtonWidth( 0 );
     m_AttrTypeSearchChoice.AddItem( "All Types" , vsp::INVALID_TYPE );
-    m_AttrTypeSearchChoice.AddItem( VSPTranslateResultType( NameValData::GetTypeName( vsp::BOOL_DATA ) ) , vsp::BOOL_DATA );
-    m_AttrTypeSearchChoice.AddItem( VSPTranslateResultType( NameValData::GetTypeName( vsp::INT_DATA ) ), vsp::INT_DATA );
-    m_AttrTypeSearchChoice.AddItem( VSPTranslateResultType( NameValData::GetTypeName( vsp::DOUBLE_DATA ) ), vsp::DOUBLE_DATA );
-    m_AttrTypeSearchChoice.AddItem( VSPTranslateResultType( NameValData::GetTypeName( vsp::STRING_DATA ) ), vsp::STRING_DATA );
-    m_AttrTypeSearchChoice.AddItem( VSPTranslateResultType( NameValData::GetTypeName( vsp::PARM_REFERENCE_DATA ) ), vsp::PARM_REFERENCE_DATA );
-    m_AttrTypeSearchChoice.AddItem( VSPTranslateResultType( NameValData::GetTypeName( vsp::VEC3D_DATA ) ), vsp::VEC3D_DATA );
-    m_AttrTypeSearchChoice.AddItem( VSPTranslateResultType( NameValData::GetTypeName( vsp::INT_MATRIX_DATA ) ), vsp::INT_MATRIX_DATA );
-    m_AttrTypeSearchChoice.AddItem( VSPTranslateResultType( NameValData::GetTypeName( vsp::DOUBLE_MATRIX_DATA ) ), vsp::DOUBLE_MATRIX_DATA );
-    m_AttrTypeSearchChoice.AddItem( VSPTranslateResultType( NameValData::GetTypeName( vsp::ATTR_COLLECTION_DATA ) ), vsp::ATTR_COLLECTION_DATA );
+    for ( int type : types )
+    {
+        const auto label = VSPTranslateResultType( NameValData::GetTypeName( type ) );
+        m_AttrTypeSearchChoice.AddItem( label, type );
+        m_AttrTypeChoice.AddItem( label, type );
+    }
+    m_AttrTypeSearchChoice.AddItem( VSPTranslateResultType( NameValData::GetTypeName( vsp::ATTR_COLLECTION_DATA ) ),
+                                    vsp::ATTR_COLLECTION_DATA );
 
     m_ObjTypeSearchChoice.AddItem( "All Objects", vsp::ATTROBJ_FREE );
     m_ObjTypeSearchChoice.AddItem( "Parm", vsp::ATTROBJ_PARM );
@@ -146,15 +148,6 @@ AttributeExplorer::AttributeExplorer( ScreenMgr* mgr ) : BasicScreen( mgr, 800, 
 
     m_CommonEntryLayout.SetChoiceButtonWidth( 0 );
     int w_btn = m_CommonEntryLayout.GetW() / 2;
-    m_AttrTypeChoice.AddItem( VSPTranslateResultType( NameValData::GetTypeName( vsp::BOOL_DATA ) ) , vsp::BOOL_DATA );
-    m_AttrTypeChoice.AddItem( VSPTranslateResultType( NameValData::GetTypeName( vsp::INT_DATA ) ), vsp::INT_DATA );
-    m_AttrTypeChoice.AddItem( VSPTranslateResultType( NameValData::GetTypeName( vsp::DOUBLE_DATA ) ), vsp::DOUBLE_DATA );
-    m_AttrTypeChoice.AddItem( VSPTranslateResultType( NameValData::GetTypeName( vsp::STRING_DATA ) ), vsp::STRING_DATA );
-    m_AttrTypeChoice.AddItem( VSPTranslateResultType( NameValData::GetTypeName( vsp::PARM_REFERENCE_DATA ) ), vsp::PARM_REFERENCE_DATA );
-    m_AttrTypeChoice.AddItem( VSPTranslateResultType( NameValData::GetTypeName( vsp::VEC3D_DATA ) ), vsp::VEC3D_DATA );
-    m_AttrTypeChoice.AddItem( VSPTranslateResultType( NameValData::GetTypeName( vsp::INT_MATRIX_DATA ) ), vsp::INT_MATRIX_DATA );
-    m_AttrTypeChoice.AddItem( VSPTranslateResultType( NameValData::GetTypeName( vsp::DOUBLE_MATRIX_DATA ) ), vsp::DOUBLE_MATRIX_DATA );
-
     m_CommonEntryLayout.AddChoice( m_AttrTypeChoice, "Type" );
     m_CommonEntryLayout.AddButton( m_AttrAddTrigger, "Add" );
 
@@ -889,8 +882,6 @@ void AttributeExplorer::AttributeModify( GuiDevice* gui_device, Fl_Widget *w )
 // Control which GUI group is shown/hidden for attribute edit window, and set data label descriptor
 void AttributeExplorer::AttrTypeDispGroup( int attr_type, GroupLayout * group )
 {
-    // rename data entry label
-
     string data_name;
 
     string header_str = "Attribute Explorer";

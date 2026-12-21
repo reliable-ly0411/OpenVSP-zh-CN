@@ -34,6 +34,18 @@ class MaterialLabelContextTests(unittest.TestCase):
             self.assertRegex(body, r'm_MaterialChoice\.AddItem\(\s*matNames\[i\]\s*\)')
             self.assertNotRegex(body, r'\bVSPTranslate\w*\s*\(')
 
+    def test_preset_aliases_only_replace_the_menu_label(self):
+        for name in ('ScreenBase.cpp', 'MultTransScreen.cpp'):
+            source = strip_comments((GUI / name).read_text(encoding='utf-8'))
+            start = source.index('m_MaterialChoice.UpdateItems();')
+            update = source[start:source.index('m_MaterialChoice.SetVal', source.index('mat->m_Name == choices[i]', start))]
+            self.assertIn('choices = m_MaterialChoice.GetItems();', update)
+            self.assertIn('LocalizeMaterialChoices( m_MaterialChoice, choices );', update)
+        helper = self.screen.split('void LocalizeMaterialChoices(', 1)[1].split('\n}', 1)[0]
+        self.assertIn('MaterialMgr.FindMaterial( i - 1, mat ) && mat.m_Name == names[i]', helper)
+        self.assertIn('VSPTranslateMaterialPreset( mat.m_Name, mat.m_UserMaterial )', helper)
+        self.assertIn('menu->replace( i, label.c_str() );', helper)
+
     def test_original_custom_material_name_and_selection_are_unchanged(self):
         callback = self.screen.split('void GeomScreen::GuiDeviceCallBack(', 1)[1]
         custom = callback.split('else if ( device == &m_CustomMaterialButton )', 1)[1].split(
