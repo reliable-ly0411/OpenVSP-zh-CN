@@ -9,11 +9,11 @@ import subprocess
 
 from backfill_plan import RELEASES as HISTORICAL_RELEASES
 
-# 已发布的版本族固定最新公开提交。首个汉化版以其官方标签为基线。
+# 按公开标签固定提交。单平台预发布已占用序号，内部试编不递增。
 RELEASES = HISTORICAL_RELEASES + (
-    ('3.56.0', '3.56.0-zh-CN.rc.42', '07b91d75d98cd5a900e4d76389894553dcf566ea'),
+    ('3.56.0', '3.56.0-zh-CN.rc.43', '0a0ffb05c8564248b0ca2b9fc869ca49643a6924'),
     ('3.57.0', '3.57.0-zh-CN.rc.1', '2e805b472c56eebf9cd6e10ee6e9357190d73ca0'),
-    ('3.57.1', 'OpenVSP_3.57.1', 'db456f703b28991c9fe269a393a297ef12c030aa'),
+    ('3.57.1', '3.57.1-zh-CN.rc.1', 'c10979bed3199af6c06f55f6e0cdc1f76935ec73'),
 )
 
 TAG_RE = re.compile(r'^(?P<version>[0-9]+\.[0-9]+\.[0-9]+)-zh-CN\.rc\.(?P<revision>[1-9][0-9]*)$')
@@ -57,8 +57,6 @@ def platforms_for(version):
 def next_public_tag(version):
     # 只从已核实的公开 RC 推进。旧五族的基线早于 RC 命名，按原规则处理。
     baseline = next(tag for v, tag, _ in RELEASES if v == version)
-    if baseline == 'OpenVSP_' + version:
-        return f'{version}-zh-CN.rc.1'
     revision = family_revision(baseline, version)
     if revision is not None:
         return f'{version}-zh-CN.rc.{revision + 1}'

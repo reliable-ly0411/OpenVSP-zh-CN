@@ -10,8 +10,11 @@ std::string VSPTranslateViewLabel( const std::string &label );
 std::string VSPTranslateMenuPath( const std::string &path );
 std::string VSPTranslateBrowserHeader( const std::string &header );
 
-// 消息按整句匹配。名称、路径和筛选条件由调用者作为原始值单独传入。
+// 仅翻译内置结果的字段说明，保留字段名和数值。
 std::string VSPTranslateSliceDescription( const std::string &field, const std::string &doc );
+std::string VSPTranslateCompGeomDescription( const std::string &field, const std::string &doc );
+
+// 消息按整句匹配。名称、路径和筛选条件由调用者作为原始值单独传入。
 std::string VSPTranslateMessage( const std::string &text );
 std::string VSPTranslateLabelAndValue( const std::string &label, const std::string &value );
 

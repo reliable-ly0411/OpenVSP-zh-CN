@@ -173,6 +173,19 @@ class DisplayTranslationBoundaryTests(unittest.TestCase):
         self.assertFalse(attribute_title_is_safe(body.replace('header_str + " : " + name, ', '')))
         self.assertFalse(attribute_title_is_safe(body.replace('VSPTranslateLabelAndValue', 'VSPTranslate')))
 
+    def test_user_parm_names_stay_verbatim_on_sliders_and_variable_tree(self):
+        # Length / Design 和 Span / Wing 是合法的用户参数，两个入口须按归属区分同名项。
+        source = strip_comments((GUI / 'GuiDevice.cpp').read_text(encoding='utf-8'))
+        helper = source.split('static string ParmDisplayName(', 1)[1].split('\n}', 1)[0]
+        self.assertRegex(helper, r'const string name\s*=\s*parm->GetName\(\);')
+        self.assertRegex(helper, r'return parm->GetContainer\(\)\s*==\s*LinkMgr.GetUserParmContainer\(\)'
+                                 r'\s*\?\s*name\s*:\s*VSPTranslate\(\s*name\s*\);')
+        for method in ('ParmButton::Update', 'ParmTreePicker::AddParmEntry'):
+            with self.subTest(method=method):
+                body = source.split('void ' + method + '(', 1)[1].split('\n}', 1)[0]
+                self.assertRegex(body, r'copy_label\(\s*ParmDisplayName\(\s*\w+\s*\)\.c_str\(\)\s*\)')
+                self.assertNotRegex(body, r'VSPTranslate\(\s*\w+->GetName\(')
+
     def test_user_description_is_opaque_and_builtin_description_remains_translatable(self):
         source = (GUI / 'ParmScreen.cpp').read_text(encoding='utf-8')
         self.assertTrue(parm_description_is_safe(source))

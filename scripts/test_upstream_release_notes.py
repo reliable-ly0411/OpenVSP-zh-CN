@@ -27,8 +27,24 @@ class UpstreamReleaseNotesTests(unittest.TestCase):
                 end = changelog.index(b'# [OpenVSP ', start + 1)
                 self.assertEqual(original.encode('utf-8'), changelog[start:end])
 
+    def test_357_verification_is_scoped_to_the_candidate(self):
+        for version in ('3.57.0', '3.57.1'):
+            tag = version + '-zh-CN.rc.2'
+            source = 'a' * 40
+            for reviewed in (False, True):
+                with self.subTest(tag=tag, reviewed=reviewed):
+                    body = release_body(tag, source, 'example/repo', reviewed)
+                    intro = body.split('## 上游版本说明')[0]
+                    for text in ('测试预发布', f'`{tag}` 章节', f'example/repo/blob/{source}/README_zh-CN.md',
+                                 '本族 rc.1', '长路径', '机翼数值框', '开放网格', 'CompGeom', '平面切片',
+                                 'Windows x64', 'Python 3.12', 'Windows/macOS Python 3.11', 'NumPy 1.26.4',
+                                 'python -m pip install -r requirements.txt', 'SHA256SUMS.txt'):
+                        self.assertIn(text, intro)
+                    for text in ('已人工抽查', '未作同范围人工验收', '五个平台均经原生构建', '尚未公证'):
+                        self.assertNotIn(text, intro)
+
     def test_357_preview_describes_only_this_family(self):
-        for version, tag in (('3.57.0', '3.57.0-zh-CN.rc.2'), ('3.57.1', '3.57.1-zh-CN.rc.1')):
+        for version, tag in (('3.57.0', '3.57.0-zh-CN.rc.2'), ('3.57.1', '3.57.1-zh-CN.rc.2')):
             with self.subTest(version=version):
                 self.assertEqual(next_public_tag(version), tag)
                 entry, original = upstream_release_notes(version)
@@ -47,7 +63,7 @@ class UpstreamReleaseNotesTests(unittest.TestCase):
                     self.assertIn(entry['license_url'], notes)
                     if version == '3.57.1':
                         self.assertIn('Windows 内嵌窗口', intro)
-                        self.assertIn('尚未在 Windows 上实测', intro)
+                        self.assertNotIn('尚未在 Windows 上实测', intro)
                         self.assertIn('尚未确认该版本有独立的官网公告', notes)
                         self.assertIn('[官网历史下载页](https://openvsp.org/download_old.php)', notes)
                         self.assertNotIn('[官网公告]', notes)
@@ -87,18 +103,18 @@ class UpstreamReleaseNotesTests(unittest.TestCase):
         start = changelog.index('# [OpenVSP 3.56.0]')
         end = changelog.index('# [OpenVSP ', start + 1)
         self.assertEqual(original, changelog[start:end])
-        body = release_body('3.56.0-zh-CN.rc.43', 'a' * 40, 'example/repo')
+        body = release_body('3.56.0-zh-CN.rc.44', 'a' * 40, 'example/repo')
         self.assertIn(original, body)
         summary = body.split('## 上游版本说明')[0]
         self.assertIn('待确认，阻塞发布', summary)
-        self.assertIn('待确认，阻塞发布', release_body('3.56.0-zh-CN.rc.43', 'a' * 40, 'example/repo', True))
+        self.assertIn('待确认，阻塞发布', release_body('3.56.0-zh-CN.rc.44', 'a' * 40, 'example/repo', True))
         for needle in ('五份', 'CC0', '显示坐标轴', '显示边框', '矢量截图', '铰链限位',
                        '内置属性根集合', '起落架收放', '辅助几何', '三维向量 (VECTOR3D)', '吊舱长度说明',
                        'CompGeom 固定说明', '实际结果行仍待 GUI 复核', 'example/repo/commit/' + 'a' * 40,
                        'macos-15-ARM64', 'macos-15-intel-X64', '待目视'):
             self.assertIn(needle, summary)
         for needle in ('八个整机', 'CC BY-SA', 'Windows 中文 STL', 'rc.2 新增', 'rc.3 新增', 'macos-14-',
-                       '相同 ZIP 基名', 'rc.44', '3.51.x', 'vsp-zh-CN'):
+                       '相同 ZIP 基名', 'rc.45', '3.51.x', 'vsp-zh-CN'):
             self.assertNotIn(needle, summary)
 
     def test_every_family_keeps_the_exact_complete_section(self):

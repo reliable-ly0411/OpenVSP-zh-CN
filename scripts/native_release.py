@@ -117,6 +117,8 @@ def localized_changes(version, revision):
             f'基于官方 OpenVSP {version}，适配新工具栏、停靠标题、共用端盖和数学标签。',
             *(['保留官方对窗口层叠和渲染的修订。补译线框采样步长和保存集合窗口，区分设计变量加载、气动载荷和平均弦长。']
               if version == '3.57.1' else []),
+            *(['补译平面切片（Slice）和组合几何（CompGeom）的内置字段说明，曲线摘要标明 X、Y 变量和运行范围。保留变量名、工况名和用户别名。',
+               '补译拟合目标的 U/W 约束与 CFD 远场位置，调整 Windows 终端的中文帮助显示，重定向输出保留 UTF-8。'] if revision >= 2 else []),
             '补译主菜单、文件选择器和专业页面的固定文案。保留参数 ID、公式及 DATCOM 关键字。',
             '离线帮助共 45 页，其中 32 页为中文（含目录），13 页保留英文。',
             '示例目录共 125 份文件，包含 118 份上游文件、五份整机模型、来源记录和中文索引。',
@@ -162,12 +164,12 @@ def release_body(tag, source_sha, repository, linux_gui_reviewed=False):
     commit_url = f'https://github.com/{repository}/commit/{source_sha}'
     changes = localized_changes(version, revision)
     is_357 = version in ('3.57.0', '3.57.1')
-    # Linux 的目视确认只能说明相应界面已抽查，不能替代其他平台的实测。
-    if not linux_gui_reviewed:
+    # 单个平台的目视标记无法说明本批各包的实际验证范围。
+    if is_357:
+        gui = ('本版为测试预发布，请使用工程副本。各平台的界面、建模、分析、文件读写和 Python '
+               f'验证结果及未验项见下方中文说明的 `{tag}` 章节。')
+    elif not linux_gui_reviewed:
         gui = '原生构建和 GUI 截图待目视及原包复核；此准备文本本身不代表发布验收通过。'
-    elif is_357:
-        gui = ('Linux AMD64 原始 ZIP 的主界面、机翼页及模型名称和路径回归已人工抽查。'
-               'Windows、macOS 和 Linux ARM64 GUI 未作同范围人工验收。')
     else:
         gui = ('五个平台均经原生构建和包内 CLI、模型读写、分析、Python 导入、依赖与校验检查。'
                'Linux AMD64 原始 ZIP 的主界面、机翼页及模型名称/路径回归已人工抽查；'
@@ -176,7 +178,7 @@ def release_body(tag, source_sha, repository, linux_gui_reviewed=False):
                    '尚未接续该官方标签的 Git 祖先。\n\n' if version == '3.51.2' else '')
     if version == '3.57.1':
         family_note = ('**上游窗口改进**　官方 3.57.1 版本说明列出了 Windows 内嵌窗口（Captive Windows）'
-                       '被三维视图遮挡的问题及修正。本次汉化尚未在 Windows 上实测这项改进。\n\n')
+                       '被三维视图遮挡的问题及修正。本次汉化的验证范围见对应版本的中文说明。\n\n')
     mac_difference = ('官方此版本 ARM64 下载名使用 macOS 15；本仓按实际 macOS 14 原生目标命名，'
                       '不把二者视为相同二进制。' if version in ('3.54.0', '3.55.0') else
                       'macOS 下载名沿用对应官方版本的平台拼写。')
@@ -207,7 +209,9 @@ def release_body(tag, source_sha, repository, linux_gui_reviewed=False):
             gui += 'CompGeom 固定说明已核对词典，实际结果行仍待 GUI 复核。'
     elif is_357:
         issues = ('## 已知问题与限制\n\n'
-                  '部分离线帮助和专业界面仍保留英文。逐项验证范围及已知问题见本标签中文说明。\n\n')
+                  f'- Ubuntu 24.04 AMD64 上，官方 {version} 与本族 rc.1 在相同操作下均出现文件对话框长路径只显示末段、'
+                  '机翼数值框右缘裁切。对 TR1208 机翼进行平面切片时，两版均提示合并一个开放网格。\n'
+                  '- 上述项目通过当次汉化回归，记为已知上游现象。部分离线帮助和专业界面仍保留英文。\n\n')
     provenance = (f'下文为官方 {version} 标签中 `CHANGELOG.md` 的完整版本章节，保留上游作者原文和历史链接。'
                   if is_357 else
                   '核对历史版本时官方仓库没有 GitHub Release 条目。下文保留对应标签 `CHANGELOG.md` 的完整版本章节及上游作者原文。')
@@ -216,6 +220,10 @@ def release_body(tag, source_sha, repository, linux_gui_reviewed=False):
         site_link = f'[官网历史下载页]({upstream["download_url"]})'
     else:
         site_link = f'[官网公告]({upstream["announcement_url"]})'
+    if is_357:
+        launcher = 'Windows x64 运行 `vsp.exe`，Ubuntu 和 macOS 运行 `./vsp`。'
+    mac_note = ('macOS 请按处理器架构选择安装包，签名与公证情况见本版中文说明。' if is_357 else
+                'macOS 使用本地 ad-hoc 签名，尚未公证。平台名描述实际构建目标，不额外宣称未测试的旧系统兼容性。')
     rows = '\n'.join(f'| {p["platform"]} | `{asset_name(version, p["platform"])}` |' for p in platforms_for(version))
     return (
         f'OpenVSP {version} 非官方简体中文预发布，汉化修订 `{tag}`。'
@@ -232,7 +240,7 @@ def release_body(tag, source_sha, repository, linux_gui_reviewed=False):
         '## 安装、兼容性与限制\n\n'
         f'- 校验后完整解压，保留运行资源目录。Linux 需要中文字体。{launcher}\n'
         '- Linux Python 3.12，Windows/macOS Python 3.11；NumPy 1.26.4，依赖约束 `<2`。' + python_install + '\n'
-        '- macOS 使用本地 ad-hoc 签名，尚未公证。平台名描述实际构建目标，不额外宣称未测试的旧系统兼容性。\n'
+        f'- {mac_note}\n'
         + models + '\n\n'
         + issues + '## 验证范围\n\n' + gui + '\n\n'
         f'[使用说明与技术验证]({source_url}/README_zh-CN.md)。'

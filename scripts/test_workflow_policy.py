@@ -307,14 +307,15 @@ class NativeFamilyPromotionTests(unittest.TestCase):
     def validate(self, client, tag=None):
         return native_promote.validate_promotion_source(client.api, self.source, tag or self.tag)
 
-    def test_3571_begins_at_the_actual_upstream_tag(self):
-        upstream = 'db456f703b28991c9fe269a393a297ef12c030aa'
-        tag = '3.57.1-zh-CN.rc.1'
-        client = self.client([self.release(42, tag_name='3.56.0-zh-CN.rc.42')])
+    def test_3571_uses_the_published_first_rc(self):
+        tag = '3.57.1-zh-CN.rc.2'
+        client = self.client([self.release(1, tag_name='3.57.1-zh-CN.rc.1')])
+        client.latest_sha = 'c10979bed3199af6c06f55f6e0cdc1f76935ec73'
         self.validate(client, tag)
-        with self.assertRaisesRegex(ValueError, 'increment'):
-            self.validate(client, '3.57.1-zh-CN.rc.2')
-        client.comparisons[upstream] = {'status': 'diverged'}
+        for n in (1, 3):
+            with self.assertRaisesRegex(ValueError, 'increment'):
+                self.validate(client, f'3.57.1-zh-CN.rc.{n}')
+        client.comparisons[client.latest_sha] = {'status': 'diverged'}
         with self.assertRaisesRegex(ValueError, 'descend'):
             self.validate(client, tag)
         self.assertEqual(client.writes, [])
@@ -328,18 +329,18 @@ class NativeFamilyPromotionTests(unittest.TestCase):
                 self.validate(client, f'3.57.0-zh-CN.rc.{n}')
         self.assertEqual(client.writes, [])
 
-    def test_356_requires_published_rc42_and_exact_successor(self):
-        pinned = '07b91d75d98cd5a900e4d76389894553dcf566ea'
-        tag = '3.56.0-zh-CN.rc.43'
+    def test_356_requires_published_rc43_and_exact_successor(self):
+        pinned = '0a0ffb05c8564248b0ca2b9fc869ca49643a6924'
+        tag = '3.56.0-zh-CN.rc.44'
         with self.assertRaisesRegex(ValueError, 'public catalog'):
             self.validate(self.client(), tag)
-        client = self.client([self.release(42, tag_name='3.56.0-zh-CN.rc.42')])
+        client = self.client([self.release(43, tag_name='3.56.0-zh-CN.rc.43')])
         with self.assertRaisesRegex(ValueError, 'pinned commit'):
             self.validate(client, tag)
         client.latest_sha = pinned
-        client.catalog.append(self.release(44, tag_name='3.56.0-zh-CN.rc.44', draft=True))
+        client.catalog.append(self.release(45, tag_name='3.56.0-zh-CN.rc.45', draft=True))
         self.validate(client, tag)
-        for revision in (42, 44, 45):
+        for revision in (43, 45, 46):
             with self.subTest(revision=revision), self.assertRaisesRegex(ValueError, 'increment'):
                 self.validate(client, f'3.56.0-zh-CN.rc.{revision}')
         client.comparisons[pinned] = {'status': 'diverged'}
@@ -351,17 +352,17 @@ class NativeFamilyPromotionTests(unittest.TestCase):
         self.assertEqual(client.writes, [])
 
     def test_356_conflicting_unpublished_placeholder_cannot_force_a_skip(self):
-        tag = '3.56.0-zh-CN.rc.43'
-        client = self.client([self.release(42, tag_name='3.56.0-zh-CN.rc.42')])
-        client.latest_sha = '07b91d75d98cd5a900e4d76389894553dcf566ea'
+        tag = '3.56.0-zh-CN.rc.44'
+        client = self.client([self.release(43, tag_name='3.56.0-zh-CN.rc.43')])
+        client.latest_sha = '0a0ffb05c8564248b0ca2b9fc869ca49643a6924'
         client.ref = {'object': {'type': 'commit', 'sha': 'c' * 40}}
         with self.assertRaisesRegex(ValueError, 'exact source'):
             self.validate(client, tag)
-        client.catalog.append(self.release(43, tag_name=tag, draft=True, target_commitish='c' * 40))
+        client.catalog.append(self.release(44, tag_name=tag, draft=True, target_commitish='c' * 40))
         with self.assertRaisesRegex(ValueError, 'same-source'):
             self.validate(client, tag)
         with self.assertRaisesRegex(ValueError, 'increment'):
-            self.validate(client, '3.56.0-zh-CN.rc.44')
+            self.validate(client, '3.56.0-zh-CN.rc.45')
         self.assertEqual(client.writes, [])
 
     def test_valid_successor_ignores_other_families_and_unpublished_drafts(self):
