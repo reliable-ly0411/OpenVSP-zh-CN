@@ -2,7 +2,9 @@
 
 #include "VSPChinese.h"
 
+#include <algorithm>
 #include <cctype>
+#include <regex>
 #include <unordered_map>
 #include <unordered_set>
 #include <utility>
@@ -15,6 +17,32 @@ using Entry = std::pair<const char *, const char *>;
 const std::unordered_map<std::string, std::string> &ExactTranslations()
 {
     static const std::unordered_map<std::string, std::string> table = {
+        { "Skin constraint set action", "设定" },
+        { "Texture opacity control", "不透明度" },
+        { "2D background image width scale", "宽度缩放" },
+        { "3D background in front of model", "模型前方" },
+        { "3D background behind model", "模型后方" }, { "Average reference chord (Cave)", "平均弦长" },
+        { "Load design variables file", "加载" },
+
+        // Result metadata shown in Results Viewer; raw keys and values are not translated.
+        { "Calculate wetted area and volume of geometry.", "计算几何体的湿润面积和体积。" },
+        { "Component names.", "部件名称。" },
+        { "Names of merged meshes.", "已合并的网格名称。" },
+        { "Names of removed meshes.", "已移除的网格名称。" },
+        { "Number of starting components.", "初始部件数。" },
+        { "Number of degenerate triangles removed during process.", "处理中移除的退化三角形数。" },
+        { "Number of components.", "部件数。" },
+        { "Number of open meshes merged at start of process.", "开始处理时已合并的开放网格数。" },
+        { "Number of open meshes removed at start of process.", "开始处理时已移除的开放网格数。" },
+        { "Number of SubSurfs.", "子曲面数。" },
+        { "Number of tags.", "标签数。" },
+        { "I Start Skip", "I 起端跳过" },
+        { "I End Skip", "I 末端跳过" },
+        { "I Stride", "I 步长" },
+        { "J Start Skip", "J 起端跳过" },
+        { "J End Skip", "J 末端跳过" },
+        { "J Stride", "J 步长" },
+        { "Y Location Relative to Parent", "相对于父级几何体的 Y 向位置" },
 
         // OpenVSP 3.56.0 display labels. Collective applies to flap, lag and
         // feather together; it is not exclusively collective pitch. Keep rotor
@@ -53,6 +81,7 @@ const std::unordered_map<std::string, std::string> &ExactTranslations()
         { "Width (px)", "宽度 (px)" },
         { "Window Size", "窗口尺寸" },
         { "Vector Screenshot", "矢量截图" },
+        { "Vector Screenshot...", "矢量截图..." },
         { "Replace the sections, blade curves, pitch and rotation with the preset?", "是否用预设替换截面、桨叶曲线、桨距和旋转角？" },
         { "Azimuth (θ_F)", "方位角 (θ_F)" },
         { "Azimuth (θ_L)", "方位角 (θ_L)" },
@@ -89,6 +118,7 @@ const std::unordered_map<std::string, std::string> &ExactTranslations()
         { "Import XSec File?", "导入截面文件？" },
         { "Insert VSP File", "插入 VSP 文件" },
         { "Could not open VSP file. The current model was not changed:", "无法打开 VSP 文件，当前模型未更改：" },
+        { "Could not save VSP file. The current model was not changed:", "无法保存 VSP 文件，当前模型未更改：" },
         { "Open VSP File", "打开 VSP 文件" },
         { "Save Custom Geom Script", "保存自定义几何体脚本" },
         { "Save VSP File", "保存 VSP 文件" },
@@ -106,6 +136,7 @@ const std::unordered_map<std::string, std::string> &ExactTranslations()
         { "Select .vspgeom file.", "选择 .vspgeom 文件" },
         { "Select CSV File", "选择 CSV 文件" },
         { "Select Calculix .dat file.", "选择 Calculix .dat 文件" },
+        { "Select CalculiX .inp file.", "选择 CalculiX .inp 文件" },
         { "Select Code File", "选择代码文件" },
         { "Select IGES .igs file.", "选择 IGES .igs 文件" },
         { "Select Image File", "选择图像文件" },
@@ -368,8 +399,9 @@ const std::unordered_map<std::string, std::string> &ExactTranslations()
         { "Outlet Mode:", "出口模式：" },
         { "Outlet Type:", "出口类型：" },
         { "P Analysis", "P 分析" },
-        { "Pan X:", "X 向平移视图：" },
-        { "Pan Y:", "Y 向平移视图：" },
+        { "Propeller Activity Factor", "桨叶面积因子 AF" }, { "r/R Split", "r/R 分割" },
+        { "Pan X:", "X 平移" },
+        { "Pan Y:", "Y 平移" },
         { "Parent Part", "父级部件" },
         { "Parm A", "参数 A" },
         { "Parm B", "参数 B" },
@@ -533,6 +565,10 @@ const std::unordered_map<std::string, std::string> &ExactTranslations()
         { "% On", "高位比例 (%)" },
         { "% Off", "低位比例 (%)" },
         { "%s, %s not written", "%s，未写入 %s" },
+        { "Case %d: a=%.2g, b=%.2g, M=%.2g", "工况 %d: a=%.2g, b=%.2g, M=%.2g" },
+        { "Cut %d: %c= %4.2f", "切片 %d: %c= %4.2f" },
+        { "Cut %d, Case %d", "切片 %d，工况 %d" },
+        { "Position: %c", "位置: %c" },
         { "3pt Composite Clearance Envelope", "三点复合净空包络" },
         { "Add Col", "添加列" },
         { "Adjust Rad", "调整半径" },
@@ -578,6 +614,9 @@ const std::unordered_map<std::string, std::string> &ExactTranslations()
         { "On Body", "位于几何体表面" },
         { "Outlet Lip:", "出口唇口：" },
         { "Pitch Gap", "纵向轮间隙" },
+        { "Parameter link lower value bound", "下限" },
+        { "Parameter link upper value bound", "上限" },
+        { "Bogie longitudinal wheel spacing", "纵向轮距" },
         { "Plane 1pt Angle Contact", "平面单点角度接触" },
         { "Plane 2pt Angle Contact", "平面两点角度接触" },
         { "Plane Min/Max Distance", "平面最小/最大距离" },
@@ -592,7 +631,7 @@ const std::unordered_map<std::string, std::string> &ExactTranslations()
         { "Spacing Gap", "横向轮间隙" },
         { "Start Eta", "起点 Eta" },
         { "Sub-Surface List", "子曲面列表" },
-        { "U Fwd Low", "下表面前部 U" },
+        { "U Fwd Low", "下前角 U" },
         { "Use Eta for Spanwise Coordinate", "用 Eta 作为展向坐标" },
         { "Use Secondary as Boundary", "以次几何体为边界" },
         { "Var Name:", "变量名：" },
@@ -601,8 +640,8 @@ const std::unordered_map<std::string, std::string> &ExactTranslations()
         { "Wheel Theta", "机轮角度" },
         { "Width (b_g/D)", "宽度比 (b_g/D)" },
         { "Write Tecplot File", "写入 Tecplot 文件" },
-        { "dU Flat Low", "下表面平直段 dU" },
-        { "dU Flat Up", "上表面平直段 dU" },
+        { "dU Flat Low", "下平段 dU" },
+        { "dU Flat Up", "上平段 dU" },
         { "XSec as Tri Mesh (.hrm)", "截面三角网格 (.hrm)" },
         { "Parm Picker", "参数选择器" },
         { "Input Parms", "输入参数" },
@@ -622,6 +661,8 @@ const std::unordered_map<std::string, std::string> &ExactTranslations()
         { "Add Attributes", "添加属性" },
         { "Attribute Data Entry", "属性数据输入" },
         { "No Attributes Selected", "未选择属性" },
+        { "String Data", "字符串数据" },
+        { "Pick Save Set", "选择要保存的集合" },
         { "Rotor Tip Path", "旋翼桨尖轨迹" },
         { "Rotor Burst", "转子爆裂" },
         { "AC 20-128A Rotor Fragment", "AC 20-128A 转子碎片" },
@@ -673,6 +714,14 @@ const std::unordered_map<std::string, std::string> &ExactTranslations()
         { "Far Field Mesh Control", "远场网格控制" },
         { "Symmetry Plane Splitting", "对称面拆分" },
         { "Aft ULSymm", "后部上下对称" },
+        { "Cobra profile exponent", "轮廓指数" },
+        { "Nose exponent for the top and side profiles", "头部俯视、侧视轮廓指数" },
+        { "Cobra upper section exponent", "上截面指数" },
+        { "Nose upper cross-section exponent", "头部上半横截面指数" },
+        { "Cobra lower section exponent", "下截面指数" },
+        { "Nose lower cross-section exponent", "头部下半横截面指数" },
+        { "Aft base upper cross-section exponent", "尾底上半横截面指数" },
+        { "Aft base lower cross-section exponent", "尾底下半横截面指数" },
         { "Position on Hinge relative to Conformal Parent", "相对于共形父几何体的铰链位置" },
         { "Offset Ends", "端部偏移" },
         { "Enable U Trimming", "启用 U 向修剪" },
@@ -781,6 +830,7 @@ const std::unordered_map<std::string, std::string> &ExactTranslations()
         { "Axis Marker Size", "坐标轴标记大小" },
         { "Text Label Size", "文字标签大小" },
         { "Total Mass", "总质量" },
+        { "Free Stream Velocity", "自由来流速度" },
         { "Draw Cg", "绘制重心" },
         { "Please enter a unique name for your material.", "请输入不重复的材料名称。" },
         { "Convert to NGon Mesh", "转换为多边形网格" },
@@ -973,6 +1023,7 @@ const std::unordered_map<std::string, std::string> &ExactTranslations()
         { "Twist Tip Foil In XZ Plane", "在 XZ 平面内扭转梢部翼型" },
         { "Start/End Skip", "起点/终点跳过数" },
         { "% Total", "占总量 (%)" },
+        { "Percentage Total Contributed to Final Cd0", "占总寄生阻力系数 Cd0 的百分比" },
         { "% Lam", "层流比例 (%)" },
         { "% of CD_Geom", "占 CD_Geom (%)" },
         { "% Margin", "裕量 (%)" },
@@ -1079,8 +1130,8 @@ const std::unordered_map<std::string, std::string> &ExactTranslations()
         { "One", "单视图" }, { "Four", "四视图" },
         { "Two Horizontal", "水平双视图" }, { "Two Vertical", "垂直双视图" },
         { "Background...", "背景..." }, { "3D Background...", "三维背景..." },
-        { "Screenshot...", "截图..." }, { "Axis Toggle", "显示/隐藏坐标轴" },
-        { "Border Toggle", "显示/隐藏边框" }, { "Top", "顶部" },
+        { "Screenshot...", "截图..." }, { "Axis Toggle", "显示坐标轴" },
+        { "Border Toggle", "显示边框" }, { "Top", "顶部" },
         { "Front", "前部" }, { "Left", "左侧" }, { "Left Iso", "左等轴测" },
         { "Bottom", "底部" }, { "Rear", "后部" }, { "Right", "右侧" },
         { "Right Iso", "右等轴测" }, { "Set Rotation Center", "设置旋转中心" },
@@ -1207,6 +1258,7 @@ const std::unordered_map<std::string, std::string> &ExactTranslations()
         { "Deflection", "偏转角" }, { "Curvature", "曲率" }, { "Surface", "曲面" },
         { "Geometry", "几何体" }, { "Geom", "几何体" }, { "Comp", "组件" },
         { "Vehicle", "飞行器" }, { "Subsurf", "子曲面" }, { "Set", "集合" },
+        { "Copy Current to Limit", "取值" },
         { "Sets", "集合" }, { "Legend", "图例" },
         { "Flow Condition", "流动条件" }, { "Mach", "马赫数" }, { "Reynolds", "雷诺数" },
         { "Density", "密度" }, { "Temperature", "温度" }, { "Pressure", "压力" },
@@ -1233,6 +1285,23 @@ const std::unordered_map<std::string, std::string> &ExactTranslations()
         { "Merge Points", "合并点" }, { "Re-Attach", "重新附着" },
         { "Convert", "转换" }, { "Split", "拆分" }, { "Promote", "提升" }, { "Demote", "降低" },
         { "Start Location", "起始位置" }, { "End Location", "结束位置" },
+        { "Npts", "点数" }, { "ReCref Start", "ReCref 起点" },
+        { "Reference Wing Area", "参考面积" },
+        { "Area used to normalize aerodynamic coefficients.", "用于对气动力系数进行归一化的参考面积。" },
+        { "Reference Wingspan", "参考翼展" },
+        { "Span used to normalize roll and yaw moment coefficients.", "用于滚转和偏航力矩系数归一化的参考翼展。" },
+        { "Reference Chord Length", "参考弦长" },
+        { "Chord used to normalize the pitching moment coefficient.", "用于俯仰力矩系数归一化的参考弦长。" },
+        { "Moment Reference X", "力矩参考 X" },
+        { "X coordinate of the moment reference point.", "力矩参考点的 X 坐标。" },
+        { "Moment Reference Y", "力矩参考 Y" },
+        { "Y coordinate of the moment reference point.", "力矩参考点的 Y 坐标。" },
+        { "Moment Reference Z", "力矩参考 Z" },
+        { "Z coordinate of the moment reference point.", "力矩参考点的 Z 坐标。" },
+        { "Maximum 2D Lift Coefficient", "二维最大升力系数" },
+        { "Maximum two-dimensional section lift coefficient for the stall model.", "失速模型采用的二维翼型最大升力系数。" },
+        { "Minimum-Drag Lift Coefficient", "最小阻力升力系数" },
+        { "Section lift coefficient at minimum modeled profile drag, not at zero angle of attack.", "阻力模型中最小型面阻力对应的二维翼型升力系数，不是零攻角升力系数。" },
         { "Start", "开始" }, { "End", "结束" }, { "Minimum", "最小值" }, { "Maximum", "最大值" },
         { "Min", "最小" }, { "Max", "最大" }, { "Number", "数量" }, { "Count", "数量" },
         { "Actions:", "操作：" }, { "Choose Type:", "选择类型：" },
@@ -1277,7 +1346,7 @@ const std::unordered_map<std::string, std::string> &ExactTranslations()
         { "Num_U", "U 向数量" }, { "Num_W", "W 向数量" },
         { "Negative Volume", "负体积" }, { "CFDMesh Negative Volume", "CFD 网格负体积" },
         { "CamberLoc", "弯度位置" }, { "LERadIndx", "前缘半径指数" },
-        { "MaxWLoc", "最大宽度位置" }, { "T/CLoc", "最大厚弦比位置" },
+        { "MaxWLoc", "最大宽度位置" }, { "T/CLoc", "最厚点位置" },
         { "BotStr", "底部强度" }, { "TopStr", "顶部强度" },
         { "LowStr", "下部强度" }, { "UpStr", "上部强度" },
         { "BotTanAng", "底部切线角" }, { "TopTanAng", "顶部切线角" },
@@ -1332,6 +1401,10 @@ const std::unordered_map<std::string, std::string> &ExactTranslations()
 
         // Frequently repeated geometry, meshing, FEA, and VSPAERO controls.
         { "Fit CST", "拟合 CST" }, { "Ideal CL", "理想升力系数 CL" },
+        { "Ideal Lift Coefficient (CL)", "理想升力系数 CL（翼型设计升力系数）" },
+        { "Taper Ratio (Tip Chord / Root Chord)", "梢根比（尖部弦长 ÷ 根部弦长）" },
+        { "Mean Geometric Chord (Ave C)", "平均几何弦长（Ave C）" },
+        { "Sweep Angle at the Secondary Chord Location (Sec SW)", "第二弦向位置对应的后掠角（Sec SW）" },
         { "Sharpen TE", "锐化后缘" }, { "I Symm", "I 对称" },
         { "Suspension Mode", "悬架模式" }, { "Tire Mode", "轮胎模式" },
         { "Sweep Stretch", "后掠拉伸" }, { "Demote Surfs to Cubic", "将曲面降为三次" },
@@ -1345,8 +1418,8 @@ const std::unordered_map<std::string, std::string> &ExactTranslations()
         { "Num Circle Segments", "圆周分段数" }, { "Pilot Seat", "驾驶员座椅" },
         { "Convert CEDIT", "转换为曲线编辑" }, { "Cap Tess", "端盖细分" },
         { "Key Corner", "关键角点" }, { "Enforce Continuous LE Radius", "强制前缘半径连续" },
-        { "Base T/C", "基准厚弦比" }, { "Thick X", "最大厚度位置 X" },
-        { "Thick X Low", "下表面最大厚度位置 X" }, { "Symm Thickness", "厚度对称" },
+        { "Base T/C", "基准厚弦比" }, { "Thick X", "上最厚点 X" },
+        { "Thick X Low", "下最厚点 X" }, { "Symm Thickness", "厚度对称" },
         { "T/B Symmetric Exponents", "上下对称指数" }, { "Copy Opposite", "复制对侧" },
         { "Halfway Opposite", "对侧中间位置" }, { "Preserve Aspect", "保持宽高比" },
         { "Tip Treatment", "翼尖处理" }, { "Airfoil Part", "翼型部件" },
@@ -1412,7 +1485,7 @@ const std::unordered_map<std::string, std::string> &ExactTranslations()
         // Additional controls found by the static GUI-label audit.  Product
         // names, engineering units, equations, and coordinate-system
         // abbreviations intentionally remain in their standard notation.
-        { "Keystone", "梯形" }, { "U Fwd Up", "U 向前上" },
+        { "Keystone", "梯形" }, { "U Fwd Up", "上前角 U" },
         { "IN_ANGLES", "内侧角度" }, { "IN_LE_TRAP", "内侧前缘梯形" },
         { "IN_TE_TRAP", "内侧后缘梯形" }, { "LE_ANGLES", "前缘角度" },
         { "OUT_LE_TRAP", "外侧前缘梯形" }, { "OUT_TE_TRAP", "外侧后缘梯形" },
@@ -1468,6 +1541,7 @@ const std::unordered_map<std::string, std::string> &ExactTranslations()
         { "VSP is exiting. Save or discard your changes.", "VSP 即将退出。请选择保存或放弃更改。" },
         { "Error: Identical Parms or Already Linked", "错误：参数相同或已经链接" },
         { "Error: Identical Comps", "错误：组件相同" }, { "Error: Identical Group", "错误：组相同" },
+        { "Error:  Conformal component not supported for this parent type.", "错误：所选父级不支持创建共形几何体。" },
         { "Disable and clear all skinning values from stack?", "是否禁用并清除堆栈中的全部蒙皮参数？" },
         { "Some features may be disabled due to a lower version of OpenGL.\nUpgrade to OpenGL 2.1 or higher.", "由于 OpenGL 版本过低，部分功能可能被禁用。\n请升级到 OpenGL 2.1 或更高版本。" },
         { "Clear all XSECs and init to preset?", "是否清除全部截面并初始化为预设？" },
@@ -1659,6 +1733,7 @@ const std::vector<Entry> &PhraseTranslations()
         { "Intersect Subsurfaces", "对子曲面求交" }, { "Convert to Quads", "转换为四边形" },
         { "Add Variable", "添加变量" }, { "Delete Variable", "删除变量" },
         { "Add Structure", "添加结构" }, { "Copy Set Members", "复制集合成员" },
+        { "Point Cloud Projection", "投影" },
         { "Create Convex Hull Mesh", "创建凸包网格" }, { "Project Points to Geom", "将点投影到几何体" },
         { "Start Slicing", "开始切片" }, { "Engine Representation", "发动机表示" },
         { "Release Point", "释放点" }, { "Release Angle", "释放角" },
@@ -1714,6 +1789,7 @@ const std::vector<Entry> &PhraseTranslations()
         { "Constant", "常量" }, { "Execute", "执行" }, { "Compute", "计算" },
         { "Calculate", "计算" }, { "Positive", "正向" }, { "Spar", "翼梁" },
         { "Twist", "扭转" }, { "Adjust", "调整" }, { "Alpha", "迎角 α" },
+        { "Material Alpha", "不透明度 α" },
         { "Beta", "侧滑角 β" }, { "Azimuth", "方位角" }, { "Elevation", "仰角" },
         { "Chordwise", "弦向" }, { "Spanwise", "展向" }, { "Container", "容器" },
         { "Data", "数据" }, { "Depth", "深度" }, { "Elbow", "肘部" },
@@ -1770,7 +1846,7 @@ const std::vector<Entry> &PhraseTranslations()
         { "Pan X", "X 向平移视图" }, { "Pan Y", "Y 向平移视图" },
         { "Pres + Temp Control", "压力和温度控制" },
         { "Re/L + Mach Control", "单位长度雷诺数和马赫数控制" },
-        { "Residual", "残差" }, { "Search UW", "搜索 UW" }, { "Refine UW", "加密 UW" },
+        { "Residual", "残差" }, { "Search UW", "搜索 UW" }, { "Refine UW", "细化 UW" },
         { "Individualize Rib Array", "展开肋阵列" },
         { "Individualize SSLine Array", "展开子曲面线阵列" },
         { "Implicit it", "隐式迭代" }, { "Implicit Karman-Schoenherr", "隐式卡门-舍恩赫尔" },
@@ -2081,9 +2157,318 @@ std::string VSPTranslateMessage( const std::string &text )
     return found == exact.end() ? text : found->second;
 }
 
+std::string VSPTranslateSplitStitchReason( const std::string &reason )
+{
+    if ( reason == "No surfaces to export" ) return "没有可导出的曲面";
+    if ( reason == "Surface Intersection is running" ) return "正在进行曲面求交";
+    return reason;
+}
+
+std::string VSPTranslateGeometrySetOverlapWarning( const std::string &message, bool is_overlap_warning )
+{
+    static const std::string prefix = "Warning: In both the thick and the thin geometry set, so meshed twice: ";
+    if ( is_overlap_warning && message.size() > prefix.size() && message.compare( 0, prefix.size(), prefix ) == 0 )
+    {
+        return "警告：以下几何体同时属于厚曲面集合和薄曲面集合，因此被划分网格两次：" +
+               message.substr( prefix.size() );
+    }
+    return message;
+}
+
+std::string VSPTranslateResultType( const std::string &type )
+{
+    static const std::unordered_map<std::string, std::string> labels = {
+        { "invalid", "无效" }, { "boolean", "布尔值" }, { "integer", "整数" },
+        { "double", "双精度" }, { "string", "字符串" }, { "parm", "参数引用" },
+        { "vec3d", "三维向量" }, { "int matrix", "整数矩阵" },
+        { "double matrix", "双精度矩阵" }, { "attribute group", "属性组" }
+    };
+    const auto found = labels.find( type );
+    return found == labels.end() ? type : found->second;
+}
+
+std::string VSPTranslateFeaConsoleLog( const std::string &text )
+{
+    if ( text == "Finished\n" ) return "已完成\n";
+    if ( text == "Remove Subsurf FEA Tris\n" ) return "移除子曲面有限元三角单元\n";
+    if ( text == "Tag Fea Nodes\n" ) return "标记有限元节点\n";
+    if ( text == "Exporting Mesh Files\n" ) return VSPTranslateMessage( text );
+    // Normal status phrases from the FEA and inherited meshing stages. Exact
+    // matching keeps warnings, filenames and arbitrary console data opaque.
+    static const std::unordered_map<std::string, std::string> statuses = {
+        { "Transfer Mesh Settings\n", "传递网格设置\n" },
+        { "Transfer FEA Data\n", "传递有限元数据\n" },
+        { "Transfer Subsurf Data\n", "传递子曲面数据\n" },
+        { "Merge Co-Planar Parts\n", "合并共面部件\n" },
+        { "Clean Merge Surfs\n", "清理合并曲面\n" },
+        { "Add Structure Fix Points\n", "添加结构固定点\n" },
+        { "Add Structure Trim Planes\n", "添加结构修剪平面\n" },
+        { "Identify CompID Names\n", "识别组件 ID 名称\n" },
+        { "Build Slice Planes\n", "构建切片平面\n" },
+        { "Build Target Map\n", "构建目标尺寸图\n" },
+        { "Sub Tag Tris\n", "标记子曲面三角单元\n" },
+        { "Set Fixed Points\n", "设置固定点\n" },
+        { "ConvertToQuads\n", "转换为四边形单元\n" },
+        { "Build Single Tag Map\n", "构建单标签映射\n" },
+        { "Check Subsurf Border Intersect\n", "检查子曲面边界交点\n" },
+        { "Check Duplicate Subsurface Intersects\n", "检查重复的子曲面交点\n" },
+        { "Build Fea Mesh\n", "生成有限元网格\n" },
+        { "SetFixPointBorderNodes\n", "设置固定点边界节点\n" },
+        { "CheckFixPointIntersects\n", "检查固定点相交情况\n" },
+        { "Exporting Assembly Mesh.\n", "正在导出装配体网格。\n" },
+        { "MatchWakes\n", "匹配尾迹\n" },
+        { "TessellateChains\n", "离散化边链\n" },
+        { "MergeBorderEndPoints\n", "合并边界端点\n" },
+        { "RemoveInteriorTris\n", "移除内部三角单元\n" },
+        { "RemoveTrimTris\n", "移除裁切区域三角单元\n" },
+        { "LoadBorderCurves\n", "载入边界曲线\n" },
+        { "SplitBorderCurves\n", "拆分边界曲线\n" },
+        { "IntersectSplitChains\n", "求拆分边链的交点\n" },
+        { "SplitNearlyTouchingChains\n", "拆分近接触边链\n" },
+    };
+    const auto status = statuses.find( text );
+    if ( status != statuses.end() ) return status->second;
+
+    static const std::regex mass( R"(^(Total Mass|Total Assembly Mass) = +[+-]?[0-9]+(\.[0-9]+)?([eE][+-]?[0-9]+)? [^\r\n]+\n$)" );
+    std::smatch mass_match;
+    if ( std::regex_match( text, mass_match, mass ) )
+    {
+        // Preserve the full displayed numeric value, spacing and unit.
+        const char *label = mass_match[1] == "Total Assembly Mass" ? "装配体总质量" : "总质量";
+        return label + text.substr( mass_match.length( 1 ) );
+    }
+
+    static const std::regex tris( R"(^Total Num Tris = [0-9]+\n$)" );
+    if ( std::regex_match( text, tris ) ) return "三角单元总数" + text.substr( 14 );
+
+    static const std::unordered_map<std::string, std::pair<const char *, std::size_t>> stages = {
+        { "Load Surfaces", { "载入曲面", 8 } },
+        { "Structure Parts", { "结构部件", 8 } },
+        { "Intersect scan", { "扫描相交", 8 } },
+        { "Intersect", { "求交", 4 } },
+        { "Build Chains", { "构建边链", 8 } },
+        { "Clean Chains", { "清理边链", 8 } },
+        { "Refine Chains", { "细化边链", 8 } },
+        { "Build Curves", { "构建曲线", 8 } },
+        { "Classify Curves", { "分类曲线", 8 } },
+        { "Delete IPnts", { "删除交点", 8 } },
+        { "Merge Chain Pnts", { "合并边链点", 10 } },
+        { "Coplanar Fit", { "共面拟合", 8 } },
+        { "Record Curves", { "记录曲线", 8 } },
+        { "Surface Maps", { "曲面尺寸图", 10 } },
+        { "Chain Density", { "计算边链密度", 12 } },
+        { "Rigorous Limit", { "严格限制尺寸", 12 } },
+        { "Chain Distance", { "计算边链距离", 12 } },
+        { "Crossing Segs 1", { "相交线段 1", 10 } },
+        { "InitMesh", { "初始化网格", 10 } },
+        { "Remove Interior", { "移除内部单元", 12 } },
+        { "Inside/outside", { "判断内外", 8 } },
+        { "Half Mesh", { "裁切半模型", 10 } },
+        { "Remesh", { "重新划分网格", 12 } },
+        { "Merge Points", { "合并节点", 8 } },
+        { "Topology Walk", { "遍历拓扑", 8 } },
+        { "Topology Audit", { "检查拓扑", 8 } },
+        { "Border Nodes", { "连接边界节点", 12 } },
+        { "Wake Nodes", { "连接尾迹节点", 12 } },
+        { "Post Mesh", { "网格后处理", 10 } },
+        { "Trim Face Centers", { "计算待修剪面中心", 16 } },
+        { "Build FEA Elements", { "生成有限元单元", 14 } },
+        { "Write NASTRAN", { "写入 NASTRAN", 12 } },
+        { "Write Calculix", { "写入 CalculiX", 13 } },
+        { "Write GMSH", { "写入 GMSH", 9 } },
+        { "Write STL", { "写入 STL", 8 } },
+        { "Trim Surfaces", { "修剪曲面", 8 } },
+        { "Adapt Curves", { "调整曲线", 8 } },
+        { "Adapt CAD Curves", { "调整 CAD 曲线", 13 } },
+        { "Write IGES/STEP", { "写入 IGES/STEP", 14 } },
+    };
+    const auto bar = text.find( '[' );
+    if ( bar == std::string::npos || bar == 0 || text[bar - 1] != ' ' ) return text;
+    const auto title_end = text.find_last_not_of( ' ', bar - 1 );
+    if ( title_end == std::string::npos ) return text;
+    const auto title = text.substr( 0, title_end + 1 );
+    const auto stage = stages.find( title );
+    if ( stage == stages.end() ) return text;
+    // Only the 24-cell native formatter, including both redraw and final rows.
+    static const std::regex counter( R"(^\[[= ]{24}\] [0-9]+/[0-9]+[\r\n]$)" );
+    const std::string tail = text.substr( bar );
+    if ( !std::regex_match( tail, counter ) ) return text;
+    if ( bar != std::max<std::size_t>( 16, title.size() ) + 1 )
+    {
+        // These four messages also accepted generic padding before the
+        // native formatter table was introduced. Preserve that contract.
+        if ( title == "Build FEA Elements" || title == "Write NASTRAN" ||
+             title == "Write Calculix" || title == "Write GMSH" )
+        {
+            std::size_t spacing = title == "Write Calculix" ? 4 : title == "Write GMSH" ? 8 : 5;
+            return stage->second.first + std::string( spacing, ' ' ) + tail;
+        }
+        return text;
+    }
+    return stage->second.first + std::string( bar - stage->second.second, ' ' ) + tail;
+}
+
+std::string VSPTranslateCfdMeshConsoleLog( const std::string &text )
+{
+    if ( text == "Is Water Tight\n" ) return "网格闭合（水密）\n";
+    static const std::regex stage(
+        R"(^(Write VSPGEOM|Tag Files|Write FACET|Water Tight)[ ]+\[[= ]{24}\] [0-9]+/[0-9]+[\r\n]$)" );
+    if ( !std::regex_match( text, stage ) ) return text;
+
+    const auto bar = text.find( '[' );
+    const auto title_end = text.find_last_not_of( ' ', bar - 1 );
+    const std::string title = text.substr( 0, title_end + 1 );
+    // Preserve the formatted progress bar's original terminal column.
+    if ( title == "Write VSPGEOM" ) return "写入 VSPGEOM" + std::string( 5, ' ' ) + text.substr( bar );
+    if ( title == "Tag Files" ) return "标签文件" + std::string( 9, ' ' ) + text.substr( bar );
+    if ( title == "Write FACET" ) return "写入 FACET" + std::string( 7, ' ' ) + text.substr( bar );
+    return "水密性检查" + std::string( 7, ' ' ) + text.substr( bar );
+}
+
+std::string VSPTranslateTrimmedSurfaceLog( const std::string &text )
+{
+    if ( text == "Done\n" ) return "完成\n";
+
+    // DrawProgress emits "%-16s [%s] %d/%d%c"; only translate the two known stage
+    // names when the complete shape matches. Keep the progress bar and terminator.
+    static const std::regex stage(
+        R"(^(Trim Surfaces|Write IGES/STEP)[ ]+\[[= ]{24}\] [0-9]+/[0-9]+[\r\n]$)" );
+    if ( !std::regex_match( text, stage ) ) return text;
+
+    const auto bar = text.find( '[' );
+    const bool trim = text.compare( 0, 13, "Trim Surfaces" ) == 0;
+    const std::string title = trim ? "修剪曲面" : "写入 IGES/STEP";
+    // FLTK's console uses a monospace font; count the CJK ideographs as two cells.
+    const std::size_t cells = trim ? 8 : 14;
+    return title + std::string( 17 - cells, ' ' ) + text.substr( bar );
+}
+
+std::string VSPTranslateFuselageStackLabel( const std::string &text )
+{
+    if ( text == "Tip Treatment" ) return "端盖处理";
+    if ( text == "Sect Alias" ) return "截面别名";
+    return text;
+}
+
+std::string VSPTranslatePodLengthDescription( const std::string &text, bool is_pod_length )
+{
+    if ( is_pod_length && text == "Length of pod" ) return "吊舱长度";
+    return text;
+}
+
+std::string VSPTranslateEllipsoidBRadiusDescription( const std::string &text, bool is_ellipsoid_b_radius )
+{
+    if ( is_ellipsoid_b_radius && text == "B (y) radius of ellipsoid" ) return "椭球沿 Y 轴的半径（B）";
+    return VSPTranslate( text );
+}
+
+std::string VSPTranslateRotorTipPathNotes( const std::string &text, bool is_rotor_tip_path )
+{
+    if ( is_rotor_tip_path &&
+         text == "Rotor Tip Path and Thrown Blade Auxiliary Geoms must be children of a Prop Geom." )
+    {
+        return "桨尖轨迹和桨叶抛离辅助几何体\n"
+               "必须附属于螺旋桨几何体。";
+    }
+    return text;
+}
+
+std::string VSPTranslateSuperConeNotes( const std::string &text )
+{
+    if ( text == "Super Cone Auxiliary Geoms can be children of any Geom type.  "
+                 "When the Super Cone is a child of a Human Geom, it will attach to and align with the design eye point.  "
+                 "For all other parent types, it will attach to and align with the component coordinate system.  "
+                 "Use a Blank Geom if more flexible attachment is required." )
+    {
+        return "超锥体可附属于任意几何体。\n"
+               "人体：附着并对准设计眼点。\n"
+               "其他：附着并对准部件坐标系。\n"
+               "如需灵活定位，请使用空白几何体。";
+    }
+    return text;
+}
+
+std::string VSPTranslateCompactWingLabel( const std::string &text )
+{
+    // These control buttons are only 50–75 px wide.
+    if ( text == "Ideal CL" ) return "理想 CL";
+    if ( text == "Taper" ) return "梢根比";
+    if ( text == "Ave C" ) return "平均弦";
+    if ( text == "Sec SW" ) return "次后掠";
+    return VSPTranslate( text );
+}
+
+std::string VSPTranslateCompactTableHeader( const std::string &text )
+{
+    // The Parasite Drag sort header has only 60 px; keep the ordinary label unchanged.
+    if ( text == "% Total" )
+    {
+        return "占比(%)";
+    }
+    return VSPTranslate( text );
+}
+
+// Fixed subsurface type display only; never translate the model's name or enum.
+std::string VSPTranslateSubsurfaceType( const std::string &type_name )
+{
+    if ( type_name == "Line" ) return "线";
+    if ( type_name == "Rectangle" ) return "矩形";
+    if ( type_name == "Ellipse" ) return "椭圆";
+    if ( type_name == "Control_Surf" ) return "操纵面";
+    if ( type_name == "Line_Array" ) return "线阵列";
+    if ( type_name == "Finite_Line" ) return "有限线段";
+    if ( type_name == "XSec_Curve" ) return "截面曲线";
+    if ( type_name == "Intersect" ) return "求交";
+    return type_name;
+}
+
 std::string VSPTranslateLabelAndValue( const std::string &label, const std::string &value )
 {
     return VSPTranslate( label ) + value;
+}
+
+std::string VSPTranslateMaterialPreset( const std::string &name )
+{
+    static const std::unordered_map<std::string, std::string> labels = {
+        { "Emerald", "祖母绿" },
+        { "Jade", "翡翠" },
+        { "Obsidian", "黑曜石" },
+        { "Pearl", "珍珠" },
+        { "Ruby", "红宝石" },
+        { "Turquoise", "绿松石" },
+        { "Brass", "黄铜" },
+        { "Bronze", "青铜" },
+        { "Chrome", "镀铬" },
+        { "Copper", "铜" },
+        { "Gold", "金" },
+        { "Silver", "银" },
+        { "Aluminum", "铝" },
+        { "Shiny Gold", "亮金" },
+        { "Black Plastic", "黑色塑料" },
+        { "Cyan Plastic", "青色塑料" },
+        { "Green Plastic", "绿色塑料" },
+        { "Red Plastic", "红色塑料" },
+        { "Blue Plastic", "蓝色塑料" },
+        { "Yellow Plastic", "黄色塑料" },
+        { "White", "白色" },
+        { "Black Rubber", "黑色橡胶" },
+        { "Cyan Rubber", "青色橡胶" },
+        { "Green Rubber", "绿色橡胶" },
+        { "Red Rubber", "红色橡胶" },
+        { "Blue Rubber", "蓝色橡胶" },
+        { "White Rubber", "白色橡胶" },
+        { "Yellow Rubber", "黄色橡胶" },
+        { "Glass Light", "浅色玻璃" },
+        { "Glass Med", "中色玻璃" },
+        { "Glass Dark", "深色玻璃" },
+        { "Glass Golden", "金色玻璃" },
+        { "Blank", "空白材质" },
+        { "Red Default", "默认红色" },
+        { "Green Default", "默认绿色" },
+        { "Blue Default", "默认蓝色" },
+    };
+    const auto found = labels.find( name );
+    return found == labels.end() ? name : found->second;
 }
 
 std::string VSPTranslateMenuPath( const std::string &path )
@@ -2115,6 +2500,132 @@ std::string VSPTranslateMenuPath( const std::string &path )
         start = slash + 1;
     }
     return result;
+}
+
+std::string VSPTranslateCompGeomReport( const std::string &report )
+{
+    const std::size_t title_end = report.find_first_of( "\r\n" );
+    if ( report.substr( 0, title_end ) != "...Comp Geom..." )
+    {
+        return report;
+    }
+
+    // Only fixed report grammar is localized. Keep every numeric/data row and raw table header.
+    const Entry metadata[] = {
+        { " Num Comps", " 组件数" },
+        { " Total Num Meshes", " 网格总数" },
+        { " Total Num Tris", " 三角形总数" }
+    };
+    std::string out;
+    std::size_t start = 0;
+    std::size_t index = 0;
+    while ( start < report.size() )
+    {
+        const std::size_t lf = report.find( '\n', start );
+        const std::size_t end = lf == std::string::npos ? report.size() : lf;
+        const bool cr = end > start && report[end - 1] == '\r';
+        std::string line = report.substr( start, end - start - ( cr ? 1 : 0 ) );
+        const std::string newline = cr ? "\r\n" : "\n";
+        if ( index == 0 )
+        {
+            line = "…组合几何…";
+        }
+        else if ( index <= 3 )
+        {
+            const Entry &entry = metadata[index - 1];
+            const std::string suffix = entry.first;
+            if ( line.size() > suffix.size() && line.compare( line.size() - suffix.size(), suffix.size(), suffix ) == 0 )
+            {
+                const std::string prefix = line.substr( 0, line.size() - suffix.size() );
+                if ( prefix.find_first_not_of( "0123456789" ) == std::string::npos )
+                {
+                    line = prefix + entry.second;
+                }
+            }
+        }
+        if ( line == "Theo_Area   Wet_Area   Theo_Vol    Wet_Vol  Name" )
+        {
+            out += "列：理论面积、浸润面积；" + newline + "理论体积、浸润体积、名称" + newline;
+        }
+        else if ( line == "Tag_Theo_Area   Tag_Wet_Area    Tag_Name" )
+        {
+            out += "标签：理论面积、浸润面积、名称" + newline;
+        }
+        else if ( line == " SS_Theo_Area    SS_Wet_Area    SS_Name" )
+        {
+            out += "子曲面：理论面积、浸润面积、名称" + newline;
+        }
+        out += line;
+        if ( lf == std::string::npos )
+        {
+            if ( cr ) out += '\r';
+            break;
+        }
+        out += newline;
+        start = lf + 1;
+        ++index;
+    }
+    return out;
+}
+
+std::string VSPTranslatePlanarSliceReport( const std::string &report )
+{
+    // Only the fixed report grammar is translated. Numeric rows stay aligned.
+    const std::size_t title_end = report.find_first_of( "\r\n" );
+    if ( report.substr( 0, title_end ) != "...Slice..." )
+    {
+        return report;
+    }
+    const Entry suffixes[] = {
+        { " Num Comps", " 组件数" },
+        { " Total Num Meshes", " 网格总数" },
+        { " Total Num Tris", " 三角形总数" },
+        { " Axis Vector", " 法向量 (X, Y, Z)" }
+    };
+    std::string out;
+    std::size_t start = 0;
+    while ( start < report.size() )
+    {
+        const std::size_t lf = report.find( '\n', start );
+        const std::size_t end = lf == std::string::npos ? report.size() : lf;
+        const bool cr = end > start && report[end - 1] == '\r';
+        std::string line = report.substr( start, end - start - ( cr ? 1 : 0 ) );
+        const std::string newline = cr ? "\r\n" : "\n";
+        if ( start == 0 )
+        {
+            line = "…平面切片…";
+        }
+        else if ( line == "    Loc    XCenter  YCenter  ZCenter         Area" )
+        {
+            out += "列：位置；X/Y/Z 中心；面积" + newline;
+        }
+        else
+        {
+            for ( const Entry &entry : suffixes )
+            {
+                const std::string key = entry.first;
+                if ( line.size() > key.size() && line.compare( line.size() - key.size(), key.size(), key ) == 0 )
+                {
+                    const std::string numbers = line.substr( 0, line.size() - key.size() );
+                    if ( numbers.find_first_not_of( " \t+-0123456789.eE" ) == std::string::npos &&
+                         numbers.find_first_of( "0123456789" ) != std::string::npos )
+                    {
+                        line = numbers + entry.second;
+                    }
+                    break;
+                }
+            }
+        }
+        out += line;
+        if ( lf == std::string::npos )
+        {
+            if ( cr ) out += '\r';
+            break;
+        }
+        out += newline;
+        start = lf + 1;
+    }
+    return out;
 }
 
 std::string VSPTranslateBrowserHeader( const std::string &header )

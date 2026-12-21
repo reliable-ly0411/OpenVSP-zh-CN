@@ -19,6 +19,21 @@
 #include <FL/fl_ask.H>
 #include "ModeMgr.h"
 
+namespace
+{
+void LocalizeVSPAEROSlider( SliderAdjRangeInput &slider, const char *symbol,
+                            const char *caption, const char *description )
+{
+    if ( VspButton *label = slider.GetLabelButton() )
+    {
+        const string translated = VSPTranslateMessage( caption );
+        label->copy_label( translated == caption ? symbol : translated.c_str() );
+        const string tooltip = string( symbol ) + ": " + VSPTranslateMessage( description );
+        label->copy_tooltip( tooltip.c_str() );
+    }
+}
+}
+
 //////////////////////////////////////////////////////////////////////
 // Construction/Destruction
 //////////////////////////////////////////////////////////////////////
@@ -319,6 +334,13 @@ VSPAEROScreen::VSPAEROScreen( ScreenMgr* mgr ) : TabScreen( mgr, VSPAERO_SCREEN_
     m_RefLengthLayout.SetButtonWidth( m_RefLengthLayout.GetW() / 4 );
 
     m_RefLengthLayout.AddButton( m_RefCaveToggle, "Cave" );
+    const string cave_label = VSPTranslateMessage( "Average reference chord (Cave)" );
+    const bool cave_is_translated = cave_label != "Average reference chord (Cave)";
+    m_RefCaveToggle.GetFlButton()->copy_label( cave_is_translated ? cave_label.c_str() : "Cave" );
+    if ( cave_is_translated )
+    {
+        m_RefCaveToggle.GetFlButton()->copy_tooltip( "Cave (C_ave)" );
+    }
     m_RefLengthLayout.AddButton( m_RefMACToggle, "MAC" );
     m_RefLengthLayout.AddButton( m_RefStotToggle, "Stot" );
     m_RefLengthLayout.AddButton( m_RefScurveToggle, "Scurve" );
@@ -335,8 +357,14 @@ VSPAEROScreen::VSPAEROScreen( ScreenMgr* mgr ) : TabScreen( mgr, VSPAERO_SCREEN_
     m_RefLengthLayout.AddChoice( m_RefWingChoice, "Ref. Wing" );
 
     m_RefLengthLayout.AddSlider( m_SrefSlider, "Sref", 1000.0, "%7.3f" );
+    LocalizeVSPAEROSlider( m_SrefSlider, "Sref", "Reference Wing Area",
+                          "Area used to normalize aerodynamic coefficients." );
     m_RefLengthLayout.AddSlider( m_brefSlider, "bref", 100.0, "%7.3f" );
+    LocalizeVSPAEROSlider( m_brefSlider, "bref", "Reference Wingspan",
+                          "Span used to normalize roll and yaw moment coefficients." );
     m_RefLengthLayout.AddSlider( m_crefSlider, "cref", 100.0, "%7.3f" );
+    LocalizeVSPAEROSlider( m_crefSlider, "cref", "Reference Chord Length",
+                          "Chord used to normalize the pitching moment coefficient." );
 
     m_RefToggle.Init( this );
     m_RefToggle.AddButton( m_RefManualToggle.GetFlButton() );
@@ -419,8 +447,14 @@ VSPAEROScreen::VSPAEROScreen( ScreenMgr* mgr ) : TabScreen( mgr, VSPAERO_SCREEN_
     m_MomentRefLayout.SetFitWidthFlag( true );
 
     m_MomentRefLayout.AddSlider( m_XcgSlider, "Xref", 100.0, "%7.3f" );
+    LocalizeVSPAEROSlider( m_XcgSlider, "Xref", "Moment Reference X",
+                          "X coordinate of the moment reference point." );
     m_MomentRefLayout.AddSlider( m_YcgSlider, "Yref", 100.0, "%7.3f" );
+    LocalizeVSPAEROSlider( m_YcgSlider, "Yref", "Moment Reference Y",
+                          "Y coordinate of the moment reference point." );
     m_MomentRefLayout.AddSlider( m_ZcgSlider, "Zref", 100.0, "%7.3f" );
+    LocalizeVSPAEROSlider( m_ZcgSlider, "Zref", "Moment Reference Z",
+                          "Z coordinate of the moment reference point." );
 
     //==== Advanced Controls Tab ====//
     Fl_Group* advanced_tab = AddTab( "Advanced" );
@@ -459,7 +493,11 @@ VSPAEROScreen::VSPAEROScreen( ScreenMgr* mgr ) : TabScreen( mgr, VSPAERO_SCREEN_
     m_StallChoice.UpdateItems();
 
     m_OtherParmsLayout.AddSlider( m_CLMax2DSlider, "CLMax2D", 10, "%7.2f" );
+    LocalizeVSPAEROSlider( m_CLMax2DSlider, "CLMax2D", "Maximum 2D Lift Coefficient",
+                          "Maximum two-dimensional section lift coefficient for the stall model." );
     m_OtherParmsLayout.AddSlider( m_Clo2DSlider, "Clo2D", 10, "%2.3f" );
+    LocalizeVSPAEROSlider( m_Clo2DSlider, "Clo2D", "Minimum-Drag Lift Coefficient",
+                          "Section lift coefficient at minimum modeled profile drag, not at zero angle of attack." );
 
     m_OtherParmsLayout.SetSameLineFlag( true );
     m_OtherParmsLayout.SetFitWidthFlag( false );
@@ -827,12 +865,12 @@ VSPAEROScreen::VSPAEROScreen( ScreenMgr* mgr ) : TabScreen( mgr, VSPAERO_SCREEN_
     prop_driver_labels[vsp::RPM_PROP_DRIVER] = "RPM";
     prop_driver_labels[vsp::CT_PROP_DRIVER] = "C_T";
     prop_driver_labels[vsp::CP_PROP_DRIVER] = "C_P";
-    prop_driver_labels[vsp::T_PROP_DRIVER] = "Thrust";
+    prop_driver_labels[vsp::T_PROP_DRIVER] = "推力";
     prop_driver_labels[vsp::ETA_PROP_DRIVER] = "Efficiency";
-    prop_driver_labels[vsp::J_PROP_DRIVER] = "Advance Ratio";
+    prop_driver_labels[vsp::J_PROP_DRIVER] = "前进比";
     prop_driver_labels[vsp::P_PROP_DRIVER] = "Power";
     prop_driver_labels[vsp::CQ_PROP_DRIVER] = "C_Q";
-    prop_driver_labels[vsp::Q_PROP_DRIVER] = "Torque";
+    prop_driver_labels[vsp::Q_PROP_DRIVER] = "扭矩";
 
     m_PropElemDriverGroupBank.SetDriverGroup( &m_DefaultPropDriverGroup );
     m_PropElemLayout.AddDriverGroupBank( m_PropElemDriverGroupBank, prop_driver_labels, 10, "%6.4f" );
@@ -1772,7 +1810,7 @@ void VSPAEROScreen::UpdateRefWing()
 
                 if (g->GetBehaviorType() == MS_WING_GEOM_TYPE)
                 {
-                    m_RefWingChoice.AddItem(str);
+                    m_RefWingChoice.AddItemRaw(str);
                     WingCompIDMap[geomVec[i]] = iwing;
                     m_WingGeomVec.push_back(geomVec[i]);
                     iwing++;

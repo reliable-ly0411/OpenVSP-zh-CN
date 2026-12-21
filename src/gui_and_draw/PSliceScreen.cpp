@@ -7,6 +7,10 @@
 #include "PSliceScreen.h"
 #include "ScreenMgr.h"
 #include "ModeMgr.h"
+#include "VSPChinese.h"
+
+#include <cstdlib>
+#include <memory>
 
 PSliceScreen::PSliceScreen( ScreenMgr *mgr ) : BasicScreen( mgr, 300, 510, "Planar Slicing" )
 {
@@ -269,7 +273,15 @@ void PSliceScreen::GuiDeviceCallBack( GuiDevice* device )
                                            veh->m_PlanarMeasureDuct.Get(), useMode, modeID );
         if ( id.compare( "NONE" ) != 0 )
         {
-            m_TextBuffer->loadfile( veh->getExportFileName( vsp::SLICE_TXT_TYPE ).c_str() );
+            if ( m_TextBuffer->loadfile( veh->getExportFileName( vsp::SLICE_TXT_TYPE ).c_str() ) == 0 )
+            {
+                // FLTK allocates text() with malloc; translate the display copy only.
+                const std::unique_ptr<char, decltype( &std::free )> raw( m_TextBuffer->text(), &std::free );
+                if ( raw )
+                {
+                    m_TextBuffer->text( VSPTranslatePlanarSliceReport( raw.get() ).c_str() );
+                }
+            }
         }
     }
     else if ( device == &m_SetChoice )

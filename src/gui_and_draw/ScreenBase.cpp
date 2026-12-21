@@ -36,6 +36,18 @@
 #include "FL/Fl_Image_Surface.H"
 #include "FL/Fl_PostScript.H"
 
+namespace
+{
+void LocalizeNarrowAirfoilClLabel( SliderAdjRangeInput &slider )
+{
+    if ( VspButton *label = slider.GetLabelButton() )
+    {
+        label->copy_label( VSPTranslateCompactWingLabel( "Ideal CL" ).c_str() );
+        label->copy_tooltip( VSPTranslate( "Ideal Lift Coefficient (CL)" ).c_str() );
+    }
+}
+}
+
 using namespace vsp;
 
 
@@ -102,6 +114,42 @@ bool VspScreen::Update()
 std::string VspScreen::getFeedbackGroupName()
 {
     return "";
+}
+
+namespace
+{
+class LocalizedSnapshotTab : public Vsp_Group
+{
+public:
+    LocalizedSnapshotTab( int x, int y, int w, int h, const std::string &title )
+        : Vsp_Group( x, y, w, h ), m_RawTitle( title )
+    {
+        copy_label( VSPTranslate( title ).c_str() );
+    }
+    const std::string &RawTitle() const { return m_RawTitle; }
+
+private:
+    const std::string m_RawTitle;
+};
+
+const char *SnapshotTabCaption( const Fl_Widget *widget )
+{
+    const auto *tab = dynamic_cast< const LocalizedSnapshotTab* >( widget );
+    return tab ? tab->RawTitle().c_str() : widget->label();
+}
+}
+
+static string DumpFileName( const string &title )
+{
+    string name = title;
+    for ( size_t i = 0; i < name.size(); i++ )
+    {
+        if ( !isalnum( ( unsigned char )name[i] ) )
+        {
+            name[i] = '_';
+        }
+    }
+    return name;
 }
 
 // Every tab set in a group, outer ones first
@@ -182,7 +230,7 @@ void VspScreen::ScreenDump( ScreenDumpLog &log )
                 {
                     if ( dynamic_cast< Fl_Tabs* >( c->parent() ) && c->label() )
                     {
-                        path = string( " " ) + c->label() + path;
+                        path = string( " " ) + SnapshotTabCaption( c ) + path;
                     }
                 }
 
@@ -208,9 +256,7 @@ void VspScreen::ScreenDump( ScreenDumpLog &log )
 // Writes a PNG and an EPS of the window's contents, without the frame the system draws around it
 void VspScreen::DumpWindow( const string &name, ScreenDumpLog &log )
 {
-    // Reserve once before either write, even if one format fails.  Translated
-    // tab labels can otherwise collapse to identical underscore-only suffixes.
-    string fname = log.m_FileNames.Next( name );
+    string fname = DumpFileName( name );
     string base = log.m_Dir + "/" + fname;
     int w = m_FLTK_Window->w();
     int h = m_FLTK_Window->h();
@@ -416,8 +462,7 @@ Fl_Group* TabScreen::MakeTab( const string& title )
     int rx, ry, rw, rh;
     m_MenuTabs->client_area( rx, ry, rw, rh, TAB_H );
 
-    Fl_Group* grp = new Vsp_Group( rx, ry, rw, rh );
-    grp->copy_label( VSPTranslate( title ).c_str() );
+    Fl_Group* grp = new LocalizedSnapshotTab( rx, ry, rw, rh, title );
     grp->selection_color( FL_GRAY );
     grp->labelfont( 1 );
     grp->labelcolor( FL_BLACK );
@@ -1038,8 +1083,8 @@ GeomScreen::GeomScreen( ScreenMgr* mgr, int w, int h, const string & title, cons
     m_SubSurfChoice.AddItem( SubSurface::GetTypeName( vsp::SS_ELLIPSE ), vsp::SS_ELLIPSE );
 // Only add control surface in WingScreen.
 //    m_SubSurfChoice.AddItem( SubSurface::GetTypeName( vsp::SS_CONTROL ), vsp::SS_CONTROL );
-    m_SubSurfChoice.AddItem( SubSurface::GetTypeName( vsp::SS_FINITE_LINE ), vsp::SS_FINITE_LINE );
-    m_SubSurfChoice.AddItem( SubSurface::GetTypeName( vsp::SS_XSEC_CURVE ), vsp::SS_XSEC_CURVE );
+    m_SubSurfChoice.AddItem( VSPTranslateSubsurfaceType( SubSurface::GetTypeName( vsp::SS_FINITE_LINE ) ), vsp::SS_FINITE_LINE );
+    m_SubSurfChoice.AddItem( VSPTranslateSubsurfaceType( SubSurface::GetTypeName( vsp::SS_XSEC_CURVE ) ), vsp::SS_XSEC_CURVE );
     m_SubSurfChoice.AddItem( SubSurface::GetTypeName( vsp::SS_INTERSECT ), vsp::SS_INTERSECT );
 
     m_SubSurfLayout.SetChoiceButtonWidth( 60 );
@@ -1392,6 +1437,7 @@ GeomScreen::GeomScreen( ScreenMgr* mgr, int w, int h, const string & title, cons
     m_SSXSCFourSeriesGroup.SetButtonWidth( actionSliderButtonWidth );
     m_SSXSCFourSeriesGroup.SetFitWidthFlag( true );
     m_SSXSCFourSeriesGroup.AddSlider( m_SSXSCFourCLiSlider, "Ideal CL", 1, "%7.5f" );
+    LocalizeNarrowAirfoilClLabel( m_SSXSCFourCLiSlider );
 
     m_SSXSCFourSeriesGroup.ForceNewLine();
 
@@ -1443,6 +1489,7 @@ GeomScreen::GeomScreen( ScreenMgr* mgr, int w, int h, const string & title, cons
     m_SSXSCSixSeriesGroup.AddSlider( m_SSXSCSixThickChordSlider, "T/C", 1, "%7.5f" );
     m_SSXSCSixSeriesGroup.AddYGap();
     m_SSXSCSixSeriesGroup.AddSlider( m_SSXSCSixIdealClSlider, "Ideal CL", 1, "%7.5f" );
+    LocalizeNarrowAirfoilClLabel( m_SSXSCSixIdealClSlider );
     m_SSXSCSixSeriesGroup.AddSlider( m_SSXSCSixASlider, "a", 1, "%7.5f" );
     m_SSXSCSixSeriesGroup.AddYGap();
     m_SSXSCSixSeriesGroup.AddButton( m_SSXSCSixInvertButton, "Invert Airfoil" );
@@ -1613,6 +1660,7 @@ GeomScreen::GeomScreen( ScreenMgr* mgr, int w, int h, const string & title, cons
     m_SSXSCFourDigitModGroup.SetButtonWidth( actionSliderButtonWidth );
     m_SSXSCFourDigitModGroup.SetFitWidthFlag( true );
     m_SSXSCFourDigitModGroup.AddSlider( m_SSXSCFourModCLiSlider, "Ideal CL", 1, "%7.5f" );
+    LocalizeNarrowAirfoilClLabel( m_SSXSCFourModCLiSlider );
 
     m_SSXSCFourDigitModGroup.ForceNewLine();
 
@@ -1650,6 +1698,7 @@ GeomScreen::GeomScreen( ScreenMgr* mgr, int w, int h, const string & title, cons
     m_SSXSCFiveDigitGroup.AddSlider( m_SSXSCFiveThickChordSlider, "T/C", 1, "%7.5f" );
     m_SSXSCFiveDigitGroup.AddYGap();
     m_SSXSCFiveDigitGroup.AddSlider( m_SSXSCFiveCLiSlider, "Ideal CL", 1, "%7.5f" );
+    LocalizeNarrowAirfoilClLabel( m_SSXSCFiveCLiSlider );
     m_SSXSCFiveDigitGroup.AddSlider( m_SSXSCFiveCamberLocSlider, "CamberLoc", 1, "%7.5f" );
     m_SSXSCFiveDigitGroup.AddYGap();
     m_SSXSCFiveDigitGroup.AddButton( m_SSXSCFiveInvertButton, "Invert Airfoil" );
@@ -1672,6 +1721,7 @@ GeomScreen::GeomScreen( ScreenMgr* mgr, int w, int h, const string & title, cons
     m_SSXSCFiveDigitModGroup.AddSlider( m_SSXSCFiveModThickChordSlider, "T/C", 1, "%7.5f" );
     m_SSXSCFiveDigitModGroup.AddYGap();
     m_SSXSCFiveDigitModGroup.AddSlider( m_SSXSCFiveModCLiSlider, "Ideal CL", 1, "%7.5f" );
+    LocalizeNarrowAirfoilClLabel( m_SSXSCFiveModCLiSlider );
     m_SSXSCFiveDigitModGroup.AddSlider( m_SSXSCFiveModCamberLocSlider, "CamberLoc", 1, "%7.5f" );
     m_SSXSCFiveDigitModGroup.AddYGap();
     m_SSXSCFiveDigitModGroup.AddSlider( m_SSXSCFiveModThicknessLocSlider, "T/CLoc", 0.5, "%7.5f" );
@@ -1697,6 +1747,7 @@ GeomScreen::GeomScreen( ScreenMgr* mgr, int w, int h, const string & title, cons
     m_SSXSCOneSixSeriesGroup.AddSlider( m_SSXSCOneSixSeriesThickChordSlider, "T/C", 1, "%7.5f" );
     m_SSXSCOneSixSeriesGroup.AddYGap();
     m_SSXSCOneSixSeriesGroup.AddSlider( m_SSXSCOneSixSeriesCLiSlider, "Ideal CL", 1, "%7.5f" );
+    LocalizeNarrowAirfoilClLabel( m_SSXSCOneSixSeriesCLiSlider );
     m_SSXSCOneSixSeriesGroup.AddYGap();
     m_SSXSCOneSixSeriesGroup.AddButton( m_SSXSCOneSixSeriesInvertButton, "Invert Airfoil" );
     m_SSXSCOneSixSeriesGroup.AddYGap();
@@ -1948,7 +1999,14 @@ bool GeomScreen::Update()
     //==== Name ===//
     const string display_name = geom_ptr->GetName();
     m_NameInput.Update( display_name );
-    SetTitleRaw( VSPTranslate( m_GeomTypeName ) + "：" + geom_ptr->GetName() );
+    // Keep editor titles aligned with their built-in creation choices.
+    string title_key = m_GeomTypeName;
+    if ( title_key == "Stack" ) { title_key = "STACK"; }
+    else if ( title_key == "Conformal" ) { title_key = "CONFORMAL"; }
+    else if ( title_key == "Auxiliary" ) { title_key = "AUXILIARY"; }
+    string title_prefix = VSPTranslate( title_key );
+    if ( title_prefix == title_key ) { title_prefix = m_GeomTypeName; }
+    SetTitleRaw( title_prefix + "：" + display_name );
 
     //==== Color ====//
     m_ColorPicker.Update( geom_ptr->GetColor() );
@@ -2881,7 +2939,7 @@ bool GeomScreen::Update()
     {
 
         ss_name = subsurf_vec[i]->GetName();
-        ss_type = SubSurface::GetTypeName( subsurf_vec[i]->GetType() );
+        ss_type = VSPTranslateSubsurfaceType( SubSurface::GetTypeName( subsurf_vec[i]->GetType() ) );
 
         if ( subsurf_vec[i]->GetType() == vsp::SS_LINE )
         {
@@ -2915,11 +2973,13 @@ bool GeomScreen::Update()
         ss_surf_ind = subsurf_vec[i]->m_MainSurfIndx.Get();
         if ( ss_surf_ind == -1 )
         {
-            snprintf( str, sizeof( str ),  "%s:%s:ALL", ss_name.c_str(), ss_type.c_str() );
+            snprintf( str, sizeof( str ),  "%s:%s:%s", ss_name.c_str(), ss_type.c_str(), VSPTranslateMessage( "ALL" ).c_str() );
         }
         else
         {
-            snprintf( str, sizeof( str ),  "%s:%s:Surf_%d", ss_name.c_str(), ss_type.c_str(), ss_surf_ind );
+            // Match the selector display; the model stores only the numeric surface index.
+            const string surface_label = VSPTranslate( "Surf_" + std::to_string( ss_surf_ind ) );
+            snprintf( str, sizeof( str ),  "%s:%s:%s", ss_name.c_str(), ss_type.c_str(), surface_label.c_str() );
         }
         m_SubSurfBrowser->add( str );
     }
@@ -2952,17 +3012,28 @@ bool GeomScreen::Update()
     return true;
 }
 
+void PopulateRenderingMaterialChoice( Choice& choice )
+{
+    const auto names = MaterialMgr.GetNames();
+    choice.ClearItems();
+    choice.AddItem( "DEFAULT" );
+    for ( int i = 0; i < (int) names.size(); ++i )
+    {
+        Material mat;
+        if ( MaterialMgr.FindMaterial( i, mat ) && !mat.m_UserMaterial )
+        {
+            choice.AddItemWithDisplayLabel( names[i], VSPTranslateMaterialPreset( names[i] ) );
+        }
+        else
+        {
+            choice.AddItemRaw( names[i] );
+        }
+    }
+}
+
 void GeomScreen::UpdateMaterialNames()
 {
-    std::vector<std::string> matNames;
-    matNames = MaterialMgr.GetNames();
-
-    m_MaterialChoice.ClearItems();
-    m_MaterialChoice.AddItem( "DEFAULT" );
-    for( int i = 0; i < (int) matNames.size(); i++ )
-    {
-        m_MaterialChoice.AddItemRaw( matNames[i] );
-    }
+    PopulateRenderingMaterialChoice( m_MaterialChoice );
 }
 
 void GeomScreen::GuiDeviceCallBack( GuiDevice* device )
@@ -4044,6 +4115,7 @@ void XSecScreen::AddXSecLayout(bool include_point_type)
     m_FourSeriesGroup.SetButtonWidth( actionSliderButtonWidth );
     m_FourSeriesGroup.SetFitWidthFlag( true );
     m_FourSeriesGroup.AddSlider( m_FourCLiSlider, "Ideal CL", 1, "%7.5f" );
+    LocalizeNarrowAirfoilClLabel( m_FourCLiSlider );
 
     m_FourSeriesGroup.ForceNewLine();
 
@@ -4094,6 +4166,7 @@ void XSecScreen::AddXSecLayout(bool include_point_type)
     m_SixSeriesGroup.AddSlider( m_SixThickChordSlider, "T/C", 1, "%7.5f" );
     m_SixSeriesGroup.AddYGap();
     m_SixSeriesGroup.AddSlider( m_SixIdealClSlider, "Ideal CL", 1, "%7.5f" );
+    LocalizeNarrowAirfoilClLabel( m_SixIdealClSlider );
     m_SixSeriesGroup.AddSlider( m_SixASlider, "a", 1, "%7.5f" );
     m_SixSeriesGroup.AddYGap();
     m_SixSeriesGroup.AddButton( m_SixInvertButton, "Invert Airfoil" );
@@ -4273,6 +4346,7 @@ void XSecScreen::AddXSecLayout(bool include_point_type)
     m_FourDigitModGroup.SetButtonWidth( actionSliderButtonWidth );
     m_FourDigitModGroup.SetFitWidthFlag( true );
     m_FourDigitModGroup.AddSlider( m_FourModCLiSlider, "Ideal CL", 1, "%7.5f" );
+    LocalizeNarrowAirfoilClLabel( m_FourModCLiSlider );
 
     m_FourDigitModGroup.ForceNewLine();
 
@@ -4310,6 +4384,7 @@ void XSecScreen::AddXSecLayout(bool include_point_type)
     m_FiveDigitGroup.AddSlider( m_FiveThickChordSlider, "T/C", 1, "%7.5f" );
     m_FiveDigitGroup.AddYGap();
     m_FiveDigitGroup.AddSlider( m_FiveCLiSlider, "Ideal CL", 1, "%7.5f" );
+    LocalizeNarrowAirfoilClLabel( m_FiveCLiSlider );
     m_FiveDigitGroup.AddSlider( m_FiveCamberLocSlider, "CamberLoc", 1, "%7.5f" );
     m_FiveDigitGroup.AddYGap();
     m_FiveDigitGroup.AddButton( m_FiveInvertButton, "Invert Airfoil" );
@@ -4332,6 +4407,7 @@ void XSecScreen::AddXSecLayout(bool include_point_type)
     m_FiveDigitModGroup.AddSlider( m_FiveModThickChordSlider, "T/C", 1, "%7.5f" );
     m_FiveDigitModGroup.AddYGap();
     m_FiveDigitModGroup.AddSlider( m_FiveModCLiSlider, "Ideal CL", 1, "%7.5f" );
+    LocalizeNarrowAirfoilClLabel( m_FiveModCLiSlider );
     m_FiveDigitModGroup.AddSlider( m_FiveModCamberLocSlider, "CamberLoc", 1, "%7.5f" );
     m_FiveDigitModGroup.AddYGap();
     m_FiveDigitModGroup.AddSlider( m_FiveModThicknessLocSlider, "T/CLoc", 0.5, "%7.5f" );
@@ -4357,6 +4433,7 @@ void XSecScreen::AddXSecLayout(bool include_point_type)
     m_OneSixSeriesGroup.AddSlider( m_OneSixSeriesThickChordSlider, "T/C", 1, "%7.5f" );
     m_OneSixSeriesGroup.AddYGap();
     m_OneSixSeriesGroup.AddSlider( m_OneSixSeriesCLiSlider, "Ideal CL", 1, "%7.5f" );
+    LocalizeNarrowAirfoilClLabel( m_OneSixSeriesCLiSlider );
     m_OneSixSeriesGroup.AddYGap();
     m_OneSixSeriesGroup.AddButton( m_OneSixSeriesInvertButton, "Invert Airfoil" );
     m_OneSixSeriesGroup.AddYGap();
@@ -5349,7 +5426,7 @@ Fl_Color DrawObjKeyColor( int drawobjcolor )
 }
 
 SkinScreen::SkinScreen( ScreenMgr* mgr, int w, int h, const string & title, const string & helpfile ) :
-    XSecScreen( mgr, w, h, title, helpfile, "Sect Alias", "Curve Alias" ) // do not combine xs and xsc
+    XSecScreen( mgr, w, h, title, helpfile, VSPTranslateFuselageStackLabel( "Sect Alias" ), "Curve Alias" ) // do not combine xs and xsc
 {
     const char* angleFmt = "%5.2f";
     const char* strengthFmt = "%5.2f";
@@ -5409,8 +5486,7 @@ SkinScreen::SkinScreen( ScreenMgr* mgr, int w, int h, const string & title, cons
     int sgw = sw - 2 * sborder;
     int sgh = sh - 2 * sborder;
 
-    Fl_Group* sides_grp = new Vsp_Group( sx, sy, sw, sh );
-    sides_grp->copy_label( VSPTranslate( "Sides" ).c_str() );
+    Fl_Group* sides_grp = new LocalizedSnapshotTab( sx, sy, sw, sh, "Sides" );
     sides_grp->selection_color( FL_GRAY );
     sides_grp->labelfont( 1 );
     sides_grp->labelcolor( FL_BLACK );
@@ -5419,8 +5495,7 @@ SkinScreen::SkinScreen( ScreenMgr* mgr, int w, int h, const string & title, cons
     Fl_Group* sides_sub = new Fl_Group( sgx, sgy, sgw, sgh );
     sides_grp->add( sides_sub );
 
-    Fl_Group* spine_grp = new Vsp_Group( sx, sy, sw, sh );
-    spine_grp->copy_label( VSPTranslate( "Spines" ).c_str() );
+    Fl_Group* spine_grp = new LocalizedSnapshotTab( sx, sy, sw, sh, "Spines" );
     spine_grp->selection_color( FL_GRAY );
     spine_grp->labelfont( 1 );
     spine_grp->labelcolor( FL_BLACK );
@@ -7211,6 +7286,11 @@ XSecViewScreen::XSecViewScreen( ScreenMgr* mgr ) : BasicScreen( mgr, 310, 600, "
     m_ImageLayout.SetButtonWidth( 60 );
     m_ImageLayout.SetInputWidth( 50 );
     m_ImageLayout.AddSlider( m_WScale, "W Scale", 1.0, "%7.3f" );
+    if ( VspButton *label = m_WScale.GetLabelButton() )
+    {
+        const std::string width_label = VSPTranslateMessage( "2D background image width scale" );
+        label->copy_label( width_label == "2D background image width scale" ? "W Scale" : width_label.c_str() );
+    }
     m_ImageLayout.AddSlider( m_HScale, "H Scale", 1.0, "%7.3f" );
     m_ImageLayout.AddYGap();
     m_ImageLayout.AddSlider( m_XOffset, "X Offset", 0.500, "%7.3f" );

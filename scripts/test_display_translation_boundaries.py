@@ -15,12 +15,19 @@ GUI = ROOT / 'src/gui_and_draw'
 
 
 def export_alert_is_safe(source):
-    """The format is translated before opaque values reach FLTK's formatter."""
-    return bool(re.search(
+    """Translate only a fixed format and optionally the exact reason whitelist."""
+    code = strip_comments(source)
+    format_prefix = (
         r'\bfl_alert\s*\(\s*VSPTranslateMessage\s*\(\s*"%s, %s not written"\s*\)'
-        r'\s*\.c_str\(\s*\)\s*,\s*err\.c_str\(\s*\)\s*,\s*newfile\.c_str\(\s*\)\s*\)',
-        strip_comments(source)))
-
+        r'\s*\.c_str\(\s*\)\s*,\s*'
+    )
+    path_arg = r'\.c_str\(\s*\)\s*,\s*newfile\.c_str\(\s*\)\s*\)'
+    legacy = format_prefix + r'err' + path_arg
+    reviewed = (
+        r'\bconst\s+string\s+display_err\s*=\s*VSPTranslateSplitStitchReason\s*\(\s*err\s*\)\s*;\s*'
+        + format_prefix + r'display_err' + path_arg
+    )
+    return bool(re.search(legacy, code) or re.search(reviewed, code))
 
 def parm_title_is_safe(source):
     return bool(re.search(
@@ -50,10 +57,14 @@ def parm_description_is_safe(source):
     # translation or a newer distinction just to satisfy this regression test.
     if re.search(r'm_DescString\.Update\(\s*parm_ptr->GetDescript\(\s*\)\s*\)', code):
         return True
+    display = (r'(?:VSPTranslate\(\s*parm_ptr->GetDescript\(\s*\)\s*\)|'
+               r'VSPTranslateEllipsoidBRadiusDescription\(\s*parm_ptr->GetDescript\(\s*\),\s*'
+               r'ellipsoid\s*&&\s*parm_ptr\s*==\s*&ellipsoid->m_Bradius\s*\))')
     return bool(re.search(
         r'const string description\s*=\s*LinkMgr\.GetUserParmIndex\(\s*pid\s*\)\s*>=\s*0\s*\?\s*'
-        r'parm_ptr->GetDescript\(\s*\)\s*:\s*VSPTranslate\(\s*parm_ptr->GetDescript\(\s*\)\s*\)\s*;\s*'
-        r'm_DescString\.Update\(\s*description\s*\)', code))
+        r'parm_ptr->GetDescript\(\s*\)\s*:\s*' + display +
+        r'\s*;\s*m_DescString\.Update\(\s*description\s*\)', code))
+
 
 
 def vector_alert_is_safe(source):
@@ -105,6 +116,20 @@ class DisplayTranslationBoundaryTests(unittest.TestCase):
         self.assertFalse(export_alert_is_safe('// ' + safe))
         self.assertFalse(export_alert_is_safe(safe.replace('VSPTranslateMessage', 'VSPTranslate')))
 
+    def test_export_alert_guard_requires_the_scoped_reason_and_preserves_the_path(self):
+        safe = ('const string display_err = VSPTranslateSplitStitchReason(err); '
+                'fl_alert(VSPTranslateMessage("%s, %s not written").c_str(), '
+                'display_err.c_str(), newfile.c_str());')
+        self.assertTrue(export_alert_is_safe(safe))
+        self.assertFalse(export_alert_is_safe(safe.replace('VSPTranslateSplitStitchReason', 'VSPTranslateMessage')))
+        self.assertFalse(export_alert_is_safe(safe.replace('VSPTranslateSplitStitchReason(err)', 'err')))
+        self.assertFalse(export_alert_is_safe(safe.replace('VSPTranslateSplitStitchReason(err)', 'VSPTranslateSplitStitchReason(newfile)')))
+        self.assertFalse(export_alert_is_safe(safe.replace('newfile.c_str()', 'VSPTranslateMessage(newfile).c_str()')))
+        self.assertFalse(export_alert_is_safe(safe.replace('const string display_err', 'string display_err')))
+        self.assertFalse(export_alert_is_safe(safe.replace('; fl_alert', '; display_err = newfile; fl_alert')))
+        self.assertFalse(export_alert_is_safe(
+            'fl_alert("%s", VSPTranslateMessage(formatted_error_and_path).c_str());'))
+
     def test_parameter_title_preserves_names_without_a_second_translation(self):
         source = (GUI / 'ParmScreen.cpp').read_text(encoding='utf-8')
         self.assertTrue(parm_title_is_safe(source))
@@ -154,10 +179,148 @@ class DisplayTranslationBoundaryTests(unittest.TestCase):
         self.assertFalse(attribute_title_is_safe(body.replace('SetTitleRaw', 'SetTitle')))
         self.assertFalse(attribute_title_is_safe(body.replace('VSPTranslateLabelAndValue', 'VSPTranslate')))
 
+    def test_only_actual_default_collections_get_the_fixed_label(self):
+        source = (GUI / 'AttributeEditor.cpp').read_text(encoding='utf-8')
+        flat = ' '.join(source.split())
+        gates = (
+            'if ( !nvd && ac && id == coll_id && row_str == "Attributes" ) { '
+            'const string owner_id = AttributeMgr.GetObjectParent( id ); '
+            'const int owner_type = AttributeMgr.GetObjectType( owner_id ); '
+            'bool is_default_collection = false;',
+            'if ( ac->GetAttachType() == vsp::ATTROBJ_VEH ) { '
+            'Vehicle *owner = VehicleMgr.GetVehicle(); '
+            'is_default_collection = owner && owner->GetID() == ac->GetAttachID() && '
+            'owner->GetAttrCollection() == ac; }',
+            'else if ( ac->GetAttachType() == vsp::ATTROBJ_LINK ) { '
+            '// Translate only the ordinary link editor\'s own root collection. '
+            'Link *owner = LinkMgr.GetLink( ac->GetAttachID() ); '
+            'is_default_collection = id == m_AttrRootCollID && owner && '
+            'owner->GetAttrCollection() == ac; }',
+            'else if ( ac->GetAttachType() == vsp::ATTROBJ_ADVLINK ) { '
+            '// A loaded link can still have its temporary attach name. '
+            '// Identify its built-in collection by ownership, not by that name. '
+            'for ( AdvLink *owner : AdvLinkMgr.GetLinks() ) { '
+            'if ( owner && owner->GetAttrCollection() == ac ) { '
+            'is_default_collection = true; break; } } }',
+            'else if ( ac->GetAttachType() == vsp::ATTROBJ_MODE ) { '
+            'Mode *owner = ModeMgr.GetMode( ac->GetAttachID() ); '
+            'is_default_collection = owner && owner->GetID() == ac->GetAttachID() && '
+            'owner->GetAttrCollection() == ac; }',
+            'else if ( ac->GetAttachType() == vsp::ATTROBJ_VARGROUP ) { '
+            'SettingGroup *owner = VarPresetMgr.FindSettingGroup( ac->GetAttachID() ); '
+            'is_default_collection = owner && owner->GetID() == ac->GetAttachID() && '
+            'owner->GetAttributeCollection() == ac; }',
+            'else if ( ac->GetAttachType() == vsp::ATTROBJ_VARSETTING ) { '
+            'Setting *owner = VarPresetMgr.FindSetting( ac->GetAttachID() ); '
+            'is_default_collection = owner && owner->GetID() == ac->GetAttachID() && '
+            'owner->GetAttributeCollection() == ac; }',
+            'else if ( ac->GetAttachType() == vsp::ATTROBJ_PARM ) { '
+            'is_default_collection = IsParmDefaultCollection( ac->GetAttachID(), ac ); }',
+            'else if ( owner_type == vsp::ATTROBJ_MEASURE ) { '
+            'is_default_collection = IsMeasureDefaultCollection( owner_id, ac ); }',
+            'else if ( owner_type == vsp::ATTROBJ_GEOM || owner_type == vsp::ATTROBJ_XSEC || '
+            'owner_type == vsp::ATTROBJ_SEC || owner_type == vsp::ATTROBJ_SUBSURF ) { '
+            'ParmContainer *owner = ParmMgr.FindParmContainer( owner_id ); '
+            'is_default_collection = owner && owner->GetAttrCollection() == ac; }',
+            'if ( is_default_collection ) { row_str = VSPTranslateMessage( "Attributes" ); } }',
+        )
+        self.assertEqual(flat.count(' '.join(gates)), 1)
+        self.assertEqual(flat.count('VSPTranslateMessage( "Attributes" )'), 1)
+
+    def test_parm_link_default_label_rejects_authored_and_other_collection_rows(self):
+        source = (GUI / 'AttributeEditor.cpp').read_text(encoding='utf-8')
+        editor = (GUI / 'ParmLinkScreen.cpp').read_text(encoding='utf-8')
+
+        def guarded_link_label(code):
+            flat = ' '.join(strip_comments(code).split())
+            return (
+                'if ( !nvd && ac && id == coll_id && row_str == "Attributes" )' in flat
+                and 'else if ( ac->GetAttachType() == vsp::ATTROBJ_LINK ) { '
+                    'Link *owner = LinkMgr.GetLink( ac->GetAttachID() ); '
+                    'is_default_collection = id == m_AttrRootCollID && owner && '
+                    'owner->GetAttrCollection() == ac; }' in flat
+                and 'if ( is_default_collection ) { row_str = VSPTranslateMessage( "Attributes" ); }' in flat
+            )
+
+        self.assertIn('m_LinkAttrEditor.SetEditorCollID( currLink->m_AttrCollection.GetID() )', editor)
+        self.assertTrue(guarded_link_label(source))
+        for condition in ('!nvd && ', 'id == coll_id && ', 'id == m_AttrRootCollID && ',
+                          '&& owner &&', ' &&\n                                                    owner->GetAttrCollection() == ac'):
+            with self.subTest(condition=condition):
+                self.assertFalse(guarded_link_label(source.replace(condition, '')))
+
+    def test_margin_and_bc_fallback_translate_only_typed_display_sites(self):
+        pd = " ".join((GUI / "ParasiteDragScreen.cpp").read_text(encoding="utf-8").split())
+        self.assertEqual(pd.count('row.Type == vsp::EXCRESCENCE_MARGIN && row.TypeString == "Margin"'), 1)
+        self.assertEqual(pd.count('ExcrescenceTypeDisplayName( '), 3)
+        self.assertIn('key << excresVec[i].Label << " " << excresVec[i].TypeString', pd)
+        self.assertIn('m_TableCompNamesLayout.AddLabelRaw( excresRowVec[i].Label.c_str()', pd)
+        mgr = (ROOT / "src/geom_core/ParasiteDragMgr.cpp").read_text(encoding="utf-8")
+        self.assertIn('tempStruct.TypeString = "Margin";', mgr)
+        self.assertIn("m_excres_Type.push_back( m_ExcresRowVec[i].TypeString.c_str() );", mgr)
+        bc = " ".join((GUI / "StructScreen.cpp").read_text(encoding="utf-8").split())
+        self.assertIn('bc.m_FeaBCType() == vsp::FEA_BC_PART && !StructureMgr.GetFeaPart( bc.GetPartID() )', bc)
+        self.assertIn('bc.m_FeaBCType() == vsp::FEA_BC_SUBSURF && !StructureMgr.GetFeaSubSurf( bc.GetSubSurfID() )', bc)
+        self.assertIn('desc.compare( 0, dof.size(), dof ) == 0 && desc.compare( dof.size(), missing.size(), missing ) == 0', bc)
+        self.assertIn("FeaBcDescriptionForBrowser( *bc_vec[i] )", bc)
+        core = (ROOT / "src/geom_core/FeaStructure.cpp").read_text(encoding="utf-8")
+        self.assertEqual(core.count('desc += string( "Not Found " );'), 2)
+        self.assertNotIn('未找到', core)
+
+    def test_subsurface_tree_marker_protects_authored_subsurfs(self):
+        flat = " ".join((GUI / "AttributeEditor.cpp").read_text(encoding="utf-8").split())
+        guard = ('if ( !nvd && !AttributeMgr.GetCollectionPtr( id ) && id == "SubSurfs" && row_str == id && '
+                 'j + 1 < tree_id_vecs[i].size() && j + 1 < tree_coll_vecs[i].size() && AttributeMgr.GetObjectType( id ) == vsp::ATTROBJ_FREE && '
+                 'IsSubsurfaceDefaultCollection( tree_id_vecs[i][j + 1], tree_coll_vecs[i][j + 1] ) ) '
+                 '{ row_str = "子曲面"; }')
+        self.assertEqual(flat.count(guard), 1)
+        for unsafe in ('!nvd && !AttributeMgr.GetCollectionPtr( id )', 'row_str == id', 'vsp::ATTROBJ_FREE'):
+            self.assertNotIn(guard, flat.replace(unsafe, "true"))
+        member = 'return geom && geom->GetSubSurf( owner_id ) == owner;'
+        ownership = ('!collection || owner->GetAttrCollection() != collection || '
+                     'collection->GetAttachType() != vsp::ATTROBJ_SUBSURF || collection->GetAttachID() != owner_id')
+        self.assertEqual(flat.count(member), 1)
+        self.assertEqual(flat.count(ownership), 1)
+        self.assertNotIn(ownership, flat.replace("owner->GetAttrCollection() != collection", "false"))
+        self.assertIn("child_item->SetRefVecID( id_vec );", flat)
+
+    def test_measure_and_fea_fixed_labels_keep_raw_rows(self):
+        text = " ".join((GUI / "AttributeEditor.cpp").read_text(encoding="utf-8").split())
+        gate = ('if ( !collection || collection->GetAttachType() != vsp::ATTROBJ_MEASURE || '
+                'collection->GetAttachID() != owner_id ) { return false; } '
+                'ParmContainer *owner = ParmMgr.FindParmContainer( owner_id ); '
+                'return owner && owner->GetID() == owner_id && '
+                'owner->GetParmContainerType() == vsp::ATTROBJ_MEASURE && owner->GetAttrCollection() == collection;')
+        self.assertEqual(text.count(gate), 1)
+        self.assertNotIn(gate, text.replace("owner->GetAttrCollection() == collection", "owner->GetName() == owner_id"))
+        fea = (GUI / "StructScreen.cpp").read_text(encoding="utf-8").split("void StructScreen::UpdateFeaPropertyBrowser()", 1)[1]
+        fea = " ".join(fea.split("m_FeaPropertySelectBrowser->add( str );", 1)[0].split())
+        self.assertIn("prop_name = property_vec[i]->GetName();", fea)
+        self.assertIn("prop_mat = fea_mat->GetName();", fea)
+        self.assertIn("prop_name.c_str(), prop_type.c_str(), prop_xsec.c_str(), prop_mat.c_str()", fea)
+        self.assertEqual(fea.count('VSPTranslate( prop_xsec )'), 1)
+        self.assertIn('prop_xsec == "General" || prop_xsec == "Circle" || prop_xsec == "Pipe" || '
+                      'prop_xsec == "Rectangle" || prop_xsec == "Box" ) ) { prop_xsec = VSPTranslate( prop_xsec ); }', fea)
+
+    def test_parameter_tree_labels_require_live_owned_collection_and_synthetic_marker(self):
+        source = " ".join((GUI / "AttributeEditor.cpp").read_text(encoding="utf-8").split())
+        self.assertIn('Parm *parm = ParmMgr.FindParm( parm_id ); return parm && parm->GetID() == parm_id && '
+                      'collection && collection->GetAttachType() == vsp::ATTROBJ_PARM && '
+                      'collection->GetAttachID() == parm_id && parm->GetAttrCollection() == collection;', source)
+        self.assertIn('if ( !nvd && row_str == id && id == "Parms" && j + 2 < tree_id_vecs[i].size() && '
+                      'AttributeMgr.GetObjectType( id ) == vsp::ATTROBJ_FREE && '
+                      'IsParmDefaultCollection( tree_id_vecs[i][j + 1], '
+                      'AttributeMgr.GetCollectionPtr( tree_id_vecs[i][j + 2] ) ) ) { row_str = "参数"; }', source)
+        self.assertIn("child_item->SetRefVecID( id_vec );", source)
+
     def test_user_description_is_opaque_and_builtin_description_remains_translatable(self):
         source = (GUI / 'ParmScreen.cpp').read_text(encoding='utf-8')
         self.assertTrue(parm_description_is_safe(source))
         self.assertFalse(parm_description_is_safe('m_DescString.Update(VSPTranslate(parm_ptr->GetDescript()));'))
+        self.assertIn('dynamic_cast<const EllipsoidGeom *>( parm_ptr->GetContainer() )', source)
+        self.assertFalse(parm_description_is_safe(source.replace('&ellipsoid->m_Bradius', '&ellipsoid->m_Aradius')))
+        core = (ROOT / 'src/geom_core/EllipsoidGeom.cpp').read_text(encoding='utf-8')
+        self.assertIn('m_Bradius.SetDescript( "B (y) radius of ellipsoid" );', core)
         self.assertTrue(parm_description_is_safe('m_DescString.Update(parm_ptr->GetDescript());'))
         unsafe = source.replace('GetUserParmIndex( pid ) >= 0', 'GetUserParmIndex( pid ) < 0')
         if 'const string description' in source:

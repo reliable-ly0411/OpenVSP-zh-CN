@@ -470,11 +470,9 @@ void MainVSPScreen::ActionCB( void * data )
         string openfile = m_ScreenMgr->FileChooser( "Open VSP File", "*.vsp3" );
         if ( openfile.compare( "" ) != 0 )
         {
-            if ( VehicleMgr.GetVehicle()->ReadXMLFile( openfile, true ) != 0 )
-            {
-                m_ScreenMgr->Alert( VSPTranslate( "Could not open VSP file. The current model was not changed:" ) + "\n" + openfile );
-                return;
-            }
+            VehicleMgr.GetVehicle()->Renew();
+            VehicleMgr.GetVehicle()->SetVSP3FileName( openfile );
+            VehicleMgr.GetVehicle()->ReadXMLFile( openfile );
 
             if ( VehicleMgr.GetVehicle()->m_ShowNotesScreenParm.Get() )
             {
@@ -718,7 +716,7 @@ void MainVSPScreen::ActionCB( void * data )
         const string localization_about =
             string( "OpenVSP 简体中文汉化版\n" ) +
             "软件版本：" + VSPVERSION4 + "\n"
-            "汉化版本：3.56.0-zh-CN.dev.ca4958f2cf98\n"
+            "汉化版本：3.56.0-zh-CN.rc.41\n"
             "汉化仓库：https://github.com/reliable-ly0411/OpenVSP-zh-CN\n\n"
             "汉化内容包括界面、动态标签、命令行帮助及离线帮助文档。\n\n"
             "OpenVSP 原始软件、算法及英文源码的版权和作者归属不变，\n"

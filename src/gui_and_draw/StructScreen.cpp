@@ -26,6 +26,45 @@
 
 using namespace vsp;
 
+namespace
+{
+string FeaBcDescriptionForBrowser( FeaBC &bc )
+{
+    string desc = bc.GetDescription();
+    const bool missing_target =
+        ( bc.m_FeaBCType() == vsp::FEA_BC_PART && !StructureMgr.GetFeaPart( bc.GetPartID() ) ) ||
+        ( bc.m_FeaBCType() == vsp::FEA_BC_SUBSURF && !StructureMgr.GetFeaSubSurf( bc.GetSubSurfID() ) );
+    if ( missing_target )
+    {
+        const string dof = bc.GetDescriptionDOF();
+        const string missing = "Not Found ";
+        if ( desc.compare( 0, dof.size(), dof ) == 0 &&
+             desc.compare( dof.size(), missing.size(), missing ) == 0 )
+        {
+            desc.replace( dof.size(), missing.size(), "未找到 " );
+        }
+    }
+    return desc;
+}
+
+string FeaMaterialDisplayName( FeaMaterial *material )
+{
+    string name = material->GetName();
+    const string &id = material->GetID();
+    // The bundled FLTK browser and menu fonts do not render U+2082 here.
+    // Use the existing ASCII stack notation for these seven built-in records only.
+    const bool keep_ascii = !material->m_UserFeaMaterial &&
+        ( id == "_AS4-1" || id == "_AS4-2" || id == "_AS4-4" || id == "_AS4-5" ||
+          id == "_AS4-6" || id == "_S2-1" || id == "_S2-2" );
+    if ( !keep_ascii )
+    {
+        fltk_unicode_subscripts( name );
+    }
+    fltk_unicode_plusminus( name );
+    return name;
+}
+}
+
 //////////////////////////////////////////////////////////////////////
 //////////////////////////////////////////////////////////////////////
 //////////////////////////////////////////////////////////////////////
@@ -1899,7 +1938,7 @@ StructScreen::StructScreen( ScreenMgr* mgr ) : TabScreen( mgr, 550, 554 + STRUCT
 
     m_FemTabLayout.AddButton( m_ColorElementsButton, "Color By:" );
     m_FemTabLayout.AddButton( m_ColorByTag, "Tag" );
-    m_FemTabLayout.AddButton( m_ColorByReason, "Reason" );
+    m_FemTabLayout.AddButton( m_ColorByReason, "约束依据" );
     m_FemTabLayout.ForceNewLine();
 
     m_ColorByToggleGroup.Init( this );
@@ -2252,7 +2291,21 @@ void StructScreen::UpdateFeaPartBrowser()
         for ( int i = 0; i < (int)feaprt_vec.size(); i++ )
         {
             fea_name = feaprt_vec[i]->GetName();
-            fea_type = FeaPart::GetTypeName( feaprt_vec[i]->GetType() );
+            const int type = feaprt_vec[i]->GetType();
+            switch ( type )
+            {
+            case vsp::FEA_SKIN: fea_type = "蒙皮"; break;
+            case vsp::FEA_SLICE: fea_type = "切片"; break;
+            case vsp::FEA_RIB: fea_type = "肋"; break;
+            case vsp::FEA_SPAR: fea_type = "翼梁"; break;
+            case vsp::FEA_POLY_SPAR: fea_type = "多段翼梁"; break;
+            case vsp::FEA_FIX_POINT: fea_type = "固定点"; break;
+            case vsp::FEA_DOME: fea_type = "穹顶"; break;
+            case vsp::FEA_RIB_ARRAY: fea_type = "翼肋阵列"; break;
+            case vsp::FEA_SLICE_ARRAY: fea_type = "切片阵列"; break;
+            case vsp::FEA_TRIM: fea_type = "修剪"; break;
+            default: fea_type = FeaPart::GetTypeName( type ); break;
+            }
 
             if ( feaprt_vec[i]->m_KeepDelShellElements() == vsp::FEA_KEEP )
             {
@@ -2314,7 +2367,7 @@ void StructScreen::UpdateFeaPartBrowser()
         for ( int i = 0; i < (int)subsurf_vec.size(); i++ )
         {
             fea_name = subsurf_vec[i]->GetName();
-            fea_type = SubSurface::GetTypeName( subsurf_vec[i]->GetType() );
+            fea_type = VSPTranslateSubsurfaceType( SubSurface::GetTypeName( subsurf_vec[i]->GetType() ) );
 
             if ( subsurf_vec[i]->m_KeepDelShellElements() == vsp::FEA_KEEP )
             {
@@ -2448,11 +2501,11 @@ void StructScreen::UpdateFeaPartChoice()
                     m_FeaPartChoice.AddItem( FeaPart::GetTypeName( vsp::FEA_SLICE ), vsp::FEA_SLICE );
                     m_FeaPartChoice.AddItem( FeaPart::GetTypeName( vsp::FEA_RIB ), vsp::FEA_RIB );
                     m_FeaPartChoice.AddItem( FeaPart::GetTypeName( vsp::FEA_SPAR ), vsp::FEA_SPAR );
-                    m_FeaPartChoice.AddItem( FeaPart::GetTypeName( vsp::FEA_POLY_SPAR ), vsp::FEA_POLY_SPAR );
-                    m_FeaPartChoice.AddItem( FeaPart::GetTypeName( vsp::FEA_FIX_POINT ), vsp::FEA_FIX_POINT );
+                    m_FeaPartChoice.AddItemWithDisplayLabel( FeaPart::GetTypeName( vsp::FEA_POLY_SPAR ), "多段翼梁", vsp::FEA_POLY_SPAR );
+                    m_FeaPartChoice.AddItemWithDisplayLabel( FeaPart::GetTypeName( vsp::FEA_FIX_POINT ), "固定点", vsp::FEA_FIX_POINT );
                     m_FeaPartChoice.AddItem( FeaPart::GetTypeName( vsp::FEA_DOME ), vsp::FEA_DOME );
-                    m_FeaPartChoice.AddItem( FeaPart::GetTypeName( vsp::FEA_RIB_ARRAY ), vsp::FEA_RIB_ARRAY );
-                    m_FeaPartChoice.AddItem( FeaPart::GetTypeName( vsp::FEA_SLICE_ARRAY ), vsp::FEA_SLICE_ARRAY );
+                    m_FeaPartChoice.AddItemWithDisplayLabel( FeaPart::GetTypeName( vsp::FEA_RIB_ARRAY ), "翼肋阵列", vsp::FEA_RIB_ARRAY );
+                    m_FeaPartChoice.AddItemWithDisplayLabel( FeaPart::GetTypeName( vsp::FEA_SLICE_ARRAY ), "切片阵列", vsp::FEA_SLICE_ARRAY );
                     m_FeaPartChoice.AddItem( FeaPart::GetTypeName( vsp::FEA_TRIM ), vsp::FEA_TRIM );
 
                     // Number of non-subsurface types.  Used as an offset when indexing m_FeaPartChoice, but needing
@@ -2462,10 +2515,10 @@ void StructScreen::UpdateFeaPartChoice()
                     m_FeaPartChoice.AddItem( SubSurface::GetTypeName( vsp::SS_LINE ), vsp::SS_LINE + m_FeaPartChoiceSubSurfOffset );
                     m_FeaPartChoice.AddItem( SubSurface::GetTypeName( vsp::SS_RECTANGLE ), vsp::SS_RECTANGLE + m_FeaPartChoiceSubSurfOffset  );
                     m_FeaPartChoice.AddItem( SubSurface::GetTypeName( vsp::SS_ELLIPSE ), vsp::SS_ELLIPSE + m_FeaPartChoiceSubSurfOffset  );
-                    m_FeaPartChoice.AddItem( SubSurface::GetTypeName( vsp::SS_CONTROL ), vsp::SS_CONTROL + m_FeaPartChoiceSubSurfOffset  );
-                    m_FeaPartChoice.AddItem( SubSurface::GetTypeName( vsp::SS_LINE_ARRAY ), vsp::SS_LINE_ARRAY + m_FeaPartChoiceSubSurfOffset  );
-                    m_FeaPartChoice.AddItem( SubSurface::GetTypeName( vsp::SS_FINITE_LINE ), vsp::SS_FINITE_LINE + m_FeaPartChoiceSubSurfOffset  );
-                    m_FeaPartChoice.AddItem( SubSurface::GetTypeName( vsp::SS_XSEC_CURVE ), vsp::SS_XSEC_CURVE + m_FeaPartChoiceSubSurfOffset  );
+                    m_FeaPartChoice.AddItemWithDisplayLabel( SubSurface::GetTypeName( vsp::SS_CONTROL ), "操纵面", vsp::SS_CONTROL + m_FeaPartChoiceSubSurfOffset );
+                    m_FeaPartChoice.AddItemWithDisplayLabel( SubSurface::GetTypeName( vsp::SS_LINE_ARRAY ), "线阵列", vsp::SS_LINE_ARRAY + m_FeaPartChoiceSubSurfOffset );
+                    m_FeaPartChoice.AddItemWithDisplayLabel( SubSurface::GetTypeName( vsp::SS_FINITE_LINE ), "有限线段", vsp::SS_FINITE_LINE + m_FeaPartChoiceSubSurfOffset );
+                    m_FeaPartChoice.AddItemWithDisplayLabel( SubSurface::GetTypeName( vsp::SS_XSEC_CURVE ), "截面曲线", vsp::SS_XSEC_CURVE + m_FeaPartChoiceSubSurfOffset );
                     m_FeaPartChoice.AddItem( SubSurface::GetTypeName( vsp::SS_INTERSECT ), vsp::SS_INTERSECT + m_FeaPartChoiceSubSurfOffset  );
 
                     if ( currgeom->GetBehaviorType() == MS_WING_GEOM_TYPE )
@@ -2536,6 +2589,21 @@ void StructScreen::UpdateFeaPropertyBrowser()
             prop_xsec = property_vec[i]->GetXSecName();
         }
 
+        // Translate only these application-owned table cells; names and enums remain raw.
+        if ( property_vec[i]->m_FeaPropertyType() == vsp::FEA_BEAM && prop_type == "Beam" )
+        {
+            prop_type = VSPTranslateMessage( "Beam Property" );
+        }
+        else if ( property_vec[i]->m_FeaPropertyType() == vsp::FEA_SHELL && prop_type == "Shell" )
+        {
+            prop_type = VSPTranslateMessage( "Shell Property" );
+        }
+
+        if ( property_vec[i]->m_FeaPropertyType() == vsp::FEA_BEAM && ( prop_xsec == "General" || prop_xsec == "Circle" || prop_xsec == "Pipe" || prop_xsec == "Rectangle" || prop_xsec == "Box" ) )
+        {
+            prop_xsec = VSPTranslate( prop_xsec );
+        }
+
         FeaMaterial* fea_mat = StructureMgr.GetFeaMaterial( property_vec[i]->m_FeaMaterialID );
         if ( fea_mat )
         {
@@ -2566,9 +2634,7 @@ void StructScreen::UpdateFeaMaterialBrowser()
 
     for ( int i = 0; i < (int)material_vec.size(); i++ )
     {
-        string mat_name = material_vec[i]->GetName();
-        fltk_unicode_subscripts( mat_name );
-        fltk_unicode_plusminus( mat_name );
+        const string mat_name = FeaMaterialDisplayName( material_vec[i] );
         m_FeaMaterialSelectBrowser->add( mat_name.c_str() );
     }
 
@@ -2604,9 +2670,7 @@ void StructScreen::UpdateFeaMaterialChoice()
 
         for ( int i = 0; i < material_vec.size(); ++i )
         {
-            string mat_name = material_vec[i]->GetName();
-            fltk_unicode_subscripts( mat_name );
-            fltk_unicode_plusminus( mat_name );
+            const string mat_name = FeaMaterialDisplayName( material_vec[i] );
 
             m_FeaShellMaterialChoice.AddItemRaw( mat_name, i );
             m_FeaMaterialIDVec.push_back( material_vec[i]->GetID() );
@@ -2674,7 +2738,7 @@ void StructScreen::UpdateFeaBCBrowser()
 
             for ( int i = 0; i < (int)bc_vec.size(); i++ )
             {
-                string label = to_string(i) + ':' + bc_vec[i]->GetDescription();
+                string label = to_string(i) + ':' + FeaBcDescriptionForBrowser( *bc_vec[i] );
 
                 m_FeaBCSelectBrowser->add( label.c_str() );
             }
@@ -5005,7 +5069,7 @@ void StructScreen::GuiDeviceCallBack( GuiDevice* device )
         {
             vector < FeaStructure* > structvec = StructureMgr.GetAllFeaStructs();
 
-            string newfile = m_ScreenMgr->FileChooser( "Select Calculix .dat file.", "*.dat", vsp::SAVE );
+            string newfile = m_ScreenMgr->FileChooser( "Select CalculiX .inp file.", "*.inp", vsp::SAVE );
             if ( newfile.compare( "" ) != 0 )
             {
                 structvec[StructureMgr.m_CurrStructIndex()]->GetStructSettingsPtr()->SetExportFileName( newfile, vsp::FEA_CALCULIX_FILE_NAME );

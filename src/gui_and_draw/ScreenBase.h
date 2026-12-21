@@ -29,7 +29,6 @@
 #include "VSPWindow.h"
 #include "AttributeEditor.h"
 #include "AttributeManager.h"
-#include "ScreenDumpNames.h"
 
 class ScreenMgr;
 class Vehicle;
@@ -47,7 +46,6 @@ struct ScreenDumpLog
     double m_Scale = 1.0;
     vector< string > m_Lines;
     int m_NumFailed = 0;
-    ScreenDumpNames m_FileNames;
 };
 
 //====VspScreen ====//
@@ -260,6 +258,9 @@ public:
 };
 
 //==== Geom Screen ====//
+// Populate both rendering material pickers with raw IDs and scoped captions.
+void PopulateRenderingMaterialChoice( Choice& choice );
+
 class GeomScreen : public TabScreen
 {
 public:

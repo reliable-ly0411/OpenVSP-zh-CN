@@ -279,7 +279,7 @@ StructAssemblyScreen::StructAssemblyScreen( ScreenMgr* mgr ) : TabScreen( mgr, 5
     m_FemTabLayout.AddButton( m_DrawMeshButton, "Draw Mesh" );
     m_FemTabLayout.AddButton( m_ColorElementsButton, "Color Elements" );
     m_FemTabLayout.AddButton( m_ColorByTag, "By Tag" );
-    m_FemTabLayout.AddButton( m_ColorByReason, "By Reason" );
+    m_FemTabLayout.AddButton( m_ColorByReason, "约束依据" );
     m_FemTabLayout.ForceNewLine();
 
     m_FemTabLayout.SetFitWidthFlag( true );
@@ -1044,7 +1044,7 @@ void StructAssemblyScreen::GuiDeviceCallBack( GuiDevice* device )
     {
         if ( curr_assy )
         {
-            string newfile = m_ScreenMgr->FileChooser( "Select Calculix .dat file.", "*.dat", vsp::SAVE );
+            string newfile = m_ScreenMgr->FileChooser( "Select CalculiX .inp file.", "*.inp", vsp::SAVE );
             if ( newfile.compare( "" ) != 0 )
             {
                 curr_assy->m_AssemblySettings.SetExportFileName( newfile, vsp::FEA_CALCULIX_FILE_NAME );

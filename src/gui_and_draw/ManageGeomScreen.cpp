@@ -10,12 +10,33 @@
 #include "CloneGeom.h"
 #include "CloneNameSuffixScreen.h"
 #include "ScreenMgr.h"
+#include "CustomGeom.h"
 #include "StlHelper.h"
 #include "HingeGeom.h"
 #include "VSPChinese.h"
 
 using namespace vsp;
 
+
+namespace
+{
+// Keep creation captions separate from GeomType names and script identifiers.
+string GeometryCreationTypeLabel( const GeomType &type, const string &exe_path )
+{
+    if ( type.m_FixedFlag && type.m_Type == CLONE_GEOM_TYPE && type.m_Name == "CLONE" )
+    {
+        return "克隆";
+    }
+
+    const string &module = type.m_ModuleName;
+    if ( !type.m_FixedFlag && type.m_Type == CUSTOM_GEOM_TYPE && type.m_Name == module &&
+         CustomGeomMgr.IsBundledDiskModule( module, exe_path ) )
+    {
+        return "圆盘";
+    }
+    return type.m_Name;
+}
+}
 
 //==== Constructor ====//
 ManageGeomScreen::ManageGeomScreen( ScreenMgr* mgr ) : BasicScreen( mgr, 275, 671, "Geom Browser" )
@@ -541,7 +562,7 @@ void ManageGeomScreen::LoadActiveGeomOutput()
     }
     else if ( activeVec.size() > 1 )
     {
-        m_ActiveGeomInput.Update( "<multiple>" );
+        m_ActiveGeomInput.Update( VSPTranslateMessage( "<multiple>" ).c_str() );
     }
     else
     {
@@ -560,12 +581,13 @@ void ManageGeomScreen::LoadTypeChoice()
     int num_type  = veh->GetNumGeomTypes();
     int num_fixed = veh->GetNumFixedGeomTypes();
     int cnt = 1;
+    const string exe_path = veh->GetExePath();
 
     for ( int i = 0 ; i < num_type ; i++ )
     {
         GeomType type = veh->GetGeomType( i );
 
-        string item = type.m_Name.c_str();
+        string item = GeometryCreationTypeLabel( type, exe_path );
 
         if ( !type.m_FixedFlag )
         {

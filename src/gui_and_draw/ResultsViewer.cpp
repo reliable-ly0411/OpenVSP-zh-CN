@@ -15,6 +15,61 @@
 
 #include <ctime>
 
+namespace
+{
+std::string ResultPickerDescription( const std::string &name, const std::string &doc )
+{
+    if ( name == "WetArea_Volume" )
+    {
+        return VSPTranslateMessage( doc );
+    }
+    if ( name == "VSPAERO_Polar" && doc == "VSPAERO polar file results." )
+    {
+        return "VSPAERO 极曲线文件结果。";
+    }
+    if ( name == "VSPAERO_Load" && doc == "VSPAERO load distribution lod file results." )
+    {
+        return "VSPAERO 载荷分布文件（.lod）结果。";
+    }
+    if ( name == "VSPAERO_Wrapper" && doc == "VSPAERO read existing solution results." )
+    {
+        return "VSPAERO 读取已有求解结果。";
+    }
+    return doc;
+}
+
+std::string ResultColumnDescription( const std::string &result_name, const std::string &field_name, const std::string &doc )
+{
+    if ( result_name == "WetArea_Volume" )
+    {
+        return VSPTranslateMessage( doc );
+    }
+    if ( result_name == "VSPAERO_Polar" )
+    {
+        static constexpr const char *labels[][3] = {
+            { "Alpha", "Angle of attack.", "迎角。" },
+            { "Beta", "Angle of sideslip.", "侧滑角。" },
+            { "CDi", "Inviscid component of drag coefficient.", "阻力系数的无黏分量。" },
+            { "CDiw", "Inviscid component of drag coefficient using wake formulation.", "采用尾迹公式计算的阻力系数无黏分量。" },
+            { "CDo", "Viscous component of drag coefficient.", "阻力系数的黏性分量。" },
+            { "CDtot", "Total drag coefficient.", "总阻力系数。" },
+            { "CDwtot", "Total drag coefficient using wake formulation.", "采用尾迹公式计算的总阻力系数。" },
+            { "CFix", "Inviscid component of X force coefficient.", "X 向力系数的无黏分量。" },
+            { "CFiy", "Inviscid component of Y force coefficient.", "Y 向力系数的无黏分量。" },
+            { "CFiz", "Inviscid component of Z force coefficient.", "Z 向力系数的无黏分量。" },
+        };
+        for ( const auto &label : labels )
+        {
+            if ( field_name == label[0] && doc == label[1] )
+            {
+                return label[2];
+            }
+        }
+    }
+    return doc;
+}
+} // namespace
+
 ResultsViewer::ResultsViewer( ScreenMgr* mgr ) : BasicScreen( mgr, 800, 700, "Results" )
 {
     m_CurrDisplayGroup = NULL;
@@ -50,7 +105,7 @@ ResultsViewer::ResultsViewer( ScreenMgr* mgr ) : BasicScreen( mgr, 800, 700, "Re
 
     // Pointer for the widths of each column in the browser to support resizing
     // Last column width must be 0
-    static int data_col_widths[] = { 150, 100, 200, 0 }; // widths for each column
+    static int data_col_widths[] = { 225, 85, 390, 0 }; // widths for each column
 
     m_DataBrowser = m_BorderLayout.AddColResizeBrowser( data_col_widths, 3, 200 );
     m_DataBrowser->callback( staticScreenCB, this );
@@ -218,7 +273,6 @@ bool ResultsViewer::Update()
 
 void ResultsViewer::UpdateResultsChoice()
 {
-    char str[2048];
     char timestr[512];
 
     m_ResultsChoice.ClearItems();
@@ -250,15 +304,14 @@ void ResultsViewer::UpdateResultsChoice()
         if ( res )
         {
             string r_name = res->GetName();
-            string r_doc = res->GetDoc();
+            const string r_doc = ResultPickerDescription( r_name, res->GetDoc() );
             time_t r_time = res->GetTimestamp();
             struct tm *r_tp = localtime( &r_time );
 
             strftime( timestr, sizeof( timestr ), "%r %D", r_tp );
 
 
-            snprintf( str, sizeof( str ), "%s - %s - %s\n", r_name.c_str(), timestr, r_doc.c_str());
-            m_ResultsChoice.AddItem( str, i );
+            m_ResultsChoice.AddItemRaw( r_name + " - " + timestr + " - " + r_doc + "\n", i );
         }
     }
     m_ResultsChoice.UpdateItems();
@@ -272,9 +325,6 @@ void ResultsViewer::UpdateResultsChoice()
 
 void ResultsViewer::UpdateDataBrowser()
 {
-    char str[2048];
-    char timestr[512];
-
     //==== Input and Output Browsers ====//
     int input_h_pos = m_DataBrowser->hposition();
     int input_v_pos = m_DataBrowser->vposition();
@@ -312,12 +362,12 @@ void ResultsViewer::UpdateDataBrowser()
                         m_DataNameIndexVec.emplace_back( std::make_pair( dname, j ) );
 
                         string d_name = nvd->GetName();
-                        string d_type = nvd->GetTypeName();
+                        const string d_type = VSPTranslateResultType( nvd->GetTypeName() );
                         // string d_val = nvd->GetAsString();
-                        string d_doc = nvd->GetDoc();
+                        const string d_doc = ResultColumnDescription( res->GetName(), d_name, nvd->GetDoc() );
 
-                        snprintf( str, sizeof( str ), "%s|%s|%s\n", d_name.c_str(), d_type.c_str(), d_doc.c_str() ); // |%s  d_val.c_str(),
-                        m_DataBrowser->add( str );
+                        const string row = d_name + "|" + d_type + "|" + d_doc + "\n";
+                        m_DataBrowser->add( row.c_str() );
                     }
                 }
             }

@@ -13,6 +13,7 @@
 #endif
 
 #include "SurfaceIntersectionScreen.h"
+#include "VSPChinese.h"
 #include "SurfaceIntersectionMgr.h"
 #include "ModeMgr.h"
 
@@ -472,7 +473,7 @@ void SurfaceIntersectionScreen::UpdateWakesTab()
             snprintf( str, sizeof( str ), "%d_%s", i, g->GetName().c_str() );
             if ( g->HasWingTypeSurfs() )
             {
-                m_Comp.AddItem( str );
+                m_Comp.AddItemRaw( str );
                 wingCompIDMap[m_GeomVec[i]] = iwing++;
                 m_WingGeomVec.push_back( m_GeomVec[i] );
             }
@@ -536,7 +537,7 @@ void SurfaceIntersectionScreen::AddOutputText( const string &text )
     }
     else
     {
-        m_ConsoleDisplay->append( text.c_str() );
+        m_ConsoleDisplay->append( VSPTranslateTrimmedSurfaceLog( text ).c_str() );
     }
     Fl::unlock();
 }

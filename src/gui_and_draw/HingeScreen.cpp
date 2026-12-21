@@ -75,12 +75,12 @@ HingeScreen::HingeScreen( ScreenMgr* mgr ) : GeomScreen( mgr, 400, 800, "Hinge",
     m_VectorLayout.AddYGap();
     m_VectorLayout.AddDividerBox( "Axis" );
 
-    m_PrimTypeChoice.AddItem( "VECTOR3D" );
-    m_PrimTypeChoice.AddItem( "POINT3D" );
-    m_PrimTypeChoice.AddItem( "SURFPT" );
-    m_PrimTypeChoice.AddItem( "UDIR" );
-    m_PrimTypeChoice.AddItem( "WDIR" );
-    m_PrimTypeChoice.AddItem( "NDIR" );
+    m_PrimTypeChoice.AddItemWithDisplayLabel( "VECTOR3D", "三维向量 (VECTOR3D)" );
+    m_PrimTypeChoice.AddItemWithDisplayLabel( "POINT3D", "三维点 (POINT3D)" );
+    m_PrimTypeChoice.AddItemWithDisplayLabel( "SURFPT", "曲面点 (SURFPT)" );
+    m_PrimTypeChoice.AddItemWithDisplayLabel( "UDIR", "U 向 (UDIR)" );
+    m_PrimTypeChoice.AddItemWithDisplayLabel( "WDIR", "W 向 (WDIR)" );
+    m_PrimTypeChoice.AddItemWithDisplayLabel( "NDIR", "法向 (NDIR)" );
     m_VectorLayout.AddChoice( m_PrimTypeChoice, "Type" );
 
     m_VectorLayout.AddYGap();
@@ -207,7 +207,7 @@ HingeScreen::HingeScreen( ScreenMgr* mgr ) : GeomScreen( mgr, 400, 800, "Hinge",
     m_MotionLayout.SetButtonWidth( tw );
     m_MotionLayout.AddButton( m_JointTransMinToggle, "" );
     m_MotionLayout.SetButtonWidth( sw );
-    m_MotionLayout.AddButton( m_JointTransMinSetButton, "Set" );
+    m_MotionLayout.AddButton( m_JointTransMinSetButton, "Copy Current to Limit" );
     m_MotionLayout.SetFitWidthFlag( true );
     m_MotionLayout.SetButtonWidth( bw - tw - sw );
     m_MotionLayout.AddSlider( m_JointTransMinSlider, "Min", 10, "%6.2f" );
@@ -228,7 +228,7 @@ HingeScreen::HingeScreen( ScreenMgr* mgr ) : GeomScreen( mgr, 400, 800, "Hinge",
     m_MotionLayout.SetButtonWidth( tw );
     m_MotionLayout.AddButton( m_JointTransMaxToggle, "" );
     m_MotionLayout.SetButtonWidth( sw );
-    m_MotionLayout.AddButton( m_JointTransMaxSetButton, "Set" );
+    m_MotionLayout.AddButton( m_JointTransMaxSetButton, "Copy Current to Limit" );
     m_MotionLayout.SetFitWidthFlag( true );
     m_MotionLayout.SetButtonWidth( bw - tw - sw );
     m_MotionLayout.AddSlider( m_JointTransMaxSlider, "Max", 10, "%6.2f" );
@@ -244,7 +244,7 @@ HingeScreen::HingeScreen( ScreenMgr* mgr ) : GeomScreen( mgr, 400, 800, "Hinge",
     m_MotionLayout.SetButtonWidth( tw );
     m_MotionLayout.AddButton( m_JointRotMinToggle, "" );
     m_MotionLayout.SetButtonWidth( sw );
-    m_MotionLayout.AddButton( m_JointRotMinSetButton, "Set" );
+    m_MotionLayout.AddButton( m_JointRotMinSetButton, "Copy Current to Limit" );
     m_MotionLayout.SetFitWidthFlag( true );
     m_MotionLayout.SetButtonWidth( bw - tw - sw );
     m_MotionLayout.AddSlider( m_JointRotMinSlider, "Min", 100, "%6.2f" );
@@ -265,7 +265,7 @@ HingeScreen::HingeScreen( ScreenMgr* mgr ) : GeomScreen( mgr, 400, 800, "Hinge",
     m_MotionLayout.SetButtonWidth( tw );
     m_MotionLayout.AddButton( m_JointRotMaxToggle, "" );
     m_MotionLayout.SetButtonWidth( sw );
-    m_MotionLayout.AddButton( m_JointRotMaxSetButton, "Set" );
+    m_MotionLayout.AddButton( m_JointRotMaxSetButton, "Copy Current to Limit" );
     m_MotionLayout.SetFitWidthFlag( true );
     m_MotionLayout.SetButtonWidth( bw - tw - sw );
     m_MotionLayout.AddSlider( m_JointRotMaxSlider, "Max", 100, "%6.2f" );

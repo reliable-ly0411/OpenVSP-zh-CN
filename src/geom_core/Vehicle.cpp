@@ -21,7 +21,6 @@
 #include <filesystem>
 
 #include "Vehicle.h"
-#include "DegenGeomWriteReport.h"
 
 #include "AdvLinkMgr.h"
 #include "AeroStructMgr.h"
@@ -3561,8 +3560,13 @@ static void PreRegisterNewObjectIDs( xmlNodePtr node )
 }
 
 //==== Read File ====//
-int Vehicle::ReadXMLFile( const string & file_name, bool replace_model )
+int Vehicle::ReadXMLFile( const string & file_name )
 {
+    string lastreset = IDMgr.ResetRemapID();
+
+    // Disable link updates when until all geoms are loaded
+    LinkMgr.SetFreezeUpdateFlag( true );
+
     //==== Read Xml File ====//
     xmlDocPtr doc;
 
@@ -3571,19 +3575,17 @@ int Vehicle::ReadXMLFile( const string & file_name, bool replace_model )
 
     //==== Build an XML tree from a the file ====//
     doc = xmlReadFile( file_name.c_str(), nullptr, XML_PARSE_HUGE );
-    if ( doc == nullptr && !replace_model )
+    if ( doc == nullptr )
     {
-        // Preserve recovery for non-replacing callers. File > Open must not
-        // replace an in-memory project with a partially recovered document.
         fprintf( stderr, "could not parse XML document, trying again with more permissive parser\n" );
 
         doc = xmlReadFile( file_name.c_str(), nullptr, XML_PARSE_HUGE | XML_PARSE_RECOVER );
-    }
 
-    if ( doc == nullptr )
-    {
-        fprintf( stderr, "could not parse XML document\n" );
-        return 1;
+        if ( doc == nullptr )
+        {
+            fprintf( stderr, "could not parse XML document\n" );
+            return 1;
+        }
     }
 
     xmlNodePtr root = xmlDocGetRootElement( doc );
@@ -3602,34 +3604,15 @@ int Vehicle::ReadXMLFile( const string & file_name, bool replace_model )
     }
 
     //==== Find Version Number ====//
-    const int file_version = XmlUtil::FindInt( root, "Version", 0 );
+    m_FileOpenVersion = XmlUtil::FindInt( root, "Version", 0 );
 
-    if ( file_version < MIN_FILE_VER )
+    if ( m_FileOpenVersion < MIN_FILE_VER )
     {
         fprintf( stderr, "document version not supported \n");
         xmlFreeDoc( doc );
+        m_FileOpenVersion = -1;
         return 4;
     }
-
-    if ( replace_model )
-    {
-        if ( !XmlUtil::GetNode( root, "Vehicle", 0 ) )
-        {
-            fprintf( stderr, "document does not contain a Vehicle\n" );
-            xmlFreeDoc( doc );
-            return 5;
-        }
-
-        // Use this already-validated tree rather than opening the path again.
-        Renew();
-        // Set the path before decoding so relative references work as before.
-        SetVSP3FileName( file_name );
-    }
-
-    m_FileOpenVersion = file_version;
-    string lastreset = IDMgr.ResetRemapID();
-    // Disable link updates until all geoms are loaded.
-    LinkMgr.SetFreezeUpdateFlag( true );
 
     // Register the Geoms before reading any of them, so a reference into one resolves whichever
     // order the file lists it and the thing it names.
@@ -8497,22 +8480,12 @@ void Vehicle::CreateDegenGeom( int set, bool useMode, const string &modeID )
 //==== Write Degen Geom File ====//
 string Vehicle::WriteDegenGeomFile()
 {
-    return WriteDegenGeomFile( nullptr );
-}
-
-string Vehicle::WriteDegenGeomFile( DegenGeomWriteReport *report )
-{
     int geomCnt = 0, blankCnt = 0;
     string outStr = "\n";
 
     geomCnt = m_DegenGeomVec.size();
 
     blankCnt = m_DegenPtMassVec.size();
-
-    if ( report )
-    {
-        *report = { geomCnt, blankCnt, {} };
-    }
 
     char geomCntStr[255];
     snprintf( geomCntStr, sizeof( geomCntStr ), "%d components and %d", geomCnt, blankCnt);
@@ -8527,10 +8500,6 @@ string Vehicle::WriteDegenGeomFile( DegenGeomWriteReport *report )
 
         if ( !file_id ) // Check if the file was successfully opened
         {
-            if ( report )
-            {
-                report->files.push_back( { file_name, DegenGeomWriteState::OpenFailed } );
-            }
             outStr += "\tFAILED TO OPEN: ";
             outStr += file_name;
             outStr += "\n";
@@ -8562,13 +8531,7 @@ string Vehicle::WriteDegenGeomFile( DegenGeomWriteReport *report )
                 m_DegenGeomVec[i].write_degenGeomCsv_file( file_id );
             }
 
-            const bool stream_ok = !report || !ferror( file_id );
-            const int close_result = fclose( file_id );
-            if ( report )
-            {
-                report->files.push_back( { file_name, stream_ok && close_result == 0
-                    ? DegenGeomWriteState::Written : DegenGeomWriteState::WriteFailed } );
-            }
+            fclose(file_id);
 
             outStr += "\t";
             outStr += file_name;
@@ -8582,10 +8545,6 @@ string Vehicle::WriteDegenGeomFile( DegenGeomWriteReport *report )
         FILE* file_id = fopen(file_name.c_str(), "w");
         if ( !file_id )
         {
-            if ( report )
-            {
-                report->files.push_back( { file_name, DegenGeomWriteState::OpenFailed } );
-            }
             outStr += "\tFAILED TO OPEN: ";
             outStr += file_name;
             outStr += "\n";
@@ -8621,13 +8580,7 @@ string Vehicle::WriteDegenGeomFile( DegenGeomWriteReport *report )
                 m_DegenGeomVec[i].write_degenGeomM_file(file_id);
             }
 
-            const bool stream_ok = !report || !ferror( file_id );
-            const int close_result = fclose( file_id );
-            if ( report )
-            {
-                report->files.push_back( { file_name, stream_ok && close_result == 0
-                    ? DegenGeomWriteState::Written : DegenGeomWriteState::WriteFailed } );
-            }
+            fclose(file_id);
 
             outStr += "\t";
             outStr += file_name;

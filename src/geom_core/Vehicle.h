@@ -63,8 +63,6 @@
 
 #define DEFAULT_SET vsp::SET_TYPE::SET_SHOWN // Default set index
 
-struct DegenGeomWriteReport;
-
 //==== Vehicle ====//
 class Vehicle : public ParmContainer
 {
@@ -226,8 +224,7 @@ public:
 
     vector < string > GetPtCloudGeoms();
 
-    // In replace mode, validate the project before resetting the current model.
-    int ReadXMLFile( const string & file_name, bool replace_model = false );
+    int ReadXMLFile( const string & file_name );
     int ReadXMLFileGeomsOnly( const string & file_name );
 
     void SetVSP3FileName( const string & f_name );
@@ -355,7 +352,6 @@ public:
     void CreateDegenGeom( int set, bool useMode, const string &modeID );
     vector< DegenGeom > GetDegenGeomVec()    { return m_DegenGeomVec; }
     string WriteDegenGeomFile();
-    string WriteDegenGeomFile( DegenGeomWriteReport *report );
     void ClearDegenGeom()   { m_DegenGeomVec.clear(); }
     string CreateDegenGeomMesh( int set );
 

@@ -249,7 +249,7 @@ WaveDragScreen::WaveDragScreen( ScreenMgr* mgr ) : TabScreen( mgr, 310 + 470, 45
     m_ExecuteLayout.SetGroupAndScreen( execute_group, this );
 
     m_ExecuteLayout.AddDividerBox( "Execute Wave Drag" );
-    m_ExecuteLayout.AddButton( m_StartSlicingTrigger, "START" );
+    m_ExecuteLayout.AddButton( m_StartSlicingTrigger, "Calculate" );
 
     // Drag Results
     m_ExecuteLayout.AddYGap();
@@ -298,7 +298,7 @@ bool WaveDragScreen::Update()
 
                     if (g->GetBehaviorType() == MS_WING_GEOM_TYPE)
                     {
-                        m_RefWingChoice.AddItem(str);
+                        m_RefWingChoice.AddItemRaw(str);
                         WingCompIDMap[geomVec[i]] = iwing;
                         m_WingGeomVec.push_back(geomVec[i]);
                         iwing++;
