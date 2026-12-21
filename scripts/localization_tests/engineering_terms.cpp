@@ -155,6 +155,16 @@ int main()
     if ( VSPTranslatePlanarSliceReport( slice ) != expected ||
          VSPTranslatePlanarSliceReport( comp_lf ) != comp_lf ||
          VSPTranslateCompGeomReport( slice ) != slice ) return 17;
+    // WriteSliceFile 在标题前逐行写出警告和原名，名称即使与词表相同也不能翻译。
+    const std::string warnings = "WARNING: 1 degenerate triangle removed\r\n"
+                                 "WARNING: 1 open meshes removed\r\n     Removed: Area\r\n"
+                                 "WARNING: 1 open meshes merged\r\n     Merged: WingGeom\r\n";
+    const std::string merged = "WARNING: 1 open meshes merged\n     Merged: WingGeom\n";
+    if ( VSPTranslatePlanarSliceReport( warnings + slice ) != warnings + expected ||
+         VSPTranslatePlanarSliceReport( merged + "...Slice...\n1 Num Comps\n" ) != merged + "…平面切片…\n1 组件数\n" ||
+         VSPTranslatePlanarSliceReport( warnings ) != warnings ||
+         VSPTranslatePlanarSliceReport( "WARNING: unfinished" ) != "WARNING: unfinished" ||
+         VSPTranslatePlanarSliceReport( "User\n" + slice ) != "User\n" + slice ) return 18;
     std::cout << "Engineering terminology passed: " << labels.size() << " labels, "
               << identifiers.size() << " identifiers, " << values.size()
               << " opaque values, 4 menu/header boundaries.\n";

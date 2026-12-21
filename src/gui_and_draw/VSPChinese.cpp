@@ -2632,15 +2632,29 @@ namespace
 // 两种报告共用前三项计数。按标题和行号匹配，避免误译后续表格中的几何体名。
 std::string TranslateAnalysisReport( const std::string &report, bool slice )
 {
-    const auto first = report.find_first_of( "\r\n" );
-    if ( report.substr( 0, first ) != ( slice ? "...Slice..." : "...Comp Geom..." ) )
+    // WriteSliceFile 可能在标题前写出警告和模型名，整段照录。只识别完整标题行。
+    std::size_t title = 0;
+    if ( slice )
+    {
+        while ( report.compare( title, 9, "WARNING: " ) == 0 ||
+                report.compare( title, 13, "     Merged: " ) == 0 ||
+                report.compare( title, 14, "     Removed: " ) == 0 )
+        {
+            const auto lf = report.find( '\n', title );
+            if ( lf == std::string::npos ) return report;
+            title = lf + 1;
+        }
+    }
+    const auto first = report.find_first_of( "\r\n", title );
+    if ( report.substr( title, first - title ) != ( slice ? "...Slice..." : "...Comp Geom..." ) )
     {
         return report;
     }
 
     static const std::string suffix[] = { " Num Comps", " Total Num Meshes", " Total Num Tris", " Axis Vector" };
     static const std::string label[] = { " 组件数", " 网格总数", " 三角形总数", " 法向量 (XYZ)" };
-    std::string out = slice ? "…平面切片…" : "…组合几何…";
+    std::string out = report.substr( 0, title );
+    out += slice ? "…平面切片…" : "…组合几何…";
     std::size_t pos = first;
     for ( int row = 0; pos != std::string::npos; ++row )
     {
