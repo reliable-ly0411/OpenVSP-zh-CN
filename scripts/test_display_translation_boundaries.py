@@ -56,12 +56,16 @@ def parm_description_is_safe(source):
     # translation or a newer distinction just to satisfy this regression test.
     if re.search(r'm_DescString\.Update\(\s*parm_ptr->GetDescript\(\s*\)\s*\)', code):
         return True
-    # 当前界面按对象、参数和原始文案三者识别内置吊舱长度。任一条件缺失都不能翻译。
+    # 两个参数均须匹配对象、参数和默认文案，避免误译同名用户记录。
     if re.search(
         r'string description\s*=\s*parm_ptr->GetDescript\(\s*\)\s*;\s*'
         r'const auto \*pod\s*=\s*dynamic_cast<const PodGeom \*>\(\s*parm_ptr->GetContainer\(\s*\)\s*\);\s*'
+        r'const auto \*ellipsoid\s*=\s*dynamic_cast<const EllipsoidGeom \*>\(\s*parm_ptr->GetContainer\(\s*\)\s*\);\s*'
         r'if\s*\(\s*pod\s*&&\s*parm_ptr\s*==\s*&pod->m_Length\s*&&\s*description\s*==\s*"Length of pod"\s*\)\s*'
         r'\{\s*description\s*=\s*VSPTranslate\(\s*description\s*\);\s*\}\s*'
+        r'else if\s*\(\s*ellipsoid\s*&&\s*parm_ptr\s*==\s*&ellipsoid->m_Bradius\s*&&\s*'
+        r'description\s*==\s*"B \(y\) radius of ellipsoid"\s*\)\s*'
+        r'\{\s*description\s*=\s*"椭球沿 Y 轴的半径（B）";\s*\}\s*'
         r'm_DescString\.Update\(\s*description\s*\)', code):
         return True
     return bool(re.search(
@@ -226,7 +230,9 @@ class DisplayTranslationBoundaryTests(unittest.TestCase):
         if 'const string description' in source:
             self.assertFalse(parm_description_is_safe(unsafe))
         if 'pod->m_Length' in source:
-            for condition in ('pod && ', 'parm_ptr == &pod->m_Length && ', ' && description == "Length of pod"'):
+            for condition in ('pod && ', 'parm_ptr == &pod->m_Length && ', ' && description == "Length of pod"',
+                              'ellipsoid && ', 'parm_ptr == &ellipsoid->m_Bradius && ',
+                              ' && description == "B (y) radius of ellipsoid"'):
                 with self.subTest(missing=condition):
                     self.assertFalse(parm_description_is_safe(source.replace(condition, '')))
         device = (GUI / 'GuiDevice.cpp').read_text(encoding='utf-8')

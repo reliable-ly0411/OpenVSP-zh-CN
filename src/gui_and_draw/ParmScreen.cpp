@@ -13,6 +13,7 @@
 #include "LinkMgr.h"
 #include "AdvLinkMgr.h"
 #include "PodGeom.h"
+#include "EllipsoidGeom.h"
 
 #include <FL/Fl_File_Chooser.H>
 
@@ -106,12 +107,17 @@ bool ParmScreen::Update()
 
     m_NameString.Update( parm_ptr->GetName() );
     m_GroupString.Update( parm_ptr->GetDisplayGroupName() );
-    // 说明可含用户文本，只翻译吊舱内置长度参数的原始说明。
+    // 说明可含用户文本，只替换具体内置参数未改动的默认说明。
     string description = parm_ptr->GetDescript();
     const auto *pod = dynamic_cast<const PodGeom *>( parm_ptr->GetContainer() );
+    const auto *ellipsoid = dynamic_cast<const EllipsoidGeom *>( parm_ptr->GetContainer() );
     if ( pod && parm_ptr == &pod->m_Length && description == "Length of pod" )
     {
         description = VSPTranslate( description );
+    }
+    else if ( ellipsoid && parm_ptr == &ellipsoid->m_Bradius && description == "B (y) radius of ellipsoid" )
+    {
+        description = "椭球沿 Y 轴的半径（B）";
     }
     m_DescString.Update( description );
 
