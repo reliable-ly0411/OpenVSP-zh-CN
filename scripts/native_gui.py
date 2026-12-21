@@ -151,8 +151,9 @@ def exercise(root, work, review, status, version, tag, *, verified_model=None):
 
 
 def save_status(review, status):
-    status['outputs'] = {p.relative_to(review).as_posix(): digest(p) for p in sorted(review.glob('*/*'))
-                         if p.is_file() and p.suffix in {'.txt', '.png', '.eps'}}
+    status['outputs'] = {p.relative_to(review).as_posix(): digest(p) for p in sorted(review.rglob('*'))
+                         if p.is_file() and p != review / 'status.json'
+                         and p.suffix in {'.txt', '.png', '.eps', '.json', '.vsp3'}}
     (review / 'status.json').write_text(json.dumps(status, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
 
 
@@ -219,12 +220,18 @@ def review_job(workspace):
         root = extract_verified(package, work)
         status['phase'] = 'exercise'
         try:
-            exercise(root, work, review, status, version, tag, verified_model=model)
+            if platform_id == 'win64':
+                # 仅在新原生作业使用同机对照。旧运行及其他平台继续保留原有判定。
+                from pair.windows import review as compare_windows
+                status['verified_model_sha256'] = report['filesystem_boundary']['sha256']
+                compare_windows(root, work, review, status, version, tag, model)
+            else:
+                exercise(root, work, review, status, version, tag, verified_model=model)
         finally:
             status['zip_unchanged'] = digest(package) == report['sha256']
         if not status['zip_unchanged']:
             raise ValueError('Native ZIP changed during review')
-        status['phase'] = 'captured'
+        status['phase'] = 'compared' if platform_id == 'win64' else 'captured'
     except Exception as exc:
         status['error'] = type(exc).__name__
         raise

@@ -74,8 +74,11 @@ def fetch(key, inbox):
 
 
 def official_file(key, inbox):
+    return download_official(PINS[key]['official'], inbox)
+
+
+def download_official(op, inbox):
     # 仅取已审的固定公开直链。摘要为整包独立读数，非发行方签名。
-    op = PINS[key]['official']
     out = inbox / op['name']
     with urlopen(op['url'], timeout=120) as resp, out.open('xb') as f:
         require(resp.geturl() == op['url'] and resp.status == 200, 'unexpected response')

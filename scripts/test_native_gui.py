@@ -66,10 +66,12 @@ class NativeGuiTests(unittest.TestCase):
                 self.assertEqual(snap.call_args_list[1].args[1:], (gui.WING, 1))
                 self.assertEqual(snap.call_args_list[2].args[1:], ({'Geom_Browser'}, 360))
 
-    def fixture(self, workspace):
+    def fixture(self, workspace, platform=None):
         version = read_version()
         tag, folders, _, reports = assets.NativeAssetGateTests().fixture(workspace, version)
-        target = assets.targets(version)[0]
+        targets = assets.targets(version)
+        index = 0 if platform is None else next(i for i, t in enumerate(targets) if t['platform'] == platform)
+        target = targets[index]
         (folders / target['platform']).rename(workspace / 'deliverables')
         source = workspace / 'source/src/geom_api'
         source.mkdir(parents=True)
@@ -79,7 +81,7 @@ class NativeGuiTests(unittest.TestCase):
         boundary['sha256'] = preserve_boundary_model(workspace, workspace)
         model = workspace / 'gui-input' / original.name
         self.assertEqual(original.read_bytes(), model.read_bytes())
-        report = reports[0]
+        report = reports[index]
         report.update(workflow_sha=assets.SOURCE, gui_review='pending visual review',
                       filesystem_boundary=boundary)
         path = workspace / 'deliverables/verification.json'
