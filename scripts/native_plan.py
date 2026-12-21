@@ -12,11 +12,19 @@ from backfill_plan import RELEASES as HISTORICAL_RELEASES
 from upstream_release_notes import upstream_release_notes
 
 # 按公开标签固定提交。单平台预发布已占用序号，内部试编不递增。
-RELEASES = HISTORICAL_RELEASES + (
+INITIAL_FAMILIES = (
     ('3.56.0', '3.56.0-zh-CN.rc.43', '0a0ffb05c8564248b0ca2b9fc869ca49643a6924'),
     ('3.57.0', '3.57.0-zh-CN.rc.2', 'df9189dc79db641dbe65a902b8b8ec3a1059e79a'),
     ('3.57.1', '3.57.1-zh-CN.rc.2', '0cf41df969cd22da8809b09421968ab6120d21b6'),
 )
+RELEASES = HISTORICAL_RELEASES + INITIAL_FAMILIES
+
+# 只有上一版完成验收、公开并回读后才更新，格式为实际汉化标签和对应的完整源码 SHA。
+# 旧测试包只占本族序号，不能据此推断已经交付下一版的起点。
+LAST_DELIVERY = ('3.55.0-zh-CN.rc.3', 'c3792211f02f0d25620b3ca72ab1a8c8ef60da89')
+MAINLINE_ORDER = ('3.55.0',) + tuple(row[0] for row in INITIAL_FAMILIES)
+# 首版从已核实的现有 main 接续，保留此前合入的 3.56.0 官方源码和维护历史。
+MAIN_BEFORE_INTEGRATION = 'f26e5dc5c76dcc6b421a06a312118e0689aa4d41'
 
 TAG_RE = re.compile(r'^(?P<version>[0-9]+\.[0-9]+\.[0-9]+)-zh-CN\.rc\.(?P<revision>[1-9][0-9]*)$')
 PLATFORMS = (
@@ -99,6 +107,83 @@ def family_revision(tag, version):
     return int(match['revision'])
 
 
+def previous_delivery(version):
+    previous = MAINLINE_ORDER[MAINLINE_ORDER.index(version) - 1]
+    tag, sha = LAST_DELIVERY
+    revision = family_revision(tag, previous)
+    if not revision or not re.fullmatch('[0-9a-f]{40}', sha):
+        raise ValueError(f'{version} 尚缺上一版 {previous} 的实交标签和源码提交')
+    if previous != '3.55.0':
+        _, old, old_sha = next(row for row in INITIAL_FAMILIES if row[0] == previous)
+        if (revision <= family_revision(old, previous) or sha == old_sha
+                or (previous, tag, sha) not in RELEASES):
+            raise ValueError('上一版必须是经回读登记的新交付，不能沿用旧测试包')
+    return tag, sha
+
+
+def check_mainline(git, version, source_sha, baseline, official):
+    tag, previous = previous_delivery(version)
+    if git('rev-parse', f'refs/tags/{tag}^{{commit}}') != previous:
+        raise ValueError('上一实交标签与登记源码不符')
+    # 派发时冻结 main 本身。离线复核用已获取的 main，不把当前主题分支当成主线。
+    if os.environ.get('GITHUB_ACTIONS') == 'true':
+        if os.environ.get('GITHUB_REF') != 'refs/heads/main':
+            raise ValueError('Native builds require the reviewed main workflow')
+        main = os.environ['GITHUB_SHA']
+    else:
+        main = git('rev-parse', 'refs/remotes/origin/main')
+    if source_sha != main:
+        raise ValueError('候选源码必须是本次冻结的汉化 main 提交')
+
+    # 沿第一父链衔接上次交付，拒绝把上一版作为旁支空挂到新版。
+    rows = [line.split() for line in git('log', '--first-parent', '--reverse', '--format=%H %P',
+                                         previous + '..' + source_sha).splitlines()]
+    if not rows or rows[0][1:2] != [previous]:
+        raise ValueError('上一实交源码必须位于 main 第一父链')
+    if version == '3.56.0':
+        commits = [row[0] for row in rows]
+        if MAIN_BEFORE_INTEGRATION not in commits:
+            raise ValueError('未接续原汉化 main 历史')
+        rows = rows[commits.index(MAIN_BEFORE_INTEGRATION) + 1:]
+    if git('rev-parse', source_sha + ':src') == git('rev-parse', previous + ':src'):
+        raise ValueError('跨版源码树未变化')
+    # 核对两种历史首次汇入时的源码树。允许已从主线正常集成的主题分支通过普通 PR 合入。
+    pending = {baseline, official}
+    for commit, first, *others in rows:
+        if not others:
+            continue
+        for anchor in tuple(pending):
+            if git('merge-base', anchor, commit) != anchor:
+                continue
+            pending.remove(anchor)
+            if git('merge-base', anchor, first) == anchor:
+                continue
+            tree = git('rev-parse', commit + ':src')
+            if tree == git('rev-parse', first + ':src'):
+                raise ValueError('主线源码未变化，拒绝空合并')
+            for side in others:
+                if tree == git('rev-parse', side + ':src') and git('merge-base', first, side) != first:
+                    raise ValueError('主线源码被旁支整树替换')
+        if not pending:
+            break
+
+
+def check_official_tag(source, entry):
+    # 汉化仓库不镜像官方标签。仅在真正派发的计划步骤只读查询官方，离线用本地官方标签。
+    ref = 'refs/tags/' + entry['upstream_tag']
+    if os.environ.get('GITHUB_ACTIONS') == 'true':
+        output = subprocess.check_output(
+            ['git', 'ls-remote', '--exit-code', '--tags', 'https://github.com/OpenVSP/OpenVSP.git',
+             ref, ref + '^{}'], text=True)
+        refs = {name: sha for sha, name in (line.split() for line in output.splitlines())}
+        actual = refs.get(ref + '^{}', refs.get(ref))
+    else:
+        actual = subprocess.check_output(
+            ['git', '-C', str(source), 'rev-parse', ref + '^{commit}'], text=True).strip()
+    if actual != entry['upstream_sha']:
+        raise ValueError('官方版本标签与受审提交不符')
+
+
 def validate_source(source, source_sha, new_tag):
     version = validate_inputs(source_sha, new_tag)
     def git(*args):
@@ -111,6 +196,11 @@ def validate_source(source, source_sha, new_tag):
     if family_revision(base_tag, version) and git('rev-parse', f'refs/tags/{base_tag}^{{commit}}') != baseline:
         raise ValueError('Published family tag differs from its pinned commit')
     subprocess.run(['git', '-C', str(source), 'merge-base', '--is-ancestor', baseline, source_sha], check=True)
+    if next_public_tag(version):
+        entry, _ = upstream_release_notes(version)
+        subprocess.run(['git', '-C', str(source), 'merge-base', '--is-ancestor',
+                        entry['upstream_sha'], source_sha], check=True)
+        check_mainline(git, version, source_sha, baseline, entry['upstream_sha'])
     revision = family_revision(new_tag, version)
     previous = []
     # 已固定公开基线时，其他 Git 标签可能只是内部占位。这里只复核目标
@@ -151,8 +241,7 @@ def main():
     version = validate_source(args.source, source_sha, tag)
     if next_public_tag(version):
         entry, original = upstream_release_notes(version)
-        subprocess.run(['git', '-C', str(args.source), 'merge-base', '--is-ancestor',
-                        entry['upstream_sha'], source_sha], check=True)
+        check_official_tag(args.source, entry)
         if (args.source / f'docs/upstream-release-notes/{version}.md').read_bytes() != original.encode('utf-8'):
             raise ValueError('Source changelog section differs from reviewed upstream notes')
     # 工作流还会调用候选自带的检查。先用可信工具独立核对，避免版本线漂移。
