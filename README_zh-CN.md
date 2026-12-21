@@ -3,45 +3,68 @@
 > 非官方简体中文本地化，保留 OpenVSP 原作者、版权和 [NOSA 1.3](LICENSE) 许可。第三方库、字体和整机模型的来源见[第三方说明](THIRD_PARTY_NOTICES.md)。
 
 - 当前软件版本：OpenVSP 3.57.0
-- 当前汉化版本：`3.57.0-zh-CN.rc.2`（待验，尚未发布） · [上一预发布 rc.1](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.57.0-zh-CN.rc.1)
+- 当前汉化版本：`3.57.0-zh-CN.rc.2`（[五平台预发布](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.57.0-zh-CN.rc.2)） · [上一预发布 rc.1](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.57.0-zh-CN.rc.1)
 - 官方基线为 [OpenVSP_3.57.0](https://github.com/OpenVSP/OpenVSP/tree/OpenVSP_3.57.0)，提交 [fc634bd2a78fecacca834448ce028add1caad7ee](https://github.com/OpenVSP/OpenVSP/commit/fc634bd2a78fecacca834448ce028add1caad7ee)。
 - [汉化仓库](https://github.com/reliable-ly0411/OpenVSP-zh-CN) · [上游 3.57.0 版本说明全文](docs/upstream-release-notes/3.57.0.md) · [官方公告](https://openvsp.org/blogs/announcements/2026/11/22/openvsp-3-57-0-released)
 
 ## 3.57.0-zh-CN.rc.2
 
-Windows x64、Ubuntu 24.04 AMD64 和 ARM64、macOS 15 Apple Silicon 和 Intel · **未发布候选，完整验收尚未通过**
+Windows x64、Ubuntu 24.04 AMD64 和 ARM64、macOS 15 Apple Silicon 和 Intel · **测试预发布**
 
 本版由 reliable-ly0411/OpenVSP-zh-CN 维护者基于官方 OpenVSP 3.57.0 和[本族 rc.1](https://github.com/reliable-ly0411/OpenVSP-zh-CN/commit/2e805b472c56eebf9cd6e10ee6e9357190d73ca0) 修改（Modification）。上游软件版本、Python API、参数 ID 和文件格式保持不变。请在工程副本上测试。
 
-**本地变化与验证范围**
+[预发布与校验清单](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.57.0-zh-CN.rc.2) · [对应标签源码](https://github.com/reliable-ly0411/OpenVSP-zh-CN/tree/3.57.0-zh-CN.rc.2) · [源码 ZIP](https://github.com/reliable-ly0411/OpenVSP-zh-CN/archive/refs/tags/3.57.0-zh-CN.rc.2.zip) · [tar.gz](https://github.com/reliable-ly0411/OpenVSP-zh-CN/archive/refs/tags/3.57.0-zh-CN.rc.2.tar.gz)
 
-- 平面切片（Slice）结果查看器补译 14 条内置字段说明，曲线列表和“选择结果”窗口使用同一份摘要，分别标明 X、Y 变量并显示中文运行范围。变量名、工况名和用户别名保留原文。
-- Ubuntu 24.04 AMD64 上，同版原版与本地增量版 `814ffec` 使用 TR1208 机翼、X 轴和自动边界进行一次切片。“全部”和“最新”两种选择下，10 个点、坐标轴和图例的绘图区分别与原版一致。别名 `Wing` 保持原样。
-- 本轮还计划补译组合几何（CompGeom）的 29 条内置字段说明、拟合目标的 U/W 约束和 CFD 远场位置，统一默认吊舱名称，保留用户参数原名。同时核对 VSPAERO 平均弦长、设计变量加载、蒙皮约束和内置集合。
-- Windows 交互终端的中文帮助、重定向的 UTF-8 输出和五平台打包工具适配均待本版实测。
+**上游重点**
+
+官方 3.57.0 将几何体浏览器和编辑窗口整合进主窗口，并增加多种三维旋转、缩放和平移方式。详见[官方 3.57.0 版本说明全文](docs/upstream-release-notes/3.57.0.md)。
+
+**本地变化**
+
+- 相较 [rc.1](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.57.0-zh-CN.rc.1)，平面切片（Slice）补译 14 条内置字段说明。曲线列表和“选择结果”窗口分别标明 X、Y 变量及运行范围。选中记录显示“已选”，可用“全部勾选”和“取消全部勾选”批量操作。
+- 组合几何（CompGeom）补译 29 条内置字段说明。同名字段按结果类型区分，例如 `Num_Meshes` 在组合几何中显示“部件数”，在切片中显示“初始网格数”。不改写结果值、变量标识、工况名、用户别名和导出内容。
+- 模型拟合目标点按 U、W 各自的约束显示“固定”或“自由”。CFD 远场位置的 Man 显示“手动”，默认 PodGeom 显示“吊舱几何体”，用户自建参数保留原名。更正 VSPAERO 的“平均弦长”、设计变量的“加载”和机身蒙皮的“设定”。集合菜单区分默认项和同名用户项。
+- 调整 Windows 交互终端中文帮助的输出方式，管道和文件输出仍使用 UTF-8。打包工具按五个平台区分文件名和 Python 版本。
 
 **下载与校验**
 
-| 平台 | 计划提供的 ZIP | 可选 Python API |
+| 平台 | 预发布 ZIP | 可选 Python API |
 |---|---|---|
-| Windows x64 | `OpenVSP-3.57.0-zh-CN.rc.2-win64-Python3.11.zip` | 3.11 x64 |
-| Ubuntu 24.04 AMD64 | `OpenVSP-3.57.0-zh-CN.rc.2-Ubuntu-24.04_amd64.zip` | 3.12 |
-| Ubuntu 24.04 ARM64 | `OpenVSP-3.57.0-zh-CN.rc.2-Ubuntu-24.04_arm64-Python3.12.zip` | 3.12 |
-| macOS 15 Apple Silicon | `OpenVSP-3.57.0-zh-CN.rc.2-macos-15-ARM64-Python3.11.zip` | 3.11 ARM64 |
-| macOS 15 Intel | `OpenVSP-3.57.0-zh-CN.rc.2-macos-15-intel-X64-Python3.11.zip` | 3.11 x64 |
+| Windows x64 | [OpenVSP-3.57.0-zh-CN.rc.2-win64-Python3.11.zip](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/download/3.57.0-zh-CN.rc.2/OpenVSP-3.57.0-zh-CN.rc.2-win64-Python3.11.zip) | 3.11 x64 |
+| Ubuntu 24.04 AMD64 | [OpenVSP-3.57.0-zh-CN.rc.2-Ubuntu-24.04_amd64.zip](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/download/3.57.0-zh-CN.rc.2/OpenVSP-3.57.0-zh-CN.rc.2-Ubuntu-24.04_amd64.zip) | 3.12 |
+| Ubuntu 24.04 ARM64 | [OpenVSP-3.57.0-zh-CN.rc.2-Ubuntu-24.04_arm64-Python3.12.zip](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/download/3.57.0-zh-CN.rc.2/OpenVSP-3.57.0-zh-CN.rc.2-Ubuntu-24.04_arm64-Python3.12.zip) | 3.12 |
+| macOS 15 Apple Silicon | [OpenVSP-3.57.0-zh-CN.rc.2-macos-15-ARM64-Python3.11.zip](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/download/3.57.0-zh-CN.rc.2/OpenVSP-3.57.0-zh-CN.rc.2-macos-15-ARM64-Python3.11.zip) | 3.11 ARM64 |
+| macOS 15 Intel | [OpenVSP-3.57.0-zh-CN.rc.2-macos-15-intel-X64-Python3.11.zip](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/download/3.57.0-zh-CN.rc.2/OpenVSP-3.57.0-zh-CN.rc.2-macos-15-intel-X64-Python3.11.zip) | 3.11 x64 |
 
-发布后请下载对应平台的 ZIP 和同版 `SHA256SUMS.txt`。在 PowerShell 用 `Get-FileHash -Algorithm SHA256 <文件名>`，Ubuntu 用 `sha256sum <文件名>`，macOS 用 `shasum -a 256 <文件名>`。将结果与清单中同名文件的摘要逐字核对，一致后再解压。五包齐全时可在 Ubuntu 用 `sha256sum -c SHA256SUMS.txt` 一次核对全部文件。
+请下载对应平台的 ZIP 和同版 [`SHA256SUMS.txt`](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/download/3.57.0-zh-CN.rc.2/SHA256SUMS.txt)。在 PowerShell 用 `Get-FileHash -Algorithm SHA256 <文件名>`，Ubuntu 用 `sha256sum <文件名>`，macOS 用 `shasum -a 256 <文件名>`。将结果与清单中同名文件的摘要逐字核对，一致后再解压。五包齐全时可在 Ubuntu 用 `sha256sum -c SHA256SUMS.txt` 一次核对全部文件。
 
 **依赖与安装**
 
 - 完整解压并保留目录结构。Windows 在根目录运行 `vsp.exe`，在 PowerShell 用 `.\vsp.exe -help` 查看用法。若系统提示缺少 MSVC 运行库，请安装 Microsoft Visual C++ x64 可再发行组件。
-- Ubuntu 需要图形桌面、OpenGL 和中文字体。macOS 请按处理器选择包，保留随附依赖和许可目录。签名与公证状态待核实，如系统阻止启动，请保留系统保护并记录提示。两平台均可在根目录运行 `./vsp -help` 或 `./vsp`。
-- GUI 可独立使用。可选 Python API 使用上表所列架构和解释器，依赖 NumPy 1.26.4。下方提供 Ubuntu 示例和模型打开步骤。
+- Ubuntu 需要图形桌面、OpenGL 和中文字体。macOS 请按处理器选择包，保留随附依赖和许可目录。如系统阻止启动，请保留系统保护并记录提示。两平台均可在根目录运行 `./vsp -help` 或 `./vsp`。
+- GUI 可独立使用。可选 Python API 使用上表所列架构和解释器，依赖 NumPy 1.26.4。创建并激活独立虚拟环境，在包内 `python/` 执行 `python -m pip install -r requirements.txt`。
+- 先打开 `Official_Examples/vspaero_ex/Swept_Wing_API/TR1208.vsp3`，另存到可写目录再重开。[五份整机示例及许可](https://github.com/reliable-ly0411/OpenVSP-zh-CN/tree/3.57.0-zh-CN.rc.2/examples/Complete_Aircraft)随包提供。需要英文界面时请另行启动同版原版。
+
+**验证范围**
+
+- Ubuntu 24.04 AMD64 使用[汉化构建源码 `0da9d8a8`](https://github.com/reliable-ly0411/OpenVSP-zh-CN/commit/0da9d8a822e610fd86b567170b8d0d99d4595676) 与同版官方原版对照。核对了中文 `vsp -help`、125 份示例目录文件和 45 页离线帮助的打包情况。“关于”显示 OpenVSP 3.57.0、`3.57.0-zh-CN.rc.2` 和汉化仓库地址。
+- 通过文件菜单另存并重开 TR1208，再从原始副本添加机身、切换蒙皮页。两版重开后的机翼画布、新增机身及切换蒙皮后的可见画布分别逐像素一致。另存文件的摘要不同，未判定文件字节相同。修订包核对 10 组画面及汉化“关于”。前一构建另有 44 组对照，覆盖单次切片、组合几何、集合、用户参数和模型拟合。这些旧画面只对应前一构建。
+- TR1208 沿 X 轴使用自动边界，先切 10 点，再切 12 点。核对最新记录、前一条记录和“选择结果”窗口。变量及数据源名称保留原文。第二次切片的异常输出见下方已知问题。
+- `vspscript` 打开、另存并重开 TR1208、prop、RV-12、N2A、六座倾转翼、X-57 和 eCRM-002。七份模型的几何体数量、名称和顺序均与原版一致。此项只核对模型树。本次包的脚本程序和示例与前一构建逐字节一致，沿用同版对照。
+- Python 3.12.3 与 NumPy 1.26.4 使用独立虚拟环境。新包重新安装，原版沿用同机、同环境的安装记录。两侧 `pip check` 通过，安装清单一致，离开源码目录后可导入普通和图形模块。图形模块仅核对导入和版本。普通 API 另存并重开吊舱后名称仍为 `Wing`，长度为 12.5。对同一吊舱副本做组合几何，两侧均为 1 个部件、1 个网格、272 个三角形，CSV 和 TXT 分别逐字节相同。
+
+- Windows 10 x64 的两个独立测试副本均加入相同的 Mesa 26.3.2。实际 GUI 新建吊舱、把长度从 10 改为 12.5、另存、新建空模型和重新打开均通过。树中显示“吊舱几何体”，保存的名称仍是 `PodGeom`，长细比为 15。重开时两侧画布一致。“关于”显示本版标签和仓库地址。
+- 对同一份吊舱执行组合几何，原版和汉化版均为 1 个部件、1 个网格、272 个三角形。面积 46.756496，体积 14.935861，CSV 和 TXT 各自逐字节一致。两边在 1920 × 1080 下均有路径栏、报告名称列和几何浏览器底部按钮显示不全的情况。Mesa 未随包分发，未据此验证虚拟机原始图形环境。
+
+- 五个平台均验证了汉化包的命令行帮助和模型读写。四个非本机平台保留了[首轮同机原版与汉化对照](https://github.com/reliable-ly0411/OpenVSP-zh-CN/actions/runs/50706921283)。[修订包](https://github.com/reliable-ly0411/OpenVSP-zh-CN/actions/runs/50708458210)单独复核了 TR1208 机翼的打开、另存和重开，输入摘要及模型树与前一轮一致。
+- 五包均完成独立 Python 安装、`pip check`、普通和图形模块导入、版本核对及吊舱保存重开。Ubuntu 使用 Python 3.12.3，Windows Server 2022 和两种 macOS 使用 3.11.9。只有 Ubuntu AMD64 另做了同机原版 Python 对照。两种 macOS 包使用临时签名，未经 Developer ID 签名或公证。
+- 本次通过五平台测试预发布所列检查。Ubuntu ARM64 和两种 macOS 未做同等桌面核对，Windows 交互终端显示未单独验收。发布包仅同步两份 README 和发布规则，程序及资源沿用对应实测包。
 
 **已知问题与未验范围**
 
-- Ubuntu 同版原版与 rc.1 在上述切片操作中均提示合并一个开放网格，均为 1 个部件、1 个网格和 4,424 个三角形。此项通过汉化回归，记为上游共同提示。rc.1 中曲线摘要和字段说明的漏译已在本地增量版复核。
-- 切片仅抽查单次运行，尚未覆盖多次运行筛选、矩阵模式和跨工况组合。下方 rc.1 记录及本地增量对照各自限于实测程序，五平台候选原包仍待验收。
+- **重复切片的面积全为零。** Ubuntu AMD64 上按上述步骤第二次切片，两版均报告 1 个部件、1 个网格、4,424 个三角形。12 行坐标从 −10¹² 到 +10¹²，各行面积均为零，输出文件逐字节一致。原版与汉化版表现一致，此项通过汉化回归。该上游已知问题影响数值，请勿使用此次结果。
+- 同一环境下，原版和汉化版的文件对话框均只显示较长路径的末段。此前同版对照中，平面切片和组合几何均提示合并一个开放网格。以上共同现象仅限所述输入和操作。
+- 部分离线帮助与分析报告原文仍为英文。OpenAxis 已关闭，未验证 Rotatrix 轨迹球。切片未覆盖矩阵模式及跨工况组合，未验证所有分析和求解器。
 
 ## 3.57.0-zh-CN.rc.1
 

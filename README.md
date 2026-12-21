@@ -1,5 +1,5 @@
 > 本仓库基于 OpenVSP 3.57.0，提供非官方简体中文界面，保留原作者和 NOSA 1.3 许可。
-> 当前为 `3.57.0-zh-CN.rc.2` 五平台候选，尚未发布或通过完整验收。详见[中文安装说明与验收范围](README_zh-CN.md) · [官方源码](https://github.com/OpenVSP/OpenVSP/tree/OpenVSP_3.57.0) · [维护规则](AGENTS.md)
+> [3.57.0-zh-CN.rc.2](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.57.0-zh-CN.rc.2) 为五平台测试预发布。请先备份工程。详见[中文安装说明与验收范围](README_zh-CN.md) · [官方源码](https://github.com/OpenVSP/OpenVSP/tree/OpenVSP_3.57.0) · [维护规则](AGENTS.md)
 
 # Build and Installation Instructions for OpenVSP
 
