@@ -93,11 +93,17 @@ def exercise(root, work, review, status, version, tag, *, verified_model=None):
     wing = root / 'Official_Examples/vspaero_ex/Swept_Wing_API/TR1208.vsp3'
     shutil.copyfile(wing, work / wing.name)
     status['wing_input_sha256'] = digest(wing)
+    reference = os.environ.get('WING_REFERENCE_BUILD')
+    if reference in ('success', 'failure'):
+        status['upstream'] = dict(build=reference, source_sha=os.environ['WING_REFERENCE_SHA'])
+        foil = wing.with_name('NACA63A012.af')
+        shutil.copyfile(foil, work / foil.name)
+        status['sidecar_sha256'] = digest(foil)
     checks = status['checks'] = {}
 
-    def check(name, command, verify):
+    def check(name, command, verify, results=checks):
         # 保留实际失败，继续收集相互独立的检查。只上传固定输入的图、清单和结构化结果。
-        result = checks[name] = {'passed': False}
+        result = results[name] = {'passed': False}
         try:
             proc = subprocess.run(command, cwd=work, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                                   timeout=120)
@@ -126,16 +132,20 @@ def exercise(root, work, review, status, version, tag, *, verified_model=None):
         check('roundtrip', [script, '-script', Path(__file__).resolve().with_name('localization_boundary_smoke.as')],
               boundary)
 
-    def snap(name, model, option, number, stems, min_width=1):
+    def snap(name, model, option, number, stems, min_width=1, *, program=vsp, results=checks):
         folder = review / name
-        command = [vsp, model, option, str(number), '-snapdir', os.path.relpath(folder, work)]
+        command = [program, model, option, str(number), '-snapdir', os.path.relpath(folder, work)]
         if sys.platform == 'linux':
             command = ['xvfb-run', '-a', '--server-args=-screen 0 1920x1200x24', *command]
-        check(name, command, lambda _: snapshots(folder, stems, min_width))
+        check(name, command, lambda _: snapshots(folder, stems, min_width), results)
 
     # 编号来自该版本 APIDefines.h。内置窗口导出会增加演示几何体，图片仍需人工审阅。
     snap('main', wing.name, '-snap', main_screen, {'Main'})
     snap('wing', wing.name, '-snapgeom', wing_screen, WING)
+    if reference == 'success':
+        # 两侧在同一工作目录使用同一份原包输入。原版仅供目视对照，单列退出状态。
+        snap('upstream-wing', wing.name, '-snapgeom', wing_screen, WING,
+             program=work.parent / 'original/build/vsp/vsp', results=status['upstream'])
     if verified_model is not None or checks['roundtrip']['passed']:
         model = Path('中文 100% & 文件/名称 & Wing 100%.vsp3')
         (work / model.parent).mkdir()

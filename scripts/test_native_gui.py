@@ -33,6 +33,9 @@ class NativeGuiTests(unittest.TestCase):
             self.assertIn(part, review)
         for part in ('continue-on-error', 'token', 'deliverables', 'native-package-', 'native-release-'):
             self.assertNotIn(part, review)
+        self.assertIn("if: matrix.runner == 'ubuntu-24.04-arm' && matrix.version == '3.56.0'", build)
+        self.assertIn('cmake --build original/build --target vsp --parallel 2', build)
+        self.assertIn('WING_REFERENCE_BUILD: ${{ steps.wing_reference.outcome }}', review)
         self.assertIn('pattern: native-package-*', assemble)
         self.assertNotIn('native-review', assemble)
 
@@ -65,6 +68,36 @@ class NativeGuiTests(unittest.TestCase):
                 self.assertEqual(status['names_input_sha256'], gui.digest(model))
                 self.assertEqual(snap.call_args_list[1].args[1:], (gui.WING, 1))
                 self.assertEqual(snap.call_args_list[2].args[1:], ({'Geom_Browser'}, 360))
+
+    def test_arm_wing_reference_is_separate_from_zip_checks(self):
+        for build, code in [('failure', None), ('success', 0), ('success', 1)]:
+            env = dict(WING_REFERENCE_BUILD=build, WING_REFERENCE_SHA='a' * 40)
+            with self.subTest(build=build, code=code), tempfile.TemporaryDirectory() as tmp, \
+                    patch.dict(os.environ, env), patch.object(gui.subprocess, 'run') as run, \
+                    patch.object(gui, 'snapshots'), patch.object(gui, 'verify_help', return_value={}):
+                work = Path(tmp)
+                case = work / 'Official_Examples/vspaero_ex/Swept_Wing_API'
+                case.mkdir(parents=True)
+                for name in ('TR1208.vsp3', 'NACA63A012.af'):
+                    (case / name).write_bytes(name.encode())
+                original_vsp = work.parent / 'original/build/vsp/vsp'
+                run.side_effect = lambda cmd, **kw: subprocess.CompletedProcess(
+                    cmd, code if original_vsp in cmd else 0, stdout=b'')
+                status = {}
+                gui.exercise(work, work, work, status, '3.56.0', 'tag', verified_model=case / 'TR1208.vsp3')
+                self.assertEqual(status['sidecar_sha256'], gui.digest(work / 'NACA63A012.af'))
+                self.assertEqual(list(status['checks']), ['vspscript-help', 'main', 'wing', 'tree'])
+                ref = status['upstream']
+                self.assertEqual(ref['build'], build)
+                if code is None:
+                    self.assertNotIn('upstream-wing', ref)
+                    self.assertEqual(run.call_count, 4)
+                else:
+                    local, original = [call.args[0] for call in run.call_args_list[2:4]]
+                    self.assertIn(original_vsp, original)
+                    self.assertEqual(original[-5:-1], local[-5:-1])
+                    self.assertEqual(ref['upstream-wing']['exit_code'], code)
+                    self.assertEqual(ref['upstream-wing']['passed'], code == 0)
 
     def fixture(self, workspace, platform=None):
         version = read_version()

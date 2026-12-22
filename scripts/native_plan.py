@@ -239,6 +239,7 @@ def main():
         raise ValueError('Native builds require the reviewed main workflow')
     source_sha, tag = os.environ['SOURCE_SHA'], os.environ['NEW_TAG']
     version = validate_source(args.source, source_sha, tag)
+    entry = None
     if next_public_tag(version):
         entry, original = upstream_release_notes(version)
         check_official_tag(args.source, entry)
@@ -253,6 +254,8 @@ def main():
         with open(output, 'a', encoding='utf-8') as f:
             f.write('matrix=' + json.dumps(result, separators=(',', ':')) + '\n')
             f.write('version=' + version + '\n')
+            if entry:
+                f.write('upstream_sha=' + entry['upstream_sha'] + '\n')
     print(f'Validated {tag}: five native targets from {source_sha}; historical releases are untouched')
 
 

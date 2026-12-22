@@ -53,6 +53,7 @@ jobs:
     outputs:
       matrix: ${{ steps.plan.outputs.matrix }}
       version: ${{ steps.plan.outputs.version }}
+      upstream_sha: ${{ steps.plan.outputs.upstream_sha }}
     steps:
       - name: Checkout exact workflow tooling
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -155,11 +156,34 @@ jobs:
             gui-evidence/*.png
             gui-evidence/status.json
           retention-days: 14
+      # 只补本版 ARM64 平面形对照。失败留在审阅记录，不替代或阻断原 ZIP 检查。
+      - name: Build upstream vsp for the ARM64 wing comparison
+        id: wing_reference
+        timeout-minutes: 45
+        if: matrix.runner == 'ubuntu-24.04-arm' && matrix.version == '3.56.0'
+        continue-on-error: true
+        shell: bash
+        env:
+          UPSTREAM_SHA: ${{ needs.plan.outputs.upstream_sha }}
+        run: |
+          source venv/bin/activate
+          git -C source diff --exit-code --quiet "$UPSTREAM_SHA" "$BACKFILL_SHA" -- Libraries
+          mkdir original
+          git -C source archive "$UPSTREAM_SHA" | tar -x -C original
+          export CC=gcc-13 CXX=g++-13
+          export CFLAGS="-O2 -fPIC -ffile-prefix-map=$GITHUB_WORKSPACE=/usr/src/openvsp -fdebug-prefix-map=$GITHUB_WORKSPACE=/usr/src/openvsp"
+          export CXXFLAGS="$CFLAGS"
+          cmake -S original/src -B original/build -DCMAKE_BUILD_TYPE=Release -DVSP_NO_PYDOC=ON \
+            -DCMAKE_POSITION_INDEPENDENT_CODE=ON -DVSP_LIBRARY_PATH="$GITHUB_WORKSPACE/source/buildlibs" \
+            -DPython3_EXECUTABLE="$(command -v python)" -DPYTHON_EXECUTABLE="$(command -v python)"
+          cmake --build original/build --target vsp --parallel 2
       - name: Review the uploaded ZIP using the same native runner
         id: review
         if: env.REVIEW_ZIP == 'true'
         timeout-minutes: 12
         env:
+          WING_REFERENCE_BUILD: ${{ steps.wing_reference.outcome }}
+          WING_REFERENCE_SHA: ${{ needs.plan.outputs.upstream_sha }}
           REVIEW_RUNNER: ${{ matrix.runner }}
           PACKAGE_ID: ${{ steps.package.outputs.artifact-id }}
           PACKAGE_DIGEST: ${{ steps.package.outputs.artifact-digest }}
