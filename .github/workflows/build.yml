@@ -7,7 +7,64 @@ permissions:
   contents: read
 
 jobs:
+  # 仅限独立诊断分支。对照既有 EPS，不构建产品或发布包。
+  sample:
+    if: github.repository == 'reliable-ly0411/OpenVSP-zh-CN' && github.ref == 'refs/heads/codex/mac-eps-sample-20261222'
+    runs-on: macos-15
+    timeout-minutes: 25
+    env:
+      BACKFILL_PLATFORM: macOS-15-arm64-Python3.11
+      BACKFILL_ARCH: arm64
+      BACKFILL_LLVM: '16'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.11'
+          architecture: arm64
+      - name: Build the bundled FLTK target and compare label styles
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir evidence
+          exec > >(tee evidence/build.log) 2>&1
+          git rev-parse HEAD
+          shasum -a 256 Libraries/fltk-*.zip .github/mac-eps/{labels.cpp,build.sh}
+          python scripts/native_macos_toolchain.py preflight --report evidence/toolchain.json
+          brew install zstd
+          brew install llvm@16 --force-bottle --ignore-dependencies
+          python scripts/native_macos_toolchain.py verify --report evidence/toolchain.json
+          export CC="$(brew --prefix llvm@16)/bin/clang"
+          export CXX="$(brew --prefix llvm@16)/bin/clang++"
+          python -m pip install cmake==3.31.6
+          cmake -S Libraries -B buildlibs -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES=arm64
+          cmake --build buildlibs --target FLTK --parallel 2
+          cp .github/mac-eps/{labels.cpp,build.sh} evidence/
+          cd evidence
+          sh build.sh "$GITHUB_WORKSPACE" "$GITHUB_WORKSPACE/buildlibs/FLTK-prefix/bin/fltk-config"
+          result=0
+          ./labels || result=$?
+          echo "$result" > exit.txt
+          if (( result )); then exit "$result"; fi
+          test -s labels.eps
+          shasum -a 256 labels.eps
+      - name: Preserve the sample and actual result
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: mac-arm64-eps-sample
+          path: |
+            evidence/build.log
+            evidence/toolchain.json
+            evidence/labels.eps
+            evidence/exit.txt
+          if-no-files-found: error
+          retention-days: 14
+
   build:
+    if: github.ref != 'refs/heads/codex/mac-eps-sample-20261222'
     name: ${{ matrix.os }} / Python ${{ matrix.python-version }}
     runs-on: ${{ matrix.os }}
     strategy:
