@@ -36,10 +36,11 @@ class PairTests(unittest.TestCase):
 
     def test_approved_source_and_job_only(self):
         pin = pair.PINS['win64']
-        run = dict(repository={'full_name': pair.gui.REPO}, id=pair.RUN, run_number=61, run_attempt=1,
+        run = dict(repository={'full_name': pair.gui.REPO}, id=pair.RUN,
+                   run_number=pair.BUILD['run_number'], run_attempt=1,
                    workflow_id=389383519, path='.github/workflows/native-prerelease.yml',
                    event='workflow_dispatch', head_branch='main', head_sha=pair.SHA,
-                   status='completed', conclusion='failure')
+                   status='completed', conclusion=pair.BUILD['conclusion'])
         owner = dict(id=pair.RUN, head_sha=pair.SHA, head_branch='main',
                      repository_id=1329555580, head_repository_id=1329555580)
         upload = dict(name='native-package-win64', id=pin['artifact_id'], digest=pin['digest'],
@@ -47,16 +48,20 @@ class PairTests(unittest.TestCase):
         jobs = [dict(name=name, id=i, run_id=pair.RUN, run_attempt=1, head_sha=pair.SHA,
                      status='completed', conclusion='success')
                 for i, name in enumerate(('plan', 'regression', '3.56.0 / win64'), 1)]
-        jobs[-1].update(id=pin['job'], labels=['windows-2022'], conclusion='failure', steps=[
-            dict(name='Upload verified ZIP and CI-only evidence', conclusion='success'),
-            dict(name='Review the uploaded ZIP using the same native runner', conclusion='failure'),
-            dict(name='Preserve native ZIP snapshots and failures for visual review', conclusion='success')])
+        jobs[-1].update(id=pin['job'], labels=['windows-2022'], conclusion=pin['prior'], steps=[
+            dict(name=pair.BUILD['steps']['package'], conclusion='success'),
+            dict(name=pair.BUILD['steps']['review'], conclusion=pin['prior']),
+            dict(name=pair.BUILD['steps']['evidence'], conclusion='success')])
         self.assertEqual(pair.origin('win64', run, jobs, [upload]), upload)
         for change in [dict(expired=True), dict(id=1), dict(digest='sha256:' + '0'*64),
                        dict(workflow_run=dict(owner, id=50823971176))]:
             with self.assertRaises(ValueError):
                 pair.origin('win64', run, jobs, [dict(upload, **change)])
-        jobs[-1]['conclusion'] = 'success'
+        steps = jobs[-1]['steps']
+        for bad in (steps[1:], [dict(steps[0], conclusion='failure'), *steps[1:]]):
+            with self.assertRaisesRegex(ValueError, 'original'):
+                pair.origin('win64', run, [*jobs[:-1], dict(jobs[-1], steps=bad)], [upload])
+        jobs[-1]['conclusion'] = 'skipped'
         with self.assertRaises(ValueError):
             pair.origin('win64', run, jobs, [upload])
 
@@ -104,10 +109,10 @@ class PairTests(unittest.TestCase):
             evidence.mkdir()
             with patch('subprocess.run', return_value=subprocess.CompletedProcess([], 0)) as cmd:
                 with self.assertRaisesRegex(ValueError, 'incomplete'):
-                    pair.collect('macOS-15-arm64-Python3.11', {'official':root / 'en', 'zh61':root / 'zh'},
+                    pair.collect('macOS-15-arm64-Python3.11', {'official':root / 'en', pair.LOCALIZED: root / 'zh'},
                                  {pair.MODEL:b'wing', pair.FOIL:b'af'}, root, evidence)
                 self.assertEqual([c.args[0][2:4] for c in cmd.call_args_list], [['-snap', '67'], ['-snapgeom', '2']]*2)
-                for side in ('official', 'zh61'):
+                for side in pair.SIDES:
                     seen = json.loads((evidence / side / 'observations.json').read_bytes())
                     self.assertTrue(all(x['state'] == 'incomplete' and x['exit_code'] == 0 for x in seen.values()))
 
@@ -129,11 +134,14 @@ class PairTests(unittest.TestCase):
                 extract.assert_not_called()
 
     def test_no_unfinished_origin_or_replacement_run(self):
-        for change in [dict(status='in_progress'), dict(id=50823971176), dict(run_attempt=2),
-                       dict(conclusion='success'), dict(head_sha='0'*40)]:
-            run = dict(repository={'full_name':pair.gui.REPO}, id=pair.RUN, run_number=61, run_attempt=1,
+        for change in [dict(status='in_progress'), dict(run_number=pair.BUILD['run_number'] + 1),
+                       dict(id=50823971176), dict(run_attempt=2),
+                       dict(conclusion='success' if pair.BUILD['conclusion'] == 'failure' else 'failure'),
+                       dict(head_sha='0'*40)]:
+            run = dict(repository={'full_name':pair.gui.REPO}, id=pair.RUN,
+                     run_number=pair.BUILD['run_number'], run_attempt=1,
                      workflow_id=389383519, path='.github/workflows/native-prerelease.yml',
-                     event='workflow_dispatch', head_branch='main', head_sha=pair.SHA, status='completed', conclusion='failure')
+                     event='workflow_dispatch', head_branch='main', head_sha=pair.SHA, status='completed', conclusion=pair.BUILD['conclusion'])
             with self.assertRaisesRegex(ValueError, 'original run'):
                 pair.origin('win64', dict(run, **change), [], [])
 
@@ -172,11 +180,11 @@ class PairTests(unittest.TestCase):
                 (cwd / cmd[-1] / 'partial.png').write_bytes(b'incomplete')
                 return subprocess.CompletedProcess([], 2 if cmd[-1] == 'tree-special' else 3221226525)
             status = {}
-            with patch.object(pair, 'make_names', return_value=b'shared names') as seed, patch('subprocess.run', side_effect=fake), self.assertRaisesRegex(ValueError, 'official,zh61'):
-                pair.collect('win64', {'official':work / 'en', 'zh61':work / 'zh'},
+            with patch.object(pair, 'make_names', return_value=b'shared names') as seed, patch('subprocess.run', side_effect=fake), self.assertRaisesRegex(ValueError, ','.join(pair.SIDES)):
+                pair.collect('win64', {'official':work / 'en', pair.LOCALIZED: work / 'zh'},
                              {pair.MODEL:b'wing', pair.FOIL:b'profile'}, work, evidence, status)
             self.assertEqual(seed.call_count, 1)
-            self.assertEqual(status['sides']['official']['tree-names']['model_sha256'], status['sides']['zh61']['tree-names']['model_sha256'])
+            self.assertEqual(status['sides']['official']['tree-names']['model_sha256'], status['sides'][pair.LOCALIZED]['tree-names']['model_sha256'])
             self.assertEqual(order, [
                 ('vspscript.exe', '-script', 'wing.as'),
                 ('vsp.exe', pair.MODEL, '-snap', '67', '-snapdir', 'main'),
@@ -184,7 +192,7 @@ class PairTests(unittest.TestCase):
                 ('vsp.exe', pair.MODEL, '-snap', '29', '-snapdir', 'tree'),
                 ('vsp.exe', str(pair.SPECIAL), '-snap', '29', '-snapdir', 'tree-special'),
                 ('vsp.exe', str(pair.NAMES), '-snap', '29', '-snapdir', 'tree-names')]*2)
-            for side in ('official', 'zh61'):
+            for side in pair.SIDES:
                 obs = evidence / side
                 for screen in ('main', 'wing', 'tree', 'tree-special'):
                     rec = json.loads((obs / screen / 'record.json').read_bytes())
@@ -203,7 +211,7 @@ class PairTests(unittest.TestCase):
                 (kw['cwd'] / pair.FOIL).write_bytes(b'other')
                 return subprocess.CompletedProcess([], 2)
             with patch.object(pair, 'make_names', return_value=None), patch('subprocess.run', side_effect=changed) as proc, self.assertRaisesRegex(ValueError, 'changed paired input'):
-                pair.collect('win64', {'official':work / 'en', 'zh61':work / 'zh'},
+                pair.collect('win64', {'official':work / 'en', pair.LOCALIZED: work / 'zh'},
                              {pair.MODEL:b'wing', pair.FOIL:b'profile'}, work, evidence)
             self.assertEqual(proc.call_count, 1)
 
@@ -229,7 +237,7 @@ class PairTests(unittest.TestCase):
                 pair.check_images(folder, {'Geom_Browser'}, {}, False)
 
     def test_unobserved_after_first_or_second_start_error(self):
-        for side, exc in [('official', subprocess.TimeoutExpired('fixture', 120)), ('zh61', OSError())]:
+        for side, exc in [('official', subprocess.TimeoutExpired('fixture', 120)), (pair.LOCALIZED, OSError())]:
             with self.subTest(side=side), TemporaryDirectory() as tmp:
                 root = Path(tmp)
                 obs = root / 'obs'
@@ -240,14 +248,14 @@ class PairTests(unittest.TestCase):
                         raise exc
                     return subprocess.CompletedProcess([], 2)
                 with patch('subprocess.run', side_effect=fake) as process, self.assertRaises(type(exc)):
-                    pair.collect('macOS-15-arm64-Python3.11', {'official':root / 'official', 'zh61':root / 'zh61'},
+                    pair.collect('macOS-15-arm64-Python3.11', {'official':root / 'official', pair.LOCALIZED: root / pair.LOCALIZED},
                                  {pair.MODEL:b't', pair.FOIL:b'a'}, root, obs, status)
                 self.assertEqual(process.call_count, 1 if side == 'official' else 3)
                 self.assertEqual(status['sides'][side]['main']['state'], type(exc).__name__)
                 self.assertIsNone(status['sides'][side]['main']['exit_code'])
-                self.assertEqual(status['sides']['zh61']['wing'], {'state':'not_observed', 'exit_code':None})
+                self.assertEqual(status['sides'][pair.LOCALIZED]['wing'], {'state':'not_observed', 'exit_code':None})
                 if side == 'official':
-                    self.assertEqual(status['sides']['zh61']['main']['state'], 'not_observed')
+                    self.assertEqual(status['sides'][pair.LOCALIZED]['main']['state'], 'not_observed')
 
     def test_names_are_generated_once_with_the_official_program(self):
         for mode in ('complete', 'wrong_order', 'missing_marker', 'nonzero'):
@@ -285,7 +293,7 @@ class PairTests(unittest.TestCase):
             obs.mkdir()
             status = {}
             with patch.object(pair, 'make_names', return_value=None), patch('subprocess.run', return_value=subprocess.CompletedProcess([], 2)) as proc, self.assertRaises(ValueError):
-                pair.collect('win64', {'official':root / 'en', 'zh61':root / 'zh'},
+                pair.collect('win64', {'official':root / 'en', pair.LOCALIZED: root / 'zh'},
                              {pair.MODEL:b'wing', pair.FOIL:b'foil'}, root, obs, status)
             self.assertEqual(proc.call_count, 10)
             for side in status['sides'].values():
