@@ -229,23 +229,38 @@ struct WingEpsLabels
 {
     vector< Fl_Widget* > changed;
 
-    static bool IsFixedLabel( Fl_Widget* w )
+    static Fl_Font LabelFont( Fl_Widget* w )
     {
         const char* label = w->label();
+        if ( !label || w->labelfont() != FL_HELVETICA_BOLD )
+        {
+            return w->labelfont();
+        }
         if ( auto* tab = dynamic_cast< Vsp_Group* >( w ) )
         {
-            return tab->GetTabTitle() == "Mass" && label == VSPTranslate( "Mass" );
+            return tab->GetTabTitle() == "Mass" && label == VSPTranslate( "Mass" ) ? FL_HELVETICA : w->labelfont();
         }
-        if ( dynamic_cast< VspButton* >( w ) )
+        else if ( dynamic_cast< VspButton* >( w ) )
         {
-            return label == VSPTranslate( "Mass " ) || label == VSPTranslate( "Mass/Area" ) ||
-                   label == VSPTranslate( "Num_U" ) || label == VSPTranslate( "Num_W" ) ||
-                   label == VSPTranslate( "X CG" ) || label == VSPTranslate( "Y CG" ) || label == VSPTranslate( "Z CG" );
+            // macOS 原生 EPS 对照中，这四个按钮用同字号 Times 能保留更多内部笔画。
+            if ( label == VSPTranslate( "Mass " ) || label == VSPTranslate( "Mass/Area" ) ||
+                 label == VSPTranslate( "Num_U" ) || label == VSPTranslate( "Num_W" ) )
+            {
+                return FL_TIMES;
+            }
+            if ( label == VSPTranslate( "X CG" ) || label == VSPTranslate( "Y CG" ) || label == VSPTranslate( "Z CG" ) )
+            {
+                return FL_HELVETICA;
+            }
         }
-        return dynamic_cast< Fl_Box* >( w ) && w->box() == FL_BORDER_BOX &&
-               ( label == VSPTranslate( "Volume-Based Mass Properties" ) || label == VSPTranslate( "OML-Based Mass Properties" ) ||
-                 label == VSPTranslate( "Specified Mass Properties" ) || label == VSPTranslate( "Set Export/Analysis" ) ||
-                 label == VSPTranslate( "Attributes (Double Click For Explorer)" ) );
+        else if ( dynamic_cast< Fl_Box* >( w ) && w->box() == FL_BORDER_BOX &&
+                  ( label == VSPTranslate( "Volume-Based Mass Properties" ) || label == VSPTranslate( "OML-Based Mass Properties" ) ||
+                    label == VSPTranslate( "Specified Mass Properties" ) || label == VSPTranslate( "Set Export/Analysis" ) ||
+                    label == VSPTranslate( "Attributes (Double Click For Explorer)" ) ) )
+        {
+            return FL_HELVETICA;
+        }
+        return w->labelfont();
     }
 
     void Apply( Fl_Group* group )
@@ -253,10 +268,11 @@ struct WingEpsLabels
         for ( int i = 0; i < group->children(); ++i )
         {
             Fl_Widget* w = group->child( i );
-            if ( w->labelfont() == FL_HELVETICA_BOLD && w->label() && IsFixedLabel( w ) )
+            const Fl_Font font = LabelFont( w );
+            if ( font != w->labelfont() )
             {
                 changed.push_back( w );
-                w->labelfont( FL_HELVETICA );
+                w->labelfont( font );
             }
             if ( w->as_group() && w->visible() )
             {
