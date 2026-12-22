@@ -80,7 +80,7 @@ def official_file(key, inbox):
     with urlopen(op['url'], timeout=120) as resp, out.open('xb') as f:
         require(resp.geturl() == op['url'] and resp.status == 200, 'unexpected response')
         shutil.copyfileobj(resp, f)
-    require(out.stat().st_size == op['size'] and gui.digest(out) == op['sha256'], 'wrong official package')
+    # prepare 在解压前统一核对两份输入的大小和完整摘要，运行后另行回读。
     return out
 
 

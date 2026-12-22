@@ -119,6 +119,14 @@ class PairTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'transport'), patch.object(pair, 'extract_artifact') as extract:
                 pair.prepare('win64', wrong, wrong, work / 'new')
             extract.assert_not_called()
+            # 下载后只在解压前核一次，等长但摘要不符的官网件仍须拦下。
+            op = dict(pair.PINS['win64']['official'], size=wrong.stat().st_size)
+            pin = dict(pair.PINS['win64'], official=op, size=wrong.stat().st_size,
+                       digest='sha256:' + pair.gui.digest(wrong))
+            with patch.dict(pair.PINS, win64=pin), patch.object(pair, 'extract_artifact') as extract:
+                with self.assertRaisesRegex(ValueError, 'official ZIP mismatch'):
+                    pair.prepare('win64', wrong, wrong, work / 'new')
+                extract.assert_not_called()
 
     def test_no_unfinished_origin_or_replacement_run(self):
         for change in [dict(status='in_progress'), dict(id=50823971176), dict(run_attempt=2),
