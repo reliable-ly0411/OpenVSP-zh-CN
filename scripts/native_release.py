@@ -20,12 +20,13 @@ from native_abi import NUMPY_VERSION, REQUIREMENTS, check_numpy_pin
 from native_functional import validate_functional_summary
 from check_localization_release import AIRSHOW_VERSIONS, check_archive_models
 from native_plan import (REQUIRED_CHECKS, asset_name, next_public_tag, platforms_for,
-                         previous_delivery, validate_inputs)
+                         previous_delivery, validate_identity, validate_inputs)
 from upstream_release_notes import upstream_release_notes
 
 
 def validate_report(report, package, source_sha, tag, run_id, workflow_sha):
-    version = validate_inputs(source_sha, tag)
+    # 已归档的原包按原始身份核对。新构建、归集和晋级入口另核下一公开号。
+    version = validate_identity(source_sha, tag)
     native_platform = report.get('platform')
     target = next((p for p in platforms_for(version) if p['platform'] == native_platform), None)
     if target is None:

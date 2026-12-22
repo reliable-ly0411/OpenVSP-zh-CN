@@ -17,11 +17,12 @@ INITIAL_FAMILIES = (
     ('3.57.0', '3.57.0-zh-CN.rc.2', 'df9189dc79db641dbe65a902b8b8ec3a1059e79a'),
     ('3.57.1', '3.57.1-zh-CN.rc.2', '0cf41df969cd22da8809b09421968ab6120d21b6'),
 )
-RELEASES = HISTORICAL_RELEASES + INITIAL_FAMILIES
+DELIVERY_356 = ('3.56.0', '3.56.0-zh-CN.rc.44', '50a86dac0ce9985038f6c8c0da4a7166113ff51e')
+RELEASES = HISTORICAL_RELEASES + (DELIVERY_356,) + INITIAL_FAMILIES[1:]
 
 # 只有上一版完成验收、公开并回读后才更新，格式为实际汉化标签和对应的完整源码 SHA。
 # 旧测试包只占本族序号，不能据此推断已经交付下一版的起点。
-LAST_DELIVERY = ('3.55.0-zh-CN.rc.3', 'c3792211f02f0d25620b3ca72ab1a8c8ef60da89')
+LAST_DELIVERY = DELIVERY_356[1:]
 MAINLINE_ORDER = ('3.55.0',) + tuple(row[0] for row in INITIAL_FAMILIES)
 # 首版从已核实的现有 main 接续，保留此前合入的 3.56.0 官方源码和维护历史。
 MAIN_BEFORE_INTEGRATION = 'f26e5dc5c76dcc6b421a06a312118e0689aa4d41'
@@ -72,16 +73,21 @@ def next_public_tag(version):
         return f'{version}-zh-CN.rc.{revision + 1}'
 
 
-def validate_inputs(source_sha, new_tag):
+def validate_identity(source_sha, new_tag):
     if not re.fullmatch('[0-9a-f]{40}', source_sha):
         raise ValueError('source_sha must be an exact lowercase 40-character commit')
     match = TAG_RE.fullmatch(new_tag)
     if not match or match['version'] not in {v for v, _, _ in RELEASES}:
         raise ValueError('new_tag must be a supported <version>-zh-CN.rc.<positive integer>')
-    expected = next_public_tag(match['version'])
+    return match['version']
+
+
+def validate_inputs(source_sha, new_tag):
+    version = validate_identity(source_sha, new_tag)
+    expected = next_public_tag(version)
     if expected and new_tag != expected:
         raise ValueError('new_tag must increment the published revision by one: ' + expected)
-    return match['version']
+    return version
 
 
 def asset_name(version, platform):

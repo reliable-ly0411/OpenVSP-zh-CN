@@ -40,7 +40,7 @@
 ## OpenVSP 3.56.0 的历史交付与接续
 
 本版以官方 [OpenVSP_3.56.0](https://github.com/OpenVSP/OpenVSP/commit/ca4958f2cf98d5e787a2a3fa37efb497e4903902)
-和本族当前公开修订 [rc.43](https://github.com/reliable-ly0411/OpenVSP-zh-CN/commit/0a0ffb05c8564248b0ca2b9fc869ca49643a6924)
+和本族首次接续时的公开修订 [rc.43](https://github.com/reliable-ly0411/OpenVSP-zh-CN/commit/0a0ffb05c8564248b0ca2b9fc869ca49643a6924)
 为基线。后续源码须继承两者及届时本族最新公开修订。核对五份整机模型及其哈希。
 同条件对照与未决问题按[本版验收规则](../AGENTS.md#同版本汉化回归判定)判定，保留首次证据。
 
@@ -50,7 +50,9 @@
   rc.42 和 rc.43 当时使用 `OpenVSP-<完整汉化标签>-<平台>.zip`。详见[原包记录](../README_zh-CN.md#3560-zh-cnrc43)。
   历史例外不延续。主线已接入 rc.41 与 rc.43 的原提交，保留早期 Linux 汉化独有的连续运行异常记录及晋级复核要求。
 
-3.56.0 的候选源码仅在汉化 `main` 完成复核后冻结。
+2026-12-22 已交付 [3.56.0-zh-CN.rc.44](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.56.0-zh-CN.rc.44) 五平台预发布。
+标签与 `target_commitish` 均指向原构建源码 [`50a86dac0ce9985038f6c8c0da4a7166113ff51e`](https://github.com/reliable-ly0411/OpenVSP-zh-CN/commit/50a86dac0ce9985038f6c8c0da4a7166113ff51e)。
+五包与清单逐件回读一致。[本版验收范围和限制](../README_zh-CN.md#3560-zh-cnrc44)随交付保留。
 五平台验收、原包晋级与公开回读均以冻结的主线提交为准。
 
 ## 本仓映射
@@ -104,7 +106,7 @@
   仅有祖先关系或源码树变化不足以确认有效改动已继承。
 - 完成五平台验收及下述公开回读后，按实际新标签与源码 SHA 审阅更新
   `native_plan.py` 的 `LAST_DELIVERY` 和 `RELEASES`，并同步测试。保留 `INITIAL_FAMILIES`
-  记录旧测试包。3.57.0 和 3.57.1 目前都缺上一步的新实交记录，不能提前进入发布构建或晋级。
+  记录旧测试包。3.57.0 须继承 3.56.0 rc.44 的实交源码。3.57.1 仍缺 3.57.0 新实交记录，不得提前构建或晋级。
   分版源码检查和离线测试仍可进行。不得预填将来的标签或提交。
 
 ### 两阶段发布

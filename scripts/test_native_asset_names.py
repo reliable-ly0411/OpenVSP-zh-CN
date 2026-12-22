@@ -96,20 +96,20 @@ def targets(version):
 
 
 def family_tag(version):
-    revision = {'3.56.0': 44, '3.57.0': 3, '3.57.1': 3}.get(version, 1)
+    revision = {'3.56.0': 45, '3.57.0': 3, '3.57.1': 3}.get(version, 1)
     return f'{version}-zh-CN.rc.{revision}'
 
 
 class NativeAssetNameTests(unittest.TestCase):
     def test_356_unpublished_tags_do_not_select_the_revision(self):
         tag = family_tag('3.56.0')
-        pinned = '0a0ffb05c8564248b0ca2b9fc869ca49643a6924'
+        pinned = '50a86dac0ce9985038f6c8c0da4a7166113ff51e'
         # 只模拟 Git 返回值，不创建标签或切换工作树。
         replies = {
             ('rev-parse', 'HEAD'): SOURCE,
             ('rev-parse', '--is-shallow-repository'): 'false',
-            ('rev-parse', 'refs/tags/3.56.0-zh-CN.rc.43^{commit}'): pinned,
-            ('tag', '--list'): '3.56.0-zh-CN.rc.45',
+            ('rev-parse', 'refs/tags/3.56.0-zh-CN.rc.44^{commit}'): pinned,
+            ('tag', '--list'): '3.56.0-zh-CN.rc.46',
             ('tag', '--list', tag): '',
             ('status', '--porcelain', '--untracked-files=no'): '',
         }
@@ -205,7 +205,7 @@ class NativeAssetGateTests(unittest.TestCase):
         for target, name in zip(targets('3.56.0'), EXPECTED_NAMES['3.56.0']):
             with self.subTest(name=name), tempfile.TemporaryDirectory() as temp:
                 stage = Path(temp)
-                root = stage / 'OpenVSP-3.56.0-zh-CN.rc.45-Linux-x86_64'
+                root = stage / 'OpenVSP-3.56.0-zh-CN.rc.46-Linux-x86_64'
                 root.mkdir()
                 with self.assertRaisesRegex(ValueError, 'requested tag'):
                     native_verify.staged_root(stage, '3.56.0', tag, target['platform'])

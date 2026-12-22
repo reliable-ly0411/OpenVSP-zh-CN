@@ -11,7 +11,8 @@ import native_release
 
 class MainlineTests(unittest.TestCase):
     def setUp(self):
-        self.tag, self.previous = plan.LAST_DELIVERY
+        # 复现首次接续 3.56.0 时的第一父链。
+        self.tag, self.previous = '3.55.0-zh-CN.rc.3', 'c3792211f02f0d25620b3ca72ab1a8c8ef60da89'
         self.start = plan.MAIN_BEFORE_INTEGRATION
         self.family = plan.INITIAL_FAMILIES[0][2]
         self.official = plan.upstream_release_notes('3.56.0')[0]['upstream_sha']
@@ -41,7 +42,8 @@ class MainlineTests(unittest.TestCase):
         return '\n'.join(self.chain)
 
     def validate(self):
-        plan.check_mainline(self.git, '3.56.0', self.head, self.family, self.official)
+        with patch.object(plan, 'LAST_DELIVERY', (self.tag, self.previous)):
+            plan.check_mainline(self.git, '3.56.0', self.head, self.family, self.official)
 
     def test_previous_release_is_on_first_parent_of_frozen_main(self):
         self.validate()
@@ -75,8 +77,11 @@ class MainlineTests(unittest.TestCase):
         for version, prior in [('3.57.0', '3.56.0'), ('3.57.1', '3.57.0')]:
             with self.subTest(version=version):
                 tag = plan.next_public_tag(version)
-                with self.assertRaisesRegex(ValueError, prior):
-                    native_release.publish(None, None, self.head, tag)
+                if version == '3.57.0':
+                    self.assertEqual(plan.previous_delivery(version), plan.LAST_DELIVERY)
+                else:
+                    with self.assertRaisesRegex(ValueError, prior):
+                        native_release.publish(None, None, self.head, tag)
                 old = next(row for row in plan.INITIAL_FAMILIES if row[0] == prior)
                 with patch.object(plan, 'LAST_DELIVERY', old[1:]), self.assertRaisesRegex(ValueError, '旧测试包'):
                     plan.previous_delivery(version)
@@ -86,7 +91,7 @@ class MainlineTests(unittest.TestCase):
                 with patch.object(plan, 'LAST_DELIVERY', renamed[1:]), patch.object(plan, 'RELEASES', (renamed,)), \
                      self.assertRaisesRegex(ValueError, '旧测试包'):
                     plan.previous_delivery(version)
-                records = tuple(delivered if row == old else row for row in plan.RELEASES)
+                records = tuple(delivered if row[0] == prior else row for row in plan.RELEASES)
                 with patch.object(plan, 'LAST_DELIVERY', delivered[1:]), patch.object(plan, 'RELEASES', records):
                     self.assertEqual(plan.previous_delivery(version), delivered[1:])
 

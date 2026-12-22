@@ -320,9 +320,9 @@ class NativeFamilyPromotionTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, 'pinned commit'):
                     self.validate(client, target)
                 client.latest_sha = sha
-                if version == '3.56.0':
+                if version == '3.57.0':
                     previous_tag, previous_sha = native_plan.LAST_DELIVERY
-                    previous = self.release(3, tag_name=previous_tag, target_commitish=previous_sha)
+                    previous = self.release(44, tag_name=previous_tag, target_commitish=previous_sha)
                     client.catalog.append(previous)
                     ref = 'commits/refs%2Ftags%2F' + previous_tag
                     with self.assertRaisesRegex(ValueError, '上一实交'):

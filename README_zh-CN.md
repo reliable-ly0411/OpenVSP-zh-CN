@@ -5,20 +5,21 @@
 > 随包第三方库与社区模型另按各自许可处理，见 [第三方内容说明](THIRD_PARTY_NOTICES.md)。
 
 - 当前软件版本：OpenVSP 3.56.0
-- 当前汉化版本：`3.56.0-zh-CN.rc.44`（候选源码，冻结时尚未公开发布二进制包，完整验收未通过）
+- 当前汉化版本：`3.56.0-zh-CN.rc.44`（五平台预发布，2026-12-22）
 - 官方基线：[OpenVSP_3.56.0](https://github.com/OpenVSP/OpenVSP/tree/OpenVSP_3.56.0)，提交 [`ca4958f2cf98d5e787a2a3fa37efb497e4903902`](https://github.com/OpenVSP/OpenVSP/commit/ca4958f2cf98d5e787a2a3fa37efb497e4903902)
-- [汉化仓库](https://github.com/reliable-ly0411/OpenVSP-zh-CN) · [rc.43 测试包及校验清单](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.56.0-zh-CN.rc.43) · [历史预发布 rc.42](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.56.0-zh-CN.rc.42) · [官方上游](https://github.com/OpenVSP/OpenVSP) · [官方网站](https://openvsp.org/)
+- [汉化仓库](https://github.com/reliable-ly0411/OpenVSP-zh-CN) · [rc.44 下载及校验清单](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.56.0-zh-CN.rc.44) · [rc.43 测试包及校验清单](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.56.0-zh-CN.rc.43) · [历史预发布 rc.42](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.56.0-zh-CN.rc.42) · [官方上游](https://github.com/OpenVSP/OpenVSP) · [官方网站](https://openvsp.org/)
 
-> **已知风险，完整验收尚未通过**　早期 Linux 汉化候选在连续运行 Python 用例时额外发生过一次未解释的崩溃。
-> 构建 #62 的 Ubuntu AMD64 原包与同版官方对照均连续通过前 232 项。早期异常原因未明，建议备份工程并使用副本。
+> **已知限制**　早期 Linux 汉化候选在连续运行 Python 用例时额外发生过一次未解释的崩溃。
+> 本次 Ubuntu AMD64 原包与同版官方对照均连续通过前 232 项，后续用例未验。早期异常原因未明，建议备份工程并使用副本。
 
-## 当前发布索引（2026-12-21 核对）
+## 当前发布索引（2026-12-22 核对）
 
-下表列出 3.56.0 的三次公开测试预发布及前三个版本族的 rc.3。请按标签分目录保存下载件，用同一行的清单校验。
-[本次候选的变化与验收范围](#3560-zh-cnrc44) · [rc.43 安装与验收范围](#3560-zh-cnrc43) · [从源码构建](#从源码构建) · [上游 3.56.0 更新说明全文](docs/upstream-release-notes/3.56.0.md)
+下表列出 3.56.0 的四次公开预发布及前三个版本族的 rc.3。请按标签分目录保存下载件，用同一行的清单校验。
+[本次预发布的变化与验收范围](#3560-zh-cnrc44) · [rc.43 安装与验收范围](#3560-zh-cnrc43) · [从源码构建](#从源码构建) · [上游 3.56.0 更新说明全文](docs/upstream-release-notes/3.56.0.md)
 
 | 版本 | 预发布与下载 | 平台 | 校验清单 |
 |---|---|---|---|
+| 3.56.0 | [3.56.0-zh-CN.rc.44](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.56.0-zh-CN.rc.44) | 五平台 | [SHA256SUMS.txt](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/download/3.56.0-zh-CN.rc.44/SHA256SUMS.txt) |
 | 3.56.0 | [3.56.0-zh-CN.rc.43](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.56.0-zh-CN.rc.43) | 五平台 | [SHA256SUMS.txt](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/download/3.56.0-zh-CN.rc.43/SHA256SUMS.txt) |
 | 3.56.0 | [3.56.0-zh-CN.rc.42](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.56.0-zh-CN.rc.42) | 仅 Ubuntu 24.04 AMD64 | [SHA256SUMS.txt](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/download/3.56.0-zh-CN.rc.42/SHA256SUMS.txt) |
 | 3.56.0 | [3.56.0-zh-CN.rc.41](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.56.0-zh-CN.rc.41) | 五平台 | [SHA256SUMS.txt](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/download/3.56.0-zh-CN.rc.41/SHA256SUMS.txt) |
@@ -32,18 +33,17 @@
 [3.51.2 rc.3](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.51.2-zh-CN.rc.3)。
 两版 3.57 的测试预发布均未完成新一轮五平台原包验收。
 
-rc.41 的 ZIP 以 `-zh-CN.zip` 结尾。rc.42 和 rc.43 的历史包名含完整汉化标签，下载时请以当次发布清单为准。
+rc.41 和 rc.44 的 ZIP 以 `-zh-CN.zip` 结尾。rc.42 和 rc.43 的历史包名含完整汉化标签，下载时请以当次发布清单为准。
 后续预发布的[标题、文件名和五平台原包核验规则](docs/RELEASING.zh-CN.md#两阶段发布)与历史交付记录分开。
 
 ## 未发布
 
-- 3.56.0 晋级时核对原构建的首次尝试、五平台原始报告及与原包绑定的两份复核清单。缺少早期异常复核、
-  同条件连续对照或原包验收时继续暂停。保留构建时的原始待审状态，发布说明另列实际核验范围。
-
 ## 3.56.0-zh-CN.rc.44
 
-**五平台构建候选，冻结时尚未公开发布二进制包。** 本版基于官方 OpenVSP 3.56.0，接续汉化 rc.41、rc.42 和 rc.43 的历史。
-保留原作者归属和 [NOSA 1.3](LICENSE) 许可。下列内容记录本次集成。上方的 rc.43 下载链接仍指向原测试包。
+2026-12-22 · Ubuntu 24.04 AMD64 和 ARM64、Windows x64、macOS 15 Apple Silicon 和 Intel · **五平台预发布**
+
+本版基于官方 OpenVSP 3.56.0，接续汉化 rc.41、rc.42 和 rc.43 的历史。保留原作者归属和 [NOSA 1.3](LICENSE) 许可。
+[标签源码](https://github.com/reliable-ly0411/OpenVSP-zh-CN/commit/50a86dac0ce9985038f6c8c0da4a7166113ff51e) · [预发布、下载和完整说明](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.56.0-zh-CN.rc.44)
 
 **本地变化与验证范围**
 
@@ -53,21 +53,20 @@ rc.41 的 ZIP 以 `-zh-CN.zip` 结尾。rc.42 和 rc.43 的历史包名含完整
   Ubuntu AMD64 本地增量导出的两个长名称样本均可完整读出。交互窗口仍可手动拉宽，超长名称仍可能被遮挡。
 - 调整 macOS 机翼窗口导出 EPS 时的部分中文标签字重。本次将质量页的“质量/面积”和“质量”、
   常规页的 U、W 向数量及剖面页的 U 向数量共五处按钮改用原字号的 Times（12 点）。
-  普通窗口、PNG、用户名称和参数值保持原样。Apple Silicon 上的小样显示按钮笔画间隙有所改善，
-  两种 Mac 的新原包仍待核验。
+  普通窗口、PNG、用户名称和参数值保持原样。两种 Mac 的原包实图均已核对，限制见下文。
 - 调整 macOS 15 Intel 原生包的构建依赖，使用随附的中文 HTML 帮助，不再额外安装 Doxygen、Graphviz 和 Pandoc。
   保留 Python 3.11、LLVM 16、OpenMP 及原包验收要求。
 - 新增手动原包复核，针对[五平台构建 #60](https://github.com/reliable-ly0411/OpenVSP-zh-CN/actions/runs/50823971176)的 Ubuntu ARM64、Windows x64 和两种 macOS 原包，
   核对中文命令帮助、版本、模型名称和特殊字符路径，导出主窗口、几何树和机翼页供目视检查。该次原包早于翼型别名、几何树导出和机翼 EPS 修复。
 - 后续五平台构建在各自的原生环境中核对最终 ZIP 和验收报告，用包内程序检查脚本帮助与版本，
   从含中文、空格、百分号和与号的路径重开模型，导出主窗口、几何体浏览器和机翼九页的 PNG 与 EPS。
-  图像、清单和退出结果单独留在构建记录中。图像仍待人工审阅，窗口导出不覆盖实际桌面交互。
+  图像、清单和退出结果单独留在构建记录中。窗口导出不覆盖实际桌面交互。
 - [构建 #61 原包清单](docs/native-candidate.zh-CN.md)列出五份 ZIP、结果和未验项。对照工具从仓库的
   `scripts/pair/pins.json` 读取该批来源和步骤名称，解压前核对官网包大小与完整摘要，运行后回读。
   Windows x64、macOS ARM64 与 Intel 各自在同一台运行器上用相同的模型和翼型文件对照官方版与汉化版，保留原图和退出记录。
   Windows 另检查普通路径另存重开、中文特殊路径读取及几何体名称。
 - Ubuntu 24.04 ARM64 原包验收增加同机对照，使用本版官方源码编译的 vsp 和汉化原包导出机翼页，
-  核对平面形页展长、投影展长和面积的左端显示。对照图待随新原包复核。
+  核对平面形页展长、投影展长和面积的左端显示。本批已核对两侧导出图。
 - 后续 Windows 候选包与同版官方包同机对照主窗、机翼页和几何树。两侧使用相同的机翼和翼型文件，
   以及当轮核验的含 14 个名称的模型。名称按原值和出现次数核对，顺序变化另列。文件读取失败和中文提示退回英文分别记录。
   零错误、零警告摘要不影响判定。即使正常退出且名称或图片齐全，额外的读取错误仍须复核。
@@ -84,7 +83,7 @@ rc.41 的 ZIP 以 `-zh-CN.zip` 结尾。rc.42 和 rc.43 的历史包名含完整
   解包后比对随包两份 requirements 与源码。归集和晋级时分别检查构建与安装版本、包内依赖声明和源码工作树状态。
 
 - 新增主线源码、前版实际交付、官方标签提交及本族最新公开修订的继承检查。旧测试包和原分支保留，不能替代新交付。
-- 后续预发布沿用 rc.41 的标题和下载名，核对官方来源、五份整机模型与原始包。3.56.0 暂停晋级，公开测试包和历史链接不变。
+- 后续预发布沿用 rc.41 的标题和下载名，核对官方来源、五份整机模型与原始包。晋级保留原包及原始待审状态，另行记录实际审阅结果。
 - 恢复英文 README 的主分支对比徽章和官方网站链接。公开包及下方历史验证记录保持原样。
 - 恢复 Windows 下普通和多实体 STL 的 UTF-8 路径处理及目录匹配，避免中文文件名受系统代码页影响。Linux 增量构建通过了模型名称和 XML 特殊字符往返测试，三份 STL 各含 272 个三角面。Windows 非 UTF-8 环境仍待实测。
 - 退化几何窗口显示中文计算进度、导出数量与文件打开失败提示。按已选输出路径匹配，保留文件名和未知消息原文，不改导出文件。
@@ -100,21 +99,31 @@ rc.41 的 ZIP 以 `-zh-CN.zip` 结尾。rc.42 和 rc.43 的历史包名含完整
 - 几何体和组变换的内置材质菜单显示中文，属性浏览器补译类型、数据标题和属性组计数。在 Ubuntu 24.04 AMD64 实测选择材质及查看同名数据，用户材质、属性名和文本值保持原文，选择索引和文件格式不变。
 - Ubuntu 24.04 AMD64 本地增量版已核对中文帮助、集合名称、结果类型和界面截图。TR1208 切片的合并警告和原名保留，导出文本与同版原版一致。上述检查未覆盖 Windows、macOS、ARM64 或新发布包。
 
-**计划包名与校验**
+**下载与校验**
 
 | 目标平台 | ZIP 文件名 | Python |
 |---|---|---|
-| Ubuntu 24.04 AMD64 | `OpenVSP-3.56.0-Ubuntu-24.04_amd64-zh-CN.zip` | 3.12 |
-| Ubuntu 24.04 ARM64 | `OpenVSP-3.56.0-Ubuntu-24.04_arm64-Python3.12-zh-CN.zip` | 3.12 |
-| Windows x64 | `OpenVSP-3.56.0-win64-Python3.11-zh-CN.zip` | 3.11 |
-| macOS 15 Apple Silicon | `OpenVSP-3.56.0-macos-15-ARM64-Python3.11-zh-CN.zip` | 3.11 |
-| macOS 15 Intel | `OpenVSP-3.56.0-macos-15-intel-X64-Python3.11-zh-CN.zip` | 3.11 |
+| Ubuntu 24.04 AMD64 | [`OpenVSP-3.56.0-Ubuntu-24.04_amd64-zh-CN.zip`](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/download/3.56.0-zh-CN.rc.44/OpenVSP-3.56.0-Ubuntu-24.04_amd64-zh-CN.zip) | 3.12 |
+| Ubuntu 24.04 ARM64 | [`OpenVSP-3.56.0-Ubuntu-24.04_arm64-Python3.12-zh-CN.zip`](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/download/3.56.0-zh-CN.rc.44/OpenVSP-3.56.0-Ubuntu-24.04_arm64-Python3.12-zh-CN.zip) | 3.12 |
+| Windows x64 | [`OpenVSP-3.56.0-win64-Python3.11-zh-CN.zip`](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/download/3.56.0-zh-CN.rc.44/OpenVSP-3.56.0-win64-Python3.11-zh-CN.zip) | 3.11 |
+| macOS 15 Apple Silicon | [`OpenVSP-3.56.0-macos-15-ARM64-Python3.11-zh-CN.zip`](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/download/3.56.0-zh-CN.rc.44/OpenVSP-3.56.0-macos-15-ARM64-Python3.11-zh-CN.zip) | 3.11 |
+| macOS 15 Intel | [`OpenVSP-3.56.0-macos-15-intel-X64-Python3.11-zh-CN.zip`](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/download/3.56.0-zh-CN.rc.44/OpenVSP-3.56.0-macos-15-intel-X64-Python3.11-zh-CN.zip) | 3.11 |
 
-包名沿用 rc.41 的格式。不同修订可能同名，请按构建批次分目录保存，只用同次构建的 `SHA256SUMS.txt` 校验。
+包名沿用 rc.41 的格式。不同修订可能同名，请按构建批次分目录保存，只用同次构建的 [SHA256SUMS.txt](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/download/3.56.0-zh-CN.rc.44/SHA256SUMS.txt) 校验。
+清单的 SHA-256 为 `6900ef2d663100d7035d945a7e7cfac89b82cf9f49ddc7013a16fb8ebf0c6ac8`。
 请完整解压并保留运行资源。Python API 需在独立环境中按随包 requirements 安装依赖，使用 NumPy 1.26.4。
 Linux 需要中文字体。macOS 包采用本地签名，未公证。
 
-**验收限制**
+**本批验收与限制**
+
+[构建 #63](https://github.com/reliable-ly0411/OpenVSP-zh-CN/actions/runs/50969345089) 的五份原包各通过 15 项原生检查。[原包晋级 #17](https://github.com/reliable-ly0411/OpenVSP-zh-CN/actions/runs/50986207690) 后，公开下载的五个 ZIP 和校验清单均与原件逐字节一致。
+
+- Ubuntu AMD64 在独立 Xvfb 中抽查主窗、几何树、常用机翼页、关于、中文帮助及特殊字符路径保存重开。14 个名称及手填翼型别名保留。早期异常本次未复现。
+- Ubuntu ARM64 同机对照中，两版平面形页的展长、投影展长和面积均有左端裁切，汉化未加重。面积首位不宜从窄框抄录。
+- Windows 两版的 14 个名称原值、次数和顺序一致。主窗、机翼和中文特殊路径几何树导出均出现同类失败，汉化未加重。未验窗口布局和特殊目录写入。
+- 两种 Mac 的机翼 EPS 五处按钮均可辨，灰显 U 偏淡。三条白字标题中的“量”仍局部粘连，未见加重。Apple Silicon 主窗底栏和部分列表末行仍有裁切。Ubuntu ARM64 和两种 Mac 仅核对内部窗口导出，未验真实桌面交互和打印。
+
+**此前构建记录**
 
 构建 #60 已通过五平台原生检查，早于上述翼型别名和几何树导出修复。该次 Ubuntu AMD64 原包与同版官方源码构建在相同环境下按原顺序连续运行前 232 项，双方均通过。该次未复现早期异常，原因仍未确定。#60 仅供历史对照，不能用于本次交付。
 
@@ -128,14 +137,14 @@ Windows 原包的 14 个名称读写通过，同机对照时官方程序生成�
 [构建 #62](https://github.com/reliable-ly0411/OpenVSP-zh-CN/actions/runs/50954167006) 的五份原包已归集，各通过 15 项原生检查，未晋级。
 macOS 15 Apple Silicon 和 Intel 的机翼 EPS 中，五处按钮和三处分组标题共 7 种标签、8 处“量”笔画粘连。
 三条白字标题仍能区分“基于体积”“基于外形面 (OML)”和“指定”的含义。小样中改用 Times 12 点后白字触及下边框，
-因此这三条保留原样，列为汉化 EPS 的已知限制。新原包需分别复核五处按钮的可读性和三条标题是否加重。
+因此这三条保留原样，列为汉化 EPS 的已知限制。
 Windows 同机对照中，两版均完整读回 14 个名称，原值、次数和顺序一致。主窗、机翼和中文特殊路径下的几何树导出均出现同类失败，未见汉化加重。未取得窗口图，未核实文字布局或特殊目录写入。
 Ubuntu ARM64 的平面形页仍有数值左端裁切，缺同条件官方 ARM64 图，尚不能判定为共同问题。
 Ubuntu AMD64 原包已抽查主窗、几何树、机翼页、关于、中文帮助和特殊路径保存重开。与同环境官方记录对照，双方均按原顺序连续通过前 232 项，退出 0。本次未复现早期中断，未覆盖后续用例，不能据此认定早期问题已修复。
 
 上述结果仅对应各自批次。后续候选须用同一次构建的五份新原包验收，重新核对两种 Mac 的机翼 EPS、
 Linux AMD64 的界面、名称与特殊路径往返及连续用例。早期 Linux 异常记录和晋级限制保留。
-3.57.0 和 3.57.1 依次等待前版完成交付。
+3.57.0 从本版实交源码接续，3.57.1 须等待 3.57.0 实交。
 详见[上游 3.56.0 更新说明全文](docs/upstream-release-notes/3.56.0.md)。
 
 ## 3.56.0-zh-CN.rc.43

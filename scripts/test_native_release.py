@@ -8,6 +8,7 @@ from unittest.mock import patch
 import zipfile
 
 from backfill_verify import digest
+import native_plan
 from native_plan import PLATFORMS, REQUIRED_CHECKS, asset_name, matrix, validate_inputs
 from native_release import find_release, prepare_assets, publish as publish_original, verify_manifest, release_body
 from test_native_functional import functional_summary
@@ -267,6 +268,8 @@ class NativeReleaseTests(unittest.TestCase):
         self.assertEqual(uploads[:2], before)
         self.assertEqual(len([w for w in client.writes if w[:2] == ('git/refs', 'POST')]), 1)
 
+    # 保留 rc.44 公开前的错批反例，复用当时的公开号基线。
+    @patch.object(native_plan, 'RELEASES', native_plan.HISTORICAL_RELEASES + native_plan.INITIAL_FAMILIES)
     def test_356_rejects_missing_or_different_review_before_any_write(self):
         tag = '3.56.0-zh-CN.rc.44'
         prefix = Path(__file__).resolve().parents[1] / 'docs/release-reviews' / (tag + '.prefix.json')
