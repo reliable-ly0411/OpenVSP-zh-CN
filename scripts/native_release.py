@@ -139,6 +139,12 @@ def localized_changes(version, revision):
             '补齐属性浏览器、工程参数及部分进度提示的中文显示。参数 ID、脚本接口和文件格式不变。',
             '调整 macOS 15 Intel 构建依赖，沿用随包 HTML 帮助。保留官方示例和五份 CC0 整机模型。',
         ]
+    if version == '3.57.0' and revision >= 3:
+        return [
+            '补齐概览页起始迎角、侧滑角和马赫数等标签。属性树区分内置分组和同名用户内容。',
+            '机翼的翼型页显示“别名”，过渡和修改页显示“翼型别名”。保留用户名称、参数 ID 和文件格式。',
+            '加宽几何树静态导出区域，调整 macOS 机翼 EPS 五处按钮的字形。更新随包中文帮助。',
+        ]
     if version in AIRSHOW_VERSIONS:
         return [
             f'基于 OpenVSP {version} 的简体中文界面和离线帮助，保留参数 ID、用户名称和文件格式。',
