@@ -267,6 +267,27 @@ class NativeReleaseTests(unittest.TestCase):
         self.assertEqual(uploads[:2], before)
         self.assertEqual(len([w for w in client.writes if w[:2] == ('git/refs', 'POST')]), 1)
 
+    def test_356_rejects_missing_or_different_review_before_any_write(self):
+        tag = '3.56.0-zh-CN.rc.44'
+        build = dict(tag=tag, source_sha=SOURCE, build_run_id='123', evidence_sha256='c' * 64,
+                     manifest_sha256='d' * 64, linux_gui_sha256='e' * 64)
+        review = dict(build, run_attempt=1)
+        client = FakeGitHub()
+        with tempfile.TemporaryDirectory() as tmp, patch('native_release.REVIEW_DIR', Path(tmp)):
+            path = Path(tmp) / (tag + '.json')
+            with self.assertRaisesRegex(ValueError, '缺少早期异常'):
+                publish_original(client, None, SOURCE, tag, review)
+            path.write_text(json.dumps(dict(build=build)))
+            for diff in (dict(run_attempt=2), dict(build_run_id='456'), dict(evidence_sha256='d' * 64),
+                         dict(manifest_sha256=''), dict(linux_gui_sha256='f' * 64)):
+                with self.subTest(diff=diff), self.assertRaisesRegex(ValueError, '原构建'):
+                    publish_original(client, None, SOURCE, tag, dict(review, **diff))
+            with self.assertRaisesRegex(ValueError, '原构建'):
+                publish_original(client, None, WORKFLOW, tag, review)
+            with self.assertRaisesRegex(ValueError, '缺少历史'):
+                publish_original(client, None, SOURCE, tag, review)
+        self.assertEqual(client.writes, [])
+
     def test_missing_or_wrong_gui_acceptance_blocks_all_writes(self):
         self.prepare(); client = FakeGitHub()
         for review in (None, dict(review_for(self.output), linux_gui_sha256='c'*64)):

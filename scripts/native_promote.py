@@ -276,13 +276,16 @@ def main():
         archive = workspace / (name + '.zip')
         download_artifact(client, artifact, archive)
         extract_artifact(archive, destination, names)
-    evidence = json.loads((workspace / 'evidence/release-evidence.json').read_text(encoding='utf-8'))
+    report_file = workspace / 'evidence/release-evidence.json'
+    evidence = json.loads(report_file.read_bytes())
     validate_evidence(evidence, directory, source, tag, run_id, workflow_sha)
     review = dict(manifest_sha256=os.environ['MANIFEST_SHA256'], linux_gui_sha256=os.environ['LINUX_GUI_SHA256'],
                   validation_note=os.environ['VALIDATION_NOTE'])
     validate_gui_review(directory, version, review)
     # User-provided review details remain CI-only, separate from public assets.
-    record = dict(source_sha=source, tag=tag, build_run_id=run_id, workflow_sha=workflow_sha,
+    # 原始汇总报告没有尝试次数。只从已核对的 GitHub 运行取值，不加表单输入。
+    review.update(build_run_id=run_id, run_attempt=run['run_attempt'], evidence_sha256=digest(report_file))
+    record = dict(source_sha=source, tag=tag, workflow_sha=workflow_sha,
                   promotion_sha=promotion_sha,
                   build_jobs=[dict(name=job['name'], id=job['id'], run_attempt=job['run_attempt'])
                               for job in jobs], **review)

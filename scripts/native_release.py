@@ -130,6 +130,14 @@ def find_release(api, tag):
 
 def localized_changes(version, revision):
     # 分开版本族，避免旧 rc.2/3 的修复说明随序号误入新版。
+    if version == '3.56.0':
+        return [
+            '恢复机翼“翼型”“过渡”“修改”页的“翼型别名”标签，保留用户填写的名称。',
+            '加宽几何体浏览器导出 PNG 和 EPS 时的显示区域，减少长名称与右侧图标重叠。',
+            'macOS 机翼 EPS 的质量、常规和剖面页共五处按钮改用原字号 Times。三条白字分组标题保留原样。',
+            '补齐属性浏览器、工程参数及部分进度提示的中文显示。参数 ID、脚本接口和文件格式不变。',
+            '调整 macOS 15 Intel 构建依赖，沿用随包 HTML 帮助。保留官方示例和五份 CC0 整机模型。',
+        ]
     if version in AIRSHOW_VERSIONS:
         return [
             f'基于 OpenVSP {version} 的简体中文界面和离线帮助，保留参数 ID、用户名称和文件格式。',
@@ -154,7 +162,7 @@ def localized_changes(version, revision):
     return changes
 
 
-def release_body(tag, source_sha, repository, linux_gui_reviewed=False):
+def release_body(tag, source_sha, repository, linux_gui_reviewed=False, *, reviewed_summary=None):
     version = validate_inputs(source_sha, tag)
     if not re.fullmatch(r'[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+', repository):
         raise ValueError('Invalid repository')
@@ -182,6 +190,10 @@ def release_body(tag, source_sha, repository, linux_gui_reviewed=False):
     if version == '3.56.0':
         family_note = ('**待确认，阻塞发布**　早期 Linux 汉化候选在连续运行 Python 用例时额外出现过一次未解释的崩溃。'
                        '两版单项通过不能排除该问题。详见本版中文说明。\n\n')
+        if reviewed_summary:
+            family_note = ('早期 Linux 汉化候选曾在连续运行 Python 用例时额外发生一次未解释的崩溃。'
+                           '本次原包的复核范围和限制见下文。\n\n')
+            gui = reviewed_summary
     if version == '3.57.1':
         family_note = ('官方版本说明列出了 Windows 内嵌窗口遮挡问题的修正。'
                        '汉化界面抽查范围见下文。\n\n')
@@ -264,17 +276,38 @@ def validate_gui_review(directory, version, review):
         raise ValueError('A concise actual Linux GUI review note is required')
 
 
+REVIEW_DIR = Path(__file__).resolve().parents[1] / 'docs/release-reviews'
+
+
+def reviewed_356_summary(source_sha, tag, review):
+    # 仅从受审主线读取独立复核记录。报告摘要绑定已验证的同次五包和原清单。
+    path = REVIEW_DIR / (tag + '.json')
+    if not path.is_file() or not review:
+        raise ValueError('3.56.0 暂停晋级：缺少早期异常及本批原包复核')
+    record = json.loads(path.read_bytes())
+    keys = ('build_run_id', 'evidence_sha256', 'manifest_sha256', 'linux_gui_sha256')
+    identity = dict(source_sha=source_sha, tag=tag, **{k: review.get(k) for k in keys})
+    if review.get('run_attempt') != 1 or not all(identity.values()) or record.get('build') != identity:
+        raise ValueError('3.56.0 暂停晋级：原构建、首次尝试或原始汇总报告不符')
+    # 3.56.0 首次异常记录的摘要固定。本轮只接受两侧按原序无跳过、全通过的独立复核。
+    if (record.get('history_sha256') != '132137b557d8b93ff21063fb373c1d934576acadf01d987128922e5ba9442192'
+            or record.get('prefix_passed') != {'official': 232, 'localized': 232}
+            or not all(re.fullmatch('[0-9a-f]{64}', record.get(key, ''))
+                       for key in ('paired_232_sha256', 'independent_review_sha256'))
+            or not record.get('summary', '').strip()):
+        raise ValueError('3.56.0 暂停晋级：缺少历史、连续对照、独立复核或公开说明')
+    return record['summary']
+
+
 def publish(client, directory, source_sha, tag, review=None):
     version = validate_inputs(source_sha, tag)
-    # 仅阻止晋级，保留计划、构建和原包核验。须另行审查同条件证据后才能解除。
-    if version == '3.56.0':
-        raise ValueError('3.56.0 暂停晋级：早期 Linux 汉化候选连续运行 Python 时额外崩溃，尚未排除')
+    summary = reviewed_356_summary(source_sha, tag, review) if version == '3.56.0' else None
     if next_public_tag(version):
         previous_delivery(version)
     verify_manifest(directory, version)
     validate_gui_review(directory, version, review)
     title = f'OpenVSP {version} 简体中文版（RC {tag.rsplit(".", 1)[1]}）'
-    body = release_body(tag, source_sha, client.repository, linux_gui_reviewed=True)
+    body = release_body(tag, source_sha, client.repository, linux_gui_reviewed=True, reviewed_summary=summary)
     files = {p.name: p for p in directory.iterdir()}
     release = find_release(client.api, tag)
     if release and (not release.get('draft') or not release.get('prerelease')):
