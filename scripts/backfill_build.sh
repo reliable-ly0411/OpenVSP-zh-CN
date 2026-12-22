@@ -41,6 +41,10 @@ python -c 'import os,sys; assert ".".join(map(str,sys.version_info[:2])) == os.e
 export CFLAGS="-O2 -fPIC -ffile-prefix-map=$ROOT=/usr/src/openvsp -fdebug-prefix-map=$ROOT=/usr/src/openvsp"
 export CXXFLAGS="$CFLAGS"
 libargs=()
+# 新版捆绑的 LibreSSL 采用主程序的安装前缀，实际文件只装入构建暂存区。
+if [[ -f Libraries/cmake/External_OpenAxis.cmake ]]; then
+  libargs+=(-DCMAKE_INSTALL_PREFIX=/opt/OpenVSP)
+fi
 args=()
 if [[ $(uname) == Darwin ]]; then
   libargs+=("-DCMAKE_OSX_ARCHITECTURES=$BACKFILL_ARCH")
