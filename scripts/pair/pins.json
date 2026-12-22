@@ -1,4 +1,16 @@
 {
+  "build": {
+    "run_id": 50863856884,
+    "run_number": 61,
+    "source_sha": "a0000190cd9f747a6418304af3888ef64808dff9",
+    "tag": "3.56.0-zh-CN.rc.44",
+    "conclusion": "failure",
+    "steps": {
+      "package": "Upload verified ZIP and CI-only evidence",
+      "review": "Review the uploaded ZIP using the same native runner",
+      "evidence": "Preserve native ZIP snapshots and failures for visual review"
+    }
+  },
   "win64": {
     "official": {
       "name": "OpenVSP-3.56.0-win64-Python3.11.zip",

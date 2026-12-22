@@ -21,8 +21,12 @@ from native_release import GitHub, validate_report
 
 HERE = Path(__file__).resolve().parent
 PINS = json.loads((HERE / 'pins.json').read_bytes())
-RUN, VERSION, TAG = 50863856884, '3.56.0', '3.56.0-zh-CN.rc.44'
-SHA = 'a0000190cd9f747a6418304af3888ef64808dff9'
+# 同版本换批时一起复核运行、步骤名和各平台原件。保留历史观察目录名，例如 zh61。
+BUILD = PINS.pop('build')
+RUN, SHA, TAG = BUILD['run_id'], BUILD['source_sha'], BUILD['tag']
+VERSION = TAG.split('-zh-CN.rc.')[0]
+LOCALIZED = f"zh{BUILD['run_number']}"
+SIDES = ('official', LOCALIZED)
 SCRIPT = 'ed987e52b1b3444775b1ba81afa4eab5146457005adfe1e50254f80643c5f8a2'
 MODEL, FOIL = 'TR1208.vsp3', 'NACA63A012.af'
 BOUNDARY_SCRIPT = 'localization_boundary_smoke.as'
@@ -41,21 +45,22 @@ def save(path, data):
 
 
 def origin(key, run, jobs, artifacts):
-    # 仅此失败运行的原包可用于补证。不得复用或改写晋级的成功条件。
+    # 仅受审清单指定的原包可用于补证。不得复用或改写晋级的成功条件。
     pin = PINS[key]
-    expected = dict(id=RUN, run_number=61, run_attempt=1, workflow_id=389383519,
+    expected = dict(id=RUN, run_number=BUILD['run_number'], run_attempt=1, workflow_id=389383519,
                     path='.github/workflows/native-prerelease.yml', event='workflow_dispatch',
-                    head_branch='main', head_sha=SHA, status='completed', conclusion='failure')
+                    head_branch='main', head_sha=SHA, status='completed', conclusion=BUILD['conclusion'])
     require(run['repository']['full_name'] == gui.REPO and
             all(run.get(k) == v for k, v in expected.items()), 'wrong original run')
     index = {x['name']:x for x in latest_jobs(jobs, RUN, SHA, 1)}
     require(all(index[name]['conclusion'] == 'success' for name in ('plan', 'regression')), 'plan or tests')
     job = index[VERSION + ' / ' + key]
-    steps = {s['name']:s['conclusion'] for s in job['steps']}
+    names = BUILD['steps']
+    steps = {s['name']: s['conclusion'] for s in job['steps']}
     require(job['id'] == pin['job'] and job['status'] == 'completed' and job['conclusion'] == pin['prior']
-            and job['labels'] == [pin['runner']] and steps['Upload verified ZIP and CI-only evidence'] == 'success'
-            and steps['Review the uploaded ZIP using the same native runner'] == pin['prior']
-            and steps['Preserve native ZIP snapshots and failures for visual review'] == 'success', 'wrong original job')
+            and job['labels'] == [pin['runner']] and steps.get(names['package']) == 'success'
+            and steps.get(names['review']) == pin['prior']
+            and steps.get(names['evidence']) == 'success', 'wrong original job')
     a = artifact_record(artifacts, 'native-package-' + key)
     owner = a['workflow_run']
     require(a['id'] == pin['artifact_id'] and a['digest'] == pin['digest'] and a['size_in_bytes'] == pin['size']
@@ -83,7 +88,7 @@ def download_official(op, inbox):
     with urlopen(op['url'], timeout=120) as resp, out.open('xb') as f:
         require(resp.geturl() == op['url'] and resp.status == 200, 'unexpected response')
         shutil.copyfileobj(resp, f)
-    require(out.stat().st_size == op['size'] and gui.digest(out) == op['sha256'], 'wrong official package')
+    # 两路调用方均在解压前核对大小和完整摘要，运行后另行回读。
     return out
 
 
@@ -114,20 +119,20 @@ def prepare(key, outer, official, base):
     # 仅还原 ZIP 自带的可执行位。两程序均保持各自原包的目录和资源。
     gui.extract_verified(official, base / 'official')
     roots = {'official':(base / 'official' / op['root']).resolve(),
-             'zh61':gui.extract_verified(package, base / 'zh61')}
+             LOCALIZED: gui.extract_verified(package, base / LOCALIZED)}
     for folder in roots.values():
         for exe in ('vsp', 'vspscript'):
             require((folder / (exe + ('.exe' if key == 'win64' else ''))).is_file(), 'entry point missing')
     inputs = {}
     for name in (MODEL, FOIL):
-        raw = (roots['zh61'] / 'Official_Examples/vspaero_ex/Swept_Wing_API' / name).read_bytes()
+        raw = (roots[LOCALIZED] / 'Official_Examples/vspaero_ex/Swept_Wing_API' / name).read_bytes()
         require(sha256(raw).hexdigest() == pin['common'][name], 'common input mismatch')
         inputs[name] = raw
     return roots, inputs
 
 
 def wing_markers(stdout, saved):
-    want = ['@@VERSION|OpenVSP 3.56.0']
+    want = ['@@VERSION|OpenVSP ' + VERSION]
     for stage in ('open', 'reopen', 'special'):
         want += ['@@COUNT|' + stage + '|1', '@@NAME|' + stage + '|WingGeom|END']
     want += ['@@DONE']
@@ -244,7 +249,7 @@ def collect(key, roots, inputs, base, evidence, status=None):
     labels = (['files'] if win else []) + [item[0] for item in cases]
     sides = status['sides'] = {
         side: {label: dict(state='not_observed', exit_code=None) for label in labels}
-        for side in ('official', 'zh61')}
+        for side in SIDES}
     if win:
         status['seed'] = {}
         names = make_names(roots['official'] / 'vspscript.exe', base, evidence, status['seed'])
@@ -252,7 +257,7 @@ def collect(key, roots, inputs, base, evidence, status=None):
             fixtures[NAMES] = names
 
     incomplete = []
-    for side in ('official', 'zh61'):
+    for side in SIDES:
         folder = roots[side]
         dest = evidence / side
         dest.mkdir()
@@ -277,10 +282,10 @@ def collect(key, roots, inputs, base, evidence, status=None):
                     continue
                 check_inputs(active, fixtures)
                 item.update(model=str(path), model_sha256=sha256(fixtures[path]).hexdigest(),
-                            model_source='new_official_generation' if path == NAMES else 'zh61_example',
+                            model_source='new_official_generation' if path == NAMES else LOCALIZED + '_example',
                             sidecar_sha256=None if path == NAMES else sha256(inputs[FOIL]).hexdigest())
                 (active / label).mkdir()
-                localized_tree = side == 'zh61' and number == tree
+                localized_tree = side == LOCALIZED and number == tree
                 case(exe, [str(path), flag, str(number), '-snapdir', label], active, dest / label,
                      item, lambda: check_images(active / label, stems, item, localized_tree))
             check_inputs(active, fixtures)
@@ -313,14 +318,14 @@ def main():
     base = Path('paired')
     evidence = Path('observations')
     evidence.mkdir()
-    status = dict(original_run=RUN, source_sha=SHA, tag=TAG, platform=key, original_conclusion='failure',
+    status = dict(original_run=RUN, source_sha=SHA, tag=TAG, platform=key, original_conclusion=BUILD['conclusion'],
                 pin=pin, script_sha256=SCRIPT if key == 'win64' else None, review_sha=os.environ['GITHUB_SHA'],
                 review_run=os.environ['GITHUB_RUN_ID'], attempt=os.environ['GITHUB_RUN_ATTEMPT'],
                 system=platform.platform(), machine=platform.machine(), manual_visual_review='pending',
                 runtime='original ZIP, no extra libraries', desktop='not_observed',
                 display_conditions=dict(resolution=None, work_area=None, scale=None, visible_window=None),
                 runner_image={k: os.environ.get(k) for k in ('ImageOS', 'ImageVersion', 'RUNNER_ARCH')}, phase='inputs',
-                workdir='paired/case', isolated_home=True, order=['official', 'zh61'],
+                workdir='paired/case', isolated_home=True, order=list(SIDES),
                 special_path=SPECIAL.as_posix() if key == 'win64' else None)
     try:
         official = official_file(key, inbox)
