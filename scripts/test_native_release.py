@@ -269,31 +269,35 @@ class NativeReleaseTests(unittest.TestCase):
 
     def test_356_rejects_missing_or_different_review_before_any_write(self):
         tag = '3.56.0-zh-CN.rc.44'
-        build = dict(tag=tag, source_sha=SOURCE, build_run_id='123', evidence_sha256='c' * 64,
-                     manifest_sha256='d' * 64, linux_gui_sha256='e' * 64)
+        prefix = Path(__file__).resolve().parents[1] / 'docs/release-reviews' / (tag + '.prefix.json')
+        receipt = json.loads(prefix.read_bytes())
+        source = receipt['source_sha']
+        build = dict(tag=tag, source_sha=source, build_run_id=receipt['build_run_id'], evidence_sha256='c' * 64,
+                     manifest_sha256='d' * 64, linux_gui_sha256=receipt['linux_gui_sha256'])
         review = dict(build, run_attempt=1)
         client = FakeGitHub()
         with tempfile.TemporaryDirectory() as tmp, patch('native_release.REVIEW_DIR', Path(tmp)):
             path = Path(tmp) / (tag + '.json')
             with self.assertRaisesRegex(ValueError, '缺少早期异常'):
-                publish_original(client, None, SOURCE, tag, review)
+                publish_original(client, None, source, tag, review)
             path.write_text(json.dumps(dict(build=build)))
             for diff in (dict(run_attempt=2), dict(build_run_id='456'), dict(evidence_sha256='d' * 64),
                          dict(manifest_sha256=''), dict(linux_gui_sha256='f' * 64)):
                 with self.subTest(diff=diff), self.assertRaisesRegex(ValueError, '原构建'):
-                    publish_original(client, None, SOURCE, tag, dict(review, **diff))
+                    publish_original(client, None, source, tag, dict(review, **diff))
             with self.assertRaisesRegex(ValueError, '原构建'):
                 publish_original(client, None, WORKFLOW, tag, review)
             with self.assertRaisesRegex(ValueError, '缺少历史'):
-                publish_original(client, None, SOURCE, tag, review)
+                publish_original(client, None, source, tag, review)
+            (Path(tmp) / prefix.name).write_bytes(prefix.read_bytes())
             # 上一批真实清单摘要格式正确，不能移用于新的原件。
             path.write_text(json.dumps(dict(
-                build=build, summary='错批反例', prefix_passed=dict(official=232, localized=232),
-                history_sha256='132137b557d8b93ff21063fb373c1d934576acadf01d987128922e5ba9442192',
+                build=build, summary='错批反例',
+                history_sha256=receipt['history_sha256'],
                 paired_232_sha256='c69c5ed988cc022165236ec1ff551706767e5b90bf0ff02084478391b897e72c',
                 independent_review_sha256='51e81e3cb4779e662f1502a5d0271c7466212ad0880ece7fd995b0197f60b01c')))
             with self.assertRaisesRegex(ValueError, '连续对照或独立复核'):
-                publish_original(client, None, SOURCE, tag, review)
+                publish_original(client, None, source, tag, review)
         self.assertEqual(client.writes, [])
 
     def test_missing_or_wrong_gui_acceptance_blocks_all_writes(self):

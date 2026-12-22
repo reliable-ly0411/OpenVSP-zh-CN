@@ -1,0 +1,9 @@
+{
+  "tag": "3.56.0-zh-CN.rc.44",
+  "source_sha": "50a86dac0ce9985038f6c8c0da4a7166113ff51e",
+  "build_run_id": "50969345089",
+  "linux_gui_sha256": "f468fdfdbce4b5fba25d1e1bb35f7f218046c54f5f68f9d16b328e9cea9a9bc6",
+  "paired_232_sha256": "c416bc79e73960e0938074830fef5272973309b4de6fa4617fcf4c3aa49a8b06",
+  "independent_review_sha256": "bfc9e2a91f6876c1748bb8e23165a187d34d51e62758a06a5e37f269af77ca11",
+  "history_sha256": "132137b557d8b93ff21063fb373c1d934576acadf01d987128922e5ba9442192"
+}

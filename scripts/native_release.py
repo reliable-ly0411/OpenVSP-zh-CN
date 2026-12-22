@@ -5,7 +5,6 @@ Never move tags, delete assets, overwrite assets, or edit a published Release.
 A failed upload leaves a resumable unpublished draft; rerun with the same bytes.
 """
 import argparse
-from hashlib import sha256
 import json
 import os
 from pathlib import Path
@@ -290,13 +289,15 @@ def reviewed_356_summary(source_sha, tag, review):
     identity = dict(source_sha=source_sha, tag=tag, **{k: review.get(k) for k in keys})
     if review.get('run_attempt') != 1 or not all(identity.values()) or record.get('build') != identity:
         raise ValueError('3.56.0 暂停晋级：原构建、首次尝试或原始汇总报告不符')
-    if (record.get('history_sha256') != '132137b557d8b93ff21063fb373c1d934576acadf01d987128922e5ba9442192'
-            or not record.get('summary', '').strip()):
+    if not record.get('history_sha256') or not record.get('summary', '').strip():
         raise ValueError('3.56.0 暂停晋级：缺少历史复核或公开说明')
-    # 两侧按原序连续通过前 232 项。以实读的配对及独立清单绑定来源，换批须重新核审。
-    receipt = '\n'.join((tag, source_sha, review['build_run_id'], review['linux_gui_sha256'],
-                         record.get('paired_232_sha256', ''), record.get('independent_review_sha256', '')))
-    if sha256(receipt.encode()).hexdigest() != '025b696f5f9abb501816b3ea37824191f38b91c6f927b73f3cd47c79bed76fe2':
+    # 独立核对两版连续前 232 项后先归档配对凭据，再与最终五包审阅记录交叉核对。
+    prefix = REVIEW_DIR / (tag + '.prefix.json')
+    receipt = dict(tag=tag, source_sha=source_sha, build_run_id=review['build_run_id'],
+                   linux_gui_sha256=review['linux_gui_sha256'], history_sha256=record['history_sha256'],
+                   paired_232_sha256=record.get('paired_232_sha256'),
+                   independent_review_sha256=record.get('independent_review_sha256'))
+    if not all(receipt.values()) or not prefix.is_file() or json.loads(prefix.read_bytes()) != receipt:
         raise ValueError('3.56.0 暂停晋级：连续对照或独立复核与原包不符')
     return record['summary']
 
