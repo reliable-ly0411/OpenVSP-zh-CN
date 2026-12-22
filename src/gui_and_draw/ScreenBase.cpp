@@ -37,8 +37,6 @@
 #include "FL/Fl_Image_Surface.H"
 #include "FL/Fl_PostScript.H"
 
-#include <set>
-
 using namespace vsp;
 
 
@@ -233,31 +231,21 @@ struct WingEpsLabels
 
     static bool IsFixedLabel( Fl_Widget* w )
     {
+        const char* label = w->label();
         if ( auto* tab = dynamic_cast< Vsp_Group* >( w ) )
         {
-            const string& title = tab->GetTabTitle();
-            return ( title == "Mass" || title == "Airfoil" ) && VSPTranslate( title ) == w->label();
+            return tab->GetTabTitle() == "Mass" && label == VSPTranslate( "Mass" );
         }
         if ( dynamic_cast< VspButton* >( w ) )
         {
-            static const std::set< string > buttons = {
-                VSPTranslate( "Mass " ), VSPTranslate( "Mass/Area" ), VSPTranslate( "Num_U" ), VSPTranslate( "Num_W" ),
-                VSPTranslate( "X CG" ), VSPTranslate( "Y CG" ), VSPTranslate( "Z CG" ),
-                VSPTranslate( "Airfoil Alias" ), VSPTranslate( "Sect Alias" )
-            };
-            return buttons.count( w->label() );
+            return label == VSPTranslate( "Mass " ) || label == VSPTranslate( "Mass/Area" ) ||
+                   label == VSPTranslate( "Num_U" ) || label == VSPTranslate( "Num_W" ) ||
+                   label == VSPTranslate( "X CG" ) || label == VSPTranslate( "Y CG" ) || label == VSPTranslate( "Z CG" );
         }
-        if ( dynamic_cast< Fl_Box* >( w ) && w->box() == FL_BORDER_BOX )
-        {
-            static const std::set< string > dividers = {
-                VSPTranslate( "Volume-Based Mass Properties" ), VSPTranslate( "OML-Based Mass Properties" ),
-                VSPTranslate( "Specified Mass Properties" ), VSPTranslate( "Set Export/Analysis" ),
-                VSPTranslate( "Attributes (Double Click For Explorer)" ), VSPTranslate( "Wing Section" ),
-                VSPTranslate( "Airfoil Section" ), VSPTranslate( "Blend Airfoil" )
-            };
-            return dividers.count( w->label() );
-        }
-        return false;
+        return dynamic_cast< Fl_Box* >( w ) && w->box() == FL_BORDER_BOX &&
+               ( label == VSPTranslate( "Volume-Based Mass Properties" ) || label == VSPTranslate( "OML-Based Mass Properties" ) ||
+                 label == VSPTranslate( "Specified Mass Properties" ) || label == VSPTranslate( "Set Export/Analysis" ) ||
+                 label == VSPTranslate( "Attributes (Double Click For Explorer)" ) );
     }
 
     void Apply( Fl_Group* group )
