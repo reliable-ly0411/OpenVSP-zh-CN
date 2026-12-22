@@ -16,6 +16,8 @@ from test_native_functional import functional_summary
 SOURCE = 'a' * 40
 WORKFLOW = 'b' * 40
 TAG = '3.55.0-zh-CN.rc.1'
+# 3.56.0 审阅反例须先满足当时的上一实交条件。
+DELIVERY_BEFORE_356 = ('3.55.0-zh-CN.rc.3', 'c3792211f02f0d25620b3ca72ab1a8c8ef60da89')
 
 
 def review_for(directory):
@@ -270,6 +272,7 @@ class NativeReleaseTests(unittest.TestCase):
 
     # 保留 rc.44 公开前的错批反例，复用当时的公开号基线。
     @patch.object(native_plan, 'RELEASES', native_plan.HISTORICAL_RELEASES + native_plan.INITIAL_FAMILIES)
+    @patch.object(native_plan, 'LAST_DELIVERY', DELIVERY_BEFORE_356)
     def test_356_rejects_missing_or_different_review_before_any_write(self):
         tag = '3.56.0-zh-CN.rc.44'
         prefix = Path(__file__).resolve().parents[1] / 'docs/release-reviews' / (tag + '.prefix.json')

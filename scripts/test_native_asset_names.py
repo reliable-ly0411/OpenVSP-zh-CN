@@ -16,7 +16,7 @@ import release_asset_names
 from backfill_verify import digest
 from check_localization_release import AIRSHOW_356_MODELS
 from test_native_functional import functional_summary
-from test_native_release import FakeGitHub
+from test_native_release import DELIVERY_BEFORE_356, FakeGitHub
 
 
 # Independent literal expectations: eight supported families, five targets each.
@@ -336,6 +336,7 @@ class NativeAssetGateTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'extracted root'):
                 native_release.validate_report(report, package, SOURCE, tag, RUN, WORKFLOW)
 
+    @patch.object(native_plan, 'LAST_DELIVERY', DELIVERY_BEFORE_356)
     def test_356_passed_fixture_and_gui_hash_cannot_clear_linux_blocker(self):
         with tempfile.TemporaryDirectory() as temp:
             tag, artifacts, output, _ = self.fixture(Path(temp), '3.56.0')
@@ -351,13 +352,24 @@ class NativeAssetGateTests(unittest.TestCase):
     @patch.object(native_release, 'previous_delivery')
     def test_3571_fake_release_title_body_and_assets_share_one_tag(self, delivery):
         # 独立测试已完成接续后的草稿恢复，不给尚未交付的版本设置真实基线。
-        with tempfile.TemporaryDirectory() as temp:
+        with tempfile.TemporaryDirectory() as temp, patch.object(native_release, 'REVIEW_DIR', Path(temp)):
             tag, artifacts, output, _ = self.fixture(Path(temp), '3.57.1')
             native_release.prepare_assets(artifacts, output, SOURCE, tag, RUN, WORKFLOW)
             review = dict(manifest_sha256=digest(output / 'SHA256SUMS.txt'),
                           linux_gui_sha256=digest(output / EXPECTED_NAMES['3.57.1'][0]),
                           validation_note='Inert fixture')
             client = FakeGitHub()
+            build = dict(tag=tag, source_sha=SOURCE, run_attempt=1, build_run_id=RUN,
+                         evidence_sha256='c' * 64, manifest_sha256=review['manifest_sha256'],
+                         linux_gui_sha256=review['linux_gui_sha256'])
+            review.update(build)
+            summary = '离线样本仅核对摘要传递，屏幕未观察。'
+            path = Path(temp) / (tag + '.json')
+            path.write_text(json.dumps(dict(build=build, summary=summary)))
+            for change in (dict(build_run_id='456'), dict(run_attempt=2), dict(evidence_sha256='d' * 64)):
+                with self.assertRaisesRegex(ValueError, '原构建'):
+                    native_release.publish(client, output, SOURCE, tag, dict(review, **change))
+            self.assertEqual(client.writes, [])
             client.fail_upload = 1
             with self.assertRaises(RuntimeError):
                 native_release.publish(client, output, SOURCE, tag, review)
@@ -370,6 +382,8 @@ class NativeAssetGateTests(unittest.TestCase):
             client.release['name'] = title
             client.fail_upload = None
             result = native_release.publish(client, output, SOURCE, tag, review)
+            self.assertIn(summary, result['body'])
+            self.assertNotIn(review['validation_note'], result['body'])
             delivery.assert_called_with('3.57.1')
             self.assertEqual(result['name'], 'OpenVSP 3.57.1 简体中文版（RC 3）')
             self.assertEqual(result['tag_name'], tag)

@@ -144,6 +144,8 @@ def localized_changes(version, revision):
             '补齐概览页起始迎角、侧滑角和马赫数等标签。属性树区分内置分组和同名用户内容。',
             '机翼的翼型页显示“别名”，过渡和修改页显示“翼型别名”。保留用户名称、参数 ID 和文件格式。',
             '加宽几何树静态导出区域，调整 macOS 机翼 EPS 五处按钮的字形。更新随包中文帮助。',
+            '加宽机翼“平面形”页顶部四行的数值框，保留原有单位和显示精度。',
+            'Linux 和 macOS 构建分开 LibreSSL 安装前缀与暂存目录，保留默认启用的 OpenAxis。',
         ]
     if version in AIRSHOW_VERSIONS:
         return [
@@ -200,7 +202,8 @@ def release_body(tag, source_sha, repository, linux_gui_reviewed=False, *, revie
         if reviewed_summary:
             family_note = ('早期 Linux 汉化候选曾在连续运行 Python 用例时额外发生一次未解释的崩溃。'
                            '本次原包的复核范围和限制见下文。\n\n')
-            gui = reviewed_summary
+    if reviewed_summary:
+        gui = reviewed_summary
     if version == '3.57.1':
         family_note = ('官方版本说明列出了 Windows 内嵌窗口遮挡问题的修正。'
                        '汉化界面抽查范围见下文。\n\n')
@@ -286,22 +289,30 @@ def validate_gui_review(directory, version, review):
 REVIEW_DIR = Path(__file__).resolve().parents[1] / 'docs/release-reviews'
 
 
-def reviewed_356_summary(source_sha, tag, review):
-    # 仅从受审主线读取独立复核记录。报告摘要绑定已验证的同次五包和原清单。
+def reviewed_summary(version, source_sha, tag, review):
+    # 公开说明只取受审主线的同批记录。表单的 validation_note 留在 CI。
     path = REVIEW_DIR / (tag + '.json')
     if not path.is_file() or not review:
-        raise ValueError('3.56.0 暂停晋级：缺少早期异常及本批原包复核')
+        reason = '缺少早期异常及本批原包复核' if version == '3.56.0' else '缺少本批原包复核'
+        raise ValueError(f'{version} 暂停晋级：{reason}')
     record = json.loads(path.read_bytes())
     keys = ('build_run_id', 'evidence_sha256', 'manifest_sha256', 'linux_gui_sha256')
     identity = dict(source_sha=source_sha, tag=tag, **{k: review.get(k) for k in keys})
-    if review.get('run_attempt') != 1 or not all(identity.values()) or record.get('build') != identity:
-        raise ValueError('3.56.0 暂停晋级：原构建、首次尝试或原始汇总报告不符')
-    if not record.get('history_sha256') or not record.get('summary', '').strip():
-        raise ValueError('3.56.0 暂停晋级：缺少历史复核或公开说明')
+    # 已交付的 3.56.0 记录没有尝试次数字段，只认可首次。新记录直接匹配实际尝试。
+    if version != '3.56.0':
+        identity['run_attempt'] = review.get('run_attempt')
+    elif review.get('run_attempt') != 1:
+        raise ValueError('3.56.0 暂停晋级：原构建必须是首次尝试')
+    if not all(identity.values()) or record.get('build') != identity:
+        raise ValueError(f'{version} 暂停晋级：原构建或原包记录不符')
+    if not record.get('summary', '').strip():
+        raise ValueError(f'{version} 暂停晋级：缺少历史复核或公开说明')
+    if version != '3.56.0':
+        return record['summary']
     # 独立核对两版连续前 232 项后先归档配对凭据，再与最终五包审阅记录交叉核对。
     prefix = REVIEW_DIR / (tag + '.prefix.json')
     receipt = dict(tag=tag, source_sha=source_sha, build_run_id=review['build_run_id'],
-                   linux_gui_sha256=review['linux_gui_sha256'], history_sha256=record['history_sha256'],
+                   linux_gui_sha256=review['linux_gui_sha256'], history_sha256=record.get('history_sha256'),
                    paired_232_sha256=record.get('paired_232_sha256'),
                    independent_review_sha256=record.get('independent_review_sha256'))
     if not all(receipt.values()) or not prefix.is_file() or json.loads(prefix.read_bytes()) != receipt:
@@ -311,9 +322,10 @@ def reviewed_356_summary(source_sha, tag, review):
 
 def publish(client, directory, source_sha, tag, review=None):
     version = validate_inputs(source_sha, tag)
-    summary = reviewed_356_summary(source_sha, tag, review) if version == '3.56.0' else None
+    summary = None
     if next_public_tag(version):
         previous_delivery(version)
+        summary = reviewed_summary(version, source_sha, tag, review)
     verify_manifest(directory, version)
     validate_gui_review(directory, version, review)
     title = f'OpenVSP {version} 简体中文版（RC {tag.rsplit(".", 1)[1]}）'
