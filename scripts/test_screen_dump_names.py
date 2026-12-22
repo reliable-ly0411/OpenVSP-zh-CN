@@ -60,7 +60,8 @@ using std::vector;
 using std::to_string;
 static int shot = 0;
 static string mode;
-enum { FL_HELVETICA, FL_HELVETICA_BOLD, FL_BORDER_BOX };
+using Fl_Font = int;
+enum { FL_HELVETICA, FL_HELVETICA_BOLD, FL_TIMES, FL_BORDER_BOX };
 struct Fl { static void screen_work_area(int& x, int& y, int&, int&, int) { x=y=0; } };
 struct Fl_Group;
 struct Fl_Widget {
@@ -171,16 +172,20 @@ int main(int argc, char** argv) {
         page.SetTabTitle("Mass");
         Fl_Box divider;
         divider.copy_label("指定质量特性");
-        VspButton area, alias, plain, other;
+        VspButton area, mass, u, w, alias, plain, other, cg;
         area.copy_label("质量/面积");
+        mass.copy_label("质量 ");
+        u.copy_label("U 向数量");
+        w.copy_label("W 向数量");
+        cg.copy_label("X 重心");
         alias.copy_label("翼型别名");
-        plain.copy_label("X 重心");
+        plain.copy_label(area.label());
         plain.labelfont(FL_HELVETICA);
         other.copy_label("Ixx");
         Fl_Widget user;
         user.copy_label(area.label());
         screen.window.add(page);
-        screen.window.samples = {&divider, &area, &alias, &plain, &other, &user};
+        screen.window.samples = {&divider, &area, &mass, &u, &w, &cg, &alias, &plain, &other, &user};
         for (auto* w : screen.window.samples) { page.add(*w); }
         screen.window.samples.push_back(&page);
         screen.DumpWindow(screen.GetDumpName() + " Mass", log);
@@ -243,9 +248,10 @@ int main(int argc, char** argv) {
         self.assertEqual(self.run_fixture('tree-width', '490'), ['490x671'])
 
     def test_mac_eps_changes_only_fixed_wing_labels_during_draw(self):
-        # 分组、质量/面积、翼型别名、原常规字重、Ixx、同名用户值、质量页签。0 常规，1 粗体。
-        original = '1 1 1 0 1 1 1'
-        for mode, eps in [('wing-fonts', '0 0 1 0 1 1 0'), ('other-fonts', original)]:
+        # 分组、四种质量和数量按钮、重心、别名、原常规字重、Ixx、同名用户值、质量页签。
+        # 0 为 Helvetica 常规，1 为粗体，2 为 Times。只在机翼 EPS 绘制期间切换。
+        original = '1 1 1 1 1 1 1 0 1 1 1'
+        for mode, eps in [('wing-fonts', '0 2 2 2 2 0 1 0 1 1 0'), ('other-fonts', original)]:
             with self.subTest(mode=mode), tempfile.TemporaryDirectory(dir=self.root) as directory:
                 self.assertEqual(self.run_fixture(mode, directory),
                                  ['PNG ' + original, 'EPS ' + eps, 'after ' + original, '质量/面积'])
