@@ -53,7 +53,6 @@ class ScreenDumpNameTests(unittest.TestCase):
 #include <cmath>
 #include <cstdio>
 #include <iostream>
-#include <set>
 #include <string>
 #include <vector>
 using std::string;
@@ -79,13 +78,6 @@ struct Fl_Widget {
 };
 struct Fl_Box : Fl_Widget { int box() override { return FL_BORDER_BOX; } };
 struct VspButton : Fl_Widget {};
-static vector<Fl_Widget*> samples;
-static void fonts(const char* stage) {
-    if (samples.empty()) { return; }
-    std::cout << stage << " ";
-    for (auto* w : samples) { std::cout << w->labelfont(); }
-    std::cout << "\n";
-}
 struct Fl_Group : Fl_Widget {
     vector<Fl_Widget*> pages;
     Fl_Group* as_group() override { return this; }
@@ -100,6 +92,13 @@ struct Fl_Tabs : Fl_Group {
     void value(Fl_Widget* w) { selected = w; }
 };
 struct TestWindow : Fl_Group {
+    vector<Fl_Widget*> samples;
+    void fonts(const char* stage) {
+        if (samples.empty()) return;
+        std::cout << stage;
+        for (auto* w : samples) std::cout << " " << w->labelfont();
+        std::cout << "\n";
+    }
     void position(int, int) {}
     void show() {}
     int width = 2, height = 3;
@@ -115,7 +114,7 @@ struct Fl_RGB_Image {
 };
 struct Fl_Image_Surface {
     Fl_Image_Surface(int, int, int) {}
-    void draw(TestWindow*) { fonts("PNG"); }
+    void draw(TestWindow* w) { w->fonts("PNG"); }
     Fl_RGB_Image* image() { return new Fl_RGB_Image; }
 };
 static int stbi_write_png(const char* name, int, int, int, const void*, int) {
@@ -132,7 +131,7 @@ static FILE* fl_fopen(const char* name, const char* flags) {
 struct Fl_EPS_File_Surface {
     FILE* out;
     Fl_EPS_File_Surface(int, int, FILE* f) : out(f) {}
-    void draw(TestWindow*) { fonts("EPS"); std::fprintf(out, "eps fixture %d\n", shot); }
+    void draw(TestWindow* w) { w->fonts("EPS"); std::fprintf(out, "eps fixture %d\n", shot); }
     int close() { return std::fclose(out); }
 };
 '''
@@ -153,7 +152,7 @@ struct VspScreen {
 struct ManageGeomScreen : VspScreen { void PrepareDump(); };
 '''
         # 仅让替身执行 macOS 绘制分支，不改变编译器和系统头文件的平台选择。
-        driver += prepare_tree + '\n' + dump.replace('#ifdef __APPLE__', '#if 1') + r'''
+        driver += prepare_tree + '\n#ifndef __APPLE__\n#define __APPLE__ 1\n#endif\n' + dump + r'''
 int main(int argc, char** argv) {
     if (argc < 3) { return 2; }
     mode = argv[1];
@@ -168,10 +167,7 @@ int main(int argc, char** argv) {
     log.m_Dir = argv[2];
     if (mode == "wing-fonts" || mode == "other-fonts") {
         VspScreen screen;
-        Fl_Tabs tabs;
         Vsp_Group page(0,0,0,0);
-        screen.window.add(tabs);
-        tabs.add(page);
         page.SetTabTitle("Mass");
         Fl_Box divider;
         divider.copy_label("指定质量特性");
@@ -182,12 +178,13 @@ int main(int argc, char** argv) {
         plain.labelfont(FL_HELVETICA);
         other.copy_label("Ixx");
         Fl_Widget user;
-        user.copy_label("翼型别名");
-        samples = {&divider, &area, &alias, &plain, &other, &user};
-        for (auto* w : samples) { page.add(*w); }
-        samples.push_back(&page);
-        screen.ScreenDump(log);
-        fonts("after");
+        user.copy_label(area.label());
+        screen.window.add(page);
+        screen.window.samples = {&divider, &area, &alias, &plain, &other, &user};
+        for (auto* w : screen.window.samples) { page.add(*w); }
+        screen.window.samples.push_back(&page);
+        screen.DumpWindow(screen.GetDumpName() + " Mass", log);
+        screen.window.fonts("after");
         std::cout << user.label() << "\n";
         return 0;
     }
@@ -246,11 +243,12 @@ int main(int argc, char** argv) {
         self.assertEqual(self.run_fixture('tree-width', '490'), ['490x671'])
 
     def test_mac_eps_changes_only_fixed_wing_labels_during_draw(self):
-        # 顺序为分组、质量/面积、别名、原常规字重、Ixx、同名用户值、质量页签。0 常规，1 粗体。
-        for mode, weights in [('wing-fonts', '0000110'), ('other-fonts', '1110111')]:
+        # 分组、质量/面积、翼型别名、原常规字重、Ixx、同名用户值、质量页签。0 常规，1 粗体。
+        original = '1 1 1 0 1 1 1'
+        for mode, eps in [('wing-fonts', '0 0 1 0 1 1 0'), ('other-fonts', original)]:
             with self.subTest(mode=mode), tempfile.TemporaryDirectory(dir=self.root) as directory:
                 self.assertEqual(self.run_fixture(mode, directory),
-                                 ['PNG 1110111', 'EPS ' + weights, 'after 1110111', '翼型别名'])
+                                 ['PNG ' + original, 'EPS ' + eps, 'after ' + original, '质量/面积'])
 
     def test_same_length_chinese_labels_keep_distinct_original_names(self):
         with tempfile.TemporaryDirectory(dir=self.root) as directory:
