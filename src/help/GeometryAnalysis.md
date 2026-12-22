@@ -5,6 +5,9 @@ title: '几何分析'
 
 几何分析管理器用于配置和执行飞机设计流程中常见的多种几何分析任务。
 
+每次运行都会将计算结果保存为以该工况命名的 Result。点击 *Show Results* 或选择 Analysis > Results...
+打开[结果查看器](ResultsViewer.md)，可区分同类分析的不同工况，也可绘制同一工况历次运行的结果。
+
 每项任务都要指定所需几何体。主几何体可以是集合、模式或单个组件；需要次几何体时，
 它可以是集合、单个组件，特殊情况下也可直接指定点或平面。
 
@@ -13,26 +16,26 @@ title: '几何分析'
 
 | 几何分析类型 | 主几何体 | 次几何体 |
 |:-------------|:---------|:---------|
-| [湿表面积与体积](#湿表面积与体积) | 任意 | 不需要 |
-| [平面切片](#平面切片) | 任意 | 不需要 |
-| [投影面积](#投影面积) | 任意 | 任意 |
-| [质量特性](#质量特性) | 任意 | 不需要 |
-| [外部干涉](#外部干涉) | 任意 | 任意 |
-| [自身外部干涉](#自身外部干涉) | 任意 | 不需要 |
-| [包容干涉](#包容干涉) | 任意 | 任意 |
-| [平面最小最大距离](#平面最小最大距离) | 任意 | ZGround、起落架或三点地面平面 |
-| [两点平面接触角](#两点平面接触角) | 任意 | 两点地面平面 |
-| [一点平面接触角](#一点平面接触角) | 任意 | 一点地面平面 |
-| [后倾角](#后倾角) | 两点地面平面 | 不需要 |
-| [侧翻角](#侧翻角) | 两点地面平面 | 不需要 |
-| [重量分配](#重量分配) | 三点地面平面 | 不需要 |
-| [地面机动性](#地面机动性) | 任意 | 三点地面平面 |
-| [复合净空包络](#复合净空包络) | 任意 | 三点复合净空包络 |
-| [从点可见性](#从点可见性) | 任意 | XYZ、人体几何体或普通几何体 |
-| [观察方向可见性](#观察方向可见性) | 任意 | 不需要 |
-| [扫掠体积](#扫掠体积) | 任意 | 任意或铰链几何体 |
-| [风险角](#风险角) | 任意 | 旋转部件碎片或甩出桨叶 |
-| [气动中心](#气动中心) | 机翼 | 不需要 |
+| [湿表面积与体积](#wetted-area-and-volume) | 任意 | 不需要 |
+| [平面切片](#planar-slice) | 任意 | 不需要 |
+| [投影面积](#projected-area) | 任意 | 任意 |
+| [质量特性](#mass-properties) | 任意 | 不需要 |
+| [外部干涉](#external-interference) | 任意 | 任意 |
+| [自身外部干涉](#self-external-interference) | 任意 | 不需要 |
+| [包容干涉](#packaging-interference) | 任意 | 任意 |
+| [平面最小最大距离](#plane-minmax-distance) | 任意 | ZGround、起落架或三点地面平面 |
+| [两点平面接触角](#plane-2pt-angle-contact) | 任意 | 两点地面平面 |
+| [一点平面接触角](#plane-1pt-angle-contact) | 任意 | 一点地面平面 |
+| [后倾角](#tipback-angle) | 两点地面平面 | 不需要 |
+| [侧翻角](#tipover-angle) | 两点地面平面 | 不需要 |
+| [重量分配](#weight-distribution) | 三点地面平面 | 不需要 |
+| [地面机动性](#ground-maneuverability) | 任意 | 三点地面平面 |
+| [复合净空包络](#composite-clearance-envelope) | 任意 | 三点复合净空包络 |
+| [从点可见性](#from-point-visibility) | 任意 | XYZ、人体几何体或普通几何体 |
+| [观察方向可见性](#look-at-visibility) | 任意 | 不需要 |
+| [扫掠体积](#swept-volume) | 任意 | 任意或铰链几何体 |
+| [风险角](#risk-angle) | 任意 | 旋转部件碎片或甩出桨叶 |
+| [气动中心](#aero-center) | 机翼 | 不需要 |
 
 <span id="wetted-area-and-volume"></span>
 
@@ -62,6 +65,29 @@ title: '几何分析'
 组件体积按体密度参与计算。组件重叠时采用优先级最高组件的密度。管线几何体使用线密度。
 任何对象还可包含用户直接指定的质量特性，并一并计入结果。
 
+<span id="file-export"></span>
+
+## 文件导出
+
+湿表面积与体积、平面切片、投影面积和质量特性分析可以输出与 CompGeom、Planar Slice、Projected Area 和
+Mass Properties 窗口相同的文件。分析选项底部的 File Export 区域为每个文件提供开关、文件名和选择其他文件名的按钮。
+开启后，每次执行分析都会写入相应文件。新建分析时，所有开关默认关闭。
+
+| 几何分析类型 | 文件 | 开关参数 | 文件类型 | 默认后缀 |
+|:---|:---|:---|:---|:---|
+| 湿表面积与体积 | .txt | `CompGeomTxtFileFlag` | `COMP_GEOM_TXT_TYPE` | `_CompGeom.txt` |
+| 湿表面积与体积 | .csv | `CompGeomCsvFileFlag` | `COMP_GEOM_CSV_TYPE` | `_CompGeom.csv` |
+| 平面切片 | .txt | `SliceTxtFileFlag` | `SLICE_TXT_TYPE` | `_Slice.txt` |
+| 投影面积 | .csv | `ProjAreaCsvFileFlag` | `PROJ_AREA_CSV_TYPE` | `_ProjArea.csv` |
+| 质量特性 | .txt | `MassPropTxtFileFlag` | `MASS_PROP_TXT_TYPE` | `_MassProps.txt` |
+
+默认文件名由去掉 `.vsp3` 的模型文件名、下划线、将空格替换为下划线后的分析名称和上表后缀组成。
+例如，模型 `MyPlane.vsp3` 中的分析 `Wet Area` 在模型所在目录生成 `MyPlane_Wet_Area_CompGeom.txt`。
+另选文件名时，模型会保存相对于模型文件的路径。
+
+通过 API 操作时，这些开关位于分析的 `InterferenceCase` 参数组。使用上表中的文件类型，调用
+`SetGeometryAnalysisFileName` 和 `GetGeometryAnalysisFileName` 设置和读取文件名。
+
 <span id="external-interference"></span>
 
 ## 外部干涉
@@ -77,7 +103,7 @@ title: '几何分析'
 也不需要次几何体。
 
 需要检查多个简单组件之间，或由对称生成、螺旋桨等复杂组件内部多个曲面之间的外部干涉时，
-应使用本分析，而不是[外部干涉](#外部干涉)。
+应使用本分析，而不是[外部干涉](#external-interference)。
 
 <span id="packaging-interference"></span>
 
@@ -135,7 +161,6 @@ CompGeom；次几何体必须是一点地面辅助几何体。
 计算主几何体所定义各接触点承担的重量比例。接触点和质心包络由三点地面辅助几何体指定，
 不需要次几何体。
 
-<span id="ground-manueverability"></span>
 <span id="ground-maneuverability"></span>
 
 ## 地面机动性
@@ -175,8 +200,8 @@ CompGeom。次几何体必须是三点地面辅助几何体。允许转向角最
 
 ## 扫掠体积
 
-执行类似[外部干涉](#外部干涉)的检查，但在干涉检查前先计算次几何体的线性扫掠体积。
-同样会对主、次集合分别执行 CompGeom，因此两侧都可以包含负几何组件。
+执行类似[外部干涉](#external-interference)的检查，但在干涉检查前先计算次几何体的线性扫掠体积。
+与[外部干涉](#external-interference)分析一样，分别对主、次集合执行 CompGeom 以计算各自修剪后的 OML，因此两侧都可以包含负几何组件。
 
 若次几何体是启用直线运动的铰链几何体，扫掠位移直接取自该对象；否则由用户提供位移方向。
 可分别指定正、负扩散角，使扫掠方向绕 X、Y 或 Z 轴旋转。典型问题中，X 扩散控制前视图方向，

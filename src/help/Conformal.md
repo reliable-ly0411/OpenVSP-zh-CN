@@ -50,7 +50,7 @@ Conformal 是跟随另一个组件表面的曲面，与该表面保持指定的�
 
 模型树中的父级为 Hinge 时，*Position on Hinge relative to Conformal Parent* 按共形父件所在位置确定组件相对铰链的位置，使铰链静止时组件贴合机体，偏转时随铰链运动。解除挂接后，对称仍跟随共形父件，对称控件仍呈灰色。
 
-共形组件可基于 Fuselage、Stack、Wing、Pod、Ellipsoid、Body of Revolution、Cobra、Custom，或这些组件的 Clone 创建；基于克隆体时采用其位置。不能基于 Human、Gear 或另一个 Conformal 创建，否则 OpenVSP 报错。对于 Propeller 等没有偏移概念的组件，共形组件只是父件曲面的副本。基于 Cobra 时可以偏移，但所有裁剪均被忽略。
+共形组件可基于 Fuselage、Stack、Wing、Pod、Ellipsoid、Body of Revolution、Cobra、Custom 或 DATCOM 组件创建，也可基于以曲面显示的 Human，或以上各类组件的 Clone 创建。基于克隆体时采用其位置。若基于以网格显示的 Human、Gear 或另一个 Conformal 创建，OpenVSP 会报错。对于 Propeller、Human 等没有偏移概念的组件，共形组件只是父件曲面的副本。基于 Cobra 时可偏移，但会忽略所有裁剪。
 
 <a id="offset"></a>
 
@@ -62,15 +62,15 @@ Conformal 是跟随另一个组件表面的曲面，与该表面保持指定的�
 
 *图 1：默认机身内 Offset 0.25 的共形组件，在长度中点同时截开两者。*
 
-父件两端为尖点或端盖时，*Offset Ends* 也将共形组件两端向内移动。每端沿机体移动至与父件表面保持指定偏移，使组件在父件内部闭合（图 2）。取消时，两端仍位于父件头尾点并在那里与父件接触。对于机翼，两端沿展向内移相应偏移距离。
+父件两端为尖点或端盖时，*Offset Ends* 也将共形组件两端向内移动。每端沿机体移动至与父件表面保持指定偏移，使组件在父件内部闭合（图 2）。取消时，两端仍位于父件头尾点并在那里与父件接触。对于机翼或采用机翼曲面的组件（如 MDC_FIN），两端沿展向内移相应偏移距离。
 
-该复选框作用于截面构造组件：Fuselage、Stack、Wing 或 Custom。Pod、Ellipsoid、Body of Revolution 和 Cobra 的两端始终按偏移内移，复选框呈灰色。
+该复选框作用于截面构造组件：Fuselage、Stack、Wing、Custom 或 DATCOM 组件。Pod、Ellipsoid、Body of Revolution 和 Cobra 的两端始终按偏移内移，复选框呈灰色。
 
 ![图 2：端部偏移](images/Conformal_ends.png "图 2：端部偏移")
 
 *图 2：同一机身及共形组件的头部轴向剖面，填充部分启用了 Offset Ends，虚线未启用。*
 
-除非进行了纵向裁剪，共形组件的端盖沿用父件端盖。
+未进行纵向裁剪时，共形组件的端盖由父件端盖向内偏移得到。Cone 或 Ogive 端盖沿用父件的球面，半径减去偏移量。对于 Round 或 Point 等延续机体外形的端盖，端点只后退至偏移后机体与端盖的交界处。
 
 <a id="trimming-along-the-length"></a>
 
@@ -78,7 +78,7 @@ Conformal 是跟随另一个组件表面的曲面，与该表面保持指定的�
 
 *Enable U Trimming* 裁掉共形组件两端。每端可用滑块前的切换按钮选择三种定位方式（图 3）：
 
-- *U Min*、*U Max*：父件曲面参数 $U$ 的比例；相邻截面之间的 $U$ 增量相同，与实际间距无关。
+- *U Min*、*U Max*：父件曲面参数 $U$ 的比例。该参数在相邻截面间的增量相同，与实际间距无关。
 - *L Min*、*L Max*：沿机体长度的位置。*01* 表示长度比例，*0D* 表示距起点的实际距离。
 - *Eta Min*、*Eta Max*：机翼展向比例，见[机翼裁剪](#trimming-a-wing)。
 
@@ -88,7 +88,9 @@ Conformal 是跟随另一个组件表面的曲面，与该表面保持指定的�
 
 每种设置都会换算并显示其他形式。已知机体站位时宜用 *L*。默认机身中，*U* 0.1 距头部为 2.5，而 *L* 0.1 约为 3，即全长的十分之一。两端不能交叉，彼此至少保留 0.001 的间隔。
 
-裁剪端面使用 *U Trim Tip Treatment* 指定的端盖闭合，默认为 Flat。其工作方式与机身端盖相同，见[端盖](FuselageStack.md#end-caps)。
+裁剪端面使用 *U Trim Tip Treatment* 指定的端盖闭合，默认为 Flat。可选机身的 None、Flat、Round、Edge 和 Sharp 端盖（见[端盖](FuselageStack.md#end-caps)）。这些端盖始终相对于端部定义，不采用父件端盖的 Radius、Truncate、Shear 或 Scaled Rows 设置。
+
+勾选 *Trim the Capped Surface* 后，共形组件先按父件生成端盖，再对带端盖的曲面进行 U 向测量和裁剪。这样就能在端盖内部（例如卵形头部）裁剪。切口用裁剪端盖封闭，未裁到的一端保留父件端盖。
 
 <a id="trimming-around-the-surface"></a>
 
@@ -100,7 +102,7 @@ Conformal 是跟随另一个组件表面的曲面，与该表面保持指定的�
 
 非机翼组件优先使用 *Side Trim*。每侧只需一个值，切除区间始终以该侧为中心，因此加宽平地板时仍保持水平，且可裁四侧；V Trim 需指定每段两端，只能裁两段。只有区间不以某侧为中心时才使用 V Trim。
 
-父件不是 Wing 时提供 *Side Trim*。*Side 1* 至 *Side 4* 的区间中心依次位于 $W$ = 0、0.5、0.25、0.75；每个值是切除区间占整周的比例。Fuselage、Stack、Ellipsoid 对应右侧（$+Y$）、左侧、底部、顶部；Pod 的 $W$ 从顶部起算，因此依次为顶部、底部、右侧、左侧。Body of Revolution 的 $W$ 绕截面变化，不是绕旋转轴；其 *U* 才绕轴变化。
+父件既非 Wing 也非 MDC_FIN 时提供 *Side Trim*。*Side 1* 至 *Side 4* 的区间中心依次位于 $W$ = 0、0.5、0.25、0.75；每个值是切除区间占整周的比例。Fuselage、Stack、Ellipsoid 对应右侧（$+Y$）、左侧、底部、顶部；Pod 的 $W$ 从顶部起算，因此依次为顶部、底部、右侧、左侧。Body of Revolution 的 $W$ 绕截面变化，不是绕旋转轴；其 *U* 才绕轴变化。
 
 ![图 4：裁剪](images/Conformal_trims.png "图 4：裁剪")
 
@@ -110,7 +112,7 @@ Conformal 是跟随另一个组件表面的曲面，与该表面保持指定的�
 
 ## 机翼裁剪
 
-基于 Wing 时，共形截面由机翼翼型向内偏移得到，两端沿展向内移相应偏移距离。Side Trim 区域改为 Wing Trim。
+基于 Wing 或采用机翼曲面的组件（如 MDC_FIN）时，共形截面由机翼翼型向内偏移得到，两端沿展向内移相应偏移距离。Side Trim 区域改为 Wing Trim。
 
 - 勾选 *Chord Min*、*Chord Max* 对应开关后，保留各翼型两个弦向比例之间的部分，裁去前后缘，形成类似油箱翼梁壁面的平壁。这会设置 *V1*、*V2*，使它们呈灰色（图 5）。比例从共形根部翼型的后缘计量，裁剪沿展向跟随各翼型的对应点：默认 Wing 设置 Chord Min 0.2、Chord Max 0.6 时，根部实际保留距前缘 0.41 至 0.79 弦长，翼尖保留 0.38 至 0.71（图 6）。
 - *Eta Min*、*Eta Max* 按机翼展向比例裁剪，翼根为 0、翼尖为 1。用其前面的切换按钮代替 *U* 或 *L* 定位。
@@ -148,6 +150,7 @@ Conformal 是跟随另一个组件表面的曲面，与该表面保持指定的�
 | Offset | `Offset` | 0.1 |
 | Offset Ends | `OffSetEnds` | 开启 |
 | Enable U Trimming | `UTrimFlag` | 关闭 |
+| Trim the Capped Surface | `CapBeforeTrimFlag` | 关闭 |
 | 两端裁剪类型 | `UMinTrimTypeFalg`、`UMaxTrimTypeFalg` | `U_TRIM`；另可选 `L_TRIM`、`ETA_TRIM` |
 | U Min, U Max | `UTrimMin`、`UTrimMax` | 0.1、0.9 |
 | L Min, L Max | `LTrimMin`、`LTrimMax`；`L0LenTrimMin`、`L0LenTrimMax` | 0.1、0.9 |

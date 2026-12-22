@@ -12,21 +12,31 @@ OpenVSP 是一款面向概念设计的参数化几何建模工具。程序采用
 
 内置帮助提供高级功能说明。目录中标有「中文」的条目提供简体中文，其他条目保留上游英文。
 
+<a id="using-openvsp"></a>
+
+## 使用 OpenVSP
+
+- [鼠标与键盘](MouseKeyboard.md)
+
 <a id="tools"></a>
 
-## 工具（中文）
+## 工具
 
-- [高级参数链接](AdvLink.md)
-- [属性浏览器](AttributeExplorer.md)
-- [几何分析](GeometryAnalysis.md)
-- [集合编辑器](SetEdit.md)
+- [高级参数链接（中文）](AdvLink.md)
+- [属性浏览器（中文）](AttributeExplorer.md)
+- [CFD 网格](CFDMesh.md)
+- [面向 POGS 的 OpenVSP](POGS.md)
+- [几何分析（中文）](GeometryAnalysis.md)
+- [结果查看器（中文）](ResultsViewer.md)
+- [集合编辑器（中文）](SetEdit.md)
+- [VSPAERO 结果（中文）](VSPAEROResults.md)
+- [波阻](WaveDrag.md)
 
 <a id="components"></a>
 
 ## 组件
 
 OpenVSP 使用一组参数化组件描述几何体。每种组件有特定用途，可按需加入模型。
-标有「中文」的组件帮助已翻译；未标注的组件帮助保留上游英文。
 
 <a id="assemblies-and-mechanisms"></a>
 
@@ -57,6 +67,17 @@ OpenVSP 使用一组参数化组件描述几何体。每种组件有特定用途
 ### 脚本组件
 
 - [自定义组件](Custom.md)
+
+<a id="datcom-components"></a>
+
+### DATCOM 组件
+
+这些组件按 DATCOM 输入的方式布置几何体，控件沿用相应名称列表（namelist）中的输入变量名。
+
+- [MDC_BOD](MdcBod.md)
+- [MDC_PROTUB](MdcProtub.md)
+- [MDC_INLET](MdcInlet.md)
+- [MDC_FIN](MdcFin.md)
 
 <a id="special-geometry"></a>
 

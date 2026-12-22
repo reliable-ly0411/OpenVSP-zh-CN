@@ -612,8 +612,6 @@ public:
     virtual xmlNodePtr EncodeXml( xmlNodePtr & node );
     virtual xmlNodePtr DecodeXml( xmlNodePtr & node );
 
-    virtual void AddLinkableParms( vector< string > & linkable_parm_vec, const string & link_container_id = string() );
-    virtual void ChangeID( const string &id );
     virtual void UpdateParents();
     virtual void GetDependencyIDs( vector< string > &ids );
 
@@ -622,6 +620,9 @@ public:
     void DelAllBogies();
     Bogie *  GetBogie( const string &id ) const;
     vector < string > GetAllBogies();
+    // Number each bogie's group by its place, as they are added and removed.
+    void ReSuffixBogies();
+
     void DelBogie( const int &i );
     void DelBogie( const string &id );
 

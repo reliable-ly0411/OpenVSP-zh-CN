@@ -476,7 +476,7 @@ PropGeom::PropGeom( Vehicle* vehicle_ptr ) : GeomXSec( vehicle_ptr )
     m_ChordCurve.InitParms();
 
     m_TwistCurve.SetParentContainer( GetID() );
-    m_TwistCurve.SetDispNames( "r/R", "Twist" );
+    m_TwistCurve.SetDispNames( "r/R", "Twist (deg)" );
     m_TwistCurve.SetParmNames( "r", "tw" );
     m_TwistCurve.SetCurveName( "Twist" );
     m_TwistCurve.InitParms();
@@ -494,7 +494,7 @@ PropGeom::PropGeom( Vehicle* vehicle_ptr ) : GeomXSec( vehicle_ptr )
     m_SkewCurve.InitParms();
 
     m_SweepCurve.SetParentContainer( GetID() );
-    m_SweepCurve.SetDispNames( "r/R", "Sweep" );
+    m_SweepCurve.SetDispNames( "r/R", "Sweep (deg)" );
     m_SweepCurve.SetParmNames( "r", "sw" );
     m_SweepCurve.SetCurveName( "Sweep" );
     m_SweepCurve.InitParms();
@@ -518,7 +518,7 @@ PropGeom::PropGeom( Vehicle* vehicle_ptr ) : GeomXSec( vehicle_ptr )
     m_AxialCurve.InitParms();
 
     m_TangentialCurve.SetParentContainer(GetID() );
-    m_TangentialCurve.SetDispNames("r/R", "Tan/R" );
+    m_TangentialCurve.SetDispNames( "r/R", "Tangential/R" );
     m_TangentialCurve.SetParmNames("r", "tan" );
     m_TangentialCurve.SetCurveName("Tangential" );
     m_TangentialCurve.InitParms();
@@ -1523,7 +1523,7 @@ void PropGeom::UpdateEndCaps()
     }
     m_CappingDone = true;
 
-    CapSurf( m_BladeSurf, m_BladeCapUMinSuccess, m_BladeCapUMaxSuccess );
+    CapSurf( m_BladeSurf, m_BladeCapUMinSuccess, m_BladeCapUMaxSuccess, true );
     UpdateCapParms();
 }
 
@@ -2712,113 +2712,21 @@ xmlNodePtr PropGeom::DecodeXml( xmlNodePtr & node )
     return propeller_node;
 }
 
-//==== Override Geom Cut/Copy/Insert/Paste ====//
-void PropGeom::CutXSec( int index )
+//==== A New Section Starts As The One Before It, Halfway To The Next ====//
+void PropGeom::InitInsertedXSec( int index )
 {
-    m_XSecSurf.CutXSec( index );
-    // Set up flag so Update() knows to regenerate surface.
-    // Insert / split cases don't need this because Parms are added,
-    // which implicitly triggers this flag.
-    // However, cut deletes Parms - requiring an explicit flag.
-    m_SurfDirty = true;
-    Update();
-}
-void PropGeom::CopyXSec( int index )
-{
-    m_XSecSurf.CopyXSec( index );
-}
-void PropGeom::PasteXSec( int index )
-{
-    m_XSecSurf.PasteXSec( index );
-    m_SurfDirty = true;
-    Update();
-}
-void PropGeom::InsertXSec( int index, int type )
-{
-    m_ActiveXSec = index;
-    InsertXSec( type );
-}
+    PropXSec* prev_xs = ( PropXSec* ) GetXSec( index - 1 );
+    PropXSec* next_xs = ( PropXSec* ) GetXSec( index + 1 );
+    PropXSec* xs = ( PropXSec* ) GetXSec( index );
 
-//==== Cut Active XSec ====//
-void PropGeom::CutActiveXSec()
-{
-    CutXSec( m_ActiveXSec() );
-}
-
-//==== Copy Active XSec ====//
-void PropGeom::CopyActiveXSec()
-{
-    CopyXSec( m_ActiveXSec() );
-}
-
-//==== Paste Cut/Copied XSec To Active XSec ====//
-void PropGeom::PasteActiveXSec()
-{
-    PasteXSec( m_ActiveXSec() );
-}
-
-//==== Insert XSec ====//
-void PropGeom::InsertXSec( )
-{
-    if ( m_ActiveXSec() >= NumXSec() - 1 || m_ActiveXSec() < 0 )
+    if ( xs && prev_xs && next_xs )
     {
-        return;
-    }
-
-    XSec* xs = GetXSec( m_ActiveXSec() );
-    if ( xs )
-    {
-        InsertXSec( xs->GetXSecCurve()->GetType() );
+        xs->SetRefLength( m_Diameter() / 2.0 );
+        xs->CopyFrom( prev_xs );
+        xs->m_RadiusFrac = 0.5 * ( prev_xs->m_RadiusFrac() + next_xs->m_RadiusFrac() );
     }
 }
 
-//==== Insert XSec ====//
-void PropGeom::InsertXSec( int type )
-{
-    if ( m_ActiveXSec() >= NumXSec() - 1 || m_ActiveXSec() < 0 )
-    {
-        return;
-    }
-
-    PropXSec* xs = ( PropXSec* ) GetXSec( m_ActiveXSec() );
-    PropXSec* xs_1 = ( PropXSec* ) GetXSec( m_ActiveXSec() + 1 );
-
-    double y_loc_0 = xs->m_RadiusFrac();
-    double y_loc_1 = xs_1->m_RadiusFrac();
-
-    m_XSecSurf.InsertXSec( type, m_ActiveXSec() );
-    m_ActiveXSec = m_ActiveXSec() + 1;
-
-    PropXSec* inserted_xs = ( PropXSec* ) GetXSec( m_ActiveXSec() );
-
-    if ( inserted_xs )
-    {
-        inserted_xs->SetRefLength( m_Diameter() / 2.0 );
-        inserted_xs->CopyFrom( xs );
-        inserted_xs->m_RadiusFrac = ( y_loc_0 + y_loc_1 ) * 0.5;
-    }
-
-    Update();
-}
-
-
-//==== Look Though All Parms and Load Linkable Ones ===//
-void PropGeom::AddLinkableParms( vector< string > & linkable_parm_vec, const string & link_container_id )
-{
-    Geom::AddLinkableParms( linkable_parm_vec );
-
-    m_XSecSurf.AddLinkableParms( linkable_parm_vec, m_ID  );
-
-    m_ChordCurve.AddLinkableParms( linkable_parm_vec, m_ID  );
-    m_TwistCurve.AddLinkableParms( linkable_parm_vec, m_ID  );
-    m_RakeCurve.AddLinkableParms( linkable_parm_vec, m_ID  );
-    m_SkewCurve.AddLinkableParms( linkable_parm_vec, m_ID  );
-    m_SweepCurve.AddLinkableParms( linkable_parm_vec, m_ID  );
-    m_ThickCurve.AddLinkableParms( linkable_parm_vec, m_ID  );
-    m_CLICurve.AddLinkableParms( linkable_parm_vec, m_ID  );
-    m_AxialCurve.AddLinkableParms( linkable_parm_vec, m_ID  );
-    m_TangentialCurve.AddLinkableParms(linkable_parm_vec, m_ID  );
-}
 
 //==== Scale ====//
 void PropGeom::ApplyScale( double currentScale )
@@ -3211,19 +3119,33 @@ int PropGeom::ReadBEM( const string &file_name )
     else
     {
         char buf[255];
-        fgets( buf, 255, fid );  // Advance past "...BEM Propeller..."
-
-        fscanf( fid, "Num_Sections: %u\n", &num_sect );
-        fscanf( fid, "Num_Blade: %u\n", &num_blade );
-        fscanf( fid, "Diameter: %lf\n", &diam );
-        fscanf( fid, "Beta 3/4 (deg): %lf\n", &beta34 );
-        fscanf( fid, "Feather (deg): %lf\n", &feather );
-        fscanf( fid, "Pre_Cone (deg): %lf\n", &precone );
         double x, y, z;
-        fscanf( fid, "Center: %lf, %lf, %lf\n", &x, &y, &z );
+        double nx, ny, nz;
+        if ( !fgets( buf, 255, fid ) ||  // Advance past "...BEM Propeller..."
+             fscanf( fid, "Num_Sections: %u\n", &num_sect ) != 1 ||
+             fscanf( fid, "Num_Blade: %u\n", &num_blade ) != 1 ||
+             fscanf( fid, "Diameter: %lf\n", &diam ) != 1 ||
+             fscanf( fid, "Beta 3/4 (deg): %lf\n", &beta34 ) != 1 ||
+             fscanf( fid, "Feather (deg): %lf\n", &feather ) != 1 )
+        {
+            fclose( fid );
+            return 0;
+        }
+
+        // Files written before precone was added have no Pre_Cone line.
+        if ( fscanf( fid, "Pre_Cone (deg): %lf\n", &precone ) != 1 )
+        {
+            precone = 0.0;
+        }
+
+        if ( fscanf( fid, "Center: %lf, %lf, %lf\n", &x, &y, &z ) != 3 ||
+             fscanf( fid, "Normal: %lf, %lf, %lf\n", &nx, &ny, &nz ) != 3 )
+        {
+            fclose( fid );
+            return 0;
+        }
         cen.set_xyz( x, y, z );
-        fscanf( fid, "Normal: %lf, %lf, %lf\n", &x, &y, &z );
-        norm.set_xyz( x, y, z );
+        norm.set_xyz( nx, ny, nz );
 
         r_vec.resize( num_sect );
         chord_vec.resize( num_sect );
@@ -3236,11 +3158,19 @@ int PropGeom::ReadBEM( const string &file_name )
         axial_vec.resize( num_sect );
         tangential_vec.resize( num_sect );
 
-        fgets( buf, 255, fid );  // Advance past "Radius/R, Chord/R, Twist (deg), Rake/R, Skew/R, Sweep, t/c, CLi, Axial, Tangential"
+        if ( !fgets( buf, 255, fid ) )  // Advance past "Radius/R, Chord/R, Twist (deg), Rake/R, Skew/R, Sweep, t/c, CLi, Axial, Tangential"
+        {
+            fclose( fid );
+            return 0;
+        }
 
         for ( int i = 0; i < num_sect; i++ )
         {
-            fscanf( fid, "%lf, %lf, %lf, %lf, %lf, %lf, %lf, %lf, %lf, %lf\n", &r_vec[i], &chord_vec[i], &twist_vec[i], &rake_vec[i], &skew_vec[i], &sweep_vec[i], &thick_vec[i], &cli_vec[i], &axial_vec[i], &tangential_vec[i] );
+            if ( fscanf( fid, "%lf, %lf, %lf, %lf, %lf, %lf, %lf, %lf, %lf, %lf\n", &r_vec[i], &chord_vec[i], &twist_vec[i], &rake_vec[i], &skew_vec[i], &sweep_vec[i], &thick_vec[i], &cli_vec[i], &axial_vec[i], &tangential_vec[i] ) != 10 )
+            {
+                fclose( fid );
+                return 0;
+            }
         }
 
         fclose( fid );

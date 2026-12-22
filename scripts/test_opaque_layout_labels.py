@@ -85,6 +85,16 @@ def generate(destination):
 
 
 class OpaqueLayoutLabelTests(unittest.TestCase):
+    def test_run_browser_translates_only_the_header(self):
+        source = strip_comments((GUI / 'GuiDevice.cpp').read_text(encoding='utf-8'))
+        header = source.split('void ColCheckBrowser::AddHeader(', 1)[1].split('\n}', 1)[0]
+        row = source.split('void ColCheckBrowser::AddLine(', 1)[1].split('\n}', 1)[0]
+        self.assertIn('string( 1, column_char() ) + VSPTranslateBrowserHeader( text );', header)
+        self.assertIn('string( 1, column_char() ) + text;', row)
+        self.assertNotIn('VSPTranslate', row)
+        for body in (header, row):
+            self.assertIn('add( line.c_str() );', body)
+
     def test_component_label_uses_raw_button(self):
         source = (GUI / 'ParasiteDragScreen.cpp').read_text(encoding='utf-8')
         call = dynamic_call(source, 'm_TableCompNamesLayout',
@@ -111,11 +121,11 @@ class OpaqueLayoutLabelTests(unittest.TestCase):
 
     def test_raw_helpers_copy_without_translation(self):
         source = (GUI / 'GroupLayout.cpp').read_text(encoding='utf-8')
-        for name, arg, value in [('AddButtonRaw', 'TriggerButton&', 'label'),
-                                 ('AddDividerBoxRaw', 'const string&', r'text\.c_str\(\s*\)'),
-                                 ('AddLabelRaw', r'const char\*', 'label')]:
+        for name, arg, widget, value in [('AddButtonRaw', 'TriggerButton&', 'flbutton', 'label'),
+                                         ('AddDividerBoxRaw', 'const string&', 'flbox', r'text\.c_str\(\s*\)'),
+                                         ('AddLabelRaw', r'const char\*', 'button', 'label')]:
             body = method(source, name, arg)
-            self.assertRegex(body, r'copy_label\(\s*' + value + r'\s*\)')
+            self.assertRegex(body, r'SetMathLabel\(\s*' + widget + r',\s*' + value + r'\s*\)')
             self.assertNotRegex(body, r'\b(?:VSPTranslate\w*|DisplayLabel)\s*\(')
             self.assertIn('m_Group->add(', body)
             if name == 'AddLabelRaw':
@@ -123,6 +133,15 @@ class OpaqueLayoutLabelTests(unittest.TestCase):
                 self.assertNotIn('NewLineX();', body)
             else:
                 self.assertIn('NewLineX();', body)
+
+    def test_math_label_copies_the_original_text(self):
+        # 3.57 的通用公式排版入口只设置绘制方式，不应再翻译用户标签。
+        source = strip_comments((GUI / 'MathLabel.cpp').read_text(encoding='utf-8'))
+        widget = source.split('void SetMathLabel( Fl_Widget* w, const char* label )', 1)[1].split('\n}', 1)[0]
+        self.assertRegex(widget, r'w->copy_label\(\s*label\s*\)')
+        menu = source.split('void SetMathLabel( Fl_Menu_Item* item )', 1)[1].split('\n}', 1)[0]
+        self.assertIn('HasMath( item->label() )', menu)
+        self.assertNotRegex(widget + menu, r'\b(?:VSPTranslate\w*|DisplayLabel)\s*\(')
 
     def test_static_helpers_translate_once_before_raw_construction(self):
         source = (GUI / 'GroupLayout.cpp').read_text(encoding='utf-8')

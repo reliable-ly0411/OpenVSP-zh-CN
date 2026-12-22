@@ -18,8 +18,8 @@ PtCloudScreen::PtCloudScreen( ScreenMgr* mgr ) : GeomScreen( mgr, 400, 800, "Poi
     RemoveTab( GetTab( m_MassPropTab_ind ) );
 
     Fl_Group* project_tab = AddTab( "Project" );
-    // 保留原始页签名供快照命名，只更改可见的投影动作。
-    project_tab->copy_label( VSPTranslate( "Point Cloud Projection" ).c_str() );
+    // 仅覆盖页签显示，截图仍使用登记的原始标题 Project。
+    project_tab->copy_label( VSPTranslate( "Point cloud projection" ).c_str() );
     Fl_Group* project_group = AddSubGroup( project_tab, 5 );
 
     m_ProjectLayout.SetGroupAndScreen( project_group, this );
@@ -45,7 +45,7 @@ PtCloudScreen::PtCloudScreen( ScreenMgr* mgr ) : GeomScreen( mgr, 400, 800, "Poi
     m_DirChoice.UpdateItems();
 
     m_ProjectLayout.AddYGap();
-    m_ProjectLayout.AddButton( m_ProjectButton, "Point Cloud Projection" );
+    m_ProjectLayout.AddButton( m_ProjectButton, "Point cloud projection" );
 
     m_ProjectLayout.AddYGap();
 

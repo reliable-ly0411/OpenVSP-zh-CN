@@ -209,6 +209,12 @@ enum CAP_TYPE { NO_END_CAP,	/*!< No end cap */
                 ROUND_EXT_END_CAP_LE,	/*!< Extended round end cap, extend LE */
                 ROUND_EXT_END_CAP_TE,	/*!< Extended round end cap, extend TE */
                 ROUND_EXT_END_CAP_BOTH,	/*!< Extended round end cap, extend both */
+                CONE_END_CAP,	/*!< Cone end cap with a spherical blunt tip */
+                OGIVE_END_CAP,	/*!< Ogive end cap, its angle measured from the end's normal, with a spherical blunt tip */
+                OGIVE_SURF_END_CAP,	/*!< Ogive end cap, its angle measured from the surface behind the end, with a spherical blunt tip */
+                POWER_LAW_END_CAP,	/*!< Power law end cap with no offset, its radius the end's times the fraction of its length from its point raised to an exponent, with a spherical blunt tip */
+                VON_KARMAN_END_CAP,	/*!< Von Karman ogive end cap with no offset, the Haack series nose with C zero, with a spherical blunt tip */
+                SEARS_HAACK_END_CAP,	/*!< Sears-Haack end cap with no offset, the front half of a Sears-Haack body, with a spherical blunt tip */
                 NUM_END_CAP_OPTIONS	/*!< Number of end cap options */
 };
 
@@ -958,6 +964,46 @@ enum GENDER { MALE,	/*!< Male Human component */
 /*!
 	\ingroup Enumerations
 */
+/*! Enum for the shape a Human component is represented by. */
+enum HUMAN_REP { HUMAN_REP_MESH,	/*!< The triangle mesh */
+                 HUMAN_REP_SURF	/*!< Closed piecewise Bezier surfaces, one per body part */
+};
+
+/*!
+	\ingroup Enumerations
+*/
+/*! Enum for how a Human component's mesh is posed. */
+enum HUMAN_POSE_METHOD { HUMAN_POSE_ARAP,	/*!< Volumetric as-rigid-as-possible deformation of a tet mesh */
+                         HUMAN_POSE_FAST	/*!< Fast Automatic Skinning Transformations of a tet mesh */
+};
+
+/*!
+	\ingroup Enumerations
+*/
+/*! Enum for a Human component's preset postures (see SetHumanPresetPose). */
+enum HUMAN_PRESET_POSE { HUMAN_PRESET_STANDING,	/*!< Standing, arms relaxed at the sides */
+                         HUMAN_PRESET_SITTING,	/*!< Sitting, relaxed */
+                         HUMAN_PRESET_SEATED_ERECT,	/*!< Seated upright, thighs level and knees at 90 degrees */
+                         HUMAN_PRESET_PASSENGER,	/*!< Seated as a vehicle passenger, reclined */
+                         HUMAN_PRESET_DRIVER,	/*!< Seated as a vehicle driver, hands forward on the wheel */
+                         HUMAN_PRESET_PILOT,	/*!< Seated as a pilot, hands on the stick and throttle */
+                         HUMAN_PRESET_RECUMBENT,	/*!< Seated reclined with the legs raised */
+                         HUMAN_PRESET_NBP_SKYLAB,	/*!< The neutral body posture of microgravity, as measured on Skylab */
+                         HUMAN_PRESET_NBP_ISS,	/*!< The neutral body posture of microgravity, as measured on the ISS */
+                         HUMAN_PRESET_KNEELING,	/*!< Kneeling on both knees */
+                         HUMAN_PRESET_KNEELING_ONE_KNEE,	/*!< Kneeling on one knee */
+                         HUMAN_PRESET_SQUATTING,	/*!< Squatting */
+                         HUMAN_PRESET_CRAWLING,	/*!< Crawling on hands and knees */
+                         HUMAN_PRESET_FORWARD_REACH,	/*!< Standing, the right arm reaching forward */
+                         HUMAN_PRESET_OVERHEAD_REACH,	/*!< Standing, the right arm reaching overhead */
+                         HUMAN_PRESET_SPAN,	/*!< Standing, the arms spread to the sides */
+                         HUMAN_PRESET_WALKING,	/*!< Walking, mid stride */
+                         HUMAN_NUM_PRESET_POSE	/*!< Number of preset postures */
+};
+
+/*!
+	\ingroup Enumerations
+*/
 /*! Geometry analysis types.. */
 enum GEOMETRY_ANALYSIS_TYPE { EXTERNAL_INTERFERENCE,	/*!< Interference between mutually external bodies */
                               PACKAGING_INTERFERENCE,	/*!< Interference when one body is internal to another */
@@ -1008,6 +1054,10 @@ enum GUI_GEOM_SCREEN { POD_GEOM_SCREEN,	/*!< Pod geom screen */
                        GEAR_GEOM_SCREEN,	/*!< Gear geom screen */
                        COBRA_GEOM_SCREEN,	/*!< Cobra body geom screen */
                        CLONE_GEOM_SCREEN,	/*!< Clone geom screen */
+                       MDC_BOD_GEOM_SCREEN,	/*!< MDC_BOD geom screen */
+                       MDC_PROTUB_GEOM_SCREEN,	/*!< MDC_PROTUB geom screen */
+                       MDC_INLET_GEOM_SCREEN,	/*!< MDC_INLET geom screen */
+                       MDC_FIN_GEOM_SCREEN,	/*!< MDC_FIN geom screen */
                        NUM_GEOM_SCREENS,	/*!< Number of geom screens */
                        ALL_GEOM_SCREENS	/*!< All geom screens */
 };
@@ -1061,6 +1111,7 @@ enum GUI_VSP_SCREEN { VSP_ADV_LINK_SCREEN,	/*!< Advanced linking screen */
                       VSP_PREFERENCES_SCREEN,	/*!< Preferences screen */
                       VSP_PROJECTION_SCREEN,	/*!< Projected area screen */
                       VSP_PSLICE_SCREEN,	/*!< Planar slicing screen */
+                      VSP_RESULTS_CHOOSER_SCREEN,	/*!< Results plot curve's Result chooser screen */
                       VSP_RESULTS_VIEWER_SCREEN,	/*!< Results viewing screen */
                       VSP_SCREENSHOT_SCREEN,	/*!< Screenshot screen */
                       VSP_SELECT_FILE_SCREEN,	/*!< Select file screen */
@@ -1086,6 +1137,14 @@ enum GUI_VSP_SCREEN { VSP_ADV_LINK_SCREEN,	/*!< Advanced linking screen */
                       VSP_MAIN_SCREEN,   /*!< Main screen */ // Leave at end of list, helps draw after update.
                       VSP_NUM_SCREENS,	/*!< Number of screens */
                       VSP_ALL_SCREENS   /*!< Flag for all screens */
+};
+
+/*!
+	\ingroup Enumerations
+*/
+/*! Enum for how the GUI shows its screens. */
+enum WINDOW_MODE { WINDOW_MODE_FREE,	/*!< Each screen is a window of its own */
+                   WINDOW_MODE_CAPTIVE,	/*!< Each screen is a window inside the main window */
 };
 
 /*!
@@ -1156,6 +1215,15 @@ enum LEN_UNITS { LEN_MM,	/*!< Millimeter  */
                  LEN_YD,	/*!< Yard */
                  LEN_UNITLESS,	/*!< Unitless */
                  NUM_LEN_UNIT	/*!< Number of length unit types */
+};
+
+/*!
+	\ingroup Enumerations
+*/
+/*! Enum for what a Biconvex or Wedge airfoil keeps when its leading edge is rounded. */
+enum LE_RADIUS_TYPE { LE_RADIUS_KEEP_CREST,	/*!< Keep the thickest points; the forward surfaces are refit to meet the nose circle */
+                      LE_RADIUS_KEEP_ANGLE,	/*!< Keep the forward surfaces' shape; they slide forward and the thickest points with them */
+                      NUM_LE_RADIUS_TYPE	/*!< Number of leading edge radius types */
 };
 
 /*!
@@ -1454,6 +1522,44 @@ enum RES_GEOM_TYPE {    MESH_INDEXED_TRI,	/*!< Indexed triangulated mesh Geom ty
 /*!
 	\ingroup Enumerations
 */
+/*! Enum for the element of each Result's vector that a Results plot curve plots across Results (Element Parm of a ResultsCurve). */
+enum RESULTS_PLOT_ELEMENT { RESULTS_PLOT_FIRST,	/*!< The first element of each Result's vector */
+                            RESULTS_PLOT_LAST,	/*!< The last element of each Result's vector */
+};
+
+/*!
+	\ingroup Enumerations
+*/
+/*! Enum for the placement of a Results plot's legend (Legend Parm of a ResultsPlot). */
+enum RESULTS_PLOT_LEGEND { RESULTS_LEGEND_BEST,	/*!< The corner that covers the fewest points */
+                           RESULTS_LEGEND_UPPER_RIGHT,	/*!< Upper right corner */
+                           RESULTS_LEGEND_UPPER_LEFT,	/*!< Upper left corner */
+                           RESULTS_LEGEND_LOWER_LEFT,	/*!< Lower left corner */
+                           RESULTS_LEGEND_LOWER_RIGHT,	/*!< Lower right corner */
+                           RESULTS_LEGEND_OFF,	/*!< No legend */
+};
+
+/*!
+	\ingroup Enumerations
+*/
+/*! Enum for how a Results plot curve makes its series (Mode Parm of a ResultsCurve). */
+enum RESULTS_PLOT_MODE { RESULTS_PLOT_VECTORS,	/*!< One series per Result and Y variable; X and Y are each Result's vectors */
+                         RESULTS_PLOT_ACROSS_RESULTS,	/*!< One series per Y variable, with one point per Result */
+};
+
+/*!
+	\ingroup Enumerations
+*/
+/*! Enum for the runs of each kind of Result a Results plot curve plots (Run Parm of a ResultsCurve).  A Run of 2
+    plots the run before the newest, 3 the one before that, and so on. */
+enum RESULTS_PLOT_RUN { RESULTS_RUN_CHOSEN = -1,	/*!< The Results chosen for the curve, see SetResultsCurveChosenIDs */
+                        RESULTS_RUN_ALL = 0,	/*!< Every run */
+                        RESULTS_RUN_NEWEST = 1,	/*!< The newest run */
+};
+
+/*!
+	\ingroup Enumerations
+*/
 /*! Enum that describes units for density. */
 enum RHO_UNITS { RHO_UNIT_SLUG_FT3 = 0,	/*!< Slug per cubic foot */
                  RHO_UNIT_G_CM3,	/*!< Gram per cubic centimeter */
@@ -1553,6 +1659,51 @@ enum SS_LINE_TEST_TYPE { SS_LINE_TEST_GREATER,	/*!< Tag the side of greater U or
 enum STACK_ORDER_POLICY { STACK_FREE,	/*!< Every cross section placed freely (default) */
                           STACK_LOOP,	/*!< The last cross section a copy of the first, placed on it */
                           NUM_STACK_POLICY	/*!< Number of Stack cross section order policies */
+};
+
+/*!
+	\ingroup Enumerations
+*/
+/*! Enum for the preset shapes Set gives an MDC_BOD. */
+enum MDC_BOD_PRESET { MDC_BOD_PRESET_DEFAULT,	/*!< The MDC_BOD as new */
+                      MDC_BOD_PRESET_GENERIC_ROCKET,	/*!< A generic rocket's body, 175 long and 10 across, its nose and tail capped */
+                      NUM_MDC_BOD_PRESET	/*!< Number of MDC_BOD presets */
+};
+
+/*!
+	\ingroup Enumerations
+*/
+/*! Enum for the preset shapes Set gives an MDC_FIN, the generic rocket's sized to its body as the rocket's are to a body of radius 5. */
+enum MDC_FIN_PRESET { MDC_FIN_PRESET_DEFAULT,	/*!< The MDC_FIN as new */
+                      MDC_FIN_PRESET_GENERIC_ROCKET_FINS,	/*!< A generic rocket's four tail fins */
+                      MDC_FIN_PRESET_GENERIC_ROCKET_STRAKES,	/*!< A generic rocket's pair of long, low strakes */
+                      NUM_MDC_FIN_PRESET	/*!< Number of MDC_FIN presets */
+};
+
+/*!
+	\ingroup Enumerations
+*/
+/*! Enum for the preset shapes Set gives an MDC_INLET, the generic rocket's sized to its body as the rocket's is to a body of radius 5. */
+enum MDC_INLET_PRESET { MDC_INLET_PRESET_DEFAULT,	/*!< The MDC_INLET as new */
+                        MDC_INLET_PRESET_GENERIC_ROCKET,	/*!< A generic rocket's inlet, under its body */
+                        NUM_MDC_INLET_PRESET	/*!< Number of MDC_INLET presets */
+};
+
+/*!
+	\ingroup Enumerations
+*/
+/*! Enum for the preset shapes Set gives an MDC_PROTUB: but for the default, its type and members, sized in proportion to RBODY, its locations kept. */
+enum MDC_PROTUB_PRESET { MDC_PROTUB_PRESET_DEFAULT,	/*!< The MDC_PROTUB as new */
+                         MDC_PROTUB_PRESET_VCYL,	/*!< The VCYL of DATCOM's sample body, of radius 6 */
+                         MDC_PROTUB_PRESET_HCYL,	/*!< An HCYL in proportion with the protuberances of DATCOM's sample body, of radius 6 */
+                         MDC_PROTUB_PRESET_LUG,	/*!< A LUG in proportion with the protuberances of DATCOM's sample body, of radius 6 */
+                         MDC_PROTUB_PRESET_SHOE,	/*!< The SHOE of DATCOM's sample body, of radius 6 */
+                         MDC_PROTUB_PRESET_BLOCK,	/*!< The BLOCK of DATCOM's sample body, of radius 6 */
+                         MDC_PROTUB_PRESET_FAIRING,	/*!< The FAIRING of DATCOM's sample body, of radius 6 */
+                         MDC_PROTUB_PRESET_SMALL_LUG,	/*!< A small launch lug, its base plate 1 square on a body of radius 5 */
+                         MDC_PROTUB_PRESET_MEDIUM_LUG,	/*!< A medium launch lug, its base plate 1.74 square on a body of radius 5 */
+                         MDC_PROTUB_PRESET_LARGE_LUG,	/*!< A large launch lug, its base plate 2.3 square on a body of radius 5 */
+                         NUM_MDC_PROTUB_PRESET	/*!< Number of MDC_PROTUB presets */
 };
 
 /*!
@@ -1995,6 +2146,7 @@ enum XSEC_TYPE { XSEC_FUSE,	/*!< Fuselage XSec Geom */
                  XSEC_WING,	/*!< Wing XSec Geom */
                  XSEC_CUSTOM,	/*!< Custom XSec Geom */
                  XSEC_PROP,	/*!< Propeller XSec Geom */
+                 XSEC_BARE,	/*!< Bare XSec Geom, placed by its location alone */
                  XSEC_NUM_TYPES	/*!< Number of XSec types */
 };
 

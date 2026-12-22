@@ -652,26 +652,6 @@ xmlNodePtr RoutingGeom::DecodeXml( xmlNodePtr & node )
     return routingpoints_node;
 }
 
-void RoutingGeom::AddLinkableParms( vector< string > & linkable_parm_vec, const string & link_container_id )
-{
-    Geom::AddLinkableParms( linkable_parm_vec );
-
-    for ( int i = 0 ; i < ( int )m_RoutingPointVec.size() ; i++ )
-    {
-        m_RoutingPointVec[i]->AddLinkableParms( linkable_parm_vec, m_ID );
-    }
-}
-
-void RoutingGeom::ChangeID( const string &id )
-{
-    Geom::ChangeID( id );
-
-    for ( int i = 0; i < m_RoutingPointVec.size(); i++ )
-    {
-        m_RoutingPointVec[i]->SetParentContainer( id );
-    }
-}
-
 // A route is built from the surfaces its points lie on.
 void RoutingGeom::GetDependencyIDs( vector< string > &ids )
 {
@@ -849,6 +829,7 @@ RoutingPoint* RoutingGeom::AddPt()
     rpt->SetParentContainer( m_ID );
 
     m_RoutingPointVec.push_back( rpt );
+    ReSuffixPoints();
     UpdateParents();
     return rpt;
 }
@@ -862,10 +843,19 @@ RoutingPoint* RoutingGeom::InsertPt( int index )
         rpt->SetParentContainer( m_ID );
 
         m_RoutingPointVec.insert( m_RoutingPointVec.begin() + index, rpt );
+        ReSuffixPoints();
         UpdateParents();
         return rpt;
     }
     return nullptr;
+}
+
+void RoutingGeom::ReSuffixPoints()
+{
+    for ( int i = 0; i < ( int )m_RoutingPointVec.size(); i++ )
+    {
+        m_RoutingPointVec[i]->SetGroupDisplaySuffix( i );
+    }
 }
 
 void RoutingGeom::DelPt( int index )
@@ -874,6 +864,7 @@ void RoutingGeom::DelPt( int index )
     {
         RoutingPoint *rpt = m_RoutingPointVec[ index ];
         m_RoutingPointVec.erase( m_RoutingPointVec.begin() + index );
+        ReSuffixPoints();
         UpdateParents();
         delete rpt;
     }
@@ -894,6 +885,7 @@ int RoutingGeom::MovePt( int index, int reorder_type )
     if ( index >= 0 && index < m_RoutingPointVec.size() )
     {
         int newindx = ReorderVectorIndex( m_RoutingPointVec, index, reorder_type );
+        ReSuffixPoints();
         UpdateParents();
         return newindx;
     }

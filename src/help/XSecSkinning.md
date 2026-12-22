@@ -30,17 +30,30 @@ XSec 顶部箭头选择当前截面，下方控件均作用于它。截面从 0 
 | 控件 | 作用 |
 |:-----|:-----|
 | Insert | 在当前截面之后添加其副本，并选中新副本。 |
-| Cut | 删除当前截面并保留供粘贴。组件至少保留两个截面。 |
+| Cut | 剪切当前截面，供粘贴。Fuselage 或 Stack 至少保留一个截面，Wing 或 Propeller 至少保留两个。 |
 | Copy | 复制当前截面供粘贴。 |
 | Paste | 用复制的截面替换当前截面，保留当前位置。 |
-| Choose Type | 改变当前截面形状，参见[选择形状](XSecCurves.md#choosing-a-shape)。 |
+| Copy Curve | 只复制当前截面的曲线，供粘贴。 |
+| Paste Curve | 用复制的曲线替换当前截面的曲线，保留其他设置。 |
+| Type | 改变当前截面形状，参见[选择形状](XSecCurves.md#choosing-a-shape)。 |
 | Convert CEDIT | 转为相同形状的可编辑曲线，参见[编辑曲线](XSecCurves.md#edit-curve)。 |
 
-粘贴会保留被替换截面的位置：Fuselage 保留位置但不保留旋转和 Spin；Stack 保留步进、转角、Coord System、Spin 和 V Align；Propeller 保留半径。
+Paste 和 Paste Curve 的区别在于随曲线一起复制的内容。粘贴截面时，新截面占据被替换截面的位置，同时带入已复制截面的其他设置。
 
-插入副本通常位于当前截面与下一截面之间：Fuselage 取两者 X 位置中点，Propeller 取半径平均值。Stack 采用相对前一截面的位置，因此副本沿用当前截面的偏移（若当前截面 X 偏移为零，则取 X 方向 1），后续截面随之移动相同距离。只有顺序策略为 FREE 的 Stack 才可在最后一个截面之后插入，参见[机身与堆叠几何体](FuselageStack.md)。
+| 组件 | Paste 随曲线带入的内容 | Paste 保留的原截面设置 |
+|:---|:---|:---|
+| Wing | 整个翼段及其平面形，包括翼展、弦长、后掠、扭转和上反角 | 无 |
+| Fuselage | 旋转、Spin、Num U、加密和蒙皮 | 位置 |
+| Stack | Num U、加密和蒙皮 | 步进、转角、Coord System、Spin、V Align 和 H Align |
+| Propeller | 截面属性 | 半径 |
 
-截面可复制到同类组件，例如 Fuselage 到 Fuselage；粘贴到不同类型时只复制曲线。Wing 的这些控件位于 Sect 选项卡，但 Insert 插入的是已复制的截面，而不是当前截面的副本；Airfoil 选项卡仅复制粘贴翼型，参见[机翼](Wing.md)。
+粘贴曲线只带入形状类型及其参数。截面位置、旋转、网格划分、蒙皮和其他设置均保持原状。对 Propeller，Blade 选项卡的曲线决定各截面的弦长、厚度和 CLi，网格划分也采用组件自己的设置。因此两种操作会生成相同桨叶，Propeller 仅提供 Paste。
+
+两种复制操作共用一个剪贴板，每次复制都会覆盖原有内容。Copy 后使用 Paste Curve 会粘贴已复制截面的曲线。Copy Curve 后使用 Paste 也只粘贴曲线。
+
+插入副本通常位于当前截面与下一截面之间：Fuselage 取两者 X 位置中点，Propeller 取半径平均值。Stack 采用相对前一截面的位置，因此副本沿用当前截面的偏移（若当前截面 X 偏移为零，则取 X 方向 1），后续截面随之移动相同距离。只有顺序策略为 FREE 的 Stack 或仅含一个截面的 Fuselage 才可在最后一个截面之后插入，参见[机身与堆叠几何体](FuselageStack.md)。
+
+截面可复制到同类组件，例如 Fuselage 到 Fuselage；粘贴到不同类型时只复制曲线。Wing 的这些控件位于 Sect 选项卡，但 Insert 插入的是已复制的截面，而不是当前截面的副本；Copy Curve 和 Paste Curve 位于 Airfoil 选项卡，参见[机翼](Wing.md)。
 
 <a id="how-the-surface-is-lofted"></a>
 ## 曲面的放样方式
@@ -200,6 +213,7 @@ API 按方位设置截面蒙皮，并按 ID 操作脊线：
 | 调用 | 用途 |
 |:-----|:-----|
 | `InsertXSec`, `CutXSec`, `CopyXSec`, `PasteXSec` | 插入、剪切、复制和粘贴截面。 |
+| `CopyXSecCurve`, `PasteXSecCurve` | 复制和粘贴曲线。Wing 还可用 `CopyAirfoil` 和 `PasteAirfoil`。 |
 | `SetXSecContinuity`, `GetXSecContinuity` | 设置或读取截面连续性，0 至 2。 |
 | `SetXSecTanAngles`, `SetXSecTanSlews`, `SetXSecTanStrengths`, `SetXSecCurvatures` | 设置截面前后某一侧的 Top、Right、Bottom、Left 值。 |
 | `GetXSecTanAngles`, `GetXSecTanSlews`, `GetXSecTanStrengths`, `GetXSecCurvatures` | 读取这些值。 |

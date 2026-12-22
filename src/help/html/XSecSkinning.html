@@ -129,8 +129,8 @@ style="text-align: left;">在当前截面之后添加其副本，并选中新副
 </tr>
 <tr>
 <td style="text-align: left;">Cut</td>
-<td
-style="text-align: left;">删除当前截面并保留供粘贴。组件至少保留两个截面。</td>
+<td style="text-align: left;">剪切当前截面，供粘贴。Fuselage 或 Stack
+至少保留一个截面，Wing 或 Propeller 至少保留两个。</td>
 </tr>
 <tr>
 <td style="text-align: left;">Copy</td>
@@ -142,7 +142,16 @@ style="text-align: left;">删除当前截面并保留供粘贴。组件至少保
 style="text-align: left;">用复制的截面替换当前截面，保留当前位置。</td>
 </tr>
 <tr>
-<td style="text-align: left;">Choose Type</td>
+<td style="text-align: left;">Copy Curve</td>
+<td style="text-align: left;">只复制当前截面的曲线，供粘贴。</td>
+</tr>
+<tr>
+<td style="text-align: left;">Paste Curve</td>
+<td
+style="text-align: left;">用复制的曲线替换当前截面的曲线，保留其他设置。</td>
+</tr>
+<tr>
+<td style="text-align: left;">Type</td>
 <td style="text-align: left;">改变当前截面形状，参见<a
 href="XSecCurves.html#choosing-a-shape">选择形状</a>。</td>
 </tr>
@@ -153,19 +162,59 @@ href="XSecCurves.html#edit-curve">编辑曲线</a>。</td>
 </tr>
 </tbody>
 </table>
-<p>粘贴会保留被替换截面的位置：Fuselage 保留位置但不保留旋转和
-Spin；Stack 保留步进、转角、Coord System、Spin 和 V Align；Propeller
-保留半径。</p>
+<p>Paste 和 Paste Curve
+的区别在于随曲线一起复制的内容。粘贴截面时，新截面占据被替换截面的位置，同时带入已复制截面的其他设置。</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">组件</th>
+<th style="text-align: left;">Paste 随曲线带入的内容</th>
+<th style="text-align: left;">Paste 保留的原截面设置</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Wing</td>
+<td
+style="text-align: left;">整个翼段及其平面形，包括翼展、弦长、后掠、扭转和上反角</td>
+<td style="text-align: left;">无</td>
+</tr>
+<tr>
+<td style="text-align: left;">Fuselage</td>
+<td style="text-align: left;">旋转、Spin、Num U、加密和蒙皮</td>
+<td style="text-align: left;">位置</td>
+</tr>
+<tr>
+<td style="text-align: left;">Stack</td>
+<td style="text-align: left;">Num U、加密和蒙皮</td>
+<td style="text-align: left;">步进、转角、Coord System、Spin、V Align 和
+H Align</td>
+</tr>
+<tr>
+<td style="text-align: left;">Propeller</td>
+<td style="text-align: left;">截面属性</td>
+<td style="text-align: left;">半径</td>
+</tr>
+</tbody>
+</table>
+<p>粘贴曲线只带入形状类型及其参数。截面位置、旋转、网格划分、蒙皮和其他设置均保持原状。对
+Propeller，Blade 选项卡的曲线决定各截面的弦长、厚度和
+CLi，网格划分也采用组件自己的设置。因此两种操作会生成相同桨叶，Propeller
+仅提供 Paste。</p>
+<p>两种复制操作共用一个剪贴板，每次复制都会覆盖原有内容。Copy 后使用
+Paste Curve 会粘贴已复制截面的曲线。Copy Curve 后使用 Paste
+也只粘贴曲线。</p>
 <p>插入副本通常位于当前截面与下一截面之间：Fuselage 取两者 X
 位置中点，Propeller 取半径平均值。Stack
 采用相对前一截面的位置，因此副本沿用当前截面的偏移（若当前截面 X
 偏移为零，则取 X 方向 1），后续截面随之移动相同距离。只有顺序策略为 FREE
-的 Stack 才可在最后一个截面之后插入，参见<a
+的 Stack 或仅含一个截面的 Fuselage 才可在最后一个截面之后插入，参见<a
 href="FuselageStack.html">机身与堆叠几何体</a>。</p>
 <p>截面可复制到同类组件，例如 Fuselage 到
 Fuselage；粘贴到不同类型时只复制曲线。Wing 的这些控件位于 Sect
-选项卡，但 Insert 插入的是已复制的截面，而不是当前截面的副本；Airfoil
-选项卡仅复制粘贴翼型，参见<a href="Wing.html">机翼</a>。</p>
+选项卡，但 Insert 插入的是已复制的截面，而不是当前截面的副本；Copy Curve
+和 Paste Curve 位于 Airfoil 选项卡，参见<a
+href="Wing.html">机翼</a>。</p>
 <p><a id="how-the-surface-is-lofted"></a></p>
 <h2 id="曲面的放样方式">曲面的放样方式</h2>
 <p>曲面经过每个截面。相邻截面之间，一个截面曲线上的点连接到下个截面同参数位置的点，曲线参数绕截面一周，参见<a
@@ -296,7 +345,8 @@ C0，不设置曲率（图 8）。中间截面约束 Angle 0 并开启
 =，使体部经过各截面时平行于轴线；两侧 Strength 均为 1，但不以 =
 相连，可分别修改。首末为<a href="#angle">角度</a>一节所述点截面。</p>
 <p><img src="images/XSecSkinning_gui_side.png"
-title="图 8. 一个方位的控件" alt="图 8. 一个方位的控件" /></p>
+title="图 8. 一个方位的控件" style="max-width: none" width="494"
+alt="图 8. 一个方位的控件" /></p>
 <p><em>图 8. 新建 Fuselage 的截面 1 Top 方位：约束 Angle 0，=
 开启使右值跟随左值；Slew 和 Strength 随 Angle
 一同约束，但两侧独立；Curvature 自由，显示放样得到的值。</em></p>
@@ -310,7 +360,8 @@ title="图 8. 一个方位的控件" alt="图 8. 一个方位的控件" /></p>
 添加左右、上下镜像站位，采用相同蒙皮设置。若脊线或镜像与其他站位的 W
 距离小于 0.00025，则忽略该重合站位；四侧站位始终优先。</p>
 <p><img src="images/XSecSkinning_gui_spine.png"
-title="图 9. Spines 选项卡" alt="图 9. Spines 选项卡" /></p>
+title="图 9. Spines 选项卡" style="max-width: none" width="494"
+alt="图 9. Spines 选项卡" /></p>
 <p><em>图 9. Stack 截面 1 的 Spines，选中 W 0.1
 的脊线，左右镜像，并在前后两侧约束 Angle -25。</em></p>
 <p>脊线属于整个组件：在各截面上具有相同
@@ -371,6 +422,12 @@ Angle Basis From Curve。</li>
 <td style="text-align: left;"><code>InsertXSec</code>,
 <code>CutXSec</code>, <code>CopyXSec</code>, <code>PasteXSec</code></td>
 <td style="text-align: left;">插入、剪切、复制和粘贴截面。</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>CopyXSecCurve</code>,
+<code>PasteXSecCurve</code></td>
+<td style="text-align: left;">复制和粘贴曲线。Wing 还可用
+<code>CopyAirfoil</code> 和 <code>PasteAirfoil</code>。</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>SetXSecContinuity</code>,

@@ -51,6 +51,7 @@ Fuselage 和 Stack 都通过一系列截面蒙皮生成体部，共享截面形�
 | 总长 | Design 的 Length | 无独立参数，由各步进累计形成 |
 | XSec Order | MONOTONIC（默认）、LOOP、FREE | FREE（默认）、LOOP |
 | 垂向对齐 | 无 | V Align |
+| 水平对齐 | 无 | H Align |
 | 预设 | 无 | Stack Preset |
 | 转换 | Convert to Stack | 无 |
 | Insert | 放在与下一截面的中间，其他不动 | 在当前截面后再走一步，后续跟随 |
@@ -108,6 +109,12 @@ Fuselage/Stack 可构建几乎任意体部，但未必最快。标准流线形�
 
 *图 4. 点状两端之间，高度 0.8、1.4、0.6 的三个椭圆。上方均为 V Align 0，下方均为 1。取 1 时中心在路径下方 H/2，各顶部与路径相齐。*
 
+*H Align* 按相同方式沿宽度方向移动截面，位移量为该值乘以截面宽度的一半。值为 1 时，截面的 $+Y$ 侧位于 Stack 的中心路径上，为 -1 时则是 $-Y$ 侧（图 5）。由此可让宽度不同的截面具有平齐的侧面。与 V Align 一样，此移动仅作用于当前截面。
+
+![图 5. H Align](images/FuselageStack_halign.png "图 5. H Align")
+
+*图 5. 两个点状端部之间有三个椭圆截面，宽度分别为 0.8、1.4 和 0.6。俯视图中，上图所有截面的 H Align 为 0，下图均为 1。取 1 时，各截面中心沿 $-Y$ 方向偏离路径半个宽度 W，截面 1 到 3 的 $+Y$ 侧都位于路径上。*
+
 两类组件的 *Spin* 都按曲线参数比例（-1 至 1）沿截面移动曲线起点，不改变截面形状，但改变相邻截面哪些点在蒙皮中相连，尤其影响不同类型截面之间的连接。
 
 <a id="section-order"></a>
@@ -123,21 +130,21 @@ Design 的 *XSec Order* 指定允许的截面顺序。
 
 MONOTONIC 是 Fuselage 默认，适用于从头到尾延伸的体部。编辑时持续约束顺序；从其他策略切换过来，会将顺序不符的截面拉到邻接截面位置，丢失其原 X 值。
 
-LOOP 使截面首尾闭合，适用于截面沿闭合路径延伸的组件，例如从内部流道向前到入口唇口、再沿外壁向后的短舱（图 5）。末截面不再独立编辑，而复制首截面形状、尺寸和位置。Fuselage 还复制位置、旋转、Spin，首末均在后端 X 1；Stack 无论累计步进如何，都令末截面精确重合于首截面，并复制 Spin 和 V Align。蒙皮条件不复制，需要光滑接缝时应手动匹配。Stack 短舱预设使用环路。
+LOOP 使截面首尾闭合，适用于截面沿闭合路径延伸的组件，例如从内部流道向前到入口唇口、再沿外壁向后的短舱（图 6）。末截面不再独立编辑，而复制首截面形状、尺寸和位置。Fuselage 还复制位置、旋转、Spin，首末均在后端 X 1；Stack 无论累计步进如何，都令末截面精确重合于首截面，并复制 Spin、V Align 和 H Align。蒙皮条件不复制，需要光滑接缝时应手动匹配。Stack 短舱预设使用环路。
 
-![图 5. Stack 环路](images/FuselageStack_loop.png "图 5. Stack 环路")
+![图 6. Stack 环路](images/FuselageStack_loop.png "图 6. Stack 环路")
 
-*图 5. Nacelle Flowthrough Mid Origin 沿轴线剖面：截面 0 位于流道中部，向前经入口到唇口，再沿外壁向后至出口唇口，随后沿出口内部向前回到与截面 0 重合的截面 6。*
+*图 6. Nacelle Flowthrough Mid Origin 沿轴线剖面：截面 0 位于流道中部，向前经入口到唇口，再沿外壁向后至出口唇口，随后沿出口内部向前回到与截面 0 重合的截面 6。*
 
 <a id="inserting-and-cutting-sections"></a>
 ## 插入与剪切截面
 
 *Insert* 在当前截面之后添加其副本，并选中新副本。
 
-- Fuselage：副本 X 位于当前与下一截面的中间，其他不动；不能在最后截面后插入。
+- Fuselage 的副本 X 位于当前与下一截面之间的中点，其余截面不动。通常不能在最后一个截面之后插入。若只剩一个截面，新截面位于它与尾端的中点。若原截面已过机身中点，新截面改放在它与头端的中点，排在原截面之前。在 MONOTONIC 顺序下，首末截面总在头尾两端，因此这两个截面会分别移到头尾。
 - Stack：副本采用当前截面的步进和转角，再前进同样一步，所有后续截面相应移动。Delta X 为零时变为 1。LOOP 不能在末截面之后插入；FREE 可以，Stack 将按末截面的步进增长。
 
-*Cut* 删除当前截面并保留供粘贴；只剩两截面时无效。Fuselage 其他截面不动；Stack 后续截面因相对前一截面定位而向前衔接。
+*Cut* 删除当前截面并保留供粘贴。只剩一个截面时，此操作无效。单个截面形成长度为零的曲面，由两端的端盖封闭。Fuselage 的其他截面不动。Stack 的后续截面因相对前一截面定位而向前衔接。
 
 <a id="tessellation-along-the-body"></a>
 ## 纵向离散细分
@@ -149,11 +156,24 @@ LOOP 使截面首尾闭合，适用于截面沿闭合路径延伸的组件，例
 
 Design 的 *Tip Treatment* 封闭体部开放端：*Nose* 对应首截面，*Tail* 对应末截面。点截面无需端盖；具有面积的截面选择 *None* 时保持开放。
 
-端盖与 Wing 的 None、Flat、Round、Edge、Sharp 相同，共用 *Length*、*Offset*、*Strength*、*Sweep Stretch*，参见[端部处理](Wing.md#tip-treatment)。延伸圆端盖仅适用于 Wing。端盖把截面当作弦线从右侧（$+Y$）指向左侧的翼型，在 Length 1 时各位置向外伸出当地高度的一半。体部端部笔直时，圆截面 Round 为半球；椭圆则伸出半个高度，与宽度无关（图 6）：宽扁截面端盖短而钝，高窄截面端盖长。体部向末端收窄时，端盖延续曲面方向，伸出量更小。
+None、Flat、Round、Edge、Sharp 与 Wing 的翼梢端盖相同，共用 *Length*、*Offset*、*Strength*、*Sweep Stretch*，参见[端部处理](Wing.md#tip-treatment)。延伸圆端盖仅适用于 Wing。端盖把截面当作弦线从右侧（$+Y$）指向左侧的翼型，在 Length 1 时各位置向外伸出当地高度的一半。体部端部笔直时，圆截面 Round 为半球；椭圆则伸出半个高度，与宽度无关（图 7）：宽扁截面端盖短而钝，高窄截面端盖长。体部向末端收窄时，端盖延续曲面方向，伸出量更小。
 
-![图 6. 圆端盖](images/FuselageStack_caps.png "图 6. 圆端盖")
+![图 7. 圆端盖](images/FuselageStack_caps.png "图 7. 圆端盖")
 
-*图 6. 直体部 Length 1 的 Round 尾盖，左为俯视、右为侧视。直径 D 的圆形成半球；宽 W 为高 H 两倍的椭圆，两视图中均伸出 H/2，侧面为半圆、俯视为半椭圆。*
+*图 7. 直体部 Length 1 的 Round 尾盖，左为俯视、右为侧视。直径 D 的圆形成半球；宽 W 为高 H 两倍的椭圆，两视图中均伸出 H/2，侧面为半圆、俯视为半椭圆。*
+
+Fuselage 和 Stack 还可用以下端盖将端部收拢到一点。Wing 不提供这些选项。
+
+- *Point* 闭合于相同 *Length* 和 *Offset* 的 Edge 端盖尖边中点。长度沿体轴测量，偏移量沿 $Z$ 方向将尖点抬高。
+- *Cone* 用半径为 *Radius* 的球面将尖点钝化。球面与尖点相接，各侧汇聚在球极。
+- *Ogive* 和 *Ogive Surf* 用圆弧连接端部与 Cone 端盖的球面。圆弧从端部朝轴线方向偏转 *Angle* 度。Ogive 从端面法线量取，0 表示相切卵形头部。Ogive Surf 从曲面穿过端部时的自身方向量取，0 表示光滑延伸原曲面。
+- *Power Law*、*Von Karman* 和 *Sears-Haack* 将端部尺寸乘以相应轮廓函数，得到各站位的尺寸。依次采用指数为 *Exponent* 的幂律、由 *Haack C* 指定的 Haack 系列（0 为 Von Karman 头型，1/3 为 LV-Haack）和 Sears-Haack 体前半段。*Radius* 大于 0 时用球面钝化尖点并保持端盖长度。
+
+*Truncate* 将 Cone、Ogive 或轮廓端盖截断，以半径为 *Radius* 的平面代替尖点或球面。*Shear* 采用 DATCOM 赋予机体弯度的方式，先生成无偏移的 Cone 或 Ogive 端盖，再向上剪切，使尖点达到指定偏移量。截断的 Cone 不能剪切。*Scaled Rows* 按 DATCOM 的头部生成方式缩放端截面，得到 Cone 或 Ogive 端盖的各排截面。因此端截面为椭圆时，钝头球面会变成椭球面。轮廓端盖各排截面已经按比例缩放，此选项仅控制球面或平面的尺寸。启用 Scaled Rows 时无法剪切。
+
+每种端盖所在行的 *Rel* 和 *Abs* 决定 *Length*、*Offset* 和 *Radius* 采用相对端部尺寸的比例还是模型单位。每个滑块都显示两种值，未选中的一项呈灰色并随另一项更新。None 和 Flat 的这些控件均呈灰色。
+
+*Nose at Origin* 的 *X*、*Y*、*Z* 选项移动整个体部，将头部端盖尖点所选方向的坐标置零。仅曲面移动，各截面的数值保持不变。
 
 <a id="stack-presets"></a>
 ## Stack 预设
@@ -181,10 +201,29 @@ Fuselage 的 Design 中，*Convert to Stack* 将其替换为同形状、同位�
 | Absolute       | 无                                        | `XAbs`, `YAbs`, `ZAbs`, `XRotateAbs`, `YRotateAbs`, `ZRotateAbs` |
 | Coord System   | 无                                        | `XSAbsRelFlag`: `ABS` or `REL`                 |
 | V Align        | 无                                        | `VAlign`                                       |
+| H Align | 无 | `HAlign` |
 | Spin           | `Spin`                                      | `Spin`                                         |
 | Num U, clusters | `SectTess_U`, `FwdCluster`, `AftCluster`   | `SectTess_U`, `FwdCluster`, `AftCluster`       |
+| Nose at Origin | `NoseOriginXFlag`、`NoseOriginYFlag`、`NoseOriginZFlag`（Design） | 同左 |
 
 两个 `OrderPolicy` 的枚举不同：0 在 Fuselage 中为 `FUSE_MONOTONIC`，在 Stack 中则为 `STACK_FREE`。
+
+端盖参数位于 EndCap 组。头部参数为 `CapUMin...`，尾部参数为 `CapUMax...`。
+
+| 控件 | 头部端盖参数 |
+|:---|:---|
+| Cap type | `CapUMinOption`，类型为 `CAP_TYPE`，不接受延伸圆端盖 |
+| Rel, Abs | `CapUMinRelFlag`，1 表示 Rel |
+| Length | `CapUMinLength`（Rel）、`CapUMinLengthDim`（Abs） |
+| Offset | `CapUMinOffset`（Rel）、`CapUMinOffsetDim`（Abs） |
+| Radius | `CapUMinRadius`（Rel）、`CapUMinRadiusDim`（Abs） |
+| Strength | `CapUMinStrength` |
+| Angle | `CapUMinOgiveAngle` |
+| Exponent | `CapUMinPowerExp` |
+| Haack C | `CapUMinHaackC` |
+| Truncate, Shear, Scaled Rows | `CapUMinTruncFlag`、`CapUMinShearFlag`、`CapUMinScaledFlag` |
+| Sweep Stretch | `CapUMinSweepFlag` |
+| Cap Tess | `CapUMinTess`，同时设置两端 |
 
 | Call                     | Purpose                                                                          |
 |:-------------------------|:---------------------------------------------------------------------------------|

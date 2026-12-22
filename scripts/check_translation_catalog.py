@@ -209,16 +209,16 @@ def run(driver):
 
     header_symbols = {"V/C", "RPM", "CP", "CT", "T", "J", "eta", "X", "Y", "Z", "U", "W"}
     for label, actual in zip(sorted(headers), translate(driver, sorted(headers), 'header')):
-        if re.findall(r'[:|]', label) != re.findall(r'[:|]', actual):
+        if re.findall(r'[:|\t]', label) != re.findall(r'[:|\t]', actual):
             errors.append(f"Changed browser delimiters: {label!r}")
-        if re.findall(r'@[^@:.|]*', label) != re.findall(r'@[^@:.|]*', actual):
+        if re.findall(r'@[^@:.|\t]*', label) != re.findall(r'@[^@:.|\t]*', actual):
             errors.append(f"Changed browser formatting: {label!r}")
-        for field in re.split('[:|]', actual):
+        for field in re.split(r'[:|\t]', actual):
             text = re.sub(r'^@b@(?:c@)?\.', '', field)
             if re.search('[A-Za-z]', text) and text not in header_symbols and not CJK.search(text):
                 errors.append(f"Untranslated browser heading: {text!r} in {label!r}")
     header_protected = ["@2<<", "@b@.Unknown", "@@b@.NAME", "NAME:TYPE", "Wing:User Wing",
-                        "@b@.NAME@C1", "@b@.用户名称:@b@.RPM"]
+                        "@b@.NAME@C1", "@b@.用户名称:@b@.RPM", "Run 1\t@.Name\t1.2\t@.Set\tMade"]
     for label, actual in zip(header_protected, translate(driver, header_protected, 'header')):
         if actual != label:
             errors.append(f"Unexpected header parsing: {label!r} -> {actual!r}")

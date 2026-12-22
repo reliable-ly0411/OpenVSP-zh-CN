@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="zh-CN" xml:lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>结果查看器（Results Viewer）</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <link rel="stylesheet" href="github-pandoc.css" />
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">结果查看器（Results Viewer）</h1>
+</header>
+<p><a href="index.html">目录</a></p>
+<p>OpenVSP
+的大多数分析都会将计算所得的数据保存为一条结果（Result），例如几何分析（Geometry
+Analysis）的各个工况、
+CompGeom、平面切片、质量特性、投影面积、DegenGeom、VSPAERO、波阻和寄生阻力分析。</p>
+<p>结果查看器用于查看和比较这些结果。“数据”（Data）选项卡列出一条结果中的全部数据。
+“绘图”（Plot）选项卡可将不同变量分别用作横、纵坐标，在同一张图中比较多次运行的数据。
+选择“分析”（Analysis）菜单顶部的“结果...”（Results...），或点击“几何分析”窗口的
+“显示结果”（Show Results），即可打开查看器。</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">主题</th>
+<th style="text-align: left;">选项卡</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><a href="#quick-start">快速入门</a></td>
+<td style="text-align: left;">绘图（Plot）</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="#data-tab">数据选项卡</a></td>
+<td style="text-align: left;">数据（Data）</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a
+href="#plots-and-curves">图与曲线</a></td>
+<td style="text-align: left;">绘图（Plot）</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a
+href="#results-and-runs">结果类型与运行记录</a></td>
+<td style="text-align: left;">绘图（Plot）</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="#x-and-y-variables">X 和 Y
+变量</a></td>
+<td style="text-align: left;">绘图（Plot）</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a
+href="#vectors-or-across-results">向量与跨结果绘图</a></td>
+<td style="text-align: left;">绘图（Plot）</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="#axes">坐标轴</a></td>
+<td style="text-align: left;">绘图（Plot）</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a
+href="#style-and-legend">样式与图例</a></td>
+<td style="text-align: left;">绘图（Plot）</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a
+href="#mouse-in-the-plot">绘图区的鼠标操作</a></td>
+<td style="text-align: left;">绘图（Plot）</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="#export">导出</a></td>
+<td style="text-align: left;">数据（Data）、绘图（Plot）</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a
+href="#plots-in-the-model-file">模型文件中的图</a></td>
+<td style="text-align: left;"></td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="#plot-files">绘图文件</a></td>
+<td style="text-align: left;">绘图（Plot）</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="#scripting">脚本</a></td>
+<td style="text-align: left;"></td>
+</tr>
+</tbody>
+</table>
+<p><a id="quick-start"></a></p>
+<h2 id="快速入门">快速入门</h2>
+<p>要绘制一次分析中两个变量之间的关系，可按以下步骤操作。</p>
+<ol type="1">
+<li>至少运行一次分析，生成结果。</li>
+<li>切换到“绘图”（Plot）选项卡，点击图上方“绘图”（Plot）下拉框旁的“添加”（Add）。新图初始包含一条空曲线。</li>
+<li>在“结果”（Results）列表中选择要绘制的结果类型。</li>
+<li>选择 X 变量，然后在 Y 列表中选择一个或多个 Y 变量。</li>
+<li>将“运行记录”（Runs）设为“最新”（Newest），让图随最新一次运行更新。也可保留默认的“全部”（All），同时查看历次运行。</li>
+</ol>
+<p>要比较设计变更前后的结果，每次修改设计后重新运行分析即可。每次运行产生的新数据都会随即绘入图中。</p>
+<p><a id="data-tab"></a></p>
+<h2 id="数据选项卡">数据选项卡</h2>
+<p>“结果”（Result）下拉框按生成顺序列出所有结果，最新结果排在末尾。未另行选择时，默认显示最新结果。
+每项依次显示别名、工况名、结果名、时间和说明。只有设置了别名或具有工况名时，条目开头才会出现相应字段。
+工况名取自生成该结果的几何分析工况，可用来区分分析类型相同的不同工况。</p>
+<p>“别名”（Nickname）用于给结果添加便于识别的备注，例如“基准方案”（Baseline）或“加长尾部”（Long
+tail）。 别名会出现在这里的结果条目、“选择结果”（Choose
+Results）列表条目和图例条目的开头。 结果及其别名均不会随模型保存。</p>
+<p>“数据”（Data）列表显示每个数据项的名称、类型和说明。选中一项后，列表下方会显示其内容。
+整数、双精度浮点数或字符串向量显示为一列，三维点向量按 X、Y、Z
+分为三列，双精度浮点数矩阵则显示为表格。</p>
+<p>“删除”（Delete）移除当前显示的结果，“全部删除”（Delete
+All）移除所有结果。引用这些结果的图会按剩余数据重新绘制。</p>
+<p><a id="plots-and-curves"></a></p>
+<h2 id="图与曲线">图与曲线</h2>
+<p>一张图由一组坐标轴和一条或多条曲线组成。在图上方的“绘图”（Plot）下拉框中选择要显示和编辑的图。
+用“名称”（Name）重命名当前图。“添加”（Add）新建一张图，“复制”（Copy）复制当前图及其所有曲线，
+“删除”（Delete）移除当前图。一个模型可按需保留多张图，例如分别绘制升力、阻力和质量。</p>
+<p>“保存...”（Save...）将当前图单独写入绘图文件。“加载...”（Load...）将文件中的图添加到当前模型，
+方便在不同模型间复用绘图设置，详见<a
+href="#plot-files">绘图文件</a>。</p>
+<p>一条曲线定义了要绘制的结果类型、运行记录和变量。一条曲线可生成多个数据系列，每个
+Y 变量对应一个系列。 在“向量”（Vectors）模式下，每次运行的每个 Y
+变量各自对应一个系列。</p>
+<p>“曲线”（Curves）列表的每行按“Y vs X -
+结果类型（运行记录）”概括一条曲线。选中一行后，
+下方控件会显示该曲线的设置。此处的“添加”（Add）以当前曲线的副本为起点，因此只需改动一两项即可得到新曲线，
+例如保留变量，改用另一种结果类型。“删除”（Delete）移除正在编辑的曲线，“全部删除”（Delete
+All）移除所有曲线。</p>
+<p>如果在同一组坐标轴上绘制的各系列需要不同设置，例如使用不同的运行记录或
+X 变量，可添加多条曲线。 如果设置相同，在一条曲线中选择多个 Y
+变量更简便。</p>
+<p><a id="results-and-runs"></a></p>
+<h2 id="结果类型与运行记录">结果类型与运行记录</h2>
+<p>“结果”（Results）列表显示现有的每种结果类型及其运行次数。结果类型由结果名（如
+<code>Mass_Properties</code> 或
+<code>VSPAERO_Polar</code>）及其对应的几何分析工况名（如有）共同确定。可以同时选择多种类型，选中类型的变量会合并列出。
+即使当前没有某种结果，例如刚打开模型时，只要曲线引用了该类型，它就会保留在列表中并标为
+<code>(none)</code>。</p>
+<p>“运行记录”（Runs）决定曲线要绘制每种结果类型中的哪些记录。</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">运行记录（Runs）</th>
+<th style="text-align: left;">绘制内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">全部（All）</td>
+<td style="text-align: left;">每种类型的全部运行记录</td>
+</tr>
+<tr>
+<td style="text-align: left;">已选（Chosen）</td>
+<td style="text-align: left;">在“选择结果”（Choose
+Results）窗口中勾选的记录</td>
+</tr>
+<tr>
+<td style="text-align: left;">最新（Newest）</td>
+<td style="text-align: left;">每种类型最近一次运行的记录</td>
+</tr>
+<tr>
+<td style="text-align: left;">最新 - 1</td>
+<td style="text-align: left;">最近一次运行的前一次记录。最新 - 2
+再往前一次，依此类推</td>
+</tr>
+</tbody>
+</table>
+<p><em>最新 - n</em>
+能回溯的最大次数由这条曲线所选类型中运行次数最多的一种决定。某种类型的记录不足时，
+该设置下不会绘制这种类型的数据。</p>
+<p>要跟踪设计变化，可选
+<em>Newest</em>，每次运行后图中的旧数据都会被最新数据替换。 <em>All</em>
+适合同时查看一组次数不多的相关运行。将两条曲线分别设为 <em>Newest</em>
+和 <em>最新 - 1</em>，
+即可比较最近两次运行的变化。要从大量记录中挑出几次进行比较，可选
+<em>Chosen</em>。</p>
+<p><a id="choose-results"></a></p>
+<h3 id="选择结果">选择结果</h3>
+<p>选择“已选”（Chosen）或点击“选择...”（Choose...），即可打开当前曲线的“选择结果”（Choose
+Results）窗口。
+窗口列出该曲线所选各类型的全部结果，每条结果都有一个复选框，并列出别名、工况名、结果名、时间和说明。</p>
+<p>起初所有记录都已勾选。取消勾选某条记录即可将其从图中排除。“全部勾选”（Check
+All）和“取消全部勾选”（Check None）
+作用于整个列表。程序只记住未勾选的记录，因此以后生成的新结果也会绘入图中，除非再取消勾选。
+许多记录看起来相似时，给它们设置别名会更容易辨认。</p>
+<p>在本次 OpenVSP
+运行期间，每条曲线都会保留自己的选择。由于模型文件不保存具体结果，这些勾选状态也不会随模型保存。</p>
+<p><a id="x-and-y-variables"></a></p>
+<h2 id="x-和-y-变量">X 和 Y 变量</h2>
+<p>X 下拉框和 Y
+列表按首次出现的顺序列出曲线所选运行记录中的全部数值变量。每个变量后面的数字表示其长度。
+如果曲线引用的变量在当前所有结果中都不存在，变量后面会显示
+<code>(none)</code>。变量标签由结果中的数据名称生成。</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">数据</th>
+<th style="text-align: left;">变量标签</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">双精度浮点数、整数或布尔值向量</td>
+<td style="text-align: left;">name</td>
+</tr>
+<tr>
+<td style="text-align: left;">第二个及后续同名数据项</td>
+<td style="text-align: left;">name#1、name#2、…</td>
+</tr>
+<tr>
+<td style="text-align: left;">三维点向量</td>
+<td style="text-align: left;">name.x、name.y、name.z 和模长 |name|</td>
+</tr>
+<tr>
+<td style="text-align: left;">矩阵</td>
+<td style="text-align: left;">按列为 name[:,j]，按行为 name[i,:]</td>
+</tr>
+</tbody>
+</table>
+<p>字符串不能绘图。“矩阵”（Matrix）下拉框决定按“列”（Columns）还是按“行”（Rows）提供矩阵中的变量。</p>
+<p>每个选中的 Y 变量都生成独立的数据系列。同一条曲线的各系列共用 X
+变量。 X 下拉框的第一项“索引”（Index）用各值在向量中的位置作横坐标，从 0
+开始计数。 当 X 和 Y
+的长度不同时，绘制点数取两者中的较小值，图下方会显示相应提示。</p>
+<p><a id="vectors-or-across-results"></a></p>
+<h2 id="向量与跨结果绘图">向量与跨结果绘图</h2>
+<p>曲线设置中的“绘图”（Plot）下拉框决定如何从结果生成数据系列。</p>
+<p>“向量”（Vectors）按每次运行各自的向量绘图。每次运行的每个 Y
+变量生成一个系列，X 和 Y 取自同一次运行。
+当每条结果本身就包含一条曲线时，例如平面切片的面积分布，适合使用此模式。
+某次运行缺少所选 Y 变量时，该次运行不会为这个变量生成系列。</p>
+<p>“跨结果”（Across Results）为每次运行绘制一个点。每个 Y
+变量形成一个系列，按生成顺序串起这条曲线选中的历次运行。
+每个点从对应运行的向量中取一个元素，由“单元”（Element）选择“首个”（First）或“末个”（Last）。
+将 X 设为第一项“结果顺序”（Result Order）时，各点按运行顺序编号为
+0、1、2、…。 如果指定 X 变量，则从该变量的向量中取相同位置的元素。</p>
+<p>这种模式适合观察某个量随设计变化的趋势，例如比较多次质量特性分析得到的总质量，
+或以每次运行时改变的参数值为横坐标，绘制另一个量的变化。
+当向量逐步趋向最终值时，适合选择 <em>Last</em>。例如在 VSPAERO
+收敛历程中，最后一项是收敛后的系数。
+程序会跳过缺少数据的运行记录，并在图下方提示跳过的次数。</p>
+<p><a id="axes"></a></p>
+<h2 id="坐标轴">坐标轴</h2>
+<p>每个坐标轴的上下限各有一个复选框和一个数值框。未勾选时，程序会自动选择覆盖全部数据且便于读数的界限值，
+并在数值框中显示。勾选后使用手动输入的值。用鼠标缩放或平移时，四个复选框都会自动勾选，界限值随新视图更新。
+点击“自动”（Auto）或双击绘图区，四个界限值都会恢复为自动设置。
+若指定的界限无法用于绘图，例如最小值大于最大值，则改用自动界限。</p>
+<p>“X 轴对数”（Log X）和“Y 轴对数”（Log
+Y）分别将对应的坐标轴切换为对数刻度。 对数轴的自动上下限取 10
+的整数次幂。对数轴上取值为零或负数的点无法绘制。
+无论坐标轴采用何种刻度，只要任一坐标为非有限值，该点也会被略去。
+图下方会提示略去的点数，连线在这些位置断开。</p>
+<p><a id="style-and-legend"></a></p>
+<h2 id="样式与图例">样式与图例</h2>
+<p>“线条”（Lines）连接每个系列中的各点，“点”（Points）在每个点上绘制标记。
+若某个系列只有一个可绘制的点，该点始终显示标记。</p>
+<p>各系列通过样式区分变化的因素。</p>
+<ul>
+<li>只有运行记录或 Y
+变量其中一项不同时，各系列依次使用不同颜色。用完十种颜色后，从第一种颜色重新开始，同时更换线型。点标记在五种形状之间循环。</li>
+<li>运行记录和 Y 变量都不同时，颜色表示 Y
+变量，线型和点标记表示运行记录。同一次运行的所有系列共用线型和点标记，同一个
+Y 变量的所有系列共用颜色。</li>
+</ul>
+<p>图例只列出区分各系列所需的信息。运行记录不同时显示运行记录，Y
+变量不同时显示 Y 变量，各曲线使用不同 X 变量时还会显示 X 变量。
+只有一个系列时，同时显示其运行记录和变量。</p>
+<p>运行记录以别名和工况名标识。没有工况名时，改用结果名代替工况名。重名的记录会附上生成时间，
+同一秒内生成的记录还会加上编号。在“跨结果”（Across
+Results）模式下，系列名称由所含运行记录的名称及运行次数组成。
+为各次运行设置别名，是让图例清晰易读的简便方法。</p>
+<p>“图例”（Legend）可以把图例放在图的某个角落，也可以关闭图例。
+“自动选择”（Best）会选取遮挡数据点和线条最少的角落，并在视图改变时调整位置。</p>
+<p><a id="mouse-in-the-plot"></a></p>
+<h2 id="绘图区的鼠标操作">绘图区的鼠标操作</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">OpenVSP 自带方案中的操作</th>
+<th style="text-align: left;">绘图区内的效果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">左键拖动，或 Shift + 左键拖动</td>
+<td style="text-align: left;">缩放到框选区域</td>
+</tr>
+<tr>
+<td style="text-align: left;">滚动滚轮</td>
+<td style="text-align: left;">以指针位置为中心缩放，向上滚动放大</td>
+</tr>
+<tr>
+<td style="text-align: left;">中键拖动，或按住 Ctrl 或 Cmd
+并用左键拖动</td>
+<td style="text-align: left;">以绘图区中心缩放，向下拖动放大</td>
+</tr>
+<tr>
+<td style="text-align: left;">右键拖动，或 Alt + 左键拖动</td>
+<td style="text-align: left;">平移</td>
+</tr>
+<tr>
+<td style="text-align: left;">双击</td>
+<td style="text-align: left;">恢复显示整张图</td>
+</tr>
+<tr>
+<td style="text-align: left;">悬停</td>
+<td style="text-align: left;">读取最近的数据点</td>
+</tr>
+</tbody>
+</table>
+<p>上表采用 OpenVSP
+自带的操作方案。实际操作取决于首选项中选择的方案和“三维视图”（3D
+View）设置， 详见<a href="MouseKeyboard.html#plots">鼠标与键盘</a>。在
+Windows、Linux 和 macOS
+上，配合键盘使用单键或双键鼠标也能完成全部操作。</p>
+<p>指针悬停在已绘制的数据点附近几像素以内时，程序会圈出该点，并在图下方显示所属系列、在数据中的索引以及
+x、y 坐标。 若同时关闭 Lines 和 Points
+使系列隐藏，则不会显示该系列的读数。指针远离所有数据点时，读数显示指针所在处的
+x、y 坐标。
+放大窗口会给绘图区留出更多空间。增加窗口高度还会加长“结果”（Results）列表。</p>
+<p><a id="export"></a></p>
+<h2 id="导出">导出</h2>
+<p>在“数据”（Data）选项卡中，“导出 CSV”（Export
+CSV）将当前显示的结果写入 CSV 文件。</p>
+<p>在“绘图”（Plot）选项卡中，“导出 CSV”（Export
+CSV）按图中实际绘制的数据导出。 每个系列对应 X、Y
+两列，列标题包含该系列的图例名称和变量名，数值以完整精度写入。
+“保存图像”（Save Image）会按当前显示效果将图保存为 PNG 文件。若文件名以
+<code>.svg</code> 结尾，则保存为 SVG 文件。</p>
+<p><a id="plots-in-the-model-file"></a></p>
+<h2 id="模型文件中的图">模型文件中的图</h2>
+<p>图及其曲线随模型一起保存，计算结果不随模型保存。曲线记录的是结果类型和变量名，不绑定某次运行的具体结果。
+因此重新打开模型后，图会暂时留空，每条曲线都会提示没有可用结果。
+重新运行分析后，新生成的数据就会填入图中。只需设置一次，即可在以后对同一模型的各次研究中复用这些图。</p>
+<p>插入其他模型文件时，其中的图会追加到当前模型已有的图之后。遇到重名时，程序会在图名后添加编号。新建模型初始没有图。</p>
+<p><a id="plot-files"></a></p>
+<h2 id="绘图文件">绘图文件</h2>
+<p>配置好的图可单独保存为文件，供任意模型加载。点击图上方“绘图”（Plot）下拉框旁的“保存...”（Save...），
+将当前图写入绘图文件（*.vspplot）。文件包含图名、坐标轴、样式和所有曲线，以及每条曲线的结果类型、
+运行记录设置和变量。文件不包含计算结果。</p>
+<p>“加载...”（Load...）读取绘图文件，将其中的图追加到当前模型已有的图之后，并切换到新加载的图。
+若名称已被占用，程序会在图名后添加编号。同一个文件可以多次加载，每次都会添加一张图。</p>
+<p>绘图文件与模型文件采用相同的数据标识方式，用结果名和工况名标识每种结果类型，用标签标识每个变量。
+绘图文件不包含结果 ID，因此不依赖保存它的原模型。</p>
+<ul>
+<li>若当前模型已有匹配的结果，加载后立即绘图。</li>
+<li>若当前模型没有匹配的结果，加载后的状态与刚打开模型时相同。“结果”列表保留曲线引用的各个类型并标为
+<code>(none)</code>， X 和 Y
+列表保留已选变量。图暂时为空，并提示曲线没有可用结果。运行分析后，图中就会显示相应数据。</li>
+</ul>
+<p>工况名取自几何分析工况，因此另一个模型中的工况必须同名，其结果才能匹配。
+手动设置的坐标轴上下限按保存时的数值恢复。
+使用“选择...”（Choose...）指定运行记录的曲线在加载后会绘制所有记录，因为先前排除的记录对应原模型中特定的结果。</p>
+<p><a id="scripting"></a></p>
+<h2 id="脚本">脚本</h2>
+<p>通过 API
+可以创建与“绘图”（Plot）选项卡相同的图。运行一项研究的脚本可同时准备好相应的图，
+供用户在图形界面查看，或随模型保存以备后用。图和曲线均通过 ID 标识。</p>
+<p>图的坐标轴和样式，以及曲线的绘图模式、元素选择、矩阵方向和运行记录设置，都由参数（Parm）控制。</p>
+<ul>
+<li>图的 <code>ResultsPlot</code> 组包含
+<code>XMin</code>、<code>XMax</code>、<code>YMin</code>、<code>YMax</code>、<code>XMinManual</code>、<code>XMaxManual</code>、<code>YMinManual</code>、<code>YMaxManual</code>、<code>XLog</code>、<code>YLog</code>、<code>ShowLines</code>、<code>ShowPoints</code>、<code>Legend</code>。</li>
+<li>曲线的 <code>ResultsCurve</code> 组包含
+<code>Mode</code>、<code>Element</code>、<code>MatrixRows</code>、<code>Run</code>。</li>
+</ul>
+<p>使用 <code>SetParmVal</code> 设置这些参数，使用
+<code>SetContainerName</code> 重命名图。相应的枚举为
+<code>RESULTS_PLOT_MODE</code>、<code>RESULTS_PLOT_ELEMENT</code>、<code>RESULTS_PLOT_LEGEND</code>
+和 <code>RESULTS_PLOT_RUN</code>。 <code>Run</code> 可取
+<code>RESULTS_RUN_CHOSEN</code>（-1，已选）、<code>RESULTS_RUN_ALL</code>（0，全部）、<code>RESULTS_RUN_NEWEST</code>（1，最新）。
+正整数 n 表示从最新一次开始倒数第 n 次运行。</p>
+<p><code>AddResultsCurve</code>
+会添加一条空曲线。界面上“曲线”（Curves）区域的“添加”（Add）则复制当前曲线的设置。</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">函数</th>
+<th style="text-align: left;">用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>AddResultsPlot</code></td>
+<td
+style="text-align: left;">新建一张含一条空曲线的图，并将其设为当前图。</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>CopyResultsPlot</code></td>
+<td
+style="text-align: left;">复制图及其所有曲线，并将副本设为当前图。</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>DeleteResultsPlot</code></td>
+<td style="text-align: left;">删除指定图及其曲线。</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>DeleteAllResultsPlots</code></td>
+<td style="text-align: left;">删除所有图。</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>WriteResultsPlotFile</code></td>
+<td style="text-align: left;">将图写入绘图文件，不写入计算结果。</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>ReadResultsPlotFile</code></td>
+<td style="text-align: left;">从绘图文件添加图，并将其设为当前图。</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GetAllResultsPlotIDs</code></td>
+<td style="text-align: left;">按查看器中的排列顺序返回所有图的 ID。</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>SetActiveResultsPlot</code></td>
+<td style="text-align: left;">指定查看器显示哪一张图。</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GetActiveResultsPlot</code></td>
+<td style="text-align: left;">返回查看器当前显示的图的 ID。</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>AddResultsCurve</code></td>
+<td style="text-align: left;">为图添加一条空曲线。</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>DeleteResultsCurve</code></td>
+<td style="text-align: left;">删除一条曲线。</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GetResultsCurveIDs</code></td>
+<td style="text-align: left;">按顺序返回指定图中各条曲线的 ID。</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>SetResultsCurveSources</code></td>
+<td style="text-align: left;">用结果名和工况名设置曲线的结果类型。</td>
+</tr>
+<tr>
+<td
+style="text-align: left;"><code>GetResultsCurveSourceNames</code></td>
+<td style="text-align: left;">返回曲线所用各结果类型的结果名。</td>
+</tr>
+<tr>
+<td
+style="text-align: left;"><code>GetResultsCurveSourceCaseNames</code></td>
+<td
+style="text-align: left;">返回曲线所用各结果类型的工况名，没有工况名时相应项为空。</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>SetResultsCurveXVar</code></td>
+<td style="text-align: left;">按标签设置曲线的 X
+变量。空字符串表示索引或结果顺序。</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GetResultsCurveXVar</code></td>
+<td style="text-align: left;">返回曲线的 X 变量标签。</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>SetResultsCurveYVars</code></td>
+<td style="text-align: left;">按标签设置曲线的 Y 变量。</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GetResultsCurveYVars</code></td>
+<td style="text-align: left;">返回曲线的 Y 变量标签。</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GetResultsCurveResultIDs</code></td>
+<td style="text-align: left;">返回曲线当前绘制的结果
+ID，按从早到晚的顺序排列。</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>SetResultsCurveChosenIDs</code></td>
+<td style="text-align: left;">指定运行记录设为 Chosen
+时曲线要绘制的结果。</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GetResultsCurveChosenIDs</code></td>
+<td style="text-align: left;">返回运行记录设为 Chosen 时曲线要绘制的结果
+ID。</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GetResultsPlotVarLabels</code></td>
+<td
+style="text-align: left;">返回一条结果中可由曲线绘制的变量标签。</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GetResultsPlotVarData</code></td>
+<td
+style="text-align: left;">按曲线绘图时的取值方式返回一条结果中某个变量的值。</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>SetResultsNickname</code></td>
+<td
+style="text-align: left;">为一条结果设置别名。传入空字符串可清除别名。</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GetResultsNickname</code></td>
+<td
+style="text-align: left;">返回一条结果的别名，未设置时返回空字符串。</td>
+</tr>
+</tbody>
+</table>
+</body>
+</html>

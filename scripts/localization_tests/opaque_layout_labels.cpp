@@ -24,6 +24,7 @@ struct Widget
     string label;
     Fl_Color background = 0;
     bool output = false;
+    bool math_checked = false;
     Widget(int xx, int yy, int ww, int hh, const char* text = nullptr)
         : x(xx), y(yy), w(ww), h(hh), label(text ? text : "") {}
     virtual ~Widget() {}
@@ -36,6 +37,12 @@ struct Widget
     void color(Fl_Color value) { background = value; }
     void set_output() { output = true; }
 };
+// 只记录传给 3.57 公式排版入口的文本，实际绘制由原生 GUI 验收。
+void SetMathLabel(Widget* widget, const char* text)
+{
+    widget->copy_label(text);
+    widget->math_checked = true;
+}
 struct Fl_Button : Widget { using Widget::Widget; };
 struct Fl_Box : Widget { using Widget::Widget; };
 struct Group
@@ -89,6 +96,7 @@ int main()
                 ++failures;
             }
             check(layout.group.children.size() == 1, "Widget count changed");
+            check(button.widget->math_checked, "Button bypassed math label handling");
             check(layout.m_X == 0 && layout.m_Y == layout.m_StdHeight, "Button placement changed");
             check(button.widget->w == 200 && button.widget->h == 20, "Button dimensions changed");
         }
@@ -100,6 +108,7 @@ int main()
             ++failures;
         }
         check(layout.group.children.size() == 1, "Widget count changed");
+        check(box->math_checked, "Divider bypassed math label handling");
         check(layout.m_X == 0 && layout.m_Y == layout.m_DividerHeight, "Divider placement changed");
         check(box->w == 200 && box->h == 15, "Divider dimensions changed");
         GroupLayout extra_layout;
@@ -111,6 +120,7 @@ int main()
             ++failures;
         }
         check(extra->output == kLabelOutputOnly, "Excrescence output flag changed");
+        check(extra->math_checked, "Label bypassed math label handling");
         check(extra->w == 145 && extra_layout.m_X == 145 && extra_layout.m_Y == 0,
               "Excrescence label placement changed");
     }
@@ -126,7 +136,11 @@ int main()
         script.AddLabel(name.c_str(), 71);
         check(script.group.children.back()->label == name, "Script label changed");
     }
+    const string formula = R"(Automatic $r_\mathrm{flap}/R$)";
+    check(script.AddDividerBox(formula)->label == formula, "Script formula changed");
     script.SetTranslateLabels(true);
+    check(script.AddDividerBox(formula)->label == R"(自动确定 $r_\mathrm{flap}/R$)",
+          "Fixed formula translation changed the notation");
     check(script.AddDividerBox("Wing")->label == "机翼", "Translation could not be restored");
 
     // Static captions must still be translated, without translating user data.

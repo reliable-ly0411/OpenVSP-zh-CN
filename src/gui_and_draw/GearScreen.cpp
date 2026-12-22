@@ -122,6 +122,7 @@ GearScreen::GearScreen( ScreenMgr* mgr ) : GeomScreen( mgr, 450, 800, "Gear", "G
 
     m_BogieBrowser = m_BogieLayout.AddColResizeBrowser( bogie_widths, 3, 100 );
     m_BogieBrowser->Init( this, m_BogieLayout.GetGroup() );
+    m_BogieBrowser->type( FL_MULTI_BROWSER );
     m_BogieLayout.AddInput( m_BogieNameInput, "Name:" );
 
     m_BogieLayout.SetSameLineFlag( true );
@@ -517,13 +518,6 @@ GearScreen::GearScreen( ScreenMgr* mgr ) : GeomScreen( mgr, 450, 800, "Gear", "G
     m_StowAttachLayoutSelections.SetFitWidthFlag( false );
     m_StowAttachLayoutSelections.SetSameLineFlag( true );
 
-    char etaMN[7];
-    int indx = 0;
-    indx += fl_utf8encode( 951, &etaMN[ indx ] ); // Greek character eta
-    etaMN[ indx ] = 'M';
-    etaMN[ indx + 1 ] = 'N';
-    etaMN[ indx + 2 ] = 0;
-
     m_StowAttachLayoutTransHeader.AddLabel( "Translate:", labelw );
     m_StowAttachLayoutTransHeader.AddButton( m_StowTransNoneButton, "Contact" );
 
@@ -532,7 +526,7 @@ GearScreen::GearScreen( ScreenMgr* mgr ) : GeomScreen( mgr, 450, 800, "Gear", "G
     m_StowAttachLayoutSelections.AddButton( m_StowTransUVButton, "UW" );
     m_StowAttachLayoutSelections.AddButton( m_StowTransRSTButton, "RST" );
     m_StowAttachLayoutSelections.AddButton( m_StowTransLMNButton, "LMN" );
-    m_StowAttachLayoutSelections.AddButton( m_StowTransEtaMNButton, etaMN );
+    m_StowAttachLayoutSelections.AddButton( m_StowTransEtaMNButton, "$\\eta$MN" );
     m_StowAttachLayoutSelections.ForceNewLine();
     m_StowAttachLayoutSelections.AddYGap();
 
@@ -552,7 +546,7 @@ GearScreen::GearScreen( ScreenMgr* mgr ) : GeomScreen( mgr, 450, 800, "Gear", "G
     m_StowAttachLayoutSelections.AddButton( m_StowRotUVButton, "UW" );
     m_StowAttachLayoutSelections.AddButton( m_StowRotRSTButton, "RST" );
     m_StowAttachLayoutSelections.AddButton( m_StowRotLMNButton, "LMN" );
-    m_StowAttachLayoutSelections.AddButton( m_StowRotEtaMNButton, etaMN );
+    m_StowAttachLayoutSelections.AddButton( m_StowRotEtaMNButton, "$\\eta$MN" );
     m_StowAttachLayoutSelections.ForceNewLine();
     m_StowAttachLayoutSelections.AddYGap();
 
@@ -635,12 +629,7 @@ GearScreen::GearScreen( ScreenMgr* mgr ) : GeomScreen( mgr, 450, 800, "Gear", "G
 
     m_StowAttachLayoutSelections.SetButtonWidth( normalButtonWidth );
 
-    char eta[5];
-    indx = 0;
-    indx += fl_utf8encode( 951, &eta[ indx ] ); // Greek character eta
-    eta[ indx ] = 0;
-
-    m_StowAttachLayoutSelections.AddSlider( m_StowAttachEtaSlider, eta, 1, " %7.6f" );
+    m_StowAttachLayoutSelections.AddSlider( m_StowAttachEtaSlider, "$\\eta$", 1, " %7.6f" );
 
     m_StowAttachLayoutSelections.AddSlider( m_StowAttachMSlider, "M", 1, " %7.6f" );
     m_StowAttachLayoutSelections.AddSlider( m_StowAttachNSlider, "N", 1, " %7.6f" );
@@ -717,12 +706,6 @@ GearScreen::GearScreen( ScreenMgr* mgr ) : GeomScreen( mgr, 450, 800, "Gear", "G
     m_MechAttachLayoutSelections.SetFitWidthFlag( false );
     m_MechAttachLayoutSelections.SetSameLineFlag( true );
 
-    indx = 0;
-    indx += fl_utf8encode( 951, &etaMN[ indx ] ); // Greek character eta
-    etaMN[ indx ] = 'M';
-    etaMN[ indx + 1 ] = 'N';
-    etaMN[ indx + 2 ] = 0;
-
     m_MechAttachLayoutTransHeader.AddLabel( "Translate:", labelw );
     m_MechAttachLayoutTransHeader.AddButton( m_MechTransNoneButton, "Contact" );
 
@@ -731,7 +714,7 @@ GearScreen::GearScreen( ScreenMgr* mgr ) : GeomScreen( mgr, 450, 800, "Gear", "G
     m_MechAttachLayoutSelections.AddButton( m_MechTransUVButton, "UW" );
     m_MechAttachLayoutSelections.AddButton( m_MechTransRSTButton, "RST" );
     m_MechAttachLayoutSelections.AddButton( m_MechTransLMNButton, "LMN" );
-    m_MechAttachLayoutSelections.AddButton( m_MechTransEtaMNButton, etaMN );
+    m_MechAttachLayoutSelections.AddButton( m_MechTransEtaMNButton, "$\\eta$MN" );
     m_MechAttachLayoutSelections.ForceNewLine();
     m_MechAttachLayoutSelections.AddYGap();
 
@@ -813,11 +796,7 @@ GearScreen::GearScreen( ScreenMgr* mgr ) : GeomScreen( mgr, 450, 800, "Gear", "G
 
     m_MechAttachLayoutSelections.SetButtonWidth( normalButtonWidth );
 
-    indx = 0;
-    indx += fl_utf8encode( 951, &eta[ indx ] ); // Greek character eta
-    eta[ indx ] = 0;
-
-    m_MechAttachLayoutSelections.AddSlider( m_MechAttachEtaSlider, eta, 1, " %7.6f" );
+    m_MechAttachLayoutSelections.AddSlider( m_MechAttachEtaSlider, "$\\eta$", 1, " %7.6f" );
 
     m_MechAttachLayoutSelections.AddSlider( m_MechAttachMSlider, "M", 1, " %7.6f" );
     m_MechAttachLayoutSelections.AddSlider( m_MechAttachNSlider, "N", 1, " %7.6f" );
@@ -862,7 +841,7 @@ void GearScreen::Show()
 {
     if ( Update() )
     {
-        m_FLTK_Window->show();
+        VspScreen::Show();
     }
 }
 
@@ -967,14 +946,26 @@ bool GearScreen::Update()
     UpdateMechSurfChoice();
 
 
-    Bogie* bogie_ptr = gear_ptr->GetCurrentBogie();
+    Bogie* bogie_ptr = nullptr;
+    if ( m_BogieSelVec.size() == 1 )
+    {
+        bogie_ptr = gear_ptr->GetCurrentBogie();
+    }
+
+    if ( !m_BogieSelVec.empty() )
+    {
+        m_RemoveBogieButton.Activate();
+    }
+    else
+    {
+        m_RemoveBogieButton.Deactivate();
+    }
 
     if ( bogie_ptr )
     {
         // Bogie
         m_BogieNameInput.Update( bogie_ptr->GetName() );
 
-        m_RemoveBogieButton.Activate();
         m_SymmetricalButton.Activate();
         m_NAcrossSlider.Activate();
         m_NTandemSlider.Activate();
@@ -1799,7 +1790,6 @@ bool GearScreen::Update()
         m_StowGeomPicker.SetGeomChoice( "" );
         m_MechGeomPicker.SetGeomChoice( "" );
 
-        m_RemoveBogieButton.Deactivate();
         m_SymmetricalButton.Deactivate();
         m_NAcrossSlider.Deactivate();
         m_NTandemSlider.Deactivate();
@@ -1901,15 +1891,46 @@ void GearScreen::UpdateBogieBrowser()
     m_TireBogieChoice.UpdateItems();
     m_RetBogieChoice.UpdateItems();
 
+    // A selection made on another gear does not carry over
+    if ( gear_ptr->GetID() != m_BogieSelGeomID )
+    {
+        m_BogieSelVec.clear();
+        m_BogieSelGeomID = gear_ptr->GetID();
+    }
+
+    //==== Sync selection with current bogie, which may be changed outside this browser ====//
     int index = gear_ptr->GetCurrBogieIndex();
     if ( index >= 0 && index < ( int )bogies.size() )
     {
-        m_BogieBrowser->select( index + 2 );
+        if ( m_BogieSelVec.size() != 1 || m_BogieSelVec[0] != index )
+        {
+            m_BogieSelVec.clear();
+            m_BogieSelVec.push_back( index );
+        }
         m_TireBogieChoice.SetVal( index );
         m_RetBogieChoice.SetVal( index );
     }
+    else if ( m_BogieSelVec.size() == 1 )
+    {
+        m_BogieSelVec.clear();
+    }
+
+    //==== Repopulate browser with existing selection ====//
+    for ( int i = 0; i < ( int )m_BogieSelVec.size(); i++ )
+    {
+        if ( m_BogieSelVec[i] >= 0 && m_BogieSelVec[i] < ( int )bogies.size() )
+        {
+            // offset by +2 to convert to browser indexing past header row, +1 more than usual
+            m_BogieBrowser->select( m_BogieSelVec[i] + 2 );
+        }
+    }
     m_BogieBrowser->hposition( h_pos );
     m_BogieBrowser->vposition( v_pos );
+    //==== Scroll to selected item if only one is selected ====//
+    if ( m_BogieSelVec.size() == 1 )
+    {
+        m_BogieBrowser->ScrollToLine( m_BogieSelVec[0] + 2 );
+    }
 }
 
 void GearScreen::UpdateStowSurfChoice()
@@ -2016,9 +2037,29 @@ void GearScreen::CallBack( Fl_Widget *w )
             }
         }
 
-        //==== Select new Bogie ====//
-        int sel = m_BogieBrowser->value();
-        gear_ptr->SetCurrBogieIndex( sel - 2 );
+        m_BogieBrowser->GetSelected( m_BogieSelVec );
+        for ( int i = ( int )m_BogieSelVec.size() - 1; i >= 0; i-- )
+        {
+            if ( m_BogieSelVec[i] > 0 )
+            {
+                // offset by -1 to skip header row
+                m_BogieSelVec[i]--;
+            }
+            else
+            {
+                // erase index if <= 0 as this is at or below header row
+                m_BogieSelVec.erase( m_BogieSelVec.begin() + i );
+            }
+        }
+
+        if ( m_BogieSelVec.size() == 1 )
+        {
+            gear_ptr->SetCurrBogieIndex( m_BogieSelVec[0] );
+        }
+        else
+        {
+            gear_ptr->SetCurrBogieIndex( -1 );
+        }
 
         Bogie * bogie = gear_ptr->GetCurrentBogie();
 
@@ -2056,12 +2097,29 @@ void GearScreen::GuiDeviceCallBack( GuiDevice* device )
     }
     else if ( device == &m_RemoveBogieButton )
     {
-        gear_ptr->DelBogie( gear_ptr->GetCurrBogieIndex() );
+        if ( !m_BogieSelVec.empty() )
+        {
+            // delete in descending index order so remaining selected indices stay valid
+            for ( int i = ( int )m_BogieSelVec.size() - 1; i >= 0; i-- )
+            {
+                gear_ptr->DelBogie( m_BogieSelVec[i] );
+            }
+
+            // select the bogie that shifts into the first deleted slot, or the new last bogie
+            int index = min( m_BogieSelVec[0], ( int )gear_ptr->GetBogieVec().size() - 1 );
+            gear_ptr->SetCurrBogieIndex( index );
+            m_BogieSelVec.clear();
+            if ( index > -1 )
+            {
+                m_BogieSelVec.push_back( index );
+            }
+        }
         gear_ptr->Update();
     }
     else if ( device == &m_RemoveAllBogiesButton )
     {
         gear_ptr->DelAllBogies();
+        m_BogieSelVec.clear();
         gear_ptr->Update();
     }
     else if ( device == &m_BogieNameInput )

@@ -102,7 +102,7 @@ struct TestWindow : Fl_Group {
     }
     void position(int, int) {}
     void show() {}
-    int width = 2, height = 3;
+    int width = 2, height = 4;
     void size(int x, int y) { width = x; height = y; }
     int w() { return width; } int h() { return height; }
 };
@@ -141,6 +141,8 @@ Vsp_Group::Vsp_Group(int, int, int, int) {}
 struct VspScreen {
     TestWindow window;
     TestWindow* m_FLTK_Window = &window;
+    // 模拟 3.57 窗口底部的伸缩区，4 像素窗口应输出 3 像素高的图像。
+    int m_SpacerH = 1;
     bool IsShown() { return true; }
     void PrepareDump() {}
     void Show() {}

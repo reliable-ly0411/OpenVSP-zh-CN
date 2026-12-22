@@ -5,8 +5,8 @@ from pathlib import Path
 import subprocess
 import zipfile
 
-from backfill_package import RUNTIME_DIRS, check_packaged_models
-from check_localization_release import read_version
+from backfill_package import RUNTIME_DIRS, check_packaged_models, graphics_notices
+from check_localization_release import localized_identity, read_version
 
 
 parser = argparse.ArgumentParser()
@@ -40,6 +40,18 @@ with zipfile.ZipFile(args.archive) as archive:
     if len(roots) != 1:
         raise SystemExit('Expected one package root')
     prefix = roots.pop() + '/'
+    version = read_version()
+    if version == '3.57.0':
+        # 保留 CPack 与历史标签目录。新版公开 ZIP 须使用精确的五平台名称，并核对随包 README。
+        about = (root / 'src/gui_and_draw/MainVSPScreen.cpp').read_text(encoding='utf-8')
+        tag = localized_identity(version, about)
+        if not prefix.startswith(f'OpenVSP-{tag}-'):
+            from native_plan import asset_name, platforms_for
+            names_for_version = {asset_name(version, p['platform']) for p in platforms_for(version)}
+            if args.archive.name not in names_for_version or prefix != args.archive.stem + '/':
+                raise SystemExit('Package root differs from the localized source version')
+            if f'当前汉化版本：`{tag}`' not in archive.read(prefix + 'README_zh-CN.md').decode('utf-8'):
+                raise SystemExit('Package root has no matching localized revision')
     suffix = '.exe' if prefix + 'vsp.exe' in names else ''
     for executable in ('vsp', 'vspscript', 'vspaero', 'vspviewer', 'vsploads'):
         if prefix + executable + suffix not in names:
@@ -59,7 +71,10 @@ with zipfile.ZipFile(args.archive) as archive:
     python_models = (root / 'src/python_api/packages').rglob('*.vsp3')
     source_names = (path.relative_to(root).as_posix() for path in [*examples, *python_models])
     try:
-        check_packaged_models(archive, read_version(), source_names)
+        check_packaged_models(archive, version, source_names)
+        for destination, original in graphics_notices(archive, prefix, version).items():
+            if prefix + destination not in names or archive.read(prefix + destination) != source_bytes(root / original):
+                raise SystemExit(f'Missing or changed license: {destination}')
     except ValueError as error:
         raise SystemExit(str(error)) from error
     for source in examples:
