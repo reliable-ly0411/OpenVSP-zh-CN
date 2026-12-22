@@ -26,10 +26,14 @@ WingScreen::WingScreen( ScreenMgr* mgr ) : BlendScreen( mgr, 510, 800, "Wing", "
     m_PlanLayout.AddDividerBox( "Total Planform" );
 
     m_PlanLayout.SetButtonWidth( 100 );
+    // 中文字体下展长和面积的尾数会被裁切，仅在这组滑条中为数值框多留 12 个逻辑像素。
+    const int plan_input_width = m_PlanLayout.GetInputWidth();
+    m_PlanLayout.SetInputWidth( plan_input_width + 12 );
     m_PlanLayout.AddSlider( m_PlanSpanSlider, "Span", 10, "%6.5f" );
     m_PlanLayout.AddSlider( m_PlanProjSpanSlider, "Proj Span", 10, "%6.5f" );
     m_PlanLayout.AddSlider( m_PlanChordSlider, "Chord", 10, "%6.5f" );
     m_PlanLayout.AddSlider( m_PlanAreaSlider, "Area", 10, "%6.5f" );
+    m_PlanLayout.SetInputWidth( plan_input_width );
     m_PlanLayout.AddOutput( m_PlanMACOutput, "MAC", "%6.5f" );
     m_PlanLayout.AddOutput( m_PlanCurvedAreaOutput, "Curved Area", "%6.5f" );
     m_PlanLayout.AddOutput( m_PlanAROutput, "Aspect Ratio", "%6.5f" );
