@@ -2,6 +2,7 @@
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import json
+import struct
 import subprocess
 import unittest
 from unittest.mock import patch
@@ -14,6 +15,15 @@ def raw_markers():
     for item in ['open', 'reopen', 'special']:
         lines.extend(['@@COUNT|' + item + '|1', '@@NAME|' + item + '|WingGeom|END'])
     return ('\r\n'.join(lines) + '\r\n@@DONE\r\n').encode()
+
+
+def write_snapshot(folder, stem, width, height):
+    png = (b'\x89PNG\r\n\x1a\n\0\0\0\rIHDR' + struct.pack('>II', width, height)
+           + b'\0\0\0\0IEND\xae\x42\x60\x82')
+    (folder / (stem + '.png')).write_bytes(png)
+    (folder / (stem + '.eps')).write_bytes(b'%!PS-Adobe test output')
+    (folder / 'snap_manifest.txt').write_text(
+        ''.join(f'{stem}.{ext}\t{width}\t{height}\n' for ext in ('png', 'eps')))
 
 
 class PairTests(unittest.TestCase):
@@ -219,11 +229,7 @@ class PairTests(unittest.TestCase):
     def test_tree_width_separate_from_archive(self):
         with TemporaryDirectory() as tmp:
             folder = Path(tmp)
-            import struct
-            png = b'\x89PNG\r\n\x1a\n\0\0\0\rIHDR' + struct.pack('>II', 275, 671) + b'\0\0\0\0IEND\xae\x42\x60\x82'
-            (folder / 'Geom_Browser.png').write_bytes(png)
-            (folder / 'Geom_Browser.eps').write_bytes(b'%!PS-Adobe test output')
-            (folder / 'snap_manifest.txt').write_bytes(b'Geom_Browser.png\t275\t671\nGeom_Browser.eps\t275\t671\n')
+            write_snapshot(folder, 'Geom_Browser', 275, 671)
             official, zh = {}, {}
             pair.check_images(folder, {'Geom_Browser'}, official, False)
             self.assertEqual(official['export_sizes']['Geom_Browser.png'], [275, 671])

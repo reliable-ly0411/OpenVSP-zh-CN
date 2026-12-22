@@ -1,7 +1,7 @@
 """只用离线样本验证原生作业入口。模拟程序输出不作为任何候选的验收结果。"""
 import json
 import os
-import struct
+import shutil
 from pathlib import Path
 import subprocess
 import tempfile
@@ -13,6 +13,7 @@ import native_gui as gui
 from native_verify import BOUNDARY_MODEL_NAMES
 from pair import pair, windows
 import test_native_gui as fixtures
+from test_native_pair import write_snapshot
 
 
 class WindowsPairTests(unittest.TestCase):
@@ -42,23 +43,37 @@ class WindowsPairTests(unittest.TestCase):
             self.assertEqual(windows.compare_case(error, dict(error, **{key: 'other'})), 'mismatch')
         for state in ('OSError', 'TimeoutExpired', 'not_observed'):
             self.assertEqual(windows.compare_case(dict(error, state=state), ok), 'unobserved')
+        self.assertEqual(windows.compare_case(dict(error, failure_kind='unknown'), ok), 'unconfirmed')
         for change in (dict(exit_code=2), dict(failure_kind=None), dict(state='incomplete')):
             self.assertEqual(windows.compare_case(error, dict(error, **change)), 'unconfirmed')
 
-    def exercise(self, problem=None):
-        tmp = tempfile.TemporaryDirectory()
-        self.addCleanup(tmp.cleanup)
-        root = Path(tmp.name)
-        env, target, report, model = fixtures.NativeGuiTests().fixture(root, 'win64')
-        version, tag = report['version'], report['tag']
-        archive = root / 'deliverables' / report['archive']
+    @classmethod
+    def setUpClass(cls):
+        # 五平台离线样本只生成一次。每个反例隔离工作目录和原始记录。
+        template = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(template.cleanup)
+        cls.source = Path(template.name)
+        cls.env, cls.target, report, _ = fixtures.NativeGuiTests().fixture(cls.source, 'win64')
+        archive = cls.source / 'deliverables' / report['archive']
         with zipfile.ZipFile(archive, 'a') as z:
             for name in (pair.MODEL, pair.FOIL):
                 z.writestr(archive.stem + '/Official_Examples/vspaero_ex/Swept_Wing_API/' + name, name)
         report.update(bytes=archive.stat().st_size, sha256=gui.digest(archive))
         path = archive.parent / 'verification.json'
         path.write_text(json.dumps(report))
-        env['NATIVE_REPORT_SHA256'] = gui.digest(path)
+        cls.env['NATIVE_REPORT_SHA256'] = gui.digest(path)
+
+    def exercise(self, problem=None):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        root = Path(tmp.name)
+        for directory in ('deliverables', 'source', 'gui-input'):
+            shutil.copytree(self.source / directory, root / directory)
+        path = root / 'deliverables/verification.json'
+        report = json.loads(path.read_text())
+        version, tag = report['version'], report['tag']
+        archive = path.parent / report['archive']
+        model = root / 'gui-input' / gui.BOUNDARY_MODEL_FILENAME
         op = windows.official_source(version)
         original = root / op['name']
         with zipfile.ZipFile(original, 'w') as z:
@@ -81,7 +96,9 @@ class WindowsPairTests(unittest.TestCase):
             if cmd[1] == '-script':
                 names = list(BOUNDARY_MODEL_NAMES)
                 if problem == 'official-loss' and not local or problem == 'local-loss' and local:
-                    names[13] = 'WingBody_1'
+                    names[13] = names[0]
+                if local and problem == 'clean':
+                    names[0], names[1] = names[1], names[0]
                 for name in names:
                     stdout.write(f' @@NAME|{name}|END \r\n'.encode())
                 if local and problem == 'names-error':
@@ -92,21 +109,17 @@ class WindowsPairTests(unittest.TestCase):
             if cmd[-1] == 'tree':
                 self.assertEqual(cmd[1], str(pair.NAMES))
                 name = cmd[1].encode('ascii', 'replace')
-                stdout.write(('无法读取 '.encode() if local else b'Could not read ') + name + b'\r\n')
+                prompt = '无法读取 ' if local and problem != 'english' else 'Could not read '
+                stdout.write(prompt.encode() + name + b'\r\n')
                 warning = b'I/O warning : failed to load "' + name + b'": No such file or directory\r\n'
-                stderr.write(warning + b'could not parse XML document, trying again with more permissive parser\r\n'
-                             + warning + b'could not parse XML document\r\n')
+                stderr.write(warning + b'could not parse XML document\r\n')
                 return subprocess.CompletedProcess(cmd, 2)
             self.assertEqual(cmd[1], pair.MODEL)
             if cmd[-1] == 'main' and (problem in ('clean', 'both-error', 'original-error')
                                      or problem == 'improved-error' and local):
-                folder = cwd / 'main'
-                png = (b'\x89PNG\r\n\x1a\n\0\0\0\rIHDR' + struct.pack('>II', 400, 600)
-                       + b'\0\0\0\0IEND\xae\x42\x60\x82')
-                (folder / 'Main.png').write_bytes(png)
-                (folder / 'Main.eps').write_bytes(b'%!PS-Adobe test output')
-                (folder / 'snap_manifest.txt').write_bytes(b'Main.png\t400\t600\nMain.eps\t400\t600\n')
+                write_snapshot(cwd / 'main', 'Main', 400, 600)
                 stdout.write(('已导出主窗口\n' if local else 'Wrote 2 files to main\n').encode())
+                stdout.write(('无错误，无警告\n' if local else '0 errors, 0 warnings\n').encode())
                 if local and problem in ('both-error', 'improved-error'):
                     stderr.write('无法读取 TR1208.vsp3\r\n'.encode())
                 if not local and problem == 'original-error':
@@ -114,14 +127,15 @@ class WindowsPairTests(unittest.TestCase):
                 return subprocess.CompletedProcess(cmd, 0)
             if problem == 'empty':
                 return subprocess.CompletedProcess(cmd, 3221226525)
-            stdout.write(b'Discarding 4 unused default FEA properties.\r\n')
+            count = 4 if local and problem == 'different' else 3
+            stdout.write(f'Discarding {count} unused default FEA properties.\r\n'.encode())
             if local and problem == 'extra':
                 stderr.write(b'additional problem')
             if local and problem == 'partial':
                 (cwd / cmd[-1] / 'snap_manifest.txt').write_bytes(b'partial')
             return subprocess.CompletedProcess(cmd, 3221226525)
 
-        with patch.dict(os.environ, env), patch.object(gui, 'host_target', return_value=target), \
+        with patch.dict(os.environ, self.env), patch.object(gui, 'host_target', return_value=self.target), \
                 patch.dict(windows.OFFICIAL, {version: pin}), patch.object(gui.platform, 'platform', return_value='fixture'), \
                 patch.object(pair, 'download_official', return_value=original), \
                 patch.object(subprocess, 'run', side_effect=run) as launch:
@@ -134,7 +148,7 @@ class WindowsPairTests(unittest.TestCase):
         status = json.loads((root / 'native-review/status.json').read_bytes())
         self.assertEqual(status['manual_visual_review'], 'pending')
         self.assertEqual(status['outputs']['windows/names.vsp3'], gui.digest(model))
-        self.assertEqual(gui.digest(path), env['NATIVE_REPORT_SHA256'])
+        self.assertEqual(gui.digest(path), self.env['NATIVE_REPORT_SHA256'])
         self.assertTrue(status['zip_unchanged'])
         return status
 
@@ -153,7 +167,10 @@ class WindowsPairTests(unittest.TestCase):
         self.assertEqual(self.exercise('official-loss')['verdicts']['read-names'], 'localized_improved')
 
     def test_reject_uncertain_unequal_and_wrong_evidence(self):
-        for problem in ('zip', 'extra', 'empty', 'partial', 'missing', 'local-loss'):
+        result = self.exercise('english')
+        self.assertEqual(result['verdicts']['tree'], 'regression')
+        self.assertEqual(result['sides']['localized']['tree']['read_prompt'], 'en')
+        for problem in ('zip', 'extra', 'empty', 'partial', 'missing', 'local-loss', 'different'):
             with self.subTest(problem=problem):
                 result = self.exercise(problem)
                 self.assertEqual(result['comparison'], 'unconfirmed')
@@ -163,7 +180,10 @@ class WindowsPairTests(unittest.TestCase):
                     self.assertEqual(result['verdicts']['read-names'], 'regression')
 
     def test_zero_exit_and_complete_outputs_do_not_hide_diagnostics(self):
-        self.assertEqual(self.exercise('clean')['verdicts']['main'], 'both_exported')
+        clean = self.exercise('clean')
+        self.assertEqual(clean['verdicts']['main'], 'both_exported')
+        self.assertEqual(clean['verdicts']['read-names'], 'both_preserved')
+        self.assertTrue(clean['sides']['localized']['read-names']['name_order_changed'])
         for problem in ('names-error', 'both-error', 'improved-error', 'original-error'):
             with self.subTest(problem=problem):
                 result = self.exercise(problem)

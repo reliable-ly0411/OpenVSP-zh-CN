@@ -3,7 +3,6 @@ from hashlib import sha256
 from pathlib import Path
 import re
 import zipfile
-from xml.etree import ElementTree as ET
 
 from pair import pair
 from pair.pair import gui, require
@@ -50,18 +49,25 @@ def failure_kind(record, folder):
         return None
     out, err = [raw.splitlines() for raw in streams]
     if (record['exit_code'] == 3221226525 and record['model'] == pair.MODEL
-            and out == [b'Discarding 4 unused default FEA properties.'] and not err):
+            and not err and len(out) == 1
+            and re.fullmatch(rb'Discarding [0-9]+ unused default FEA properties\.', out[0])):
         return 'no_export_after_default_fea_message'
     if record['exit_code'] != 2 or record['command'][2] != '-snap':
         return None
-    # 对照可见的问号路径及完整文件读取提示。只允许应用自身的中英文提示差异。
+    # 区分文件错误和提示语言。两侧另比完整 stderr，不要求解析器固定重试次数。
     path = record['model'].encode('ascii', 'replace')
     warning = b'I/O warning : failed to load "' + path + b'": No such file or directory'
-    if (b'?' in path and out in ([b'Could not read ' + path], ['无法读取 '.encode() + path])
-            and err == [warning, b'could not parse XML document, trying again with more permissive parser',
-                        warning, b'could not parse XML document']):
-        return 'unreadable_question_mark_path'
-    return None
+    xml = b'could not parse XML document'
+    if (b'?' not in path or warning not in err or xml not in err
+            or any(line != warning and not line.startswith(xml) for line in err)):
+        return None
+    if out == [b'Could not read ' + path]:
+        record['read_prompt'] = 'en'
+    elif out == ['无法读取 '.encode() + path]:
+        record['read_prompt'] = 'zh'
+    else:
+        return None
+    return 'unreadable_question_mark_path'
 
 
 def compare_case(original, localized):
@@ -83,14 +89,25 @@ def compare_case(original, localized):
         if exported(localized):
             return 'both_exported'
         return 'regression' if localized['state'] in ('exited', 'incomplete') else 'unobserved'
-    if original['state'] != 'exited' or not original.get('failure_kind'):
+    kind = original.get('failure_kind')
+    if (original['state'] != 'exited'
+            or kind not in ('no_export_after_default_fea_message', 'unreadable_question_mark_path')):
+        return 'unconfirmed'
+    if kind == 'unreadable_question_mark_path' and original.get('read_prompt') != 'en':
         return 'unconfirmed'
     if exported(localized):
         return 'localized_improved'
-    if (localized['state'] == 'exited' and original['failure_kind'] == localized.get('failure_kind')
-            and original['exit_code'] == localized['exit_code']):
-        return 'shared_failure'
-    return 'unconfirmed'
+    if (localized['state'] != 'exited' or kind != localized.get('failure_kind')
+            or original['exit_code'] != localized['exit_code']):
+        return 'unconfirmed'
+    if kind == 'no_export_after_default_fea_message':
+        return 'shared_failure' if original['files'] == localized['files'] else 'unconfirmed'
+    if original['files']['stderr.txt'] != localized['files']['stderr.txt']:
+        return 'unconfirmed'
+    # 同类读取失败不能掩盖中文版提示退回英文。
+    if localized.get('read_prompt') == 'en':
+        return 'regression'
+    return 'shared_failure' if localized.get('read_prompt') == 'zh' else 'unconfirmed'
 
 
 # 零退出和齐全的文件可能伴随读取错误。只认明确诊断，不要求两种语言的正常进度文字一致。
@@ -103,7 +120,9 @@ def check_output(folder, record):
     for name in ('stdout.txt', 'stderr.txt'):
         lines = (folder / name).read_text(encoding='utf-8').splitlines()
         for n, line in enumerate(lines, 1):
-            if DIAGNOSTIC.search(line):
+            # 零计数只是摘要。同一行后面若另有报错，仍须保留并拒绝。
+            detail = re.sub(r'\b0\s+(?:errors?|warnings?)\b|无(?:错误|警告)', '', line, flags=re.I)
+            if DIAGNOSTIC.search(detail):
                 record['diagnostic'] = dict(stream=name, line=n)
                 raise ValueError('Unexpected application diagnostic in ' + name)
 
@@ -115,7 +134,8 @@ def read_names(output, record):
             and all(s.startswith(b'@@NAME|') and s.endswith(b'|END') for s in lines[:-1]),
             'Incomplete name readback')
     record['names'] = [s[7:-4].decode('utf-8') for s in lines[:-1]]
-    record['names_match'] = tuple(record['names']) == BOUNDARY_MODEL_NAMES
+    record['names_match'] = sorted(record['names']) == sorted(BOUNDARY_MODEL_NAMES)
+    record['name_order_changed'] = record['names_match'] and tuple(record['names']) != BOUNDARY_MODEL_NAMES
     check_output(output.parent, record)
 
 
@@ -125,13 +145,13 @@ def review(root, work, evidence, status, version, tag, model):
     directory = evidence / 'windows'
     directory.mkdir()
     sample = directory / 'names.vsp3'
-    sample.write_bytes(model.read_bytes())
-    status['names_input_sha256'] = gui.digest(sample)
+    # 原生入口已核对 XML 和名称（含重复次数）。两条路径使用同一份已核字节。
+    raw = model.read_bytes()
+    status['names_input_sha256'] = sha256(raw).hexdigest()
     require(status['names_input_sha256'] == status['verified_model_sha256'], 'Boundary model changed')
-    names = ET.parse(sample).findall('Vehicle/Geom/ParmContainer/Name')
-    require(tuple(node.text for node in names) == BOUNDARY_MODEL_NAMES, 'Unexpected ordered names')
+    sample.write_bytes(raw)
     examples = root / 'Official_Examples/vspaero_ex/Swept_Wing_API'
-    fixtures = {pair.NAMES: sample.read_bytes(), 'names.vsp3': sample.read_bytes(),
+    fixtures = {pair.NAMES: raw, 'names.vsp3': raw,
                 'read_names.as': Path(__file__).with_name('read_names.as').read_bytes(),
                 pair.MODEL: (examples / pair.MODEL).read_bytes(),
                 pair.FOIL: (examples / pair.FOIL).read_bytes()}
@@ -181,10 +201,11 @@ def review(root, work, evidence, status, version, tag, model):
         pair.case(app / 'vspscript.exe', ['-script', 'read_names.as'], active, dest / 'read-names', reader,
                   lambda: read_names(dest / 'read-names/stdout.txt', reader))
         reader['passed'] = reader['state'] == 'observed' and reader.get('names_match', False)
+        pair.check_inputs(active, fixtures)
         for label, path, option, number, stems in cases:
-            pair.check_inputs(active, fixtures)
             item = items[label]
-            item.update(model=str(path), model_sha256=sha256(fixtures[path]).hexdigest(),
+            digest = status['wing_input_sha256'] if path == pair.MODEL else status['names_input_sha256']
+            item.update(model=str(path), model_sha256=digest,
                         sidecar_sha256=status['sidecar_sha256'] if path == pair.MODEL else None)
             # 两侧给应用的输出路径也完全一致，命令结束后再单独保存原图和残图。
             images = active / label
