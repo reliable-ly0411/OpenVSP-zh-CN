@@ -20,14 +20,16 @@ int main()
     delete probe;
     struct Style { const char* name; Fl_Font font; int button; int divider; };
     const Style styles[] = {
-        { "#61 Helvetica Bold", FL_HELVETICA_BOLD, 12, 14 },
         { "#62 Helvetica", FL_HELVETICA, 12, 14 },
-        { "Times", FL_TIMES, 12, 14 },
-        { "Courier", FL_COURIER, 12, 14 },
-        { "Helvetica 13", FL_HELVETICA, 13, 13 }
+        { "Times 12", FL_TIMES, 12, 12 },
+        { "Times 13", FL_TIMES, 13, 13 },
+        { "Times 11", FL_TIMES, 11, 11 },
+        { "Times 14 / 12", FL_TIMES, 14, 12 },
+        { "Screen 12", FL_SCREEN, 12, 12 },
+        { "Screen 13", FL_SCREEN, 13, 13 }
     };
     // 以 #62 ARM64 画面中的按钮和分组高度做近似，字号以点计。
-    const int width = 450, button = 74, bar = 13, row = 16, block = 2 * row + bar + 6;
+    const int width = 450, button = 74, bar = 13, row = 16, block = 2 * row + 3 * bar + 6;
     const int height = block * ( sizeof( styles ) / sizeof( styles[0] ) );
     Fl_Group sheet( 0, 0, width, height );
     sheet.box( FL_FLAT_BOX );
@@ -36,14 +38,18 @@ int main()
     {
         new Fl_Box( 0, y, width, row, s.name );
         y += row;
-        Fl_Box* title = new Fl_Box( 0, y, width, bar );
-        title->box( FL_BORDER_BOX );
-        title->color( (Fl_Color)12 );
-        title->labelcolor( FL_BACKGROUND2_COLOR );
-        title->labelfont( s.font );
-        title->labelsize( s.divider );
-        title->copy_label( VSPTranslate( "Specified Mass Properties" ).c_str() );
-        y += bar;
+        // 三种标题共用原来的宽度和背景，检查黑白字是否都能留出内笔画。
+        for ( const char* key : { "Specified Mass Properties", "Volume-Based Mass Properties", "OML-Based Mass Properties" } )
+        {
+            Fl_Box* title = new Fl_Box( 0, y, width, bar );
+            title->box( FL_BORDER_BOX );
+            title->color( (Fl_Color)12 );
+            title->labelcolor( FL_BACKGROUND2_COLOR );
+            title->labelfont( s.font );
+            title->labelsize( s.divider );
+            title->copy_label( VSPTranslate( key ).c_str() );
+            y += bar;
+        }
         int x = 0;
         for ( const char* key : { "Mass/Area", "Mass ", "Num_U", "Num_W", "X CG", "Ixx" } )
         {
