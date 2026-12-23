@@ -18,8 +18,8 @@ ROOT = Path(__file__).resolve().parents[1]
 # 当前包以源码版本和候选号为准。历史包另用各自版本的元数据和发布说明。
 VERSION = guard.read_version()
 TAG = guard.localized_identity(VERSION, (ROOT / 'src/gui_and_draw/MainVSPScreen.cpp').read_text(encoding='utf-8'))
-TAG_PREFIX, REVISION = TAG.rsplit('.', 1)
-WRONG_TAG = f'{TAG_PREFIX}.{int(REVISION) + 1}'
+# 同时适用于数字 RC 和带十六进制提交号的源码候选。
+WRONG_TAG = TAG[:-1] + ('2' if TAG.endswith('1') else '1')
 CPACK = f'OpenVSP-{TAG}-Linux-x86_64'
 HISTORICAL = f'OpenVSP-{TAG}-Ubuntu-24.04_amd64'
 DOWNLOAD = f'OpenVSP-{VERSION}-Ubuntu-24.04_amd64-zh-CN'

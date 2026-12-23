@@ -49,7 +49,7 @@ def update_metadata(metadata: dict, upstream: str) -> str:
         for key in ("MAJOR", "MINOR", "PATCH")
     )
     # Source-only identity: a version tag is not evidence of upstream publication.
-    source_ref = os.environ.get("UPSTREAM_SOURCE_REF", "")
+    source_ref = os.environ.get("UPSTREAM_SOURCE_REF") or upstream
     release_tag = re.fullmatch(r"(?:refs/tags/)?OpenVSP_(\d+\.\d+\.\d+)", source_ref)
     if release_tag and release_tag[1] != version:
         raise ValueError("Official tag name and source software version disagree")
@@ -57,22 +57,23 @@ def update_metadata(metadata: dict, upstream: str) -> str:
     build_name = f"{version}-zh-CN.{kind}.{upstream[:12]}"
     replace_once("README.md", r"本仓库基于 OpenVSP \d+\.\d+\.\d+，", f"本仓库基于 OpenVSP {version}，")
     replace_once("README_zh-CN.md", r"当前软件版本：OpenVSP \d+\.\d+\.\d+\n", f"当前软件版本：OpenVSP {version}\n")
-    replace_once("README_zh-CN.md", r"当前汉化版本：`[^`]+`", f"当前汉化版本：`{build_name}`")
+    replace_once("README_zh-CN.md", r"当前汉化版本：`[^`]+`[^\n]*", f"当前汉化版本：`{build_name}`（源码候选，未发布）")
     replace_once(
         "AGENTS.md",
         r"当前官方基线：OpenVSP \d+\.\d+\.\d+，提交\s*`[0-9a-f]{40}`",
         f"当前官方基线：OpenVSP {version}，提交\n  `{upstream}`",
     )
+    # 只在候选树替换版本定义。关于窗口、标题、命令行和 CPack 继续共用原有入口。
     replace_once(
-        "src/gui_and_draw/MainVSPScreen.cpp",
-        r"汉化版本：[^\"\n]+\\n",
-        f"汉化版本：{build_name}\\n",
+        "src/CMakeLists.txt",
+        r'(?m)^(?:SET\( VSP_ZH_RC [1-9][0-9]* \)\n)?SET\( VSP_ZH_VERSION "[^"\n]+" \)$',
+        f'SET( VSP_ZH_VERSION "{build_name}" )',
     )
     previous = metadata["base_commit"]
     notes = (
         f"## 未发布\n\n## {build_name}\n\n- 自动同步官方 OpenVSP {version}：`{previous[:12]}` → `{upstream[:12]}`。\n"
         f"  [上游变更](https://github.com/{metadata['repository']}/compare/{previous}...{upstream})；\n"
-        f"  上游来源：{source_ref or '未标记开发提交'}；{'上游版本标签候选，未核验正式发布' if release_tag else '开发快照，非官方已发布版本'}。\n"
+        f"  上游来源：{source_ref}；{'上游版本标签候选，未核验正式发布' if release_tag else '开发快照，非官方已发布版本'}。\n"
         "  保留现有汉化，新增界面可能仍含英文；仅轻量源代码验证，不构建安装包或自动公开 Release。\n"
     )
     replace_once("README_zh-CN.md", r"## 未发布\n", notes)
@@ -82,7 +83,7 @@ def update_metadata(metadata: dict, upstream: str) -> str:
     Path(".github/upstream.json").write_text(
         json.dumps(metadata, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
-    git("add", "--", ".github/upstream.json", "README.md", "README_zh-CN.md", "AGENTS.md", "src/gui_and_draw/MainVSPScreen.cpp")
+    git("add", "--", ".github/upstream.json", "README.md", "README_zh-CN.md", "AGENTS.md", "src/CMakeLists.txt")
     return version
 
 

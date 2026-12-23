@@ -8,6 +8,9 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
+
+import check_localization_release as guard
 from sync_upstream import TRUSTED_POLICY_PATHS
 
 
@@ -35,9 +38,13 @@ class SyncTests(unittest.TestCase):
         self.write('.github/upstream.json', json.dumps({'repository': 'OpenVSP/OpenVSP', 'branch': 'main', 'base_commit': self.baseline, 'version': '3.53.0'}))
         self.write('README.md', '本仓库基于 OpenVSP 3.53.0，中文说明\n')
         self.history = '## 3.53.0-Codex-AI-zh-CN\n历史版本 3.53.0 不应改变\n'
-        self.write('README_zh-CN.md', '当前软件版本：OpenVSP 3.53.0\n当前汉化版本：`3.53.0-Codex-AI-zh-CN`\n## 未发布\n\n' + self.history)
+        self.write('README_zh-CN.md', '当前软件版本：OpenVSP 3.53.0\n当前汉化版本：`3.53.0-zh-CN.rc.2`（五平台预发布）\n## 未发布\n\n' + self.history)
         self.write('AGENTS.md', f'当前官方基线：OpenVSP 3.53.0，提交\n  `{self.baseline}`；其他规则\n')
-        self.write('src/gui_and_draw/MainVSPScreen.cpp', 'upstream code\n"汉化版本：3.53.0-Codex-AI-zh-CN\\n"\n')
+        self.write('src/CMakeLists.txt', 'SET( VSP_ZH_RC 2 )\n'
+                   'SET( VSP_ZH_VERSION "${VSPVER_MAJOR}.${VSPVER_MINOR}.${VSPVER_PATCH}-zh-CN.rc.${VSP_ZH_RC}" )\n'
+                   'SET( CPACK_PACKAGE_VERSION "${VSP_ZH_VERSION}" )\n')
+        self.write('src/vsp/main.h.in', '#define VSP_ZH_VERSION "@VSP_ZH_VERSION@"')
+        self.write('src/gui_and_draw/MainVSPScreen.cpp', 'upstream code\nVSPVERSION4, VSP_ZH_VERSION\n')
         self.write('.github/workflows/build.yml', 'localized workflow\n')
         for path in TRUSTED_POLICY_PATHS:
             if path.startswith(('scripts/', 'docs/')):
@@ -79,6 +86,14 @@ class SyncTests(unittest.TestCase):
         return subprocess.run([sys.executable, str(SCRIPT), ref], cwd=self.root, text=True, capture_output=True,
                               env=dict(os.environ, UPSTREAM_SOURCE_REF=source_ref))
 
+    def snapshot(self, metadata):
+        about = (self.root / 'src/gui_and_draw/MainVSPScreen.cpp').read_text()
+        with patch.object(guard, 'ROOT', self.root):
+            identity = guard.localized_identity(metadata['version'], about)
+        guard.check_snapshot_origin(metadata['version'], identity, metadata)
+        self.assertEqual(self.git('diff', '--name-only', 'HEAD', '--', 'src/gui_and_draw'), '')
+        return identity
+
     def test_merge_keeps_both_parents_and_local_workflows(self):
         upstream = self.upstream_update()
         result = self.run_sync()
@@ -93,6 +108,7 @@ class SyncTests(unittest.TestCase):
         notes = (self.root / 'README_zh-CN.md').read_text()
         self.assertIn('当前软件版本：OpenVSP 3.54.0', notes)
         self.assertTrue(notes.endswith(self.history))
+        self.assertEqual(self.snapshot(metadata), '3.54.0-zh-CN.dev.' + upstream[:12])
         self.assertIn('## 3.54.0-zh-CN.dev.' + upstream[:12], notes)
         self.git('commit', '-m', 'validated merge')
         self.assertEqual(self.git('rev-list', '--parents', '-n', '1', 'HEAD').split()[1:], [self.localized, upstream])
@@ -110,7 +126,13 @@ class SyncTests(unittest.TestCase):
         self.assertNotIn('release_id', metadata)
         self.assertEqual(metadata['source_ref'], 'refs/tags/OpenVSP_3.54.0')
         notes = (self.root / 'README_zh-CN.md').read_text()
-        self.assertIn('3.54.0-zh-CN.candidate.' + upstream[:12], notes)
+        identity = self.snapshot(metadata)
+        self.assertEqual(identity, '3.54.0-zh-CN.candidate.' + upstream[:12])
+        self.assertIn(f'当前汉化版本：`{identity}`（源码候选，未发布）', notes)
+        for change in (dict(base_commit='0' * 40), dict(source_kind='development-snapshot'),
+                       dict(source_ref='OpenVSP_3.55.0')):
+            with self.subTest(change=change), self.assertRaisesRegex(SystemExit, '来源类别'):
+                guard.check_snapshot_origin('3.54.0', identity, dict(metadata, **change))
         self.assertIn('未核验正式发布', notes)
         self.assertNotIn('官方发布标签候选', notes)
         self.assertTrue(notes.endswith(self.history))

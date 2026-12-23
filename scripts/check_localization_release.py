@@ -51,6 +51,21 @@ def check_release_origin(version: str, metadata: dict) -> None:
         raise SystemExit(f"候选来源不符：source_ref 应指向官方标签 {tag}")
 
 
+def check_snapshot_origin(version: str, identity: str, metadata: dict) -> None:
+    # 官方版本标签只确定候选类别，不能据此沿用公开 RC 的身份。
+    ref = metadata.get("source_ref", "")
+    sha = metadata.get("base_commit", "")
+    tag = re.fullmatch(r"(?:refs/tags/)?OpenVSP_(\d+\.\d+\.\d+)", ref)
+    kind = "candidate" if tag else "dev"
+    if (metadata.get("repository") != "OpenVSP/OpenVSP" or not ref
+            or metadata.get("source_kind") != ("version-tag" if tag else "development-snapshot")
+            or metadata.get("upstream_publication_verified") is not False
+            or (tag and tag[1] != version) or not re.fullmatch("[0-9a-f]{40}", sha)
+            or (re.fullmatch("[0-9a-f]{7,40}", ref) and not sha.startswith(ref))
+            or identity != f"{version}-zh-CN.{kind}.{sha[:12]}"):
+        raise SystemExit("源码候选标识与上游版本、提交或来源类别不符")
+
+
 def package_357_sources(version):
     """逐版核对包中必须有对应来源的文件，旧版说明不能替代本版说明。"""
     return (
@@ -156,16 +171,22 @@ def localized_identity(version: str, about: str) -> str:
     # 老标签直接写入关于窗口；新源码由 CMake 同时生成窗口标识和 ZIP 版本。
     cmake = ROOT / "src/CMakeLists.txt"
     source = cmake.read_text(encoding="utf-8") if cmake.is_file() else ""
-    if "VSP_ZH_VERSION" in about or "VSP_ZH_RC" in source:
-        revisions = re.findall(r"^[ \t]*SET\(\s*VSP_ZH_RC\s+([1-9][0-9]*)\s*\)", source, re.MULTILINE)
-        if len(revisions) != 1:
-            raise SystemExit("src/CMakeLists.txt 必须指定唯一的正整数 VSP_ZH_RC")
-        require_text("src/CMakeLists.txt",
-                     'SET( VSP_ZH_VERSION "${VSPVER_MAJOR}.${VSPVER_MINOR}.${VSPVER_PATCH}-zh-CN.rc.${VSP_ZH_RC}" )')
+    if "VSP_ZH_VERSION" in about or "VSP_ZH_VERSION" in source:
+        values = re.findall(r'^[ \t]*SET\(\s*VSP_ZH_VERSION\s+"([^"\n]+)"\s*\)', source, re.MULTILINE)
+        if len(values) != 1:
+            raise SystemExit("src/CMakeLists.txt 必须指定唯一的 VSP_ZH_VERSION")
+        identity = values[0]
+        if identity == "${VSPVER_MAJOR}.${VSPVER_MINOR}.${VSPVER_PATCH}-zh-CN.rc.${VSP_ZH_RC}":
+            revisions = re.findall(r"^[ \t]*SET\(\s*VSP_ZH_RC\s+([1-9][0-9]*)\s*\)", source, re.MULTILINE)
+            if len(revisions) != 1:
+                raise SystemExit("src/CMakeLists.txt 必须指定唯一的正整数 VSP_ZH_RC")
+            identity = f"{version}-zh-CN.rc.{revisions[0]}"
+        elif not re.fullmatch(rf"{re.escape(version)}-zh-CN\.(dev|candidate)\.[0-9a-f]{{12}}", identity):
+            raise SystemExit("src/CMakeLists.txt 汉化版本无效或与上游版本不一致")
         require_text("src/CMakeLists.txt", 'SET( CPACK_PACKAGE_VERSION "${VSP_ZH_VERSION}" )')
         require_text("src/vsp/main.h.in", '#define VSP_ZH_VERSION "@VSP_ZH_VERSION@"')
         require_text("src/gui_and_draw/MainVSPScreen.cpp", "VSPVERSION4, VSP_ZH_VERSION")
-        return f"{version}-zh-CN.rc.{revisions[0]}"
+        return identity
 
     literal = re.search(r'汉化版本：([^"\n]+)\\n', about)
     if not literal or not TAG_RE.fullmatch(literal[1]) or not literal[1].startswith(version + "-"):
@@ -284,6 +305,10 @@ def main() -> None:
         verify_release_notes(args.expected_tag)
 
     identity = localized_identity(version, about)
+    if "VSP_ZH_VERSION" in about and "-zh-CN.rc." not in identity:
+        check_snapshot_origin(version, identity, metadata)
+        if args.expected_tag:
+            raise SystemExit("未发布的源码候选不能用于 --expected-tag 发布校验")
     if args.expected_tag and identity != args.expected_tag:
         raise SystemExit(f"MainVSPScreen.cpp 汉化版本 {identity} 与标签 {args.expected_tag} 不一致")
     # 正文中可能保留旧版文档，只有首个版本标识代表当前源码。

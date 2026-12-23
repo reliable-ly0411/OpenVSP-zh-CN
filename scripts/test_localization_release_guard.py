@@ -27,7 +27,10 @@ class CandidateIdentityTests(unittest.TestCase):
     def test_exact_candidate_requires_release_notes(self):
         readme = (ROOT / 'README_zh-CN.md').read_text(encoding='utf-8')
         result = self.run_guard('--expected-tag', CANDIDATE)
-        if '## ' + CANDIDATE in readme.splitlines():
+        if 'VSP_ZH_VERSION' in ABOUT_SOURCE and '-zh-CN.rc.' not in CANDIDATE:
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn('未发布的源码候选', result.stderr)
+        elif '## ' + CANDIDATE in readme.splitlines():
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         else:
             self.assertIn('## 未发布', readme.splitlines())
