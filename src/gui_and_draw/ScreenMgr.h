@@ -119,7 +119,7 @@ public:
     condition_variable m_TaskCV;
     bool m_TaskComplete;
 
-    vector< string > GetSetDisplayNames( bool includeNone = false ) const;
+    static string SetChoiceLabel( int index, const string &name );
     void LoadSetChoice( Choice &choice, const int &selected, bool includeNone = false, int istart = 0 );
     void LoadSetChoice( const vector < Choice* > &choicevec, const vector <int> &selectedvec, bool includeNone = false, int istart = 0 );
     void LoadSetChoice( const vector < Choice* > &choicevec, const vector <string> &selectedIDvec, bool includeNone = false, int istart = 0 );

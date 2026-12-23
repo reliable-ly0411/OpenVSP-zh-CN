@@ -1,8 +1,7 @@
 > [!IMPORTANT]
 > **非官方简体中文版 / Unofficial Simplified-Chinese localization**
-> 本仓库基于 OpenVSP 3.57.0，提供非官方简体中文界面，保留原作者和 NOSA 1.3 许可。
-> 当前五平台预发布为 [3.57.0-zh-CN.rc.3](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.57.0-zh-CN.rc.3)。请先备份工程。
-> [3.57.0-zh-CN.rc.2](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.57.0-zh-CN.rc.2) 为此前的测试预发布。详见[中文安装说明与验收范围](README_zh-CN.md) · [官方源码](https://github.com/OpenVSP/OpenVSP/tree/OpenVSP_3.57.0) · [第三方许可](THIRD_PARTY_NOTICES.md) · [维护规则](AGENTS.md) · [官方网站](https://openvsp.org/)
+> 本仓库基于 OpenVSP 3.57.1，提供非官方简体中文界面，保留原作者和 NOSA 1.3 许可。
+> [3.57.1-zh-CN.rc.2](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.57.1-zh-CN.rc.2) 为此前的五平台测试预发布。本版源码已接续 [3.57.0-zh-CN.rc.3](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.57.0-zh-CN.rc.3)，新的五平台候选尚未发布。请先备份工程。详见[中文安装说明与验收范围](README_zh-CN.md) · [官方源码](https://github.com/OpenVSP/OpenVSP/tree/OpenVSP_3.57.1) · [第三方许可](THIRD_PARTY_NOTICES.md) · [维护规则](AGENTS.md) · [官方网站](https://openvsp.org/)
 >
 > [3.56.0-zh-CN.rc.44](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.56.0-zh-CN.rc.44)
 > 是五平台预发布。早期 Linux 异常在该批连续前 232 项对照中未复现，原因未明。验收范围及限制见发布说明。

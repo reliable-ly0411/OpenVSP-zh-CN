@@ -1058,32 +1058,19 @@ void ScreenMgr::SetGeomScreenDisable( int s, bool state )
     }
 }
 
-// 下拉框、集合和模式编辑器共用显示副本。内置集合须同时匹配位置和原名。
-vector< string > ScreenMgr::GetSetDisplayNames( bool includeNone ) const
+// 内置项的位置和默认名同时匹配才翻译，保留重命名和用户创建的同名集合。
+string ScreenMgr::SetChoiceLabel( int index, const string &name )
 {
-    auto labels = m_VehiclePtr->GetSetNameVec( includeNone );
-    for ( int i = 0; i < (int)labels.size(); ++i )
-    {
-        const int index = i - (int)includeNone;
-        if ( index >= vsp::SET_FIRST_USER )
-        {
-            break;
-        }
-        const string &name = labels[i];
-        if ( ( index == vsp::SET_NONE && name == "None" ) ||
-             ( index == vsp::SET_ALL && name == "All" ) ||
-             ( index == vsp::SET_SHOWN && name == "Shown" ) ||
-             ( index == vsp::SET_NOT_SHOWN && name == "Not_Shown" ) )
-        {
-            labels[i] = VSPTranslate( name );
-        }
-    }
-    return labels;
+    const bool builtin = ( index == vsp::SET_NONE && name == "None" ) ||
+                         ( index == vsp::SET_ALL && name == "All" ) ||
+                         ( index == vsp::SET_SHOWN && name == "Shown" ) ||
+                         ( index == vsp::SET_NOT_SHOWN && name == "Not_Shown" );
+    return builtin ? VSPTranslate( name ) : name;
 }
 
 void ScreenMgr::LoadSetChoice( const vector < Choice* > &choicevec, const vector <int> &selectedvec, bool includeNone, int istart )
 {
-    const auto set_name_vec = GetSetDisplayNames( includeNone );
+    vector< string > set_name_vec = m_VehiclePtr->GetSetNameVec( includeNone );
 
     for ( int ichoice = 0; ichoice < choicevec.size(); ichoice++ )
     {
@@ -1093,7 +1080,8 @@ void ScreenMgr::LoadSetChoice( const vector < Choice* > &choicevec, const vector
 
         for ( int i = istart; i < ( int )set_name_vec.size(); ++i )
         {
-            c->AddItem( set_name_vec[i], i - (int) includeNone );
+            const int index = i - (int) includeNone;
+            c->AddItem( SetChoiceLabel( index, set_name_vec[i] ), index );
         }
 
         c->UpdateItems();
@@ -1103,7 +1091,7 @@ void ScreenMgr::LoadSetChoice( const vector < Choice* > &choicevec, const vector
 
 void ScreenMgr::LoadSetChoice( const vector < Choice* > &choicevec, const vector <string> &selectedIDvec, bool includeNone, int istart )
 {
-    const auto set_name_vec = GetSetDisplayNames( includeNone );
+    vector< string > set_name_vec = m_VehiclePtr->GetSetNameVec( includeNone );
 
     for ( int ichoice = 0; ichoice < choicevec.size(); ichoice++ )
     {
@@ -1113,7 +1101,8 @@ void ScreenMgr::LoadSetChoice( const vector < Choice* > &choicevec, const vector
 
         for ( int i = istart; i < ( int )set_name_vec.size(); ++i )
         {
-            c->AddItem( set_name_vec[i], i - (int) includeNone );
+            const int index = i - (int) includeNone;
+            c->AddItem( SetChoiceLabel( index, set_name_vec[i] ), index );
         }
 
         c->UpdateItems();
