@@ -74,14 +74,12 @@ class MainlineTests(unittest.TestCase):
             self.validate()
 
     def test_previous_delivery_cannot_be_inferred_from_old_public_tests(self):
+        self.assertEqual(plan.LAST_DELIVERY, plan.DELIVERY_3571[1:])
         for version, prior in [('3.57.0', '3.56.0'), ('3.57.1', '3.57.0')]:
             with self.subTest(version=version):
                 tag = plan.next_public_tag(version)
-                if version == '3.57.1':
-                    self.assertEqual(plan.previous_delivery(version), plan.LAST_DELIVERY)
-                else:
-                    with self.assertRaisesRegex(ValueError, prior):
-                        native_release.publish(None, None, self.head, tag)
+                with self.assertRaisesRegex(ValueError, prior):
+                    native_release.publish(None, None, self.head, tag)
                 old = next(row for row in plan.INITIAL_FAMILIES if row[0] == prior)
                 with patch.object(plan, 'LAST_DELIVERY', old[1:]), self.assertRaisesRegex(ValueError, '旧测试包'):
                     plan.previous_delivery(version)

@@ -5,8 +5,8 @@
 > 随包第三方库与社区模型另按各自许可处理，见 [第三方内容说明](THIRD_PARTY_NOTICES.md)。
 
 - 当前软件版本：OpenVSP 3.57.1
-- 当前汉化版本：`3.57.1-zh-CN.rc.3`（未发布）
-- [rc.2 五平台测试预发布](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.57.1-zh-CN.rc.2) · [历史预发布 rc.1](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.57.1-zh-CN.rc.1)
+- 当前汉化版本：`3.57.1-zh-CN.rc.3`（五平台预发布，2026-12-24）
+- [rc.3 下载及校验清单](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.57.1-zh-CN.rc.3) · [rc.2 五平台测试预发布](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.57.1-zh-CN.rc.2) · [历史预发布 rc.1](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.57.1-zh-CN.rc.1)
 - [官方上游](https://github.com/OpenVSP/OpenVSP) · [官方网站](https://openvsp.org/)
 - 官方基线为 [OpenVSP_3.57.1](https://github.com/OpenVSP/OpenVSP/tree/OpenVSP_3.57.1)，提交 [db456f703b28991c9fe269a393a297ef12c030aa](https://github.com/OpenVSP/OpenVSP/commit/db456f703b28991c9fe269a393a297ef12c030aa)。
 - [汉化仓库](https://github.com/reliable-ly0411/OpenVSP-zh-CN) · [上游 3.57.1 版本说明全文](docs/upstream-release-notes/3.57.1.md) · [官方下载记录](https://openvsp.org/download_old.php)
@@ -14,10 +14,11 @@
 ## 当前发布索引（2026-12-24 核对）
 
 下表列出 3.57.1 和此前各版的公开预发布。请按标签分目录保存下载件，用同一行的清单校验。
-[本版构建候选](#3571-zh-cnrc3) · [本版历史测试预发布](#3571-zh-cnrc2) · [3.57.0 rc.3 的变化与验收范围](#3570-zh-cnrc3) · [安装与使用](#安装与使用) · [3.56.0 rc.44 的变化与验收范围](#3560-zh-cnrc44) · [rc.43 安装与验收范围](#3560-zh-cnrc43) · [从源码构建](#从源码构建) · [上游 3.56.0 更新说明全文](docs/upstream-release-notes/3.56.0.md)
+[本版变化与验收范围](#3571-zh-cnrc3) · [本版历史测试预发布](#3571-zh-cnrc2) · [3.57.0 rc.3 的变化与验收范围](#3570-zh-cnrc3) · [安装与使用](#安装与使用) · [3.56.0 rc.44 的变化与验收范围](#3560-zh-cnrc44) · [rc.43 安装与验收范围](#3560-zh-cnrc43) · [从源码构建](#从源码构建) · [上游 3.56.0 更新说明全文](docs/upstream-release-notes/3.56.0.md)
 
 | 版本 | 预发布与下载 | 平台 | 校验清单 |
 |---|---|---|---|
+| 3.57.1 | [3.57.1-zh-CN.rc.3](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.57.1-zh-CN.rc.3) | 五平台 | [SHA256SUMS.txt](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/download/3.57.1-zh-CN.rc.3/SHA256SUMS.txt) |
 | 3.57.1 | [3.57.1-zh-CN.rc.2](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.57.1-zh-CN.rc.2) | 五平台 | [SHA256SUMS.txt](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/download/3.57.1-zh-CN.rc.2/SHA256SUMS.txt) |
 | 3.57.0 | [3.57.0-zh-CN.rc.3](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.57.0-zh-CN.rc.3) | 五平台 | [SHA256SUMS.txt](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/download/3.57.0-zh-CN.rc.3/SHA256SUMS.txt) |
 | 3.57.0 | [3.57.0-zh-CN.rc.2](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.57.0-zh-CN.rc.2) | 五平台 | [SHA256SUMS.txt](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/download/3.57.0-zh-CN.rc.2/SHA256SUMS.txt) |
@@ -33,15 +34,18 @@
 [3.51.2 rc.3](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.51.2-zh-CN.rc.3)。
 3.57.0 rc.2 和 3.57.1 rc.2 均为历史测试预发布，其验收范围以各自发布记录为准。
 
-3.57.0 rc.3、3.56.0 rc.41 和 rc.44 的 ZIP 以 `-zh-CN.zip` 结尾。3.56.0 rc.42 和 rc.43 的历史包名含完整汉化标签，下载时请以当次发布清单为准。
+3.57.1 rc.3、3.57.0 rc.3、3.56.0 rc.41 和 rc.44 的 ZIP 以 `-zh-CN.zip` 结尾。3.56.0 rc.42 和 rc.43 的历史包名含完整汉化标签，下载时请以当次发布清单为准。
 后续预发布的[标题、文件名和五平台原包核验规则](docs/RELEASING.zh-CN.md#两阶段发布)与历史交付记录分开。
 
 ## 未发布
 
 ## 3.57.1-zh-CN.rc.3
 
-**五平台构建候选，冻结时尚未公开发布本版二进制包。** 本版以官方 [OpenVSP 3.57.1](docs/upstream-release-notes/3.57.1.md) 为基线，接续 [3.57.0 rc.3](#3570-zh-cnrc3) 与本族 [rc.1](#3571-zh-cnrc1)、[rc.2](#3571-zh-cnrc2)。
+2026-12-24 · Ubuntu 24.04 AMD64 和 ARM64、Windows x64、macOS 15 Apple Silicon 和 Intel · **五平台预发布**
+
+本版以官方 [OpenVSP 3.57.1](docs/upstream-release-notes/3.57.1.md) 为基线，接续 [3.57.0 rc.3](#3570-zh-cnrc3) 与本族 [rc.1](#3571-zh-cnrc1)、[rc.2](#3571-zh-cnrc2)。
 上游软件版本、作者归属和 NOSA 1.3 许可保持不变。官方版本说明列出 Windows 内嵌窗口被三维视图遮挡的修正。
+[标签源码](https://github.com/reliable-ly0411/OpenVSP-zh-CN/commit/40ca862a274b163a8a4f761f4b1e0143758d60ca) · [预发布、下载和完整说明](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.57.1-zh-CN.rc.3)
 
 **本地变化**
 
@@ -50,21 +54,30 @@
 - 继承机翼“平面形”页顶部四行数值框的加宽、翼型和翼段别名、几何树静态导出及 macOS EPS 标签显示调整。原有显示精度、用户输入及文件格式保持不变。
 - 保留随附 LibreSSL 的安装暂存方式，按本版上游设置查找 OpenAxis 依赖。原生构建默认启用 OpenAxis。
 
-**计划下载名与校验**
+**下载与校验**
 
 | 目标平台 | ZIP 文件名 | Python |
 |---|---|---|
-| Ubuntu 24.04 AMD64 | `OpenVSP-3.57.1-Ubuntu-24.04_amd64-zh-CN.zip` | 3.12 |
-| Ubuntu 24.04 ARM64 | `OpenVSP-3.57.1-Ubuntu-24.04_arm64-Python3.12-zh-CN.zip` | 3.12 |
-| Windows x64 | `OpenVSP-3.57.1-win64-Python3.11-zh-CN.zip` | 3.11 |
-| macOS 15 Apple Silicon | `OpenVSP-3.57.1-macos-15-ARM64-Python3.11-zh-CN.zip` | 3.11 |
-| macOS 15 Intel | `OpenVSP-3.57.1-macos-15-intel-X64-Python3.11-zh-CN.zip` | 3.11 |
+| Ubuntu 24.04 AMD64 | [`OpenVSP-3.57.1-Ubuntu-24.04_amd64-zh-CN.zip`](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/download/3.57.1-zh-CN.rc.3/OpenVSP-3.57.1-Ubuntu-24.04_amd64-zh-CN.zip) | 3.12 |
+| Ubuntu 24.04 ARM64 | [`OpenVSP-3.57.1-Ubuntu-24.04_arm64-Python3.12-zh-CN.zip`](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/download/3.57.1-zh-CN.rc.3/OpenVSP-3.57.1-Ubuntu-24.04_arm64-Python3.12-zh-CN.zip) | 3.12 |
+| Windows x64 | [`OpenVSP-3.57.1-win64-Python3.11-zh-CN.zip`](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/download/3.57.1-zh-CN.rc.3/OpenVSP-3.57.1-win64-Python3.11-zh-CN.zip) | 3.11 |
+| macOS 15 Apple Silicon | [`OpenVSP-3.57.1-macos-15-ARM64-Python3.11-zh-CN.zip`](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/download/3.57.1-zh-CN.rc.3/OpenVSP-3.57.1-macos-15-ARM64-Python3.11-zh-CN.zip) | 3.11 |
+| macOS 15 Intel | [`OpenVSP-3.57.1-macos-15-intel-X64-Python3.11-zh-CN.zip`](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/download/3.57.1-zh-CN.rc.3/OpenVSP-3.57.1-macos-15-intel-X64-Python3.11-zh-CN.zip) | 3.11 |
 
-发布后请按汉化标签分目录保存，只用同一发布的 `SHA256SUMS.txt` 校验。下载全部五包后运行 `sha256sum -c SHA256SUMS.txt`。仅下载一包时，计算该包的 SHA-256 并与清单同名行核对。安装步骤见[安装与使用](#安装与使用)。
+本版 ZIP 沿用官方平台拼写并加 `-zh-CN` 后缀。请按汉化标签分目录保存，只用同一发布的 [SHA256SUMS.txt](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/download/3.57.1-zh-CN.rc.3/SHA256SUMS.txt) 校验。下载全部五包后运行 `sha256sum -c SHA256SUMS.txt`。仅下载一包时，计算该包的 SHA-256 并与清单同名行核对。安装步骤见[安装与使用](#安装与使用)。
 
 **验证范围**
 
-本版五平台原包尚待构建与验收。Windows 需用同版官方包和汉化包在同一环境、相同输入下对照。此前版本的结果仅对应各自原包。
+[本轮原生构建](https://github.com/reliable-ly0411/OpenVSP-zh-CN/actions/runs/51392070591)的五个平台各通过 15 项原生检查。界面抽查范围和已知限制如下。
+
+TR1208 机翼“平面形”页在两种 Ubuntu 和两种 macOS 原包导出的 PNG 和 EPS 中，展长、投影展长、弦长和面积分别可读为 127.26000、127.26000、12.08720、1538.21707，MAC 为 12.66689。
+
+- **Ubuntu 24.04 AMD64**　在独立 Xvfb 中运行原包，核对主窗口、几何树、机翼九页、“关于”和中文帮助。含中文、空格、& 和 % 的路径可保存重开，14 项名称及顺序、手填的翼型别名保持原值。一次从文件菜单退出，退出码为 0。默认窄树仍可能遮住长名称末尾，状态栏会截去超长路径前端，文件名可见。低分辨率 EPS 小字笔画较密，未验证中文输入法。
+- **Ubuntu 24.04 ARM64**　核对启动画面及主窗口、几何树和机翼九页导出。14 项名称和别名标签可辨。部分线框超出画布，EPS 小字仍有粘连。未验证桌面交互、手填别名或保存重开。
+- **Windows x64**　与同版官方包在同一作业中使用相同输入对照，普通路径下均按原顺序读回 14 项名称。主窗口和机翼导出双方均退出 3221226525，中文特殊路径下的几何树导出均退出 2。三项均无图，未见汉化加重，列为已知上游问题。无法核对实际布局、读数及官方内嵌窗口修正的效果。未验证交互或特殊目录写入。
+- **macOS 15 Apple Silicon 和 Intel**　核对主窗口、几何树和机翼九页的 PNG、EPS。14 项名称、别名标签及五处按钮可辨。质量页三处白字“量”在 288 dpi 下仍有粘连，整句可区分。Apple Silicon 主窗口底栏的“文件名”左侧仍有裁切，路径和版本可读。Intel 底栏完整，主窗口 EPS 斜线略有锯齿。
+
+两种 Mac 均未验证系统菜单、桌面停靠与复位、Restack、手填别名、另存或系统预览。静态图无法验证上游交互修正。未测试实体打印。
 
 ## 3.57.1-zh-CN.rc.2
 

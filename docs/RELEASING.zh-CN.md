@@ -39,24 +39,20 @@
 
 ## 本版历史与检查
 
-### OpenVSP 3.57.1 的发布检查
+### OpenVSP 3.57.1 的交付记录
 
-原生发布计划以官方 [OpenVSP_3.57.1](https://github.com/OpenVSP/OpenVSP/commit/db456f703b28991c9fe269a393a297ef12c030aa)
-和本族最新公开修订 [3.57.1-zh-CN.rc.2](https://github.com/reliable-ly0411/OpenVSP-zh-CN/commit/0cf41df969cd22da8809b09421968ab6120d21b6)
-为参照。候选须继承这两个提交及届时同族最新已发布修订。本版从 3.57.0 rc.3 的交付登记接续，
-待汉化 `main` 冻结精确候选提交后独立验收、晋级。
+3.57.1 以官方 [OpenVSP_3.57.1](https://github.com/OpenVSP/OpenVSP/commit/db456f703b28991c9fe269a393a297ef12c030aa)
+和本族接续时的公开修订 [3.57.1-zh-CN.rc.2](https://github.com/reliable-ly0411/OpenVSP-zh-CN/commit/0cf41df969cd22da8809b09421968ab6120d21b6)
+为基线。已从汉化 `main` 的 3.57.0 rc.3 实交记录接续，保留本族原有历史。
 同条件共同问题和未确认项按 [验收规则](../AGENTS.md) 分类，保留首次证据。
 
 发布前核对远端标签、草稿及公开 Release。首个公开号为 rc.1，续发按本族最后公开编号加一。
 内部试编和重跑不占号，未公开草稿或孤立标签同号冲突时停止核对，不跳号、不覆盖。
 本族 rc.1 和 rc.2 的标题、原包及下载名均保留历史记录，见[中文说明](../README_zh-CN.md)。
 
-本次候选为 `3.57.1-zh-CN.rc.3`，拟用标题为 `OpenVSP 3.57.1 简体中文版（RC 3）`。
-核对 CLI、关于窗口、清单和正文中的修订。五平台 ZIP 统一使用
-`OpenVSP-3.57.1-<平台>-zh-CN.zip`，按标签分目录保存。CPack 中间名称仅供构建使用。
-源码和 `target_commitish` 指向同一精确 40 位提交。五平台必须来自同一次原生工作流，
-每平台完成全部 15 项检查，核对清单和 Linux 原包的 GUI 后按原始字节晋级。
-草稿和公开后均需回读文件名及哈希。预发布保留稳定版 Latest，禁止验收后改包或重建。
+2026-12-24 已交付 [3.57.1-zh-CN.rc.3](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.57.1-zh-CN.rc.3) 五平台预发布。
+标签与 `target_commitish` 均指向原构建源码 [`40ca862a274b163a8a4f761f4b1e0143758d60ca`](https://github.com/reliable-ly0411/OpenVSP-zh-CN/commit/40ca862a274b163a8a4f761f4b1e0143758d60ca)。
+五包与清单逐件回读一致。[本版验收范围和限制](../README_zh-CN.md#3571-zh-cnrc3)随交付保留。
 
 ### OpenVSP 3.57.0 的交付记录
 
@@ -100,8 +96,8 @@
 保留历史分支及其原提交，下表的分支名不表示后续发布来源或相应远端分支仍存在。
 
 旧准备工作流从
-`develop/3.57.1-zh-CN` 生成候选，不能据此推进主线。须等 3.57.1 标签版完成实交，
-再另审准备流程与基线，追平届时官方 `main`。纯上游镜像保持独立。
+`develop/3.57.1-zh-CN` 生成候选，不能据此推进主线。3.57.1 标签版已实交，
+追平官方 `main` 前仍须另审准备流程与基线。纯上游镜像保持独立。
 历史稳定 Latest 目前是 `3.53.0-Codex-AI-zh-CN`，预发布不替换它。
 官方只读来源为 [OpenVSP/OpenVSP](https://github.com/OpenVSP/OpenVSP)，不向官方仓库推送本地规范或汉化改动。
 3.51.3、3.53.0、3.54.0、3.55.0 已有对应官方标签的 Git 祖先。3.51.2 的最初源码是独立导入根

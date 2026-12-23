@@ -96,8 +96,7 @@ def targets(version):
 
 
 def family_tag(version):
-    revision = {'3.56.0': 45, '3.57.0': 4, '3.57.1': 3}.get(version, 1)
-    return f'{version}-zh-CN.rc.{revision}'
+    return native_plan.next_public_tag(version) or f'{version}-zh-CN.rc.1'
 
 
 class NativeAssetNameTests(unittest.TestCase):
@@ -351,7 +350,7 @@ class NativeAssetGateTests(unittest.TestCase):
 
     @patch.object(native_release, 'previous_delivery')
     def test_3571_fake_release_title_body_and_assets_share_one_tag(self, delivery):
-        # 独立测试已完成接续后的草稿恢复，不给尚未交付的版本设置真实基线。
+        # 只用内存样本验证草稿恢复，测试编号随公开基线顺延。
         with tempfile.TemporaryDirectory() as temp, patch.object(native_release, 'REVIEW_DIR', Path(temp)):
             tag, artifacts, output, _ = self.fixture(Path(temp), '3.57.1')
             native_release.prepare_assets(artifacts, output, SOURCE, tag, RUN, WORKFLOW)
@@ -385,7 +384,7 @@ class NativeAssetGateTests(unittest.TestCase):
             self.assertIn(summary, result['body'])
             self.assertNotIn(review['validation_note'], result['body'])
             delivery.assert_called_with('3.57.1')
-            self.assertEqual(result['name'], 'OpenVSP 3.57.1 简体中文版（RC 3）')
+            self.assertEqual(result['name'], f"OpenVSP 3.57.1 简体中文版（RC {tag.rsplit('.', 1)[1]}）")
             self.assertEqual(result['tag_name'], tag)
             for name in EXPECTED_NAMES['3.57.1']:
                 self.assertIn(name, result['body'])

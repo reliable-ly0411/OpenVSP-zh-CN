@@ -308,6 +308,8 @@ class NativeFamilyPromotionTests(unittest.TestCase):
     def validate(self, client, tag=None):
         return native_promote.validate_promotion_source(client.api, self.source, tag or self.tag)
 
+    # 用 3.57.0 实交记录模拟跨版接续，不将最新 3.57.1 当成自己的前一版本。
+    @patch.object(native_plan, 'LAST_DELIVERY', native_plan.DELIVERY_3570[1:])
     def test_modern_families_require_the_published_anchor_and_exact_next_number(self):
         for version, tag, sha in native_plan.RELEASES[-3:]:
             with self.subTest(version=version):
@@ -322,7 +324,8 @@ class NativeFamilyPromotionTests(unittest.TestCase):
                 client.latest_sha = sha
                 if version == '3.57.1':
                     previous_tag, previous_sha = native_plan.LAST_DELIVERY
-                    previous = self.release(3, tag_name=previous_tag, target_commitish=previous_sha)
+                    # 两版都是 RC 3，模拟的 GitHub 发布 ID 仍须各自独立。
+                    previous = self.release(3, id=1, tag_name=previous_tag, target_commitish=previous_sha)
                     client.catalog.append(previous)
                     ref = 'commits/refs%2Ftags%2F' + previous_tag
                     with self.assertRaisesRegex(ValueError, '上一实交'):

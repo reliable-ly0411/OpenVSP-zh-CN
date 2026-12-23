@@ -6,7 +6,7 @@ import shutil
 import tempfile
 import unittest
 
-from native_plan import asset_name, platforms_for
+from native_plan import asset_name, next_public_tag, platforms_for
 from native_release import release_body
 from upstream_release_notes import NOTES, upstream_release_notes
 
@@ -16,8 +16,8 @@ VERSIONS = ('3.51.2', '3.51.3', '3.53.0', '3.54.0', '3.55.0')
 
 class UpstreamReleaseNotesTests(unittest.TestCase):
     def test_modern_families_keep_source_text_without_legacy_claims(self):
-        for version, revision in (('3.56.0', 45), ('3.57.0', 4), ('3.57.1', 3)):
-            tag = f'{version}-zh-CN.rc.{revision}'
+        for version in ('3.56.0', '3.57.0', '3.57.1'):
+            tag = next_public_tag(version)
             entry, original = upstream_release_notes(version)
             body = release_body(tag, 'a' * 40, 'example/repo')
             self.assertIn(original, body)
