@@ -20,6 +20,7 @@ def release(number, **changes):
 
 
 class Release356HistoryTests(unittest.TestCase):
+    @patch.object(native_plan, 'LAST_DELIVERY', (PUBLISHED, PINNED))
     def test_356_published_baseline_and_exact_successor(self):
         self.assertEqual([row for row in native_plan.RELEASES if row[0] == '3.56.0'],
                          [('3.56.0', PUBLISHED, PINNED)])

@@ -39,20 +39,20 @@
 
 ## 本版历史与检查
 
-### OpenVSP 3.57.0 的发布检查
+### OpenVSP 3.57.0 的交付记录
 
-原生发布计划以官方 [OpenVSP_3.57.0](https://github.com/OpenVSP/OpenVSP/commit/fc634bd2a78fecacca834448ce028add1caad7ee)
-和本族最新公开修订 [3.57.0-zh-CN.rc.2](https://github.com/reliable-ly0411/OpenVSP-zh-CN/commit/df9189dc79db641dbe65a902b8b8ec3a1059e79a)
-为参照。候选须继承这两个提交及届时同族最新已发布修订。3.56.0 rc.44 已交付并完成公开回读。
-将本版改动合入汉化 `main`，冻结精确候选提交后验收、晋级。
+3.57.0 以官方 [OpenVSP_3.57.0](https://github.com/OpenVSP/OpenVSP/commit/fc634bd2a78fecacca834448ce028add1caad7ee)
+和本族接续时的公开修订 [3.57.0-zh-CN.rc.2](https://github.com/reliable-ly0411/OpenVSP-zh-CN/commit/df9189dc79db641dbe65a902b8b8ec3a1059e79a)
+为基线。已从汉化 `main` 的 3.56.0 rc.44 实交记录接续，保留本族原有历史。
 同条件共同问题和未确认项按 [验收规则](../AGENTS.md) 分类，保留首次证据。
 
 发布前核对远端标签、草稿及公开 Release。首个公开号为 rc.1，续发按本族最后公开编号加一。
 内部试编和重跑不占号，未公开草稿或孤立标签同号冲突时停止核对，不跳号、不覆盖。
 本族 rc.1 和 rc.2 的标题、原包及下载名均保留历史记录，见[中文说明](../README_zh-CN.md)。
 
-本次候选为 `3.57.0-zh-CN.rc.3`，拟用标题为 `OpenVSP 3.57.0 简体中文版（RC 3）`。
-按[两阶段发布](#两阶段发布)和[五平台下载名映射](#五平台下载名映射)执行。
+2026-12-24 已交付 [3.57.0-zh-CN.rc.3](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.57.0-zh-CN.rc.3) 五平台预发布。
+标签与 `target_commitish` 均指向原构建源码 [`a992b7e93a7005d22ea4733d0ae571ba8a269fd7`](https://github.com/reliable-ly0411/OpenVSP-zh-CN/commit/a992b7e93a7005d22ea4733d0ae571ba8a269fd7)。
+五包与清单逐件回读一致。[本版验收范围和限制](../README_zh-CN.md#3570-zh-cnrc3)随交付保留。
 
 ### OpenVSP 3.56.0 的交付记录
 
@@ -123,7 +123,7 @@
   仅有祖先关系或源码树变化不足以确认有效改动已继承。
 - 完成五平台验收及下述公开回读后，按实际新标签与源码 SHA 审阅更新
   `native_plan.py` 的 `LAST_DELIVERY` 和 `RELEASES`，并同步测试。保留 `INITIAL_FAMILIES`
-  记录旧测试包。3.57.0 须继承 3.56.0 rc.44 的实交源码。3.57.1 仍缺 3.57.0 新实交记录，不得提前构建或晋级。
+  记录旧测试包。3.57.0 须继承 3.56.0 rc.44 的实交源码。3.57.1 须继承 3.57.0 rc.3 的实交源码。
   分版源码检查和离线测试仍可进行。不得预填将来的标签或提交。
 
 ### 两阶段发布

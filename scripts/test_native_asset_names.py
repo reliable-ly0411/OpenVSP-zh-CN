@@ -96,7 +96,7 @@ def targets(version):
 
 
 def family_tag(version):
-    revision = {'3.56.0': 45, '3.57.0': 3, '3.57.1': 3}.get(version, 1)
+    revision = {'3.56.0': 45, '3.57.0': 4, '3.57.1': 3}.get(version, 1)
     return f'{version}-zh-CN.rc.{revision}'
 
 

@@ -77,7 +77,7 @@ class MainlineTests(unittest.TestCase):
         for version, prior in [('3.57.0', '3.56.0'), ('3.57.1', '3.57.0')]:
             with self.subTest(version=version):
                 tag = plan.next_public_tag(version)
-                if version == '3.57.0':
+                if version == '3.57.1':
                     self.assertEqual(plan.previous_delivery(version), plan.LAST_DELIVERY)
                 else:
                     with self.assertRaisesRegex(ValueError, prior):
