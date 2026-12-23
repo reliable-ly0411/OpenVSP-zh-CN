@@ -87,16 +87,20 @@ class WorkflowPolicyTests(unittest.TestCase):
         self.assertEqual(text.count('PUSH_TOKEN:'), 1)
         self.assertLess(text.index('Check and commit candidate without write credentials'), text.index('PUSH_TOKEN:'))
         self.assertIn('GIT_CONFIG_KEY_1=core.hooksPath', text)
-        self.assertNotIn('refs/heads/main', text)
+        self.assertEqual(re.findall(r'^\s*(git push .+)$', text, re.MULTILINE),
+                         ['git push origin "$CANDIDATE_SHA:refs/heads/$CANDIDATE_BRANCH"'])
 
-    def test_preparation_uses_reviewed_localized_development_base(self):
+    def test_preparation_uses_exact_main_source_and_trusted_tools(self):
         text = (ROOT / '.github/workflows/prepare-upstream-update.yml').read_text()
-        self.assertLess(text.index('Snapshot trusted maintenance tools'),
-                        text.index('Select the reviewed localized development base'))
-        self.assertIn('ref=refs/heads/develop/3.57.1-zh-CN', text)
-        self.assertIn('git merge-base --is-ancestor "$anchor" "$base"', text)
-        self.assertLess(text.index('git merge-base --is-ancestor "$anchor" "$base"'),
-                        text.index('switch --detach "$base"'))
+        self.assertIn("if: github.ref == 'refs/heads/main'", text)
+        self.assertIn('ref: ${{ github.sha }}\n          fetch-depth: 0', text)
+        self.assertIn('anchor=' + native_plan.DELIVERY_3571[2], text)
+        self.assertLess(text.index('git merge-base --is-ancestor "$anchor" HEAD'),
+                        text.index('cp scripts/select_official_release.py'))
+        self.assertNotIn('git fetch --no-tags origin', text)
+        self.assertNotIn('switch --detach', text)
+        self.assertIn("echo 'branch=main'", text)
+        self.assertIn('steps.candidate.outputs.sha || steps.sync.outputs.sha', text)
         self.assertIn('test "$selected" = "$localized_upstream" &&', text)
         self.assertIn('steps.candidate.outputs.branch || steps.sync.outputs.branch', text)
         self.assertIn("if: steps.candidate.outputs.changed == 'true'", text)
