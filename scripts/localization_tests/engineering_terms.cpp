@@ -59,7 +59,6 @@ int main()
         { "2D background image width scale", "宽度缩放" },
         { "3D background in front of model", "模型前方" },
         { "3D background behind model", "模型后方" },
-        { "Airfoil Alias", "翼型别名" },
         { "Airfoil Alias_7", "Airfoil Alias_7" },
         { "Set", "集合" },
         { "Load", "载荷" },

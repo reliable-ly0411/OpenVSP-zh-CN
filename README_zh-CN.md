@@ -6,7 +6,7 @@
 
 - 当前软件版本：OpenVSP 3.57.1
 - 当前汉化版本：`3.57.1-zh-CN.rc.3`（未发布）
-- [rc.2 五平台测试预发布](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.57.1-zh-CN.rc.2) · [上一预发布 rc.1](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.57.1-zh-CN.rc.1)
+- [rc.2 五平台测试预发布](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.57.1-zh-CN.rc.2) · [历史预发布 rc.1](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.57.1-zh-CN.rc.1)
 - [官方上游](https://github.com/OpenVSP/OpenVSP) · [官方网站](https://openvsp.org/)
 - 官方基线为 [OpenVSP_3.57.1](https://github.com/OpenVSP/OpenVSP/tree/OpenVSP_3.57.1)，提交 [db456f703b28991c9fe269a393a297ef12c030aa](https://github.com/OpenVSP/OpenVSP/commit/db456f703b28991c9fe269a393a297ef12c030aa)。
 - [汉化仓库](https://github.com/reliable-ly0411/OpenVSP-zh-CN) · [上游 3.57.1 版本说明全文](docs/upstream-release-notes/3.57.1.md) · [官方下载记录](https://openvsp.org/download_old.php)
@@ -14,7 +14,7 @@
 ## 当前发布索引（2026-12-24 核对）
 
 下表列出 3.57.1 和此前各版的公开预发布。请按标签分目录保存下载件，用同一行的清单校验。
-[本版历史测试预发布](#3571-zh-cnrc2) · [3.57.0 rc.3 的变化与验收范围](#3570-zh-cnrc3) · [安装与使用](#安装与使用) · [3.56.0 rc.44 的变化与验收范围](#3560-zh-cnrc44) · [rc.43 安装与验收范围](#3560-zh-cnrc43) · [从源码构建](#从源码构建) · [上游 3.56.0 更新说明全文](docs/upstream-release-notes/3.56.0.md)
+[本版构建候选](#3571-zh-cnrc3) · [本版历史测试预发布](#3571-zh-cnrc2) · [3.57.0 rc.3 的变化与验收范围](#3570-zh-cnrc3) · [安装与使用](#安装与使用) · [3.56.0 rc.44 的变化与验收范围](#3560-zh-cnrc44) · [rc.43 安装与验收范围](#3560-zh-cnrc43) · [从源码构建](#从源码构建) · [上游 3.56.0 更新说明全文](docs/upstream-release-notes/3.56.0.md)
 
 | 版本 | 预发布与下载 | 平台 | 校验清单 |
 |---|---|---|---|
@@ -38,12 +38,33 @@
 
 ## 未发布
 
-本版以官方 [OpenVSP 3.57.1](docs/upstream-release-notes/3.57.1.md) 为基线，接续 [3.57.0 rc.3](#3570-zh-cnrc3) 与本族 [rc.2](#3571-zh-cnrc2)。以下变化尚未发布，本版五平台原包仍待验收。
+## 3.57.1-zh-CN.rc.3
 
-- 保留官方 3.57.1 对 Windows 内嵌窗口层叠的调整。线框页补齐 I、J 两个方向的步长及起止跳过项，概览页统一显示“起始 ReCref”。
+**五平台构建候选，冻结时尚未公开发布本版二进制包。** 本版以官方 [OpenVSP 3.57.1](docs/upstream-release-notes/3.57.1.md) 为基线，接续 [3.57.0 rc.3](#3570-zh-cnrc3) 与本族 [rc.1](#3571-zh-cnrc1)、[rc.2](#3571-zh-cnrc2)。
+上游软件版本、作者归属和 NOSA 1.3 许可保持不变。官方版本说明列出 Windows 内嵌窗口被三维视图遮挡的修正。
+
+**本地变化**
+
+- 线框页补齐 I、J 两个方向的步长及起止跳过项，概览页统一显示“起始 ReCref”。
 - “选择要保存的集合”、集合编辑器和模式页显示中文内置项，同名用户集合保留原文。
-- 继承机翼平面形页四个数值框的加宽、翼型和翼段别名、几何树静态导出和 macOS EPS 标签显示调整。保留原有显示精度、用户输入及文件格式。
+- 继承机翼“平面形”页顶部四行数值框的加宽、翼型和翼段别名、几何树静态导出及 macOS EPS 标签显示调整。原有显示精度、用户输入及文件格式保持不变。
 - 保留随附 LibreSSL 的安装暂存方式，按本版上游设置查找 OpenAxis 依赖。原生构建默认启用 OpenAxis。
+
+**计划下载名与校验**
+
+| 目标平台 | ZIP 文件名 | Python |
+|---|---|---|
+| Ubuntu 24.04 AMD64 | `OpenVSP-3.57.1-Ubuntu-24.04_amd64-zh-CN.zip` | 3.12 |
+| Ubuntu 24.04 ARM64 | `OpenVSP-3.57.1-Ubuntu-24.04_arm64-Python3.12-zh-CN.zip` | 3.12 |
+| Windows x64 | `OpenVSP-3.57.1-win64-Python3.11-zh-CN.zip` | 3.11 |
+| macOS 15 Apple Silicon | `OpenVSP-3.57.1-macos-15-ARM64-Python3.11-zh-CN.zip` | 3.11 |
+| macOS 15 Intel | `OpenVSP-3.57.1-macos-15-intel-X64-Python3.11-zh-CN.zip` | 3.11 |
+
+发布后请按汉化标签分目录保存，只用同一发布的 `SHA256SUMS.txt` 校验。下载全部五包后运行 `sha256sum -c SHA256SUMS.txt`。仅下载一包时，计算该包的 SHA-256 并与清单同名行核对。安装步骤见[安装与使用](#安装与使用)。
+
+**验证范围**
+
+本版五平台原包尚待构建与验收。Windows 需用同版官方包和汉化包在同一环境、相同输入下对照。此前版本的结果仅对应各自原包。
 
 ## 3.57.1-zh-CN.rc.2
 

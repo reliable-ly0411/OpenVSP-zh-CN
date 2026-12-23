@@ -147,6 +147,13 @@ def localized_changes(version, revision):
             '加宽机翼“平面形”页顶部四行的数值框，保留原有单位和显示精度。',
             'Linux 和 macOS 构建分开 LibreSSL 安装前缀与暂存目录，保留默认启用的 OpenAxis。',
         ]
+    if version == '3.57.1' and revision >= 3:
+        return [
+            '补齐线框页 I、J 两个方向的步长及起止跳过项，概览页显示“起始 ReCref”。',
+            '“选择要保存的集合”、集合编辑器和模式页显示中文内置项，同名用户集合保留原文。',
+            '沿用机翼“平面形”页加宽的数值框和翼型、翼段别名的中文标签，保留原有显示精度和用户输入。',
+            '保留几何树静态导出和 macOS EPS 标签的显示调整。文件格式保持不变。',
+        ]
     if version in AIRSHOW_VERSIONS:
         return [
             f'基于 OpenVSP {version} 的简体中文界面和离线帮助，保留参数 ID、用户名称和文件格式。',
