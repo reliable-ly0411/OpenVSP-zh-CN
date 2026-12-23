@@ -59,3 +59,78 @@ jobs:
             observations/*/*-images/snap_manifest.txt
           if-no-files-found: error
           retention-days: 14
+  original-manifest:
+    if: github.repository == 'reliable-ly0411/OpenVSP-zh-CN' && github.ref == 'refs/heads/codex/mac-eps-sample-20261222'
+    name: Verify original manifest from build 66
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      # 固定到原构建受信脚本，不取诊断分支的产品代码。
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: a992b7e93a7005d22ea4733d0ae571ba8a269fd7
+          sparse-checkout: scripts
+          persist-credentials: false
+      - name: Read only the two original assembly artifacts
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          PYTHONPATH=scripts python3 -B - <<'PY' | tee verify.log
+          from pathlib import Path
+          from native_release import GitHub
+          from native_promote import (artifact_record, download_artifact, latest_jobs,
+                                      paginated, validate_jobs, validate_run)
+
+          client = GitHub('reliable-ly0411/OpenVSP-zh-CN')
+          rid = 51327362094
+          path = f'actions/runs/{rid}'
+          run = client.api(path)
+          jobs = paginated(client.api, path + '/jobs?filter=all', 'jobs')
+          source = validate_run(run, jobs, client.repository)
+          if (run['id'] != rid or run['run_attempt'] != 3 or
+                  source != 'a992b7e93a7005d22ea4733d0ae571ba8a269fd7'):
+              raise ValueError('Wrong run, attempt or source')
+          validate_jobs(latest_jobs(jobs, rid, source, 3), '3.57.0')
+          print('Original build', rid, 'attempt', run['run_attempt'], source)
+          artifacts = paginated(client.api, path + '/artifacts', 'artifacts')
+          for name, identity, sha in [
+              ('native-release-evidence', 17675370570, '9f49fb7d8c7ed74d33d5dfb9adf7ed87bdd9d7c211cbbd14fcf159b63113dbd6'),
+              ('native-release-assets', 17674567996, 'eeb829cc2558653af9f8af55b4ac63df6f1a670beaf437b0af2f7ce6a791baa8'),
+          ]:
+              item = artifact_record(artifacts, name)
+              if item['id'] != identity or item['digest'] != 'sha256:' + sha:
+                  raise ValueError('Assembly artifact mismatch')
+              download_artifact(client, item, Path(name + '.zip'))
+              print(name, identity, sha)
+          PY
+      - name: Verify the original reports and all six files
+        shell: bash
+        run: |
+          set -euo pipefail
+          PYTHONPATH=scripts python3 -B - <<'PY' | tee -a verify.log
+          import json
+          from pathlib import Path
+          from native_plan import asset_name, platforms_for
+          from native_promote import extract_artifact, validate_evidence
+
+          files = Path('original')
+          names = {asset_name('3.57.0', p['platform']) for p in platforms_for('3.57.0')}
+          extract_artifact('native-release-assets.zip', files, names | {'SHA256SUMS.txt'})
+          extract_artifact('native-release-evidence.zip', Path('report'), {'release-evidence.json'})
+          report = json.loads(Path('report/release-evidence.json').read_bytes())
+          source = 'a992b7e93a7005d22ea4733d0ae571ba8a269fd7'
+          validate_evidence(report, files, source, '3.57.0-zh-CN.rc.3', '51327362094', source)
+          print('Verified all five native reports and the original manifest', report['manifest_sha256'])
+          PY
+          (cd original && sha256sum -c SHA256SUMS.txt && sha256sum SHA256SUMS.txt) | tee -a verify.log
+      # 只交回原始清单和核验日志，失败时保留 Actions 日志。
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: original-manifest-51327362094
+          path: |
+            original/SHA256SUMS.txt
+            verify.log
+          if-no-files-found: error
+          retention-days: 14
