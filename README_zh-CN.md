@@ -885,8 +885,30 @@ ARM64 使用上表对应 ZIP。3.51.2/3.51.3 的 Linux 新 rc 包应使用随包
 
 ## 3.55.0-zh-CN.rc.3
 
-2026-10-20，新预发布候选，继承本族 rc.2；不移动旧标签或替换历史附件。
-以下源码与独立候选验证不代替最终五平台原包验收，实际发布状态以对应 Release 为准。
+2026-10-20 · Ubuntu 24.04 AMD64 和 ARM64、Windows x64、macOS 14 Apple Silicon 和 macOS 15 Intel · **五平台预发布**
+
+本版基于官方 [OpenVSP_3.55.0](https://github.com/OpenVSP/OpenVSP/commit/5240ef210f41c5d6aeed0ba7687f6fab0ca0cafb)，接续本族 [rc.1](#3550-zh-cnrc1) 和 [rc.2](#3550-zh-cnrc2)。
+[官方版本说明全文](docs/upstream-release-notes/3.55.0.md) · [标签源码](https://github.com/reliable-ly0411/OpenVSP-zh-CN/commit/c3792211f02f0d25620b3ca72ab1a8c8ef60da89) · [预发布与下载](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.55.0-zh-CN.rc.3) · [SHA256SUMS.txt](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/download/3.55.0-zh-CN.rc.3/SHA256SUMS.txt)
+
+**本地变化**
+
+寄生阻力主表中的几何体名称、逐项附加阻力的条目名称和用户参数“调整”（Adjust）页的分组名称按原文显示。例如自定义的 `Wing` 不再显示为“机翼”。这三处只调整显示入口，固定标题仍由公共控件翻译，模型数据、参数 ID 和接口保持不变。
+
+**下载与校验**
+
+2026-11-11 的发布说明已勘误。[标签中的说明](https://github.com/reliable-ly0411/OpenVSP-zh-CN/blob/c3792211f02f0d25620b3ca72ab1a8c8ef60da89/README_zh-CN.md#3550-zh-cnrc3)保留构建时的候选状态和 rc.2 下载入口。请从上方 rc.3 预发布页下载，并用同一标签的清单校验。两版同名 ZIP 请分目录保存。
+
+**安装、兼容性与限制**
+
+Linux 使用 Python 3.12，Windows 和 macOS 使用 Python 3.11，随包依赖为 NumPy 1.26.4。此版保留八份整机示例，其中三份社区模型标注 CC BY-SA，具体许可版本尚未核实。再分发前请查阅[本版第三方内容说明](https://github.com/reliable-ly0411/OpenVSP-zh-CN/blob/c3792211f02f0d25620b3ca72ab1a8c8ef60da89/THIRD_PARTY_NOTICES.md)。
+
+**验证范围**
+
+五个平台均完成原生构建及命令行、模型读写、分析、Python 导入、依赖和校验检查。Ubuntu AMD64 原包另经人工抽查主窗口、机翼页、模型名称和路径。Ubuntu ARM64、Windows 及两种 macOS 均未作同范围界面验收。
+
+**发布前独立候选记录**
+
+以下保留发布前的源码和独立候选检查记录。当时的“五平台验收尚未完成”只描述该次检查。
 
 - 修复寄生阻力组件表将用户几何体名称误当界面文字翻译的问题，保留原有展开标记、
   上游名称处理及模型数据；固定列标题仍正常汉化。
@@ -902,6 +924,8 @@ ARM64 使用上表对应 ZIP。3.51.2/3.51.3 的 Linux 新 rc 包应使用随包
   已发布 rc.2 包未改动，不将有限的本地候选验证称为新包验收。
 
 ## 3.55.0-zh-CN.rc.2
+
+[标签源码](https://github.com/reliable-ly0411/OpenVSP-zh-CN/commit/85a1a1a2029d0ab35e1a5f685a117061fe89aa21) · [预发布与下载](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.55.0-zh-CN.rc.2) · [当次验收记录](docs/five-family-rc2-acceptance-20261020.md)
 
 - 新增 [发布与分支规范](docs/RELEASING.zh-CN.md) 及 AGENTS 入口，明确五族开发线、SemVer、官方风格包名、完整上游说明和原包验收顺序。
 
@@ -951,10 +975,11 @@ ARM64 使用上表对应 ZIP。3.51.2/3.51.3 的 Linux 新 rc 包应使用随包
 
 ## 3.55.0-zh-CN.rc.1
 
+[标签源码](https://github.com/reliable-ly0411/OpenVSP-zh-CN/commit/55a89b4d73223951a5d9cb692bcef7b050641fb3) · [预发布与下载](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.55.0-zh-CN.rc.1)
+
 2026-10-19 已公开。五族共 25 个原生包、5 份清单和 30 项公开资产的核验结果，以及
 Linux AMD64 有限 GUI 操作范围，见[五版本族 rc.1 验收报告](docs/five-family-rc1-acceptance-20261019.md)。
-该报告的已发布标签和精确源码是 rc.1 状态依据；当前 main 已回流 3.55.0 产品修复，
-其 rc.2 源码及新包仍以各自独立验收为准。
+该报告对应 rc.1 当时的源码和原包。后续 [rc.2](#3550-zh-cnrc2) 与 [rc.3](#3550-zh-cnrc3) 分别保留各自的验收范围。
 
 ## 历史维护记录（rc.1 发布前）
 
