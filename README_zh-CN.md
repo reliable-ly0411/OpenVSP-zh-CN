@@ -124,7 +124,7 @@ cmake --build build --target package --parallel 4
 2. 手动同步可以指定官方标签或提交。开发快照使用 `-zh-CN.dev.`，标签候选使用 `-zh-CN.candidate.`，后接上游提交号前 12 位。内部试编不占公开 RC 编号。
 3. 预发布分为[五平台构建和原包晋级](docs/RELEASING.zh-CN.md#两阶段发布)。维护者核对源码、标签和上一版实交记录，逐平台检查原包，抽查界面后再核对五个原始 ZIP 和同批清单。公开前后逐件下载核验，保留旧标签和旧包。
 
-各次验收范围以对应版本说明为准。自动检查成功不能替代界面实测。维护者可查阅[发布与分支规范](docs/RELEASING.zh-CN.md)、[原包验证记录](docs/native-prerelease-verification.md)和[原有维护流程说明](https://github.com/reliable-ly0411/OpenVSP-zh-CN/blob/3606108cd8d09ca6e360746f6cb4c6758b56d9b0/README_zh-CN.md#上游更新与发布)。
+各次验收范围以对应版本说明为准。自动检查成功不能替代界面实测。维护者可查阅[发布与分支规范](docs/RELEASING.zh-CN.md)、[3.51.2–3.55.0 历史验收流程](docs/native-prerelease-verification.md)和[原有维护流程说明](https://github.com/reliable-ly0411/OpenVSP-zh-CN/blob/3606108cd8d09ca6e360746f6cb4c6758b56d9b0/README_zh-CN.md#上游更新与发布)。
 
 ## 上游提交差异
 
@@ -442,7 +442,7 @@ Windows x64、Ubuntu 24.04 AMD64 和 ARM64、macOS 15 Apple Silicon 和 Intel ·
 
 2026-12-22 · Ubuntu 24.04 AMD64 和 ARM64、Windows x64、macOS 15 Apple Silicon 和 Intel · **五平台预发布**
 
-本版基于官方 OpenVSP 3.56.0，接续汉化 rc.41、rc.42 和 rc.43 的历史。保留原作者归属和 [NOSA 1.3](LICENSE) 许可。
+本版基于官方 [OpenVSP_3.56.0](https://github.com/OpenVSP/OpenVSP/commit/ca4958f2cf98d5e787a2a3fa37efb497e4903902)，接续 [3.55.0 rc.3](#3550-zh-cnrc3) 和本族历史。首次五平台预发布为 [rc.41](#3560-zh-cnrc41)，[rc.42](#3560-zh-cnrc42) 仅提供 Ubuntu AMD64 测试包，[rc.43](#3560-zh-cnrc43) 为五平台测试预发布。保留原作者归属和 [NOSA 1.3](LICENSE) 许可。
 [标签源码](https://github.com/reliable-ly0411/OpenVSP-zh-CN/commit/50a86dac0ce9985038f6c8c0da4a7166113ff51e) · [预发布、下载和完整说明](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.56.0-zh-CN.rc.44)
 
 **本地变化与验证范围**
@@ -456,15 +456,9 @@ Windows x64、Ubuntu 24.04 AMD64 和 ARM64、macOS 15 Apple Silicon 和 Intel ·
   普通窗口、PNG、用户名称和参数值保持原样。两种 Mac 的原包实图均已核对，限制见下文。
 - 调整 macOS 15 Intel 原生包的构建依赖，使用随附的中文 HTML 帮助，不再额外安装 Doxygen、Graphviz 和 Pandoc。
   保留 Python 3.11、LLVM 16、OpenMP 及原包验收要求。
-- 新增手动原包复核，针对[五平台构建 #60](https://github.com/reliable-ly0411/OpenVSP-zh-CN/actions/runs/50823971176)的 Ubuntu ARM64、Windows x64 和两种 macOS 原包，
-  核对中文命令帮助、版本、模型名称和特殊字符路径，导出主窗口、几何树和机翼页供目视检查。该次原包早于翼型别名、几何树导出和机翼 EPS 修复。
 - 后续五平台构建在各自的原生环境中核对最终 ZIP 和验收报告，用包内程序检查脚本帮助与版本，
   从含中文、空格、百分号和与号的路径重开模型，导出主窗口、几何体浏览器和机翼九页的 PNG 与 EPS。
   图像、清单和退出结果单独留在构建记录中。窗口导出不覆盖实际桌面交互。
-- [构建 #61 原包清单](docs/native-candidate.zh-CN.md)列出五份 ZIP、结果和未验项。对照工具从仓库的
-  `scripts/pair/pins.json` 读取该批来源和步骤名称，解压前核对官网包大小与完整摘要，运行后回读。
-  Windows x64、macOS ARM64 与 Intel 各自在同一台运行器上用相同的模型和翼型文件对照官方版与汉化版，保留原图和退出记录。
-  Windows 另检查普通路径另存重开、中文特殊路径读取及几何体名称。
 - Ubuntu 24.04 ARM64 原包验收增加同机对照，使用本版官方源码编译的 vsp 和汉化原包导出机翼页，
   核对平面形页展长、投影展长和面积的左端显示。本批已核对两侧导出图。
 - 后续 Windows 候选包与同版官方包同机对照主窗、机翼页和几何树。两侧使用相同的机翼和翼型文件，
@@ -509,6 +503,7 @@ Windows x64、Ubuntu 24.04 AMD64 和 ARM64、macOS 15 Apple Silicon 和 Intel ·
 | macOS 15 Apple Silicon | [`OpenVSP-3.56.0-macos-15-ARM64-Python3.11-zh-CN.zip`](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/download/3.56.0-zh-CN.rc.44/OpenVSP-3.56.0-macos-15-ARM64-Python3.11-zh-CN.zip) | 3.11 |
 | macOS 15 Intel | [`OpenVSP-3.56.0-macos-15-intel-X64-Python3.11-zh-CN.zip`](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/download/3.56.0-zh-CN.rc.44/OpenVSP-3.56.0-macos-15-intel-X64-Python3.11-zh-CN.zip) | 3.11 |
 
+[打包时的说明](https://github.com/reliable-ly0411/OpenVSP-zh-CN/blob/50a86dac0ce9985038f6c8c0da4a7166113ff51e/README_zh-CN.md#3560-zh-cnrc44)保留了发布前的候选状态和 rc.43 测试包入口。上表均为 rc.44 最终公开的构建 #63 原包。
 包名沿用 rc.41 的格式。不同修订可能同名，请按构建批次分目录保存，只用同次构建的 [SHA256SUMS.txt](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/download/3.56.0-zh-CN.rc.44/SHA256SUMS.txt) 校验。
 清单的 SHA-256 为 `6900ef2d663100d7035d945a7e7cfac89b82cf9f49ddc7013a16fb8ebf0c6ac8`。
 请完整解压并保留运行资源。Python API 需在独立环境中按随包 requirements 安装依赖，使用 NumPy 1.26.4。
@@ -516,16 +511,24 @@ Linux 需要中文字体。macOS 包采用本地签名，未公证。
 
 **本批验收与限制**
 
-[构建 #63](https://github.com/reliable-ly0411/OpenVSP-zh-CN/actions/runs/50969345089) 的五份原包各通过 15 项原生检查。[原包晋级 #17](https://github.com/reliable-ly0411/OpenVSP-zh-CN/actions/runs/50986207690) 后，公开下载的五个 ZIP 和校验清单均与原件逐字节一致。
+[构建 #63](https://github.com/reliable-ly0411/OpenVSP-zh-CN/actions/runs/50969345089) 的五份原包各通过 15 项原生检查，详见[原包审阅记录](docs/release-reviews/3.56.0-zh-CN.rc.44.json)和[前 232 项对照记录](docs/release-reviews/3.56.0-zh-CN.rc.44.prefix.json)。[原包晋级 #17](https://github.com/reliable-ly0411/OpenVSP-zh-CN/actions/runs/50986207690) 后，公开下载的五个 ZIP 和校验清单均与原件逐字节一致。
 
-- Ubuntu AMD64 在独立 Xvfb 中抽查主窗、几何树、常用机翼页、关于、中文帮助及特殊字符路径保存重开。14 个名称及手填翼型别名保留。早期异常本次未复现。
+- Ubuntu AMD64 在独立 Xvfb 中抽查主窗、几何树、常用机翼页、关于、中文帮助及特殊字符路径保存重开。14 个名称及手填翼型别名保留。窄树中的长名称可能与图标重叠，可拉宽查看。构建 #63 的汉化原包与同机同条件的官方 3.56.0 记录均按原顺序连续通过前 232 项 Python 用例，均退出 0，无跳过。早期汉化候选在第 232 项的中断本次未复现，原因未明，后续用例未验。
 - Ubuntu ARM64 同机对照中，两版平面形页的展长、投影展长和面积均有左端裁切，汉化未加重。面积首位不宜从窄框抄录。
 - Windows 两版的 14 个名称原值、次数和顺序一致。主窗、机翼和中文特殊路径几何树导出均出现同类失败，汉化未加重。未验窗口布局和特殊目录写入。
 - 两种 Mac 的机翼 EPS 五处按钮均可辨，灰显 U 偏淡。三条白字标题中的“量”仍局部粘连，未见加重。Apple Silicon 主窗底栏和部分列表末行仍有裁切。Ubuntu ARM64 和两种 Mac 仅核对内部窗口导出，未验真实桌面交互和打印。
 
 **此前构建记录**
 
-构建 #60 已通过五平台原生检查，早于上述翼型别名和几何树导出修复。该次 Ubuntu AMD64 原包与同版官方源码构建在相同环境下按原顺序连续运行前 232 项，双方均通过。该次未复现早期异常，原因仍未确定。#60 仅供历史对照，不能用于本次交付。
+当时为[五平台构建 #60](https://github.com/reliable-ly0411/OpenVSP-zh-CN/actions/runs/50823971176)的 Ubuntu ARM64、Windows x64 和两种 macOS 原包新增了手动复核入口，可核对中文命令帮助、版本、模型名称和特殊字符路径，并尝试导出主窗口、几何树和机翼页。
+该入口不能证明四个平台都已取得可供目视检查的图像。该批原包早于翼型别名、几何树导出和机翼 EPS 修复。
+
+构建 #60 已通过五平台原生检查。该次 Ubuntu AMD64 原包与同版官方源码构建在相同环境下按原顺序连续运行前 232 项，双方均通过。该次未复现早期异常，原因仍未确定。#60 仅供历史对照，不能用于本次交付。
+
+[构建 #61 原包清单](docs/native-candidate.zh-CN.md)列出五份 ZIP、结果和未验项。对照工具从仓库的
+`scripts/pair/pins.json` 读取该批来源和步骤名称，解压前核对官网包大小与完整摘要，运行后回读。
+Windows x64、macOS ARM64 与 Intel 各自在同一台运行器上用相同的模型和翼型文件对照官方版与汉化版，保留原图和退出记录。
+Windows 另检查普通路径另存重开、中文特殊路径读取及几何体名称。
 
 [构建 #61](https://github.com/reliable-ly0411/OpenVSP-zh-CN/actions/runs/50863856884) 已生成五份原包。Windows 窗口导出补验失败，五包未归集，完整验收未通过。
 [同机原包对照](https://github.com/reliable-ly0411/OpenVSP-zh-CN/actions/runs/50881011143)中，Windows 两版在普通路径导出主窗、机翼和几何树，以及在特殊路径导出机翼模型的几何树时均失败。
@@ -542,9 +545,8 @@ Windows 同机对照中，两版均完整读回 14 个名称，原值、次数�
 Ubuntu ARM64 的平面形页仍有数值左端裁切，缺同条件官方 ARM64 图，尚不能判定为共同问题。
 Ubuntu AMD64 原包已抽查主窗、几何树、机翼页、关于、中文帮助和特殊路径保存重开。与同环境官方记录对照，双方均按原顺序连续通过前 232 项，退出 0。本次未复现早期中断，未覆盖后续用例，不能据此认定早期问题已修复。
 
-上述结果仅对应各自批次。后续候选须用同一次构建的五份新原包验收，重新核对两种 Mac 的机翼 EPS、
-Linux AMD64 的界面、名称与特殊路径往返及连续用例。早期 Linux 异常记录和晋级限制保留。
-3.57.0 从本版实交源码接续，3.57.1 须等待 3.57.0 实交。
+以上三批均未晋级。构建 #63 重新核对了同次构建的五份原包，包括两种 Mac 的机翼 EPS、Ubuntu AMD64 的界面、名称、特殊路径往返及连续用例。早期 Linux 异常仍保留在案。
+[3.57.0 rc.3](#3570-zh-cnrc3) 从本版实交源码接续，交付后再接续 [3.57.1 rc.3](#3571-zh-cnrc3)。
 详见[上游 3.56.0 更新说明全文](docs/upstream-release-notes/3.56.0.md)。
 
 ## 3.56.0-zh-CN.rc.43

@@ -1,5 +1,7 @@
 # 3.56.0-zh-CN.rc.44 候选核对清单
 
+> **历史记录**　下表只对应未晋级的构建 #61。2026-12-22 公开的 [3.56.0 RC 44](../README_zh-CN.md#3560-zh-cnrc44) 使用[构建 #63 的五个原包及同批清单](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.56.0-zh-CN.rc.44)，校验时请以该预发布页为准。
+
 **[构建 #61](https://github.com/reliable-ly0411/OpenVSP-zh-CN/actions/runs/50863856884) 失败，未归集，不能晋级。** [汉化源码与构建流程](https://github.com/reliable-ly0411/OpenVSP-zh-CN/commit/a0000190cd9f747a6418304af3888ef64808dff9)同为 `a0000190cd9f747a6418304af3888ef64808dff9`。
 [官方标签 OpenVSP_3.56.0](https://github.com/OpenVSP/OpenVSP/tree/OpenVSP_3.56.0) 对应 `ca4958f2cf98d5e787a2a3fa37efb497e4903902`。
 
