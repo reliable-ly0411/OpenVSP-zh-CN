@@ -1,7 +1,8 @@
 # 发布校验：当前门禁与历史例外
 
-2026-12-21 核对。新预发布执行[两阶段发布](RELEASING.zh-CN.md#两阶段发布)。
-2026-10-20 的五族检查按原范围保留。本文说明校验范围和历史例外；安装与运行统一见
+新预发布执行[两阶段发布](RELEASING.zh-CN.md#两阶段发布)。3.56.0 起各版实交与验收范围见
+[交付记录](RELEASING.zh-CN.md#本版历史与检查)。下文保留 2026-12-21 核对的历史例外及
+2026 年 10 月五族原有检查范围。安装与运行见
 [README_zh-CN.md](../README_zh-CN.md)。不改写旧标签、旧二进制、旧附件名或旧清单。
 
 ## SHA-256 清单
@@ -30,7 +31,7 @@ CI 报告另存字节数、构建来源和验证记录。发布时以人审的�
 或漏项。五族共 30 项资产的完整匿名下载、字节数与 SHA-256 已于 2026-10-19 验证，见
 [验收报告与原始摘要](five-family-rc1-acceptance-20261019.md#原始-zip-与清单哈希)。
 
-门禁固定于 [`36889e39b463c0e1637e147d6dd6a87d7f84fa05`](https://github.com/reliable-ly0411/OpenVSP-zh-CN/commit/36889e39b463c0e1637e147d6dd6a87d7f84fa05)：
+该批五族 rc.1 的校验实现见 [`36889e39b463c0e1637e147d6dd6a87d7f84fa05`](https://github.com/reliable-ly0411/OpenVSP-zh-CN/commit/36889e39b463c0e1637e147d6dd6a87d7f84fa05)。
 
 - [`native_release.py`](https://github.com/reliable-ly0411/OpenVSP-zh-CN/blob/36889e39b463c0e1637e147d6dd6a87d7f84fa05/scripts/native_release.py)
   从实际包名生成清单，要求完整五平台、精确文件集合、无重复条目及匹配哈希。
@@ -56,8 +57,8 @@ CI 报告另存字节数、构建来源和验证记录。发布时以人审的�
 两份文件就声称已验证全部五包。已有旧包用户需要重验时，应保存标签和实际文件名，使用
 该页逐包摘要；没有匹配条目的文件应停止使用，不能跳过校验。
 
-替代版本为 [`3.55.0-zh-CN.rc.1`](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.55.0-zh-CN.rc.1)，
-其完整清单修复的是新的分发链路。其他历史版本也可能保留旧名清单，以各自正文为准。
+当时的替代版本 [`3.55.0-zh-CN.rc.1`](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.55.0-zh-CN.rc.1)
+已使用完整清单。其他历史版本也可能保留旧名清单，以各自正文为准。
 Latest 的历史稳定标签没有因新 rc 发布而改变。
 
 ## 路径与凭据扫描
@@ -77,7 +78,7 @@ Latest 的历史稳定标签没有因新 rc 发布而改变。
 
 ### 五平台统一实现与实际结果
 
-新原生五平台流程全部调用相同的
+2026 年 10 月五族 rc.1 的五个平台均调用相同的
 [`native_verify.py`](https://github.com/reliable-ly0411/OpenVSP-zh-CN/blob/36889e39b463c0e1637e147d6dd6a87d7f84fa05/scripts/native_verify.py)
 及 [`privacy_scan`](https://github.com/reliable-ly0411/OpenVSP-zh-CN/blob/36889e39b463c0e1637e147d6dd6a87d7f84fa05/scripts/backfill_verify.py)。
 不是只对 macOS 实施。
@@ -92,11 +93,11 @@ Latest 的历史稳定标签没有因新 rc 发布而改变。
   调试符号处理和 libxml2 标准目录配置；不通过事后改写二进制来隐藏匹配。
 - 匹配后停止，诊断只记类别/次数等受限信息，不打印匹配原值，不上传被拒包。
 
-| 当前验收对象 | Linux AMD64 | Linux ARM64 | Windows x64 | macOS ARM64 | macOS Intel |
+| 历史验收对象 | Linux AMD64 | Linux ARM64 | Windows x64 | macOS ARM64 | macOS Intel |
 |---|---|---|---|---|---|
 | 五族各自 `zh-CN.rc.1`（共25包） | 5/5通过 | 5/5通过 | 5/5通过 | 5/5通过 | 5/5通过 |
 
-上表是本轮原生报告的扫描检查结果，精确包哈希与构建 run 见
+上表仅列该批原生报告的扫描检查结果，精确包哈希与构建 run 见
 [五族验收报告](five-family-rc1-acceptance-20261019.md#平台验收矩阵)。不会外推到任意后续包。
 
 ### 历史二进制的例外
@@ -105,6 +106,5 @@ Latest 的历史稳定标签没有因新 rc 发布而改变。
 Linux/Windows 二进制包含公共 runner 源码路径。该报告未命中其所查 GitHub 令牌和私钥头，
 但这仅是当时列出的规则检查；不能推断所有秘密格式均不存在。
 
-旧包及其字节保留不动，故不宣称这些旧路径已清除。历史 macOS 补包曾因为同类前缀被
-拦截的开发记录也是历史阶段记录，新五族 rc.1 则在统一扫描之后才发布。旧包没有被追溯
-赋予新门禁的“通过”状态；选择新 rc 可获得本轮统一范围的构建与验收证据。
+旧包原样保留，不能宣称已清除旧路径。历史 macOS 补包也曾因同类前缀被拦截。
+五族 rc.1 在统一扫描后发布，该批结果不追溯到旧包。其他批次按各自原始报告核对。
