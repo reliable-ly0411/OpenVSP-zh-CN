@@ -213,7 +213,7 @@ class NativeAssetGateTests(unittest.TestCase):
                 self.assertEqual(final.name, Path(name).stem)
                 self.assertTrue(final.is_dir())
 
-    def fixture(self, root, version):
+    def fixture(self, root, version, readme=None):
         tag = family_tag(version)
         artifacts, output = root / 'artifacts', root / 'public'
         reports = []
@@ -223,6 +223,8 @@ class NativeAssetGateTests(unittest.TestCase):
             prefix = package.stem if version in ('3.56.0', '3.57.0', '3.57.1') else 'OpenVSP'
             with zipfile.ZipFile(package, 'w') as z:
                 z.writestr(prefix + '/fixture.txt', 'Inert fixture for ' + target['platform'])
+                if readme is not None and target['platform'] == 'Ubuntu-24.04_amd64':
+                    z.writestr(prefix + '/README_zh-CN.md', readme)
                 if version in ('3.56.0', '3.57.0', '3.57.1'):
                     for filename in ('requirements.txt', 'requirements-dev.txt'):
                         z.writestr(prefix + '/python/' + filename, 'numpy==1.26.4\n')
@@ -348,11 +350,26 @@ class NativeAssetGateTests(unittest.TestCase):
                 native_release.publish(client, output, SOURCE, tag, review)
             self.assertEqual(client.writes, [])
 
-    @patch.object(native_release, 'previous_delivery')
-    def test_3571_fake_release_title_body_and_assets_share_one_tag(self, delivery):
-        # 只用内存样本验证草稿恢复，测试编号随公开基线顺延。
+    def test_packaged_changes_reject_missing_empty_or_ambiguous_notes(self):
+        tag = family_tag('3.57.1')
+        heading = f'## {tag}\n'
+        notes = '**本地变化**\n- 本版变化。\n'
+        with tempfile.TemporaryDirectory() as temp:
+            package = Path(temp) / EXPECTED_NAMES['3.57.1'][0]
+            for text in (f'## {tag}0\n' + notes, heading + '**本地变化**\n', heading + notes * 2,
+                         (heading + notes) * 2, heading + notes + '非列表审阅记录'):
+                with zipfile.ZipFile(package, 'w') as archive:
+                    archive.writestr(f'{package.stem}/README_zh-CN.md', text)
+                with self.subTest(text=text), self.assertRaises(ValueError):
+                    native_release.packaged_changes(package, tag)
+
+    def test_3571_fake_release_title_body_and_assets_share_one_tag(self):
+        # 正文只取当批原包中的本地变化，续发编号按真实交付记录推算。
         with tempfile.TemporaryDirectory() as temp, patch.object(native_release, 'REVIEW_DIR', Path(temp)):
-            tag, artifacts, output, _ = self.fixture(Path(temp), '3.57.1')
+            changes = '- 本次冻结的显示修正。\n  保留原有显示精度。\n- 保留用户名称。'
+            readme = (f'## {family_tag("3.57.1")}\n\n**本地变化**\n\n{changes}\n\n'
+                      '**验证范围**\n\n- 冻结时未验。\n\n## 3.57.1-zh-CN.rc.3\n\n**本地变化**\n\n- 旧版变化。\n')
+            tag, artifacts, output, _ = self.fixture(Path(temp), '3.57.1', readme)
             native_release.prepare_assets(artifacts, output, SOURCE, tag, RUN, WORKFLOW)
             review = dict(manifest_sha256=digest(output / 'SHA256SUMS.txt'),
                           linux_gui_sha256=digest(output / EXPECTED_NAMES['3.57.1'][0]),
@@ -383,12 +400,11 @@ class NativeAssetGateTests(unittest.TestCase):
             result = native_release.publish(client, output, SOURCE, tag, review)
             self.assertIn(summary, result['body'])
             self.assertNotIn(review['validation_note'], result['body'])
-            delivery.assert_called_with('3.57.1')
+            self.assertIn(f'## 本地变化\n\n{changes}\n\n## 下载与校验', result['body'])
             self.assertEqual(result['name'], f"OpenVSP 3.57.1 简体中文版（RC {tag.rsplit('.', 1)[1]}）")
             self.assertEqual(result['tag_name'], tag)
             for name in EXPECTED_NAMES['3.57.1']:
                 self.assertIn(name, result['body'])
-            self.assertNotIn('rc.4 新增', result['body'])
 
     def test_old_windows_and_mac_report_names_are_rejected_without_fallback(self):
         with tempfile.TemporaryDirectory() as temp:

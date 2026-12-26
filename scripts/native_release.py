@@ -130,8 +130,8 @@ def find_release(api, tag):
 
 
 def localized_changes(version, revision):
-    # 分开版本族，避免旧 rc.2/3 的修复说明随序号误入新版。
-    if version == '3.56.0':
+    # 只保留已交付修订的原文，续发说明取自本次冻结的原包。
+    if version == '3.56.0' and revision == 44:
         return [
             '恢复机翼“翼型”“过渡”“修改”页的“翼型别名”标签，保留用户填写的名称。',
             '加宽几何体浏览器导出 PNG 和 EPS 时的显示区域，减少长名称与右侧图标重叠。',
@@ -139,7 +139,7 @@ def localized_changes(version, revision):
             '补齐属性浏览器、工程参数及部分进度提示的中文显示。参数 ID、脚本接口和文件格式不变。',
             '调整 macOS 15 Intel 构建依赖，沿用随包 HTML 帮助。保留官方示例和五份 CC0 整机模型。',
         ]
-    if version == '3.57.0' and revision >= 3:
+    if version == '3.57.0' and revision == 3:
         return [
             '补齐概览页起始迎角、侧滑角和马赫数等标签。属性树区分内置分组和同名用户内容。',
             '机翼的翼型页显示“别名”，过渡和修改页显示“翼型别名”。保留用户名称、参数 ID 和文件格式。',
@@ -147,7 +147,7 @@ def localized_changes(version, revision):
             '加宽机翼“平面形”页顶部四行的数值框，保留原有单位和显示精度。',
             'Linux 和 macOS 构建分开 LibreSSL 安装前缀与暂存目录，保留默认启用的 OpenAxis。',
         ]
-    if version == '3.57.1' and revision >= 3:
+    if version == '3.57.1' and revision == 3:
         return [
             '补齐线框页 I、J 两个方向的步长及起止跳过项，概览页显示“起始 ReCref”。',
             '“选择要保存的集合”、集合编辑器和模式页显示中文内置项，同名用户集合保留原文。',
@@ -155,10 +155,7 @@ def localized_changes(version, revision):
             '保留几何树静态导出和 macOS EPS 标签的显示调整。文件格式保持不变。',
         ]
     if version in AIRSHOW_VERSIONS:
-        return [
-            f'基于 OpenVSP {version} 的简体中文界面和离线帮助，保留参数 ID、用户名称和文件格式。',
-            '统一五平台下载名和校验清单，按汉化标签区分同名包。各项修改及未验范围见本版中文说明。',
-        ]
+        return []
     changes = [
         '界面显示本地化、模型名称持久化边界、中文帮助和运行资源布局修复。',
         '固定 Python/NumPy ABI；Windows 中文 STL 导出和 VSPAERO 路径扫描修复。',
@@ -178,14 +175,37 @@ def localized_changes(version, revision):
     return changes
 
 
-def release_body(tag, source_sha, repository, linux_gui_reviewed=False, *, reviewed_summary=None):
+def packaged_changes(package, tag):
+    # 晋级检出的是受审工具。构建已逐字节核对随包文档，只读已验 AMD64 原包中的同版列表。
+    with zipfile.ZipFile(package) as archive:
+        readme = archive.read(f'{package.stem}/README_zh-CN.md').decode('utf-8')
+    sections = re.findall(rf'^## {re.escape(tag)}[ \t]*$(.*?)(?=^## |\Z)', readme, re.M | re.S)
+    if len(sections) != 1:
+        raise ValueError(f'原包 README_zh-CN.md 须有唯一的 ## {tag} 章节')
+    blocks = re.findall(r'^\*\*本地变化\*\*[ \t]*$(.*?)(?=^\*\*|^#|\Z)', sections[0], re.M | re.S)
+    if len(blocks) != 1:
+        raise ValueError(f'{tag} 须有唯一的“本地变化”小节')
+    lines = [line.rstrip() for line in blocks[0].splitlines() if line.strip()]
+    if not lines or not lines[0].startswith('- ') or any(not line.startswith(('- ', '  ')) for line in lines):
+        raise ValueError(f'{tag} 的“本地变化”须为非空列表，续行缩进两格')
+    return '\n'.join(lines)
+
+
+def release_body(tag, source_sha, repository, linux_gui_reviewed=False, *, reviewed_summary=None, linux_package=None):
     version = validate_inputs(source_sha, tag)
     if not re.fullmatch(r'[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+', repository):
         raise ValueError('Invalid repository')
     upstream, original = upstream_release_notes(version)
     revision = int(tag.rsplit('.', 1)[1])
     source_url = f'https://github.com/{repository}/blob/{source_sha}'
-    changes = localized_changes(version, revision)
+    changes = '\n'.join('- ' + change for change in localized_changes(version, revision))
+    if not changes:
+        if linux_package is not None:
+            changes = packaged_changes(linux_package, tag)
+        elif linux_gui_reviewed or reviewed_summary:
+            raise ValueError('晋级须从本次 Linux AMD64 原包读取本地变化')
+        else:
+            changes = '- 本版变化待按原包中的中文说明核对。'
     announcement = (f'[官网公告]({upstream["announcement_url"]})' if upstream['announcement_url'] else
                     f'[官网历史下载页]({upstream["download_url"]})（本版独立公告尚未核实）')
     gui = ('五个平台均经原生构建和包内 CLI、模型读写、分析、Python 导入、依赖与校验检查。'
@@ -220,8 +240,8 @@ def release_body(tag, source_sha, repository, linux_gui_reviewed=False, *, revie
         'OpenVSP 原软件版权、作者归属及 NOSA 1.3 许可不变。\n\n'
         f'源码：[`{source_sha}`](https://github.com/{repository}/commit/{source_sha})；官方版本参考：'
         f'[`{upstream["upstream_tag"]}`](https://github.com/OpenVSP/OpenVSP/commit/{upstream["upstream_sha"]})。\n\n'
-        + family_note + '## 本地变化\n\n' + ''.join('- ' + change + '\n' for change in changes)
-        + '\n## 下载与校验\n\n| 实际目标 | 文件名 |\n|---|---|\n' + rows + '\n\n'
+        + family_note + '## 本地变化\n\n' + changes
+        + '\n\n## 下载与校验\n\n| 实际目标 | 文件名 |\n|---|---|\n' + rows + '\n\n'
         '附件仅五个 ZIP 和 `SHA256SUMS.txt`。同一软件版本的不同 rc 可能使用相同 ZIP 基名，'
         '请按标签分目录保存，只与同一 Release 的清单配对。下载全部五包可运行 '
         '`sha256sum -c SHA256SUMS.txt`；只下载一包时计算该文件 SHA-256 并与清单同名行逐字核对。'
@@ -283,14 +303,16 @@ class GitHub:
 def validate_gui_review(directory, version, review):
     if not isinstance(review, dict):
         raise ValueError('A hash-bound Linux GUI review is required before publication')
+    linux_package = directory / asset_name(version, 'Ubuntu-24.04_amd64')
     for key, path in (
             ('manifest_sha256', directory / 'SHA256SUMS.txt'),
-            ('linux_gui_sha256', directory / asset_name(version, 'Ubuntu-24.04_amd64'))):
+            ('linux_gui_sha256', linux_package)):
         if not re.fullmatch(r'[0-9a-f]{64}', review.get(key, '')) or review[key] != digest(path):
             raise ValueError('GUI acceptance hash does not match the exact original build')
     note = review.get('validation_note', '').strip()
     if not note or len(note) > 6000:
         raise ValueError('A concise actual Linux GUI review note is required')
+    return linux_package
 
 
 REVIEW_DIR = Path(__file__).resolve().parents[1] / 'docs/release-reviews'
@@ -334,9 +356,10 @@ def publish(client, directory, source_sha, tag, review=None):
         previous_delivery(version)
         summary = reviewed_summary(version, source_sha, tag, review)
     verify_manifest(directory, version)
-    validate_gui_review(directory, version, review)
+    linux_package = validate_gui_review(directory, version, review)
     title = f'OpenVSP {version} 简体中文版（RC {tag.rsplit(".", 1)[1]}）'
-    body = release_body(tag, source_sha, client.repository, linux_gui_reviewed=True, reviewed_summary=summary)
+    body = release_body(tag, source_sha, client.repository, linux_gui_reviewed=True,
+                        reviewed_summary=summary, linux_package=linux_package)
     files = {p.name: p for p in directory.iterdir()}
     release = find_release(client.api, tag)
     if release and (not release.get('draft') or not release.get('prerelease')):
