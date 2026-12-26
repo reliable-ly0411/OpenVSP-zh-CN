@@ -145,9 +145,8 @@ cmake --build build --target package --parallel 4
 
 2026-12-24 · Ubuntu 24.04 AMD64 和 ARM64、Windows x64、macOS 15 Apple Silicon 和 Intel · **五平台预发布**
 
-本版以官方 [OpenVSP 3.57.1](docs/upstream-release-notes/3.57.1.md) 为基线，接续 [3.57.0 rc.3](#3570-zh-cnrc3) 与本族 [rc.1](#3571-zh-cnrc1)、[rc.2](#3571-zh-cnrc2)。
-上游软件版本、作者归属和 NOSA 1.3 许可保持不变。官方版本说明列出 Windows 内嵌窗口被三维视图遮挡的修正。
-已公开的 `3.57.1-zh-CN.rc.3` 预发布以 [OpenVSP_3.57.1](https://github.com/OpenVSP/OpenVSP/tree/OpenVSP_3.57.1) 为官方基线，提交 [db456f703b28991c9fe269a393a297ef12c030aa](https://github.com/OpenVSP/OpenVSP/commit/db456f703b28991c9fe269a393a297ef12c030aa)。
+本版基于官方 [OpenVSP_3.57.1](https://github.com/OpenVSP/OpenVSP/tree/OpenVSP_3.57.1)（[db456f703](https://github.com/OpenVSP/OpenVSP/commit/db456f703b28991c9fe269a393a297ef12c030aa)），接续 [3.57.0 rc.3](#3570-zh-cnrc3) 与本族 [rc.1](#3571-zh-cnrc1)、[rc.2](#3571-zh-cnrc2)。
+[官方版本说明](docs/upstream-release-notes/3.57.1.md)列出 Windows 内嵌窗口被三维视图遮挡的修正。本批原包未能验证该项交互效果。上游软件版本、作者归属和 NOSA 1.3 许可保持不变。
 [标签源码](https://github.com/reliable-ly0411/OpenVSP-zh-CN/commit/40ca862a274b163a8a4f761f4b1e0143758d60ca) · [预发布、下载和完整说明](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.57.1-zh-CN.rc.3) · [下载与校验](#下载与运行) · [安装与使用](#安装与使用)
 
 **本地变化**
@@ -157,9 +156,13 @@ cmake --build build --target package --parallel 4
 - 继承机翼“平面形”页顶部四行数值框的加宽、翼型和翼段别名、几何树静态导出及 macOS EPS 标签显示调整。原有显示精度、用户输入及文件格式保持不变。
 - 保留随附 LibreSSL 的安装暂存方式，按本版上游设置查找 OpenAxis 依赖。原生构建默认启用 OpenAxis。
 
+**下载与校验**
+
+[打包时的说明](https://github.com/reliable-ly0411/OpenVSP-zh-CN/blob/40ca862a274b163a8a4f761f4b1e0143758d60ca/README_zh-CN.md)仍写着“未发布”，并保留 rc.2 测试包入口。请按[本版下载表](#下载与运行)选择 rc.3 原包，使用 [rc.3 的 SHA256SUMS.txt](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/download/3.57.1-zh-CN.rc.3/SHA256SUMS.txt) 校验。清单本身的 SHA-256 为 `16c958a30be18b36782b7f58f4250b31172e3bc4c4c94c0286f8ae2aeaf0e3d2`。
+
 **验证范围**
 
-[本轮原生构建](https://github.com/reliable-ly0411/OpenVSP-zh-CN/actions/runs/51392070591)的五个平台各通过 15 项原生检查。界面抽查范围和已知限制如下。
+[构建 #67](https://github.com/reliable-ly0411/OpenVSP-zh-CN/actions/runs/51392070591) 首次运行完成五个平台的构建和归集，各平台均通过 15 项原生检查。经[原包审阅](docs/release-reviews/3.57.1-zh-CN.rc.3.json)和[晋级 #19](https://github.com/reliable-ly0411/OpenVSP-zh-CN/actions/runs/51419423686)，公开的五个 ZIP 及清单均已逐件下载，与原件一致。
 
 TR1208 机翼“平面形”页在两种 Ubuntu 和两种 macOS 原包导出的 PNG 和 EPS 中，展长、投影展长、弦长和面积分别可读为 127.26000、127.26000、12.08720、1538.21707，MAC 为 12.66689。
 
@@ -204,7 +207,7 @@ TR1208 机翼“平面形”页在两种 Ubuntu 和两种 macOS 原包导出的 
 
 ## 3.57.1-zh-CN.rc.2
 
-Windows x64、Ubuntu 24.04 AMD64 和 ARM64、macOS 15 Apple Silicon 和 Intel · **测试预发布**
+2026-12-21 · Windows x64、Ubuntu 24.04 AMD64 和 ARM64、macOS 15 Apple Silicon 和 Intel · **测试预发布**
 
 本版由 reliable-ly0411/OpenVSP-zh-CN 维护者基于官方 OpenVSP 3.57.1 和[本族 rc.1](https://github.com/reliable-ly0411/OpenVSP-zh-CN/commit/c10979bed3199af6c06f55f6e0cdc1f76935ec73) 修改（Modification）。上游软件版本、Python API、参数 ID 和文件格式保持不变。请在工程副本上测试。
 
@@ -265,6 +268,8 @@ Windows x64、Ubuntu 24.04 AMD64 和 ARM64、macOS 15 Apple Silicon 和 Intel ·
 ## 3.57.1-zh-CN.rc.1
 
 2026-12-20 · 仅限 Ubuntu 24.04 AMD64 的测试预发布 · 尚未通过完整验收
+
+[标签源码](https://github.com/reliable-ly0411/OpenVSP-zh-CN/commit/c10979bed3199af6c06f55f6e0cdc1f76935ec73) · [当次预发布](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.57.1-zh-CN.rc.1) · [SHA256SUMS.txt](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/download/3.57.1-zh-CN.rc.1/SHA256SUMS.txt)
 
 本版由 reliable-ly0411/OpenVSP-zh-CN 维护者在官方 3.57.1 源码上修改（Modification）。本版本族从首个公开候选号起算，内部试编不占用公开号。
 
