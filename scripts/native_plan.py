@@ -116,22 +116,30 @@ def family_revision(tag, version):
 
 
 def previous_delivery(version):
-    previous = MAINLINE_ORDER[MAINLINE_ORDER.index(version) - 1]
     tag, sha = LAST_DELIVERY
+    # 同版续发以最近实交为准。只有切换软件版本时才取顺序表中的上一版。
+    previous = version
     revision = family_revision(tag, previous)
+    if revision is None:
+        previous = MAINLINE_ORDER[MAINLINE_ORDER.index(version) - 1]
+        revision = family_revision(tag, previous)
     if not revision or not re.fullmatch('[0-9a-f]{40}', sha):
         raise ValueError(f'{version} 尚缺上一版 {previous} 的实交标签和源码提交')
     if previous != '3.55.0':
         _, old, old_sha = next(row for row in INITIAL_FAMILIES if row[0] == previous)
+        # 与 next_public_tag、validate_source 使用同一条当前登记，不能从旧修订中任选。
+        registered = next((row for row in RELEASES if row[0] == previous), None)
         if (revision <= family_revision(old, previous) or sha == old_sha
-                or (previous, tag, sha) not in RELEASES):
+                or registered != (previous, tag, sha)):
             raise ValueError('上一版必须是经回读登记的新交付，不能沿用旧测试包')
     return tag, sha
 
 
 def check_mainline(git, version, source_sha, baseline, official):
     tag, previous = previous_delivery(version)
-    if git('rev-parse', f'refs/tags/{tag}^{{commit}}') != previous:
+    # 同版时 validate_source 已核对过本族标签和登记的源码。
+    same_family = tag.partition('-')[0] == version
+    if not same_family and git('rev-parse', f'refs/tags/{tag}^{{commit}}') != previous:
         raise ValueError('上一实交标签与登记源码不符')
     # 派发时冻结 main 本身。离线复核用已获取的 main，不把当前主题分支当成主线。
     if os.environ.get('GITHUB_ACTIONS') == 'true':
@@ -148,6 +156,8 @@ def check_mainline(git, version, source_sha, baseline, official):
                                          previous + '..' + source_sha).splitlines()]
     if not rows or rows[0][1:2] != [previous]:
         raise ValueError('上一实交源码必须位于 main 第一父链')
+    if same_family:
+        return  # 同版已继承官方和本族提交，无需重放首次跨版合并。
     if version == '3.56.0':
         commits = [row[0] for row in rows]
         if MAIN_BEFORE_INTEGRATION not in commits:

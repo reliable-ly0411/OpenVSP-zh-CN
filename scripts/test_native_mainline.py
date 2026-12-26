@@ -73,13 +73,26 @@ class MainlineTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, '跨版'):
             self.validate()
 
+    def test_same_family_uses_last_delivery_on_first_parent_without_replaying_merge(self):
+        version, tag, self.previous = plan.DELIVERY_3571
+        target = plan.next_public_tag(version)
+        official = plan.upstream_release_notes(version)[0]['upstream_sha']
+        # 同族引用已在 validate_source 核对。夹具只提供主线和第一父链，不提供第二份标签或源码树。
+        self.chain = [f'{self.head} {self.previous}']
+        plan.check_mainline(self.git, version, self.head, self.previous, official)
+        self.chain = [f'{self.head} {self.family} {self.previous}']
+        with self.assertRaisesRegex(ValueError, '第一父链'):
+            plan.check_mainline(self.git, version, self.head, self.previous, official)
+        stale = (version, tag, self.family)
+        with patch.object(plan, 'LAST_DELIVERY', stale[1:]), patch.object(plan, 'RELEASES', plan.RELEASES + (stale,)), \
+             self.assertRaisesRegex(ValueError, '回读登记'):
+            plan.previous_delivery(version)
+        with self.assertRaisesRegex(ValueError, '缺少本批原包复核'):
+            native_release.publish(None, None, self.head, target)
+
     def test_previous_delivery_cannot_be_inferred_from_old_public_tests(self):
-        self.assertEqual(plan.LAST_DELIVERY, plan.DELIVERY_3571[1:])
         for version, prior in [('3.57.0', '3.56.0'), ('3.57.1', '3.57.0')]:
             with self.subTest(version=version):
-                tag = plan.next_public_tag(version)
-                with self.assertRaisesRegex(ValueError, prior):
-                    native_release.publish(None, None, self.head, tag)
                 old = next(row for row in plan.INITIAL_FAMILIES if row[0] == prior)
                 with patch.object(plan, 'LAST_DELIVERY', old[1:]), self.assertRaisesRegex(ValueError, '旧测试包'):
                     plan.previous_delivery(version)

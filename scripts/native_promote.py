@@ -70,16 +70,18 @@ def validate_promotion_source(api, source_sha, tag):
             raise ValueError('Existing target tag does not match the exact source')
     elif target:
         raise ValueError('Existing draft has lost its source tag')
-    published = [(family_revision(release['tag_name'], version), release['tag_name'])
-                 for release in releases if not release['draft']]
-    published = [(number, name) for number, name in published if number is not None]
+    published = {r['tag_name']: r for r in releases if not r['draft']}
+
+    def latest_for(family):
+        revisions = ((family_revision(name, family), name) for name in published)
+        return max((item for item in revisions if item[0] is not None), default=(0, None))
+
     _, baseline_tag, baseline_sha = next(row for row in RELEASES if row[0] == version)
     # 草稿和孤立标签都不占用公开序号。公开基线必须仍在目录中。
-    baseline_revision = family_revision(baseline_tag, version)
-    if baseline_revision and (baseline_revision, baseline_tag) not in published:
+    if family_revision(baseline_tag, version) and baseline_tag not in published:
         raise ValueError('Pinned family release is missing from the public catalog')
     ancestors = {baseline_sha}
-    latest_revision, latest_tag = max(published, default=(0, None))
+    latest_revision, latest_tag = latest_for(version)
     if revision != latest_revision + 1:
         raise ValueError('new_tag must increment the latest published family revision by one')
     if latest_tag:
@@ -91,14 +93,17 @@ def validate_promotion_source(api, source_sha, tag):
             raise ValueError('Published family tag differs from its pinned commit')
         ancestors.add(sha)
     if next_public_tag(version):
-        # 草稿写入前和公开前均重新核对上次真实交付，不能用同族旧测试包替代。
+        # 仅在本轮复用已核实的同族提交。草稿写入前和公开前分别读取远端。
         previous_tag, previous_sha = previous_delivery(version)
-        previous_version = previous_tag.split('-')[0]
-        prior = [r for r in releases if not r['draft'] and family_revision(r['tag_name'], previous_version)]
-        previous = max(prior, key=lambda r: family_revision(r['tag_name'], previous_version), default=None)
-        if (not previous or previous['tag_name'] != previous_tag or not previous['prerelease']
-                or previous.get('target_commitish') != previous_sha
-                or api('commits/' + quote('refs/tags/' + previous_tag, safe='')).get('sha') != previous_sha):
+        previous = published.get(previous_tag)
+        if previous_tag == latest_tag:
+            confirmed = sha == previous_sha
+        else:
+            _, prior_tag = latest_for(previous_tag.partition('-')[0])
+            confirmed = (prior_tag == previous_tag and
+                         api('commits/' + quote('refs/tags/' + previous_tag, safe='')).get('sha') == previous_sha)
+        if (not confirmed or not previous or not previous['prerelease']
+                or previous.get('target_commitish') != previous_sha):
             raise ValueError('上一实交的公开记录、标签或源码不符')
         ancestors.update((previous_sha, upstream_release_notes(version)[0]['upstream_sha']))
     for ancestor in sorted(ancestors):

@@ -312,8 +312,6 @@ class NativeFamilyPromotionTests(unittest.TestCase):
     def validate(self, client, tag=None):
         return native_promote.validate_promotion_source(client.api, self.source, tag or self.tag)
 
-    # 用 3.57.0 实交记录模拟跨版接续，不将最新 3.57.1 当成自己的前一版本。
-    @patch.object(native_plan, 'LAST_DELIVERY', native_plan.DELIVERY_3570[1:])
     def test_modern_families_require_the_published_anchor_and_exact_next_number(self):
         for version, tag, sha in native_plan.RELEASES[-3:]:
             with self.subTest(version=version):
@@ -326,26 +324,18 @@ class NativeFamilyPromotionTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, 'pinned commit'):
                     self.validate(client, target)
                 client.latest_sha = sha
-                if version == '3.57.1':
-                    previous_tag, previous_sha = native_plan.LAST_DELIVERY
-                    # 两版都是 RC 3，模拟的 GitHub 发布 ID 仍须各自独立。
-                    previous = self.release(3, id=1, tag_name=previous_tag, target_commitish=previous_sha)
-                    client.catalog.append(previous)
-                    ref = 'commits/refs%2Ftags%2F' + previous_tag
+                if (tag, sha) == native_plan.LAST_DELIVERY:
                     with self.assertRaisesRegex(ValueError, '上一实交'):
                         self.validate(client, target)
-                    client.ref_shas[ref] = previous_sha
+                    client.catalog[0]['target_commitish'] = sha
+                    client.calls.clear()
                     self.validate(client, target)
-                    for anchor in (sha, previous_sha, native_plan.upstream_release_notes(version)[0]['upstream_sha']):
-                        self.assertIn((f'compare/{anchor}...{self.source}?per_page=1', 'GET'), client.calls)
-                        client.comparisons[anchor] = {'status': 'diverged'}
-                        with self.assertRaisesRegex(ValueError, 'descend'):
-                            self.validate(client, target)
-                        client.comparisons.clear()
-                    for change in (dict(draft=True), dict(target_commitish='main')):
-                        client.catalog[-1] = dict(previous, **change)
-                        with self.assertRaisesRegex(ValueError, '上一实交'):
-                            self.validate(client, target)
+                    self.assertEqual(client.calls.count(('commits/refs%2Ftags%2F' + tag, 'GET')), 1)
+                    for anchor in (sha, native_plan.upstream_release_notes(version)[0]['upstream_sha']):
+                        self.assertEqual(client.calls.count((f'compare/{anchor}...{self.source}?per_page=1', 'GET')), 1)
+                    client.catalog[0]['prerelease'] = False
+                    with self.assertRaisesRegex(ValueError, '上一实交'):
+                        self.validate(client, target)
                 else:
                     with self.assertRaisesRegex(ValueError, '尚缺上一版'):
                         self.validate(client, target)
@@ -353,6 +343,30 @@ class NativeFamilyPromotionTests(unittest.TestCase):
                     with self.assertRaisesRegex(ValueError, 'increment'):
                         self.validate(client, f'{version}-zh-CN.rc.{number}')
                 self.assertEqual(client.writes, [])
+
+    @patch.object(native_plan, 'LAST_DELIVERY', native_plan.DELIVERY_3570[1:])
+    def test_cross_version_checks_both_delivery_and_family_anchor(self):
+        version, tag, sha = native_plan.DELIVERY_3571
+        previous_tag, previous_sha = native_plan.LAST_DELIVERY
+        target = native_plan.next_public_tag(version)
+        # 两版都是 RC 3，模拟的 GitHub 发布 ID 仍须各自独立。
+        previous = self.release(3, id=1, tag_name=previous_tag, target_commitish=previous_sha)
+        client = self.client([self.release(3, tag_name=tag, target_commitish=sha), previous])
+        client.latest_sha = sha
+        with self.assertRaisesRegex(ValueError, '上一实交'):
+            self.validate(client, target)
+        client.ref_shas['commits/refs%2Ftags%2F' + previous_tag] = previous_sha
+        self.validate(client, target)
+        for anchor in (sha, previous_sha, native_plan.upstream_release_notes(version)[0]['upstream_sha']):
+            client.comparisons[anchor] = {'status': 'diverged'}
+            with self.assertRaisesRegex(ValueError, 'descend'):
+                self.validate(client, target)
+            client.comparisons.clear()
+        for change in (dict(draft=True), dict(target_commitish='main')):
+            client.catalog[-1] = dict(previous, **change)
+            with self.assertRaisesRegex(ValueError, '上一实交'):
+                self.validate(client, target)
+        self.assertEqual(client.writes, [])
 
     def test_valid_successor_ignores_other_families_and_unpublished_drafts(self):
         client = self.client([self.release(2), self.release(30, draft=True),
