@@ -1,63 +1,29 @@
 # OpenVSP 简体中文版
 
 > **非官方简体中文本地化。** OpenVSP 原软件、算法及英文源码的版权和作者归属不变，
-> 仍属于 NASA/OpenVSP 原作者与贡献者，并遵循 NOSA 1.3。
+> 仍属于 NASA/OpenVSP 原作者与贡献者，并遵循 [NOSA 1.3](LICENSE)。
 > 随包第三方库与社区模型另按各自许可处理，见 [第三方内容说明](THIRD_PARTY_NOTICES.md)。
 
 - 当前软件版本：OpenVSP 3.57.1
 - 当前汉化版本：`3.57.1-zh-CN.rc.3`（五平台预发布，2026-12-24）
-- [rc.3 下载及校验清单](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.57.1-zh-CN.rc.3) · [rc.2 五平台测试预发布](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.57.1-zh-CN.rc.2) · [历史预发布 rc.1](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.57.1-zh-CN.rc.1)
-- [官方上游](https://github.com/OpenVSP/OpenVSP) · [官方网站](https://openvsp.org/)
-- 已公开的 `3.57.1-zh-CN.rc.3` 预发布以 [OpenVSP_3.57.1](https://github.com/OpenVSP/OpenVSP/tree/OpenVSP_3.57.1) 为官方基线，提交 [db456f703b28991c9fe269a393a297ef12c030aa](https://github.com/OpenVSP/OpenVSP/commit/db456f703b28991c9fe269a393a297ef12c030aa)。
-- [汉化仓库](https://github.com/reliable-ly0411/OpenVSP-zh-CN) · [上游 3.57.1 版本说明全文](docs/upstream-release-notes/3.57.1.md) · [官方下载记录](https://openvsp.org/download_old.php)
+- [汉化仓库](https://github.com/reliable-ly0411/OpenVSP-zh-CN) · [官方上游](https://github.com/OpenVSP/OpenVSP) · [官方网站](https://openvsp.org/)
+- [下载与运行](#下载与运行) · [安装与使用](#安装与使用) · [从源码构建](#从源码构建) · [3.57.1 RC 3 变化与验收范围](#3571-zh-cnrc3) · [历史发布索引](#历史发布索引)
 
-## 当前发布索引（2026-12-24 核对）
+本仓库保留历次汉化和官方上游的提交记录。维护架构与规则见 [`AGENTS.md`](AGENTS.md)。
 
-下表列出 3.57.1 和此前各版的公开预发布。请按标签分目录保存下载件，用同一行的清单校验。
-[本版变化与验收范围](#3571-zh-cnrc3) · [本版历史测试预发布](#3571-zh-cnrc2) · [3.57.0 rc.3 的变化与验收范围](#3570-zh-cnrc3) · [安装与使用](#安装与使用) · [3.56.0 rc.44 的变化与验收范围](#3560-zh-cnrc44) · [rc.43 安装与验收范围](#3560-zh-cnrc43) · [从源码构建](#从源码构建) · [上游 3.56.0 更新说明全文](docs/upstream-release-notes/3.56.0.md)
+## 汉化范围与兼容性
 
-| 版本 | 预发布与下载 | 平台 | 校验清单 |
-|---|---|---|---|
-| 3.57.1 | [3.57.1-zh-CN.rc.3](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.57.1-zh-CN.rc.3) | 五平台 | [SHA256SUMS.txt](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/download/3.57.1-zh-CN.rc.3/SHA256SUMS.txt) |
-| 3.57.1 | [3.57.1-zh-CN.rc.2](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.57.1-zh-CN.rc.2) | 五平台 | [SHA256SUMS.txt](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/download/3.57.1-zh-CN.rc.2/SHA256SUMS.txt) |
-| 3.57.0 | [3.57.0-zh-CN.rc.3](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.57.0-zh-CN.rc.3) | 五平台 | [SHA256SUMS.txt](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/download/3.57.0-zh-CN.rc.3/SHA256SUMS.txt) |
-| 3.57.0 | [3.57.0-zh-CN.rc.2](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.57.0-zh-CN.rc.2) | 五平台 | [SHA256SUMS.txt](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/download/3.57.0-zh-CN.rc.2/SHA256SUMS.txt) |
-| 3.56.0 | [3.56.0-zh-CN.rc.44](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.56.0-zh-CN.rc.44) | 五平台 | [SHA256SUMS.txt](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/download/3.56.0-zh-CN.rc.44/SHA256SUMS.txt) |
-| 3.56.0 | [3.56.0-zh-CN.rc.43](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.56.0-zh-CN.rc.43) | 五平台 | [SHA256SUMS.txt](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/download/3.56.0-zh-CN.rc.43/SHA256SUMS.txt) |
-| 3.56.0 | [3.56.0-zh-CN.rc.42](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.56.0-zh-CN.rc.42) | 仅 Ubuntu 24.04 AMD64 | [SHA256SUMS.txt](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/download/3.56.0-zh-CN.rc.42/SHA256SUMS.txt) |
-| 3.56.0 | [3.56.0-zh-CN.rc.41](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.56.0-zh-CN.rc.41) | 五平台 | [SHA256SUMS.txt](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/download/3.56.0-zh-CN.rc.41/SHA256SUMS.txt) |
-| 3.55.0 | [3.55.0-zh-CN.rc.3](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.55.0-zh-CN.rc.3) | 五平台 | [SHA256SUMS.txt](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/download/3.55.0-zh-CN.rc.3/SHA256SUMS.txt) |
-| 3.54.0 | [3.54.0-zh-CN.rc.3](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.54.0-zh-CN.rc.3) | 五平台 | [SHA256SUMS.txt](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/download/3.54.0-zh-CN.rc.3/SHA256SUMS.txt) |
-| 3.53.0 | [3.53.0-zh-CN.rc.3](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.53.0-zh-CN.rc.3) | 五平台 | [SHA256SUMS.txt](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/download/3.53.0-zh-CN.rc.3/SHA256SUMS.txt) |
+中文版翻译主菜单、窗口、参数页、动态列表、提示信息和命令行帮助。离线帮助中已有 32 篇中文页面，其余沿用上游原文。CFD 网格、FEA、VSPAERO 和寄生阻力等专业界面的静态标签有回归检查，动态文字和布局只做了部分抽查。
 
-其他版本族的历史测试预发布包括 [3.51.3 rc.3](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.51.3-zh-CN.rc.3) 和
-[3.51.2 rc.3](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.51.2-zh-CN.rc.3)。
-3.57.0 rc.2 和 3.57.1 rc.2 均为历史测试预发布，其验收范围以各自发布记录为准。
+固定标签在显示时翻译一次。寄生阻力主表中的几何体名称、逐项附加阻力的条目名称和用户参数“调整”页的分组名称保留原文。其他页面中与固定标签重名的用户输入尚未逐一核对。名称往返以官方接口接受的值为准，例如 `SetGeomName` 会移除 `/`。
 
-3.57.1 rc.3、3.57.0 rc.3、3.56.0 rc.41 和 rc.44 的 ZIP 以 `-zh-CN.zip` 结尾。3.56.0 rc.42 和 rc.43 的历史包名含完整汉化标签，下载时请以当次发布清单为准。
-后续预发布的[标题、文件名和五平台原包核验规则](docs/RELEASING.zh-CN.md#两阶段发布)与历史交付记录分开。
+文件格式、参数 ID、脚本变量、AngelScript 和 Python 接口、物理单位及通用行业缩写保持不变。写入 XML 时，名称和路径中的 `&`、`<` 等字符按文本转义。Windows 的普通及多实体 STL 导出和目录匹配使用 UTF-8 路径，尚未在非 UTF-8 系统区域设置下核实全部操作。
 
-## 未发布
+## 下载与运行
 
-- 修正上游同步仍检查旧版本分支的问题。上游未变时直接检查汉化主线的对应提交，已有安装包不变。
-- 上游有新变化时，独立源码候选的汉化版本使用来源类型与上游提交号，避免沿用已发布的 RC 编号。
+从 [3.57.1-zh-CN.rc.3 预发布页](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.57.1-zh-CN.rc.3) 选择系统和处理器对应的一个 ZIP，另存同一页的 [SHA256SUMS.txt](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/download/3.57.1-zh-CN.rc.3/SHA256SUMS.txt)。只使用图形界面时可跳过 Python API 配置。使用前请备份工程。
 
-## 3.57.1-zh-CN.rc.3
-
-2026-12-24 · Ubuntu 24.04 AMD64 和 ARM64、Windows x64、macOS 15 Apple Silicon 和 Intel · **五平台预发布**
-
-本版以官方 [OpenVSP 3.57.1](docs/upstream-release-notes/3.57.1.md) 为基线，接续 [3.57.0 rc.3](#3570-zh-cnrc3) 与本族 [rc.1](#3571-zh-cnrc1)、[rc.2](#3571-zh-cnrc2)。
-上游软件版本、作者归属和 NOSA 1.3 许可保持不变。官方版本说明列出 Windows 内嵌窗口被三维视图遮挡的修正。
-[标签源码](https://github.com/reliable-ly0411/OpenVSP-zh-CN/commit/40ca862a274b163a8a4f761f4b1e0143758d60ca) · [预发布、下载和完整说明](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.57.1-zh-CN.rc.3)
-
-**本地变化**
-
-- 线框页补齐 I、J 两个方向的步长及起止跳过项，概览页统一显示“起始 ReCref”。
-- “选择要保存的集合”、集合编辑器和模式页显示中文内置项，同名用户集合保留原文。
-- 继承机翼“平面形”页顶部四行数值框的加宽、翼型和翼段别名、几何树静态导出及 macOS EPS 标签显示调整。原有显示精度、用户输入及文件格式保持不变。
-- 保留随附 LibreSSL 的安装暂存方式，按本版上游设置查找 OpenAxis 依赖。原生构建默认启用 OpenAxis。
-
-**下载与校验**
+[全部发布](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases)同时列出预发布版和稳定版。GitHub 的 [Latest](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/latest) 指向稳定版，当前为 [3.53.0 历史稳定版](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.53.0-Codex-AI-zh-CN)。
 
 | 目标平台 | ZIP 文件名 | Python |
 |---|---|---|
@@ -67,7 +33,129 @@
 | macOS 15 Apple Silicon | [`OpenVSP-3.57.1-macos-15-ARM64-Python3.11-zh-CN.zip`](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/download/3.57.1-zh-CN.rc.3/OpenVSP-3.57.1-macos-15-ARM64-Python3.11-zh-CN.zip) | 3.11 |
 | macOS 15 Intel | [`OpenVSP-3.57.1-macos-15-intel-X64-Python3.11-zh-CN.zip`](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/download/3.57.1-zh-CN.rc.3/OpenVSP-3.57.1-macos-15-intel-X64-Python3.11-zh-CN.zip) | 3.11 |
 
-本版 ZIP 沿用官方平台拼写并加 `-zh-CN` 后缀。请按汉化标签分目录保存，只用同一发布的 [SHA256SUMS.txt](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/download/3.57.1-zh-CN.rc.3/SHA256SUMS.txt) 校验。下载全部五包后运行 `sha256sum -c SHA256SUMS.txt`。仅下载一包时，计算该包的 SHA-256 并与清单同名行核对。安装步骤见[安装与使用](#安装与使用)。
+同一软件版本的不同汉化修订可能使用相同文件名。请按标签分目录保存，使用同一批清单，旧包内的说明只反映打包时的状态。Windows 同版原包与汉化包对照时均未生成界面图，macOS 部分小字仍有粘连。各平台实测范围见 [3.57.1 RC 3 验证记录](#3571-zh-cnrc3)。
+
+## 安装与使用
+
+**校验下载文件**
+
+在下载目录中按系统和处理器选用一条命令，把结果与 `SHA256SUMS.txt` 中同名 ZIP 的 SHA-256 逐位核对。校验不一致时请先检查下载是否完整、清单和包是否属于同一标签。若五包已全部下载，可在 Ubuntu 中执行 `sha256sum -c SHA256SUMS.txt`，确认五行均为 `OK`。
+
+| 系统和处理器 | 单包校验命令 |
+|---|---|
+| Ubuntu AMD64 | `sha256sum OpenVSP-3.57.1-Ubuntu-24.04_amd64-zh-CN.zip` |
+| Ubuntu ARM64 | `sha256sum OpenVSP-3.57.1-Ubuntu-24.04_arm64-Python3.12-zh-CN.zip` |
+| Windows x64（PowerShell） | `Get-FileHash -Algorithm SHA256 .\OpenVSP-3.57.1-win64-Python3.11-zh-CN.zip` |
+| macOS Apple Silicon | `shasum -a 256 OpenVSP-3.57.1-macos-15-ARM64-Python3.11-zh-CN.zip` |
+| macOS Intel | `shasum -a 256 OpenVSP-3.57.1-macos-15-intel-X64-Python3.11-zh-CN.zip` |
+
+校验一致后完整解压，保留可执行文件旁的资源目录。3.57.1 RC 3 的解压目录名和 ZIP 去掉 `.zip` 后相同。
+
+<a id="ubuntu-2404-amd64-示例本版预发布后"></a>
+
+**Ubuntu 24.04 AMD64 和 ARM64**
+
+准备 `unzip` 和中文字体（如 `fonts-noto-cjk`）。Wayland 桌面需要 XWayland。以下命令适用于 AMD64，ARM64 请将首行改为 `pkg=OpenVSP-3.57.1-Ubuntu-24.04_arm64-Python3.12-zh-CN`。
+
+```bash
+pkg=OpenVSP-3.57.1-Ubuntu-24.04_amd64-zh-CN
+unzip "$pkg.zip"
+cd "$pkg"
+./vsp -help
+./vsp
+```
+
+**Windows x64**
+
+解压后打开 `OpenVSP-3.57.1-win64-Python3.11-zh-CN` 文件夹，双击 `vsp.exe`。也可在此文件夹的 PowerShell 中运行 `.\vsp.exe -help` 查看中文命令行帮助。
+
+**macOS 15 Apple Silicon 和 Intel**
+
+在“关于本机”中查看芯片或处理器。Apple Silicon 选用 ARM64 包，Intel 选用 `intel-X64` 包。在解压目录打开终端，运行 `./vsp`。两个包均使用本地 ad-hoc 签名，尚未公证，系统可能阻止启动。
+
+<a id="python-api可选"></a>
+
+**Python API（可选）**
+
+以下以 Ubuntu 的 Python 3.12 为例，从解压根目录创建独立环境。Windows 和 macOS 请使用 Python 3.11。Windows 的 PowerShell 激活命令为 `.\.venv\Scripts\Activate.ps1`。随包依赖固定 NumPy 1.26.4，子包的运行约束为 `>=1.26.4,<2`。
+
+```bash
+python3.12 -m venv .venv
+source .venv/bin/activate
+cd python
+python -m pip install -r requirements.txt
+python -m pip check
+python -c 'import numpy; from openvsp import _vsp; print(numpy.__version__, _vsp.GetVSPVersion())'
+python -c 'import numpy; from openvsp import _vsp_g; print(numpy.__version__, _vsp_g.GetVSPVersion())'
+```
+
+两次预期输出均为 `1.26.4 OpenVSP 3.57.1`。
+
+<a id="示例和许可"></a>
+
+## 示例与随包文档
+
+使用“文件 → 打开”选择 `Official_Examples/vspaero_ex/Swept_Wing_API/TR1208.vsp3` 或 `Official_Examples/vspaero_ex/Isolated_Rotor/prop.vsp3`。用“另存为”写入副本，再打开副本核对模型。需要英文界面时请另行启动同版原版。原生文件选择器的按钮语言由桌面环境决定。
+
+`Official_Examples/README_zh-CN.md` 提供随包索引。RV-12、N2A、六座倾转翼、X-57 和 eCRM-002 的来源记录均标注 CC0。具体作者、链接与 SHA-256 见 `Official_Examples/Complete_Aircraft/SOURCES_AND_LICENSES.md`。图形版附带的 DejaVu 字体许可位于 `licenses/dejavu/LICENSE`。
+
+程序按上游相对路径保留示例资源。可从“帮助”菜单查看离线文档。解压目录中也有中文说明、[维护规则](AGENTS.md)和[第三方内容说明](THIRD_PARTY_NOTICES.md)。
+
+## 从源码构建
+
+原始依赖及各平台说明见 [README.md](README.md)。下面的 Ubuntu 示例使用 Ninja、Python 3.12、NumPy 1.26.4 和系统 libxml2、GLM、GLEW，保留随附的 CMINPACK。两阶段须使用相同的 OpenAxis 开关。并行度可按机器可用内存调整，示例为 4。
+
+```bash
+cmake -S Libraries -B buildlibs -DCMAKE_BUILD_TYPE=Release \
+  -DVSP_USE_SYSTEM_LIBXML2=ON -DVSP_USE_SYSTEM_GLM=ON -DVSP_USE_SYSTEM_GLEW=ON -DVSP_ENABLE_OPENAXIS=OFF
+cmake --build buildlibs --parallel 4
+cmake -G Ninja -S src -B build -DCMAKE_BUILD_TYPE=Release \
+  -DVSP_LIBRARY_PATH="$PWD/buildlibs" -DVSP_ENABLE_OPENAXIS=OFF -DVSP_NO_PYDOC=ON -DVSP_CPACK_GEN=ZIP
+cmake --build build --target package --parallel 4
+```
+
+本例在两阶段均关闭 OpenAxis，不能使用 Rotatrix 轨迹球。3.57.1 RC 3 的五个发行包启用 OpenAxis。本地 CPack 在 Linux x86_64 上生成的目录名以 `Linux-x86_64` 结尾，公开包使用 `Ubuntu-24.04_amd64-zh-CN`。本地构建受工具链和配置影响，应单独记录校验值。
+
+## 上游更新与发布
+
+汉化 `main` 按官方标签顺序接续 3.56.0、3.57.0 和 3.57.1，保留前版有效的汉化改动。各版上游变化见[官方版本说明全文索引](docs/upstream-release-notes/README.md)和[官方下载记录](https://openvsp.org/download_old.php)。
+
+1. 每日任务检查官方 `main`。上游未变时仅检查触发时的汉化主线提交。上游有新提交时，从同一主线提交准备独立的双父候选并做轻量检查。遇代码冲突即停止，由维护者复核。此步骤不推进主线、不构建安装包、不发布。
+2. 手动同步可以指定官方标签或提交。开发快照使用 `-zh-CN.dev.`，标签候选使用 `-zh-CN.candidate.`，后接上游提交号前 12 位。内部试编不占公开 RC 编号。
+3. 预发布分为[五平台构建和原包晋级](docs/RELEASING.zh-CN.md#两阶段发布)。维护者核对源码、标签和上一版实交记录，逐平台检查原包，抽查界面后再核对五个原始 ZIP 和同批清单。公开前后逐件下载核验，保留旧标签和旧包。
+
+各次验收范围以对应版本说明为准。自动检查成功不能替代界面实测。维护者可查阅[发布与分支规范](docs/RELEASING.zh-CN.md)、[原包验证记录](docs/native-prerelease-verification.md)和[原有维护流程说明](https://github.com/reliable-ly0411/OpenVSP-zh-CN/blob/3606108cd8d09ca6e360746f6cb4c6758b56d9b0/README_zh-CN.md#上游更新与发布)。
+
+## 上游提交差异
+
+[![领先上游提交](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fapi.github.com%2Frepos%2Freliable-ly0411%2FOpenVSP-zh-CN%2Fcompare%2Fupstream-main...main&query=%24.ahead_by&label=%E9%A2%86%E5%85%88%E4%B8%8A%E6%B8%B8&color=blue&cacheSeconds=300)](https://github.com/reliable-ly0411/OpenVSP-zh-CN/compare/upstream-main...main)
+[![落后上游提交](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fapi.github.com%2Frepos%2Freliable-ly0411%2FOpenVSP-zh-CN%2Fcompare%2Fupstream-main...main&query=%24.behind_by&label=%E8%90%BD%E5%90%8E%E4%B8%8A%E6%B8%B8&color=orange&cacheSeconds=300)](https://github.com/reliable-ly0411/OpenVSP-zh-CN/compare/main...upstream-main)
+
+以纯上游镜像 `upstream-main` 为准，**领先**表示仅汉化 `main` 拥有的提交数，**落后**表示仅上游拥有的提交数。合并和维护提交也计入统计。两项可同时大于零，不能用来判断汉化完成度或发布状态。
+
+[每日维护任务](https://github.com/reliable-ly0411/OpenVSP-zh-CN/actions/workflows/upstream-watch.yml)计划于 03:17 UTC（北京时间 11:17）将镜像快进到官方 `main`，实际运行可能延迟。上游历史改写或分叉时停止。徽章读取 GitHub compare API，Shields 请求缓存 300 秒，GitHub 图片代理也可能暂存旧值。上游变化要到镜像成功更新后才计入。
+
+## 未发布
+
+- 修正上游同步仍检查旧版本分支的问题。上游未变时直接检查汉化主线的对应提交，已有安装包不变。
+- 上游有新变化时，独立源码候选的汉化版本使用来源类型与上游提交号，避免沿用已发布的 RC 编号。
+- 按系统和处理器整理中文下载、校验和运行步骤，分开列出当前预发布、历史版本与各版实测范围。已核对版本标记、文档链接和五个原包的下载信息。软件、依赖和已发布的安装包保持不变。
+
+## 3.57.1-zh-CN.rc.3
+
+2026-12-24 · Ubuntu 24.04 AMD64 和 ARM64、Windows x64、macOS 15 Apple Silicon 和 Intel · **五平台预发布**
+
+本版以官方 [OpenVSP 3.57.1](docs/upstream-release-notes/3.57.1.md) 为基线，接续 [3.57.0 rc.3](#3570-zh-cnrc3) 与本族 [rc.1](#3571-zh-cnrc1)、[rc.2](#3571-zh-cnrc2)。
+上游软件版本、作者归属和 NOSA 1.3 许可保持不变。官方版本说明列出 Windows 内嵌窗口被三维视图遮挡的修正。
+已公开的 `3.57.1-zh-CN.rc.3` 预发布以 [OpenVSP_3.57.1](https://github.com/OpenVSP/OpenVSP/tree/OpenVSP_3.57.1) 为官方基线，提交 [db456f703b28991c9fe269a393a297ef12c030aa](https://github.com/OpenVSP/OpenVSP/commit/db456f703b28991c9fe269a393a297ef12c030aa)。
+[标签源码](https://github.com/reliable-ly0411/OpenVSP-zh-CN/commit/40ca862a274b163a8a4f761f4b1e0143758d60ca) · [预发布、下载和完整说明](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.57.1-zh-CN.rc.3) · [下载与校验](#下载与运行) · [安装与使用](#安装与使用)
+
+**本地变化**
+
+- 线框页补齐 I、J 两个方向的步长及起止跳过项，概览页统一显示“起始 ReCref”。
+- “选择要保存的集合”、集合编辑器和模式页显示中文内置项，同名用户集合保留原文。
+- 继承机翼“平面形”页顶部四行数值框的加宽、翼型和翼段别名、几何树静态导出及 macOS EPS 标签显示调整。原有显示精度、用户输入及文件格式保持不变。
+- 保留随附 LibreSSL 的安装暂存方式，按本版上游设置查找 OpenAxis 依赖。原生构建默认启用 OpenAxis。
 
 **验证范围**
 
@@ -81,6 +169,38 @@ TR1208 机翼“平面形”页在两种 Ubuntu 和两种 macOS 原包导出的 
 - **macOS 15 Apple Silicon 和 Intel**　核对主窗口、几何树和机翼九页的 PNG、EPS。14 项名称、别名标签及五处按钮可辨。质量页三处白字“量”在 288 dpi 下仍有粘连，整句可区分。Apple Silicon 主窗口底栏的“文件名”左侧仍有裁切，路径和版本可读。Intel 底栏完整，主窗口 EPS 斜线略有锯齿。
 
 两种 Mac 均未验证系统菜单、桌面停靠与复位、Restack、手填别名、另存或系统预览。静态图无法验证上游交互修正。未测试实体打印。
+
+<a id="当前发布索引2026-12-24-核对"></a>
+
+## 历史发布索引
+
+以下列出部分已公开的预发布版。同版的不同修订请分目录保存，用同一行的清单校验。各版实际平台、变更和限制见对应记录。
+
+[3.57.1 RC 3](#3571-zh-cnrc3) · [3.57.1 RC 2](#3571-zh-cnrc2) · [3.57.0 RC 3](#3570-zh-cnrc3) · [3.56.0 RC 44](#3560-zh-cnrc44) · [3.56.0 RC 43](#3560-zh-cnrc43) · [3.55.0 RC 3](#3550-zh-cnrc3) · [3.54.0 RC 1](#3540-zh-cnrc1)
+
+| 版本 | 预发布与下载 | 平台 | 校验清单 |
+|---|---|---|---|
+| 3.57.1 | [3.57.1-zh-CN.rc.3](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.57.1-zh-CN.rc.3) | 五平台 | [SHA256SUMS.txt](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/download/3.57.1-zh-CN.rc.3/SHA256SUMS.txt) |
+| 3.57.1 | [3.57.1-zh-CN.rc.2](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.57.1-zh-CN.rc.2) | 五平台 | [SHA256SUMS.txt](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/download/3.57.1-zh-CN.rc.2/SHA256SUMS.txt) |
+| 3.57.0 | [3.57.0-zh-CN.rc.3](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.57.0-zh-CN.rc.3) | 五平台 | [SHA256SUMS.txt](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/download/3.57.0-zh-CN.rc.3/SHA256SUMS.txt) |
+| 3.57.0 | [3.57.0-zh-CN.rc.2](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.57.0-zh-CN.rc.2) | 五平台 | [SHA256SUMS.txt](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/download/3.57.0-zh-CN.rc.2/SHA256SUMS.txt) |
+| 3.56.0 | [3.56.0-zh-CN.rc.44](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.56.0-zh-CN.rc.44) | 五平台 | [SHA256SUMS.txt](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/download/3.56.0-zh-CN.rc.44/SHA256SUMS.txt) |
+| 3.56.0 | [3.56.0-zh-CN.rc.43](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.56.0-zh-CN.rc.43) | 五平台 | [SHA256SUMS.txt](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/download/3.56.0-zh-CN.rc.43/SHA256SUMS.txt) |
+| 3.56.0 | [3.56.0-zh-CN.rc.42](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.56.0-zh-CN.rc.42) | 仅 Ubuntu 24.04 AMD64 | [SHA256SUMS.txt](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/download/3.56.0-zh-CN.rc.42/SHA256SUMS.txt) |
+| 3.56.0 | [3.56.0-zh-CN.rc.41](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.56.0-zh-CN.rc.41) | 五平台 | [SHA256SUMS.txt](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/download/3.56.0-zh-CN.rc.41/SHA256SUMS.txt) |
+| 3.55.0 | [3.55.0-zh-CN.rc.3](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.55.0-zh-CN.rc.3) | 五平台 | [SHA256SUMS.txt](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/download/3.55.0-zh-CN.rc.3/SHA256SUMS.txt) |
+| 3.54.0 | [3.54.0-zh-CN.rc.3](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.54.0-zh-CN.rc.3) | 五平台 | [SHA256SUMS.txt](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/download/3.54.0-zh-CN.rc.3/SHA256SUMS.txt) |
+| 3.54.0 | [3.54.0-zh-CN.rc.1](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.54.0-zh-CN.rc.1) | 五平台 | [SHA256SUMS.txt](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/download/3.54.0-zh-CN.rc.1/SHA256SUMS.txt) |
+| 3.53.0 | [3.53.0-zh-CN.rc.3](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.53.0-zh-CN.rc.3) | 五平台 | [SHA256SUMS.txt](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/download/3.53.0-zh-CN.rc.3/SHA256SUMS.txt) |
+
+其他版本族的历史测试预发布包括 [3.51.3 rc.3](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.51.3-zh-CN.rc.3) 和
+[3.51.2 rc.3](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.51.2-zh-CN.rc.3)。
+3.57.0 rc.2 和 3.57.1 rc.2 均为历史测试预发布，其验收范围以各自发布记录为准。
+
+3.57.1 rc.3、3.57.0 rc.3、3.56.0 rc.41 和 rc.44 的 ZIP 以 `-zh-CN.zip` 结尾。3.56.0 rc.42 和 rc.43 的历史包名含完整汉化标签，下载时请以当次发布清单为准。
+后续预发布的[标题、文件名和五平台原包核验规则](docs/RELEASING.zh-CN.md#两阶段发布)与历史交付记录分开。
+
+早期预发布另见 [3.57.1 RC 1](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.57.1-zh-CN.rc.1) 和 [3.57.0 RC 1](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.57.0-zh-CN.rc.1)。上游 [3.56.0 更新说明全文](docs/upstream-release-notes/3.56.0.md) 单独收录。
 
 ## 3.57.1-zh-CN.rc.2
 
@@ -318,57 +438,6 @@ Windows x64、Ubuntu 24.04 AMD64 和 ARM64、macOS 15 Apple Silicon 和 Intel ·
 - 未完成全套功能验收、非空结果曲线和部分动态组合实图核对，未完成同一候选的 Windows、Ubuntu ARM64 和 macOS 原包验收。
 - 3.56.0 早期汉化候选另有一次未排除的崩溃，见 [3.56.0-zh-CN.rc.42 的风险说明](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.56.0-zh-CN.rc.42)。本版没有沿用该故障的判定。
 
-## 安装与使用
-
-### Ubuntu 24.04 AMD64 示例（本版预发布后）
-
-准备 `unzip` 和中文字体（如 `fonts-noto-cjk`）。按上方步骤校验后，在下载目录执行以下命令。
-
-```bash
-pkg=OpenVSP-3.57.1-Ubuntu-24.04_amd64-zh-CN
-unzip "$pkg.zip"
-cd "$pkg"
-./vsp -help
-./vsp
-```
-
-使用“文件 → 打开”选择 `Official_Examples/vspaero_ex/Swept_Wing_API/TR1208.vsp3` 或 `Official_Examples/vspaero_ex/Isolated_Rotor/prop.vsp3`。用“另存为”写入副本，再打开副本核对模型。需要英文界面时请另行启动同版原版。原生文件选择器的按钮语言由桌面环境决定。
-
-### Python API（可选）
-
-以下以 Ubuntu 的 Python 3.12 为例，从解压根目录创建独立环境。Windows 和 macOS 请使用表中相应的 Python 3.11。随包依赖固定 NumPy 1.26.4，子包的运行约束为 `>=1.26.4,<2`。
-
-```bash
-python3.12 -m venv .venv
-source .venv/bin/activate
-cd python
-python -m pip install -r requirements.txt
-python -m pip check
-python -c 'import numpy; from openvsp import _vsp; print(numpy.__version__, _vsp.GetVSPVersion())'
-python -c 'import numpy; from openvsp import _vsp_g; print(numpy.__version__, _vsp_g.GetVSPVersion())'
-```
-
-两次预期输出均为 `1.26.4 OpenVSP 3.57.1`。
-
-## 示例和许可
-
-`Official_Examples/README_zh-CN.md` 提供随包索引。RV-12、N2A、六座倾转翼、X-57 和 eCRM-002 的来源记录均标注 CC0。具体作者、链接与 SHA-256 见 `Official_Examples/Complete_Aircraft/SOURCES_AND_LICENSES.md`。图形版附带的 DejaVu 字体许可位于 `licenses/dejavu/LICENSE`。
-
-## 从源码构建
-
-原始依赖及各平台说明见 [README.md](README.md)。下面的 Ubuntu 示例使用 Ninja、Python 3.12、NumPy 1.26.4 和系统 libxml2、GLM、GLEW，保留随附的 CMINPACK。两阶段须使用相同的 OpenAxis 开关。并行度可按机器可用内存调整，示例为 4。
-
-```bash
-cmake -S Libraries -B buildlibs -DCMAKE_BUILD_TYPE=Release \
-  -DVSP_USE_SYSTEM_LIBXML2=ON -DVSP_USE_SYSTEM_GLM=ON -DVSP_USE_SYSTEM_GLEW=ON -DVSP_ENABLE_OPENAXIS=OFF
-cmake --build buildlibs --parallel 4
-cmake -G Ninja -S src -B build -DCMAKE_BUILD_TYPE=Release \
-  -DVSP_LIBRARY_PATH="$PWD/buildlibs" -DVSP_ENABLE_OPENAXIS=OFF -DVSP_NO_PYDOC=ON -DVSP_CPACK_GEN=ZIP
-cmake --build build --target package --parallel 4
-```
-
-本地 CPack 的目录名以 `Linux-x86_64` 结尾，本版拟用的公开包以 `Ubuntu-24.04_amd64-zh-CN` 结尾。本地构建的哈希取决于工具链及构建配置，请单独记录校验值。
-
 ## 3.56.0-zh-CN.rc.44
 
 2026-12-22 · Ubuntu 24.04 AMD64 和 ARM64、Windows x64、macOS 15 Apple Silicon 和 Intel · **五平台预发布**
@@ -562,7 +631,9 @@ Linux AMD64 的界面、名称与特殊路径往返及连续用例。早期 Linu
 - 发布 rc.42 时，该修订与已发布 rc.41 的共同祖先是官方 3.56.0，当时尚未继承 rc.41 的提交历史。Windows 中文路径及专业页面等历史改动仍待核对。Linux 汉化候选额外崩溃仍是未解决的验收阻塞。此次仅例外提供 Ubuntu 24.04 AMD64 测试包，未完成同一候选五平台原包验收。
 - 已知上游问题及共同显示限制见下方首次对照记录。共同项仅通过对应的汉化回归，原始成绩保留在各自构建下。
 
-### 3.56.0 早期构建记录（仅供追溯）
+<a id="3560-早期构建记录仅供追溯"></a>
+
+**3.56.0 早期构建记录（仅供追溯）**
 
 **本地变化**
 
@@ -602,7 +673,9 @@ rc.42 从同一官方标签重新移植，rc.43 继承 rc.42。两者均未继�
 
 ## 已公开 rc.42 测试包的安装与使用
 
-### Ubuntu 24.04 x86_64
+<a id="ubuntu-2404-x86_64"></a>
+
+**Ubuntu 24.04 x86_64**
 
 本次二进制包只用于 Ubuntu 24.04 x86_64。解压前确认有中文字体（`fonts-noto-cjk`）、`unzip` 和可用的图形会话。
 将本次预发布 ZIP 和同一页面的 `SHA256SUMS.txt` 放在独立空目录中。确认下列 ZIP 的校验结果为成功后再解压。
@@ -628,7 +701,9 @@ cd "$pkg"
 需要英文界面时请单独启动同版本原版。“文件 → 首选项 → 文件选择器”仅在“OpenVSP 默认”和“系统原生”之间切换。
 “帮助 → 关于简体中文汉化...”可查看软件版本、汉化版本与仓库地址。
 
-### 可选的 Python API
+<a id="可选的-python-api"></a>
+
+**可选的 Python API**
 
 仅运行 GUI 可跳过此步。使用 Python 3.12 及其 `venv` 模块，在可写的解压根目录执行下列命令。
 `requirements.txt` 包含相对路径，安装前须进入 `python/`。两次导入分别在独立进程中执行。
@@ -645,23 +720,13 @@ python -c 'import numpy; from openvsp import _vsp_g; print(numpy.__version__, _v
 两次预期均为 `1.26.4 OpenVSP 3.56.0`。随包依赖锁定 NumPy 1.26.4，相关子包限制为 `<2`。
 修订后的 `python/environment.yml` 已生成 `python=3.12` 和 `numpy=1.26.4`。尚未实测 Conda 安装。
 
-## 示例与随包文档
+**3.56.0 RC 42 随包示例与文档**
 
 `Official_Examples/` 包含 116 个上游文件、5 份 VSP Airshow 整机模型和 2 份说明。
 上游示例也按原相对路径安装在程序目录，供脚本和模型查找资源。中文索引为 `Official_Examples/README_zh-CN.md`。
 附加模型的来源记录标注为 CC0，作者、原始链接和逐文件哈希见
 `Official_Examples/Complete_Aircraft/SOURCES_AND_LICENSES.md`（源码中位于 `examples/Complete_Aircraft/`）。
 本候选未收录旧包中的 F/A-18C、Joby S4 和 Kitty Hawk Heaviside，详见[第三方内容说明](THIRD_PARTY_NOTICES.md)。
-
-## 汉化范围与兼容性
-
-已有主菜单、窗口、标签、按钮、参数页、动态列表、提示信息和中文命令行帮助的本地化工作。
-CFD 网格、FEA、VSPAERO、寄生阻力等专业界面有静态标签
-回归，但不能据此宣称全部页面、动态文本、第三方控件或布局都已验收。
-
-文件格式、参数 ID、脚本变量、AngelScript/OpenVSP API、物理单位及通用行业缩写保持
-原有接口。显示翻译不应改写用户名称；名称往返检查以官方 API 接受后的值为准，例如
-上游 `SetGeomName` 本身会移除 `/`。当前抽查范围见上方 3.56.0-zh-CN.rc.43 章节，rc.42 的验收记录仅对应其公开测试包。
 
 ## 3.56.0 历史构建说明
 
@@ -672,7 +737,9 @@ CFD 网格、FEA、VSPAERO、寄生阻力等专业界面有静态标签
 扩展仍参与构建。以下示例用于本地构建，本地构建生成的 ZIP 请另行计算校验值。
 Ubuntu 示例使用系统 libxml2、GLM 和 GLEW 的开发包，CMINPACK 使用内置静态库。
 
-### Ubuntu 24.04
+<a id="ubuntu-2404"></a>
+
+**Ubuntu 24.04**
 
 ```bash
 cmake -S Libraries -B buildlibs -DCMAKE_BUILD_TYPE=Release \
@@ -684,7 +751,9 @@ cmake -S src -B build -DCMAKE_BUILD_TYPE=Release \
 cmake --build build --target package --parallel 2
 ```
 
-### Windows（Visual Studio 2022 x64，构建示例）
+<a id="windowsvisual-studio-2022-x64构建示例"></a>
+
+**Windows（Visual Studio 2022 x64，构建示例）**
 
 ```powershell
 cmake -S Libraries -B buildlibs -A x64 -DCMAKE_BUILD_TYPE=Release
@@ -728,7 +797,9 @@ cmake --build build --target package --config Release --parallel 2
 | macOS 14 ARM64 | `OpenVSP-3.55.0-macos-14-ARM64-Python3.11-zh-CN.zip` |
 | macOS 15 Intel | `OpenVSP-3.55.0-macos-15-intel-X64-Python3.11-zh-CN.zip` |
 
-### 校验后解压
+<a id="校验后解压"></a>
+
+**校验后解压**
 
 下载全部五个 ZIP 时，在该目录执行 `sha256sum -c SHA256SUMS.txt`，五行都必须为 `OK`。
 只下载一个包时，计算该文件的 SHA-256，与清单中**同名的一行**逐字比对；不能把缺失
@@ -740,7 +811,9 @@ cmake --build build --target package --config Release --parallel 2
 不覆盖后来补包。旧文件没有被本轮修复或替换；具体例外、逐包比对方法和新 rc 替代关系见
 [清单与路径扫描说明](docs/release-verification-policy.md)。不要对旧清单宣称五包完整校验通过。
 
-### Ubuntu
+<a id="ubuntu"></a>
+
+**Ubuntu**
 
 ```bash
 sudo apt-get install fonts-noto-cjk
@@ -756,120 +829,23 @@ ARM64 使用上表对应 ZIP。3.51.2/3.51.3 的 Linux 新 rc 包应使用随包
 图形构建采用 FLTK X11 后端，Wayland 会话需要 XWayland。包未意外依赖系统
 `libcminpack.so`；其他运行库仍须满足对应平台的依赖要求。
 
-### Windows
+<a id="windows"></a>
+
+**Windows**
 
 校验后完整解压 Windows ZIP，运行 `OpenVSP-3.55.0-win64` 中的 `vsp.exe`，不要只拷贝
 单个可执行文件。Python API 目标为 Python 3.11；需要使用 API 时按随包 requirements
 在新建虚拟环境安装，NumPy 为 1.26.4，未声明 NumPy 2 兼容。
 
-### macOS
+<a id="macos"></a>
+
+**macOS**
 
 选择 CPU 架构对应的 ZIP，校验后解压，在 `OpenVSP-3.55.0-MacOS` 中运行 `./vsp`。
 这批包是终端可执行文件布局。ARM64 的所查 Mach-O 最低要求最大值为 14.0、实测主机
 14.8.9；Intel 为 15.0、实测主机 15.7.9，不据此推断更低系统兼容性。
 包仅使用 ad-hoc 签名，未做 Developer ID 签名或 notarization；不保证 Gatekeeper
 直接接受。macOS 包已有公开下载和原生运行检查，但尚无同范围实际 GUI 操作验收。
-
-## 上游提交差异
-
-[![领先上游提交](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fapi.github.com%2Frepos%2Freliable-ly0411%2FOpenVSP-zh-CN%2Fcompare%2Fupstream-main...main&query=%24.ahead_by&label=%E9%A2%86%E5%85%88%E4%B8%8A%E6%B8%B8&color=blue&cacheSeconds=300)](https://github.com/reliable-ly0411/OpenVSP-zh-CN/compare/upstream-main...main)
-[![落后上游提交](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fapi.github.com%2Frepos%2Freliable-ly0411%2FOpenVSP-zh-CN%2Fcompare%2Fupstream-main...main&query=%24.behind_by&label=%E8%90%BD%E5%90%8E%E4%B8%8A%E6%B8%B8&color=orange&cacheSeconds=300)](https://github.com/reliable-ly0411/OpenVSP-zh-CN/compare/main...upstream-main)
-
-以纯上游镜像 `upstream-main` 为基准比较汉化 `main`：**领先**是仅汉化主线拥有的提交数
-（含汉化、维护与合并提交），**落后**是仅上游拥有、尚未合入汉化主线的提交数；分叉时
-两者可同时大于 0。这是 Git 历史差异，不代表功能数量、汉化完成度或已发布版本；不用于
-衡量 `develop/<版本>-zh-CN` 等历史维护线是否应追随最新上游。
-
-[每日维护任务](https://github.com/reliable-ly0411/OpenVSP-zh-CN/actions/workflows/upstream-watch.yml)
-计划于 **03:17 UTC** 更新镜像（Actions 可能延迟，也可从 `main` 手动运行）。镜像精确指向
-最近一次成功获取的官方 `OpenVSP/OpenVSP:main` 提交，仅允许快进；每次运行摘要记录
-更新前后 SHA、核对时间和比较计数。上游历史重写或镜像分叉时停止，不强推。
-此步骤独立于同步候选验证，不推进汉化分支，也不构建或发布安装包。
-
-徽章直接读取 GitHub compare API 的 `ahead_by` / `behind_by`，请求 Shields 缓存 **300 秒**；
-实际显示还可能受 GitHub 图片代理缓存影响。汉化 `main` 更新后按缓存刷新，上游变化在
-镜像下一次成功同步后才计入；任务失败或停用时可能保留旧镜像，应核对上述运行记录。
-
-## 上游更新与发布
-
-汉化 `main` 是唯一集成主线。阶段性版本树用于整改和复核，已有分支、标签和原包全部保留。
-已按官方标签顺序接续 3.56.0 → 3.57.0 → 3.57.1，各版从前一版实际交付的源码继续，
-独立验收并以新标签交付。后续从汉化主线核对官方 `main` 的变化。
-
-1. 现有 `Prepare and validate OpenVSP upstream candidates` 配置每日北京时间 11:17（03:17 UTC）
-   检查上游 `main` 开发快照（GitHub 定时任务可能延迟）。准备工具和源码均来自触发时的
-   汉化 `main` 提交。上游与登记的提交一致时只检查该主线提交，有新变化时准备独立候选。
-   发现真实代码冲突即停止。此阶段只输出候选分支与轻量源代码检查结果，并记录上游
-   GUI 目录新增字符串的静态清单（含非界面标识符；不替代动态翻译与目视检查）。
-2. 手动同步入口可独立填写上游 tag/commit；空值或 `main` 跟踪开发快照，版本带
-   `-zh-CN.dev.<sha>`。版本标签候选带 `-zh-CN.candidate.<sha>`，元数据记为
-   `version-tag`，不将标签存在冒称正式发布。日常及手动同步均只运行轻量检查，不构建安装包、
-   不自动推进 main 或版本族开发线、不发布或替换资产。策略合并只触发轻量检查；
-   每版合入主线前须核实有效改动、冲突处置和复测记录，不能用空合并或整树覆盖代替。
-3. 新预发布统一为 `<版本>-zh-CN.rc.<递增序号>`，例如 `3.55.0-zh-CN.rc.1`。
-   `Build five-platform localized prerelease` 只需精确 40 位 `source_sha` 与 `new_tag`，
-   从该版本族最新已发布修订的后继提交构建 Ubuntu 24.04 AMD64/ARM64、Windows x64、
-   macOS ARM64 与 macOS 15 Intel 五个原生平台。ARM64 Mac 在 3.56.0 和两版 3.57 使用 macOS 15，旧五族沿用 macOS 14。Linux Python 3.12，Windows/macOS
-   Python 3.11，统一 NumPy 1.26.4。源码必须已有与新标签完全一致的更新说明。
-   构建工具和源码固定到派发时同一个汉化 `main` 提交。核对上一版实交源码、当版官方标签提交
-   及本族最新公开修订的继承关系。上一版尚未验收交付时，只做阶段性复核。
-   内部试编不占公开号，草稿冲突不能跳号。详见[发布与分支规范](docs/RELEASING.zh-CN.md)。
-4. 五平台分别验证中文 CLI、模型保存重开、用户名称及路径边界、空目录启动时的自定义
-   几何体、动态依赖、包资源、全新 Python venv 安装及哈希。任一平台失败均不进入发布。
-   截图只是待目视证据，至少逐族人工检查原始 Linux 包的主界面、机翼页和名称/路径回归。
-5. 人工检查后运行 `Promote GUI-reviewed native prerelease`，填写原 `build_run_id`、
-   `source_sha`、`new_tag`、原 `SHA256SUMS.txt` 的 SHA-256、目视通过的 Linux ZIP 的
-   SHA-256 及真实审阅说明。它下载并校验原 run 的原始产物，不重新编译；创建新草稿、
-   逐项下载复核后才公开预发布，公开后再回读全部附件并核对 Latest。其他平台未做的 GUI 验收会明确说明，不推断为已通过。
-   这里的轻量门禁是独立手动派发和原包哈希确认，没有配置或声称 Environment 双人审批；
-   自动上游作业不能触发晋级。只有有权派发该工作流的维护者能够执行此步骤。
-
-截至 2026-12-21，官方 GitHub Releases API 返回空列表；版本标签和 CHANGELOG 不能单独
-充当机器可核验的正式发布事件。本仓没有已验证的官网发布/下载适配器，因此自动原生构建及
-自动发布保持关闭，目前不是“上游发布即自动发包”就绪状态。未来如增加正式来源识别，须另行
-核验版本族与精确官方提交、下载产物身份、去重及初始化基线；不回放历史、不混入较新每日快照，
-且不得绕过原包哈希和人工 GUI 审阅。手动同步、五平台构建、原包晋级保持三个独立入口。
-旧 `CMake Build Matrix` 改为 `Manually build CMake matrix (no publication)`，只支持手动
-Actions 运行，普通分支 push 不再触发该完整构建矩阵；此入口同样不发布。
-Windows Unicode 诊断的 PR 保留独立 CRT 探针，旧基线和补丁包的完整原生构建仅手动运行。
-
-候选按 downstream base SHA、上游 SHA 和来源 ref 去重。受审工具的 `main` 提交另行记录。
-已有候选必须与本次检查的完整源码树及双父顺序一致才可复用，仍重跑轻量检查，不把旧失败
-误报为成功。新来源创建新分支，不强推、不重置持久分支；不符即停止等待审阅。
-新的 `automation/upstream-source-*` 候选不纳入旧 run-attempt 分支的自动删除规则。
-
-上游准备使用合并前 main 的可信维护工具副本；只保留显式列出的本仓库流程/维护策略，
-产品脚本正常合并。checkout 不保存令牌，检查步骤没有写凭据，只有独立推送步骤临时使用
-内置 GITHUB_TOKEN；候选构建始终只读。构建后的源码检查同时覆盖跟踪文件与未忽略的
-未跟踪文件，构建输出目录遵循 .gitignore，测试构建放在源码目录之外。
-
-上游运行始终生成只读候选保留报告。以下仓库 Actions variables 默认为空（关闭），只有
-值精确为 `true` 才启用对应持续动作：
-
-- `OPENVSP_NOTIFY_UPSTREAM_FAILURES`：准备或验证失败时，创建或更新同一个专用机器人
-  Issue，并指派给仓库所有者；后续恢复时更新并关闭。失败信息只包含阶段结果和运行链接。
-- `OPENVSP_CLEAN_MERGED_CANDIDATES`：仅删除 `automation/upstream-<run>-<attempt>` 中
-  已合入 main、无未关闭 PR、来源运行已结束至少 7 天的候选分支；精确 SHA lease 防止并发
-  更新被删除。未合入的候选保留，不删除标签或提交。分支名、恢复 SHA 与结果写入运行摘要
-  和保留 90 天的 `candidate-cleanup-record`，对应提交也已包含于 main，可据 SHA 恢复分支。
-
-请在 [Actions 运行列表](https://github.com/reliable-ly0411/OpenVSP-zh-CN/actions/workflows/upstream-watch.yml)
-检查最近一次定时运行；公开仓库连续 60 天无活动时 GitHub 可自动停用定时流程，此时需要
-在该工作流页面重新启用。运行期间的失败通知不能替代这项定时状态检查。
-
-新 Release 资产仅保留五个官方风格 ZIP 和完整 `SHA256SUMS.txt`，正文保留对应上游说明全文并补充本地成果与边界；
-技术报告、截图及审阅说明放在 CI 或 [`docs/native-prerelease-verification.md`](docs/native-prerelease-verification.md)。
-下载到同一目录后可用 `sha256sum -c SHA256SUMS.txt` 校验全部 ZIP，Windows 使用
-`Get-FileHash 文件名.zip -Algorithm SHA256` 比对对应清单条目。
-
-旧标签、旧公开资产及旧清单保持原样。草稿恢复仅补缺失资产，已存在的资产必须与原构建
-逐字节相同；冲突时保留草稿并停止，改用新 rc 标签。汉化发布标签禁止改指向或删除，
-仍允许新建。2026-10-20 核实的仓库设置为：未启用全局 Release immutability；已锁定的
-`3.55.0-zh-CN.rc.1` 仍保持锁定，关闭该开关不会把它解锁。标签保护与本仓发布流程的
-禁止覆盖/移动、原包哈希和远程读回守卫继续有效，不能据开关关闭而替换旧资产。
-历史说明可通过[固定版本全文索引](docs/upstream-release-notes/README.md)的文档 PR 补充；
-PR 合并不会自动改写旧 Release 页面。稳定版 Latest 不变。CI 原始产物保留 14 天，GUI 审阅记录
-保留 30 天；过期后需要新构建、新验收与新标签。
 
 ## 2026-10-20 rc.2 验收与发布
 
@@ -952,7 +928,9 @@ PR 合并不会自动改写旧 Release 页面。稳定版 Latest 不变。CI 原
   结果已补入[rc.2 原包验收报告](docs/five-family-rc2-acceptance-20261020.md)；
   rc.1 的既有验收记录没有转作 rc.2 通过证明。
 
-### 共同维护流程与文档
+<a id="共同维护流程与文档"></a>
+
+**共同维护流程与文档**
 
 - 仓库级 Release immutability 当前关闭；已锁定的 3.55.0 rc.1 保持锁定。新预发布按实际
   平台状态记录，不再把 `immutable=true` 当作验收条件；标签保护及原包一致性门禁保持。
@@ -1140,6 +1118,12 @@ rc.1 最终验收，也不代表旧 auto 包后来获得全部新修复。最终
   和附件 30 天，仅快进未公开标签，重新下载核对全部附件后才允许公开。已公开 Release
   始终拒绝修改，稳定版 Latest 不变。
 
+## 3.54.0-zh-CN.rc.1
+
+[五平台预发布](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.54.0-zh-CN.rc.1) · [标签源码](https://github.com/reliable-ly0411/OpenVSP-zh-CN/commit/6215cd8d1513cb0fffd062b1b75b1073e1379b4b) · [原版中文说明](https://github.com/reliable-ly0411/OpenVSP-zh-CN/blob/6215cd8d1513cb0fffd062b1b75b1073e1379b4b/README_zh-CN.md#3540-zh-cnrc1) · [当次验收记录](docs/five-family-rc1-acceptance-20261019.md)
+
+本次发布的五个 ZIP 分别适用于 Ubuntu 24.04 AMD64 和 ARM64、Windows x64、macOS 14 Apple Silicon 与 macOS 15 Intel。原包及同批清单均已下载核对。下方名称含 `-r1` 和 `-auto.` 的旧版另有独立记录。
+
 ## 3.54.0-Codex-AI-zh-CN-r1
 
 - 补译 3.54.0 几何体浏览器的 Clone（克隆）按钮、克隆名称后缀窗口和克隆参数页；
@@ -1255,7 +1239,9 @@ rc.1 最终验收，也不代表旧 auto 包后来获得全部新修复。最终
 GUI evidence uses a fresh fixed `/tmp/openvsp-ui-evidence` model directory because OpenVSP expands the model path in its status bar. Earlier Actions-only screenshots exposed the public runner workspace path in pixels and must not be republished. Screenshots remain subject to manual visual review.
 
 
-### 旧版 Linux 运行验证
+<a id="旧版-linux-运行验证"></a>
+
+**旧版 Linux 运行验证**
 
 3.51.2/3.51.3 在处理命令行参数前初始化 X11 图标。无显示的帮助检查只有在退出码为 1 且完整输出匹配 FLTK 显示不可用错误时，才在 Xvfb 下重试；重试仍须退出 0 并输出中文用法，其他错误保持失败。
 

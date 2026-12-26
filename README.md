@@ -1,11 +1,10 @@
 > [!IMPORTANT]
-> **非官方简体中文版 / Unofficial Simplified-Chinese localization**
-> 本仓库基于 OpenVSP 3.57.1，提供非官方简体中文界面，保留原作者和 NOSA 1.3 许可。
-> 当前五平台预发布为 [3.57.1-zh-CN.rc.3](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.57.1-zh-CN.rc.3)。请先备份工程。
-> [3.57.1-zh-CN.rc.2](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.57.1-zh-CN.rc.2) 为此前的五平台测试预发布。本版源码已接续 [3.57.0-zh-CN.rc.3](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.57.0-zh-CN.rc.3)。详见[中文安装说明与验收范围](README_zh-CN.md) · [官方源码](https://github.com/OpenVSP/OpenVSP/tree/OpenVSP_3.57.1) · [第三方许可](THIRD_PARTY_NOTICES.md) · [维护规则](AGENTS.md) · [官方网站](https://openvsp.org/)
->
-> [3.56.0-zh-CN.rc.44](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.56.0-zh-CN.rc.44)
-> 是五平台预发布。早期 Linux 异常在该批连续前 232 项对照中未复现，原因未明。验收范围及限制见发布说明。
+> **非官方简体中文汉化版 / Unofficial Simplified-Chinese localization:**
+> 本仓库基于 OpenVSP 3.57.1，提供非官方简体中文汉化。
+> [原软件](https://github.com/OpenVSP/OpenVSP/tree/OpenVSP_3.57.1)版权、作者归属及 [NOSA 1.3](LICENSE) 许可不变。见 [OpenVSP 官网](https://openvsp.org/)。
+> 已公开的五平台预发布版为 [3.57.1-zh-CN.rc.3](https://github.com/reliable-ly0411/OpenVSP-zh-CN/releases/tag/3.57.1-zh-CN.rc.3)。使用前请备份工程。
+> 中文使用说明及版本变化见 [`README_zh-CN.md`](README_zh-CN.md)（[下载与运行](README_zh-CN.md#下载与运行)）。
+> 维护架构与强制规则见 [`AGENTS.md`](AGENTS.md)。
 
 [![领先上游提交](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fapi.github.com%2Frepos%2Freliable-ly0411%2FOpenVSP-zh-CN%2Fcompare%2Fupstream-main...main&query=%24.ahead_by&label=%E9%A2%86%E5%85%88%E4%B8%8A%E6%B8%B8&color=blue&cacheSeconds=300)](https://github.com/reliable-ly0411/OpenVSP-zh-CN/compare/upstream-main...main)
 [![落后上游提交](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fapi.github.com%2Frepos%2Freliable-ly0411%2FOpenVSP-zh-CN%2Fcompare%2Fupstream-main...main&query=%24.behind_by&label=%E8%90%BD%E5%90%8E%E4%B8%8A%E6%B8%B8&color=orange&cacheSeconds=300)](https://github.com/reliable-ly0411/OpenVSP-zh-CN/compare/main...upstream-main)
